@@ -1,0 +1,3 @@
+export const unsafe = (options: { rejectUnauthorized?: boolean }) => {
+  options.rejectUnauthorized = false
+}

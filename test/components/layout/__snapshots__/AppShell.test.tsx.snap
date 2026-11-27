@@ -1,0 +1,79 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AppShell > frames the page with the sidebar, the header and the main area 1`] = `
+<div>
+  <div
+    class="flex h-full"
+  >
+    <nav
+      aria-label="Main menu"
+      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+    >
+      <p
+        class="mb-6 text-lg font-bold tracking-tight text-white"
+      >
+        qPanel
+      </p>
+      <ul
+        class="flex flex-col gap-1"
+      >
+        <li>
+          <a
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+            data-status="active"
+            href="/"
+          >
+            Dashboard
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div
+      class="flex min-w-0 flex-1 flex-col"
+    >
+      <header
+        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+      >
+        <p
+          class="text-sm font-medium text-ink-muted"
+        >
+          Admin panel
+        </p>
+        <div
+          class="flex items-center gap-4"
+        >
+          <p
+            class="text-sm text-ink-muted"
+          >
+            admin@example.test
+          </p>
+          <button
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            disabled=""
+            type="button"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      <main
+        class="flex-1 overflow-auto p-6"
+      >
+        <section>
+          <h1
+            class="text-2xl font-semibold"
+          >
+            Dashboard
+          </h1>
+          <p
+            class="mt-2 text-ink-muted"
+          >
+            Nothing to show yet.
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+`;

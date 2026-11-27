@@ -1,0 +1,11 @@
+# Accepted advisories, one line per CVE id, each with its reason and date (pre-push, trivy gate, option 3).
+#
+# Both findings are in `.agents/skills/huashu-design/package-lock.json`: the lockfile of a design agent skill the owner vendored
+# in `a168a92`, installed from upstream and pinned by `skills-lock.json`. Its `package.json` asks for `image-size ^1.2.1`, so the fix
+# (2.0.3, a new major) is outside the range the skill declares, and editing vendored bytes would break the skill's computed hash.
+# Nothing here imports it: the skill is a tool for the agent's own scripts, it is not a dependency of qpanel-admin (`yarn.lock` scans
+# clean), it is never bundled into `dist/` and never runs on a host. Denial of service on a crafted image, by a program fed only
+# files the agent chose itself.
+# Revisit when the skill is updated upstream (`npx skills update`) or removed. Accepted 2026-11-28.
+CVE-2025-71329
+CVE-2025-71330

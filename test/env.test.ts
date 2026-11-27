@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+
+import { DEFAULT_ENDPOINTS } from '@/api/endpointPaths'
+import { env, readEnv } from '@/env'
+
+const source = (overrides: Partial<Record<string, string>> = {}): ImportMetaEnv => ({ ...overrides }) as unknown as ImportMetaEnv
+
+describe('DEFAULT_ENDPOINTS', () => {
+  // Each one is the `ENDPOINT` constant of the service it names; nginx and the dev proxy route on these exact strings.
+  it('are the paths the four services answer on', () => {
+    expect(DEFAULT_ENDPOINTS).toEqual({
+      publicAuthorization: '/public-authorization',
+      adminAuthorization: '/admin-authenticated-authorization',
+      adminResource: '/admin-authenticated-resource',
+      logout: '/logout'
+    })
+  })
+})
+
+describe('readEnv', () => {
+  it('falls back to the same-origin paths when nothing is configured', () => {
+    expect(readEnv(source())).toEqual({
+      publicAuthorization: '/public-authorization',
+      adminAuthorization: '/admin-authenticated-authorization',
+      adminResource: '/admin-authenticated-resource',
+      logout: '/logout'
+    })
+  })
+
+  it('reads every variable when all are set', () => {
+    expect(
+      readEnv(
+        source({
+          VITE_GRAPHQL_ENDPOINT_PUBLIC_AUTHORIZATION: '/p-auth',
+          VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_AUTHORIZATION: '/a-auth',
+          VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE: '/a-res',
+          VITE_GRAPHQL_ENDPOINT_LOGOUT: '/bye'
+        })
+      )
+    ).toEqual({ publicAuthorization: '/p-auth', adminAuthorization: '/a-auth', adminResource: '/a-res', logout: '/bye' })
+  })
+
+  // dotenv writes `KEY=` for "unset" and Vite hands that through as an empty string. Treating it as a present value
+  // would point the client at the empty URL, which fetch resolves to the current page.
+  it('treats an empty string as absent', () => {
+    expect(
+      readEnv(
+        source({
+          VITE_GRAPHQL_ENDPOINT_PUBLIC_AUTHORIZATION: '',
+          VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_AUTHORIZATION: '',
+          VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE: '',
+          VITE_GRAPHQL_ENDPOINT_LOGOUT: ''
+        })
+      )
+    ).toEqual(readEnv(source()))
+  })
+})
+
+describe('env', () => {
+  it('is read from the real import.meta.env at module load', () => {
+    expect(env).toEqual(readEnv(import.meta.env))
+  })
+
+  // `envDir: false` in vitest.config.ts: no developer's env file may move what these tests assert.
+  it('is the defaults under test, because no env file is read', () => {
+    expect(env).toEqual(readEnv(source()))
+  })
+})

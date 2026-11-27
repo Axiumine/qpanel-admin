@@ -1,0 +1,78 @@
+{
+  "name": "qpanel-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "qPanel admin SPA: the only frontend of qPanel",
+  "homepage": "https://github.com/Axiumine/qpanel-admin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Axiumine/qpanel-admin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Axiumine/qpanel-admin/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^26.13.1"
+  },
+  "packageManager": "yarn@4.18.1+sha512.b2e1e7524f654f2749d32b4ebcb4622473cb5bcbc485df2007e12a154e50162a4d795526768bc5f5b8f81717bfd79deb2472813d86fb5ae2eb551fa9c872b08f",
+  "scripts": {
+    "dev": "vite",
+    "build": "yarn codegen && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen:watch": "graphql-codegen --config codegen.ts --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --fix . && prettier --write .",
+    "lint:check": "eslint . && prettier --check .",
+    "test": "TZ=UTC vitest run",
+    "test:watch": "TZ=UTC vitest",
+    "test:cov": "TZ=UTC vitest run --coverage && node scripts/coverage-audit.mjs",
+    "test:mutation": "TZ=UTC stryker run",
+    "semgrep": "semgrep scan --metrics=off --disable-version-check --config semgrep/ src",
+    "semgrep:ci": "semgrep scan --metrics=off --disable-version-check --error --sarif --output semgrep.sarif --config semgrep/ src",
+    "qodana": "./qodana.sh",
+    "hooks:install": "git rev-parse --git-dir > /dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "postinstall": "[ ! -d .githooks ] || yarn run hooks:install"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.2.4",
+    "@tanstack/react-router": "^1.170.46",
+    "@urql/core": "^6.0.3",
+    "@urql/exchange-auth": "^3.0.0",
+    "graphql": "^17.1.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "urql": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/client-preset": "^7.0.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@typescript-eslint/eslint-plugin": "^8.72.2",
+    "@typescript-eslint/parser": "^8.72.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.1",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.9.10",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

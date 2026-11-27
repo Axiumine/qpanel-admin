@@ -1,0 +1,34 @@
+# Endpoint: /admin-authenticated-authorization (BEs/qpanel-admin-authenticated-authorization, port 4142)
+#
+# A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
+# this is `printSchema(createSchema(deps))` of src/graphql/schema.mts, printed on 2026-11-27 and pasted below the header.
+#
+# ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
+# again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
+#
+# ⚠️ `RefreshType` has exactly two fields, and the refresh token is deliberately not among them: it is set as a signed
+# httpOnly cookie, so the browser never sees its value and must never try to.
+
+schema {
+  query: QueriesApi
+  mutation: MutationsApi
+}
+
+type QueriesApi {
+  """
+  Answers pong. Needs no cookie.
+  """
+  ping: String!
+}
+
+type MutationsApi {
+  """
+  Rotates the refresh cookie and answers a new access token.
+  """
+  refresh: RefreshType!
+}
+
+type RefreshType {
+  status: Boolean!
+  accessToken: String!
+}

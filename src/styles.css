@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/*
+ * qPanel's design tokens. There is no component library underneath supplying a second set, so a colour that is not
+ * here does not exist: every utility in the app (`bg-canvas`, `text-ink-muted`, `border-line`, …) comes from this
+ * block.
+ */
+@theme {
+  --color-canvas: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-line: #dfe2e8;
+
+  --color-ink: #14161c;
+  --color-ink-muted: #5b6270;
+
+  --color-brand: #2f5bea;
+  --color-brand-strong: #2347c4;
+
+  --color-sidebar: #12151c;
+  --color-sidebar-active: #1e2330;
+  --color-sidebar-ink: #c9ced9;
+
+  --color-danger: #c62828;
+
+  --radius-box: 8px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}

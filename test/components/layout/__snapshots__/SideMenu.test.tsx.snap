@@ -1,0 +1,59 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SideMenu > lights nothing when the path belongs to no section 1`] = `
+<div>
+  <nav
+    aria-label="Main menu"
+    class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+  >
+    <p
+      class="mb-6 text-lg font-bold tracking-tight text-white"
+    >
+      qPanel
+    </p>
+    <ul
+      class="flex flex-col gap-1"
+    >
+      <li>
+        <a
+          aria-current="page"
+          class="block rounded-box px-3 py-2 text-sm  active"
+          data-status="active"
+          href="/"
+        >
+          Dashboard
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+`;
+
+exports[`SideMenu > lists the sections and lights the one the admin is standing in 1`] = `
+<div>
+  <nav
+    aria-label="Main menu"
+    class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+  >
+    <p
+      class="mb-6 text-lg font-bold tracking-tight text-white"
+    >
+      qPanel
+    </p>
+    <ul
+      class="flex flex-col gap-1"
+    >
+      <li>
+        <a
+          aria-current="page"
+          class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+          data-status="active"
+          href="/"
+        >
+          Dashboard
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+`;

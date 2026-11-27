@@ -1,0 +1,3 @@
+export const remember = (token: string): void => {
+  localStorage.setItem('token', token)
+}

@@ -1,0 +1,146 @@
+# qPanel's own Semgrep rules for qpanel-admin. The registry packs (p/typescript, p/secrets) are vendored next to this file in
+# vendor/, and the yarn scripts load the whole directory with `--config semgrep/`. The scan covers src/ only, so a finding here
+# is a finding in shipped code.
+#
+# The framing is different from a backend service: everything here is shipped to a browser, so "do not log it" is the weaker
+# half of the rule and "do not put it in the bundle, or in storage, at all" is the stronger one. This SPA is the face of a
+# credential vault: it sees the admin's password, the setup token, the access token and, from Phase 8, a revealed secret.
+rules:
+  # Access tokens live in memory and travel in an `Authorization` header. A console line survives in the browser's console, in
+  # a session replay and in every error reporter that scrapes console output.
+  - id: qpanel-spa-no-log-credential
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Do not log a password, a token, a cookie, a bearer, a hash or a revealed secret. A browser console line reaches session replay and every reporter that scrapes it. Log what happened and to which kind of thing, never the value.
+    metadata:
+      category: security
+      confidence: MEDIUM
+      references:
+        - src/api/tokenStore.ts
+    # metavariable-regex is anchored at the start of the matched text, hence the leading `.*`.
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $ARG, ...)
+          - patterns:
+              - pattern: $L.$M(..., $ARG, ...)
+              - metavariable-regex:
+                  metavariable: $L
+                  regex: (?i)^(logger|log)$
+      - metavariable-regex:
+          metavariable: $ARG
+          regex: (?i).*(password|passwd|secret|token|cookie|authorization|bearer|hash|reveal)
+
+  # An error's message reaches the screen, the console and every reporter. The services keep fixed messages for the same reason.
+  - id: qpanel-spa-no-credential-in-error
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Do not put a password, a token or a secret in an error. Its message reaches the screen, the console and any reporter; name what failed in fixed words.
+    metadata:
+      category: security
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: new $ERROR(..., $ARG, ...)
+          - pattern: new $ERROR(`...${$ARG}...`)
+      - metavariable-regex:
+          metavariable: $ERROR
+          regex: ^(Error|TypeError|RangeError)$
+      - metavariable-regex:
+          metavariable: $ARG
+          regex: (?i)^(password|passwd|passphrase|secret|token|setupToken|accessToken|refreshToken|cookie|revealed|plaintext)$
+
+  # The access token and the session live in module variables, and a revealed secret in component state. Whatever is written to
+  # web storage outlives the tab and is the first thing any successful XSS reads. ESLint bans it too (eslint.config.js); this is
+  # the second lock, for a scan that runs where ESLint does not.
+  - id: qpanel-spa-no-web-storage
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Do not use localStorage or sessionStorage: nothing the app holds may outlive the tab. The access token is in memory only (src/api/tokenStore.ts), the refresh token is an httpOnly cookie the code cannot see, and a revealed secret stays in component state.
+    metadata:
+      category: security
+      confidence: HIGH
+      cwe:
+        - 'CWE-922: Insecure Storage of Sensitive Information'
+      references:
+        - src/api/tokenStore.ts
+    pattern-either:
+      - pattern: localStorage.$M(...)
+      - pattern: sessionStorage.$M(...)
+      - pattern: window.localStorage.$M(...)
+      - pattern: window.sessionStorage.$M(...)
+      - pattern: globalThis.localStorage.$M(...)
+      - pattern: globalThis.sessionStorage.$M(...)
+
+  # Every service sets `csrfPrevention: true`, which rejects a GET that carries none of Apollo's preflight-forcing headers, and
+  # urql sends none. urql's default is `true`, so this key is not optional: at the default every query short enough to fit in a
+  # URL fails with a CSRF message while mutations work.
+  - id: qpanel-spa-prefer-get-method-must-stay-false
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      `preferGetMethod` must stay false. Apollo's `csrfPrevention: true` rejects a GET carrying none of its preflight-forcing headers, and urql sends none, so a GET-preferring client fails every short query while mutations keep working, which reads as a server bug. A GET with the refresh cookie attached is also the exact shape CSRF prevention exists to stop.
+    metadata:
+      category: correctness
+      confidence: HIGH
+      references:
+        - src/api/client.ts
+    pattern-either:
+      - pattern: 'preferGetMethod: true'
+      - pattern: "preferGetMethod: 'force'"
+      - pattern: "preferGetMethod: 'within-url-limit'"
+
+  # `import.meta.env.VITE_*` is substituted into the client bundle at build time. A secret named this way is not "read at runtime
+  # by the browser": it is published, minified, and cached by every proxy in front of the app.
+  - id: qpanel-spa-no-secret-in-vite-env
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      A `VITE_`-prefixed variable is inlined into the client bundle at build time, so this value is published rather than merely read. Move it to a server-side variable without the prefix.
+    metadata:
+      category: security
+      confidence: HIGH
+      cwe:
+        - 'CWE-200: Exposure of Sensitive Information to an Unauthorized Actor'
+      references:
+        - src/env.ts
+    patterns:
+      - pattern-either:
+          - pattern: import.meta.env.$NAME
+          - pattern: process.env.$NAME
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: ^VITE_.*(SECRET|PASSWORD|PRIVATE|CREDENTIAL|TOKEN|APIKEY|API_KEY|KEK|MASTER)
+
+  # `context.url` is compared by reference. A `{ url }` literal written in a component body is a new object on every render,
+  # urql re-executes on context change, and the re-execution renders again: an infinite refetch loop that looks like a backend
+  # problem from the network tab.
+  - id: qpanel-spa-urql-context-must-be-a-module-constant
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Pass one of the `CTX_*` module constants from `src/api/endpoints.ts`, not an inline `{ url }` object. urql compares context by reference, so a literal built during render is a new object every time and the query re-executes forever.
+    metadata:
+      category: correctness
+      confidence: LOW
+      references:
+        - src/api/endpoints.ts
+    patterns:
+      - pattern-either:
+          - pattern: 'useQuery({ ..., context: { ..., url: ..., ... }, ... })'
+          - pattern: 'useMutation($DOC, { ..., context: { ..., url: ..., ... }, ... })'
+      - pattern-not-inside: |
+          const $C = { ..., url: ..., ... }
+
+  # Tokens and ids come from the Web Crypto API. ESLint bans Math.random too; this is the second lock.
+  - id: qpanel-spa-no-math-random
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Math.random is not a source of secrets. Random values come from the Web Crypto API (crypto.getRandomValues, crypto.randomUUID).
+    metadata:
+      category: security
+      confidence: HIGH
+    pattern: Math.random()

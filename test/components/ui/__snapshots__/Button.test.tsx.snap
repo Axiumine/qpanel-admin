@@ -1,0 +1,37 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Button > gives its child the ghost look too 1`] = `
+<a
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+  href="/somewhere"
+>
+  Go
+</a>
+`;
+
+exports[`Button > has a ghost look 1`] = `
+<button
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+  type="button"
+>
+  Cancel
+</button>
+`;
+
+exports[`Button > is a primary button by default 1`] = `
+<button
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+  type="button"
+>
+  Save
+</button>
+`;
+
+exports[`Button > lends its look to its child with asChild, and renders no button of its own 1`] = `
+<a
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+  href="/somewhere"
+>
+  Go
+</a>
+`;

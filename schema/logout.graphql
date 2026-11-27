@@ -1,0 +1,29 @@
+# Endpoint: /logout (BEs/qpanel-authenticated-logout, port 4144)
+#
+# A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
+# this is `printSchema(createSchema(deps))` of src/schema.mts, printed on 2026-11-27 and pasted below the header.
+#
+# ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
+# again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
+#
+# Both mutations are bearer-authenticated and answer `true` whatever they managed to delete: a logout that fails on the
+# server still has to log the admin out of this browser.
+
+type Query {
+  """
+  Always true.
+  """
+  ping: Boolean!
+}
+
+type Mutation {
+  """
+  Ends the current session and clears the refresh cookie. Idempotent: an expired session answers true too.
+  """
+  logout: Boolean!
+
+  """
+  Ends every session of the admin and clears the refresh cookie. Needs a live access token.
+  """
+  logoutAll: Boolean!
+}

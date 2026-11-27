@@ -1,0 +1,83 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the pages > shows a not-found page, with a way back, for an address no route serves 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-2 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Page not found
+    </h1>
+    <p
+      class="text-ink-muted"
+    >
+      There is nothing at this address.
+    </p>
+    <a
+      class="text-brand underline"
+      href="/"
+    >
+      Back to the dashboard
+    </a>
+  </main>
+</div>
+`;
+
+exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
+<main
+  class="flex-1 overflow-auto p-6"
+>
+  <section>
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Dashboard
+    </h1>
+    <p
+      class="mt-2 text-ink-muted"
+    >
+      Nothing to show yet.
+    </p>
+  </section>
+</main>
+`;
+
+exports[`the pages > shows the first-run setup page with no session 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-2 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      First-run setup
+    </h1>
+    <p
+      class="text-ink-muted"
+    >
+      The setup form is not available yet.
+    </p>
+  </main>
+</div>
+`;
+
+exports[`the pages > shows the login page with no session 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-2 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Log in
+    </h1>
+    <p
+      class="text-ink-muted"
+    >
+      The sign-in form is not available yet.
+    </p>
+  </main>
+</div>
+`;

@@ -1,0 +1,51 @@
+import { Slot } from '@radix-ui/react-slot'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+
+export type ButtonVariant = 'primary' | 'ghost'
+
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: 'bg-brand text-white hover:bg-brand-strong',
+  ghost: 'border border-line bg-surface text-ink hover:bg-canvas'
+}
+
+/**
+ * ⚠️ `cursor-pointer` is here on purpose, and is not a default anything gives you. Tailwind's preflight (pulled in by
+ * the `@import 'tailwindcss'` at the top of `styles.css`) sets `button { cursor: default }`, so a button shows the
+ * arrow until a utility says otherwise. `disabled:cursor-not-allowed` still wins over it: the variant compiles to a
+ * `:disabled` selector, one pseudo-class more specific than the bare utility.
+ */
+const BASE_CLASS =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold ' +
+  'transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+  /**
+   * Renders the one child it is given (a router `Link`, say) with this button's look and props, instead of a
+   * `<button>` of its own: Radix's `Slot`. A link that looks like a button stays a link for the keyboard, the
+   * screen reader and the middle click.
+   */
+  asChild?: boolean
+  children: ReactNode
+}
+
+/**
+ * `type` defaults to `button`, not `submit`.
+ *
+ * HTML's default is `submit`, which makes every unmarked button inside a form submit it: the classic way a "Show
+ * password" toggle ends up posting the login form. Forms opt in explicitly. `asChild` leaves the type to the child:
+ * an `<a>` has none.
+ */
+export const Button = ({ variant = 'primary', asChild = false, children, ...rest }: ButtonProps) => {
+  const className = `${BASE_CLASS} ${VARIANT_CLASS[variant]}`
+
+  return asChild ? (
+    <Slot className={className} {...rest}>
+      {children}
+    </Slot>
+  ) : (
+    <button type="button" className={className} {...rest}>
+      {children}
+    </button>
+  )
+}

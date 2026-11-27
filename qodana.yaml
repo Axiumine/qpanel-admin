@@ -1,0 +1,93 @@
+#-------------------------------------------------------------------------------#
+#               Qodana analysis is configured by qodana.yaml file               #
+#             https://www.jetbrains.com/help/qodana/qodana-yaml.html            #
+#-------------------------------------------------------------------------------#
+version: '1.0'
+
+# Full Ultimate inspection set: code quality + SAST / taint dataflow.
+# Ultimate and Ultimate Plus features unlock via QODANA_TOKEN (this repo's env file, see env.example; run via ./qodana.sh).
+profile:
+  name: qodana.recommended
+
+# Qodana for JS/TS: the Ultimate-tier linter (no community JS variant exists).
+# Docker images go under `image:`; `linter:` is for the linter *name*.
+# The tag must be a real image tag: only 2026.2, 2026.1, 2025.3, 2025.2 and latest are published. 2026.1.x and 2026.2.x
+# are CLI versions and do NOT exist as image tags.
+image: jetbrains/qodana-js:2026.2
+
+# ── SCA: third-party license audit (Ultimate Plus) ────────────────────────────
+# The project has no `license` field (private, never published), which Qodana reads as PROPRIETARY-LICENSE. `keys` must
+# carry the key Qodana derives, not the package.json string: a rule keyed on anything else matches no project and
+# silently does nothing while the audit still reports green.
+#
+# MPL-2.0 covers lightningcss, which arrives as `vite -> lightningcss` and again under tailwindcss. Build-time only: never
+# imported by src/, never present on a running host. MPL is per-file copyleft and triggers on distributing *modified*
+# covered files, which we neither modify nor distribute.
+#
+# AGPL-3.0-or-later covers `@thedoctorweb_agency/qpanel-common` and `@axiumine/koa-utils`, which the services carry. The
+# SPA does not import either today; the licence is allowed here so that importing the browser-safe parts of qpanel-common
+# (the role catalogues and the connection-string builders, ADR-010) does not turn the scan red. Same list as the four
+# services. Added at the owner's instruction (2026-11-28).
+raiseLicenseProblems: true
+licenseRules:
+  - keys: ['PROPRIETARY-LICENSE']
+    allowed: ['PROPRIETARY-LICENSE', 'MPL-2.0', 'AGPL-3.0-or-later']
+
+# ── Quality gate: 100% test coverage required on every metric ─────────────────
+# If coverage is below 100%, the fix is to add tests or delete dead code until it returns to 100%, never to lower these
+# numbers.
+#
+# severityThresholds is what makes the *inspection* results binding. Without it the scan prints "Found N new problems" and
+# still exits 0, so the coverage condition below would be the only thing that could fail a run. critical/high only:
+# moderate stays advisory on purpose, because folding the standing DuplicatedCode notes (test boilerplate the mutation gate
+# needs spelled out) into a shared helper would weaken assertions to satisfy a linter.
+failureConditions:
+  severityThresholds:
+    critical: 0
+    high: 0
+  testCoverageThresholds:
+    total: 100 # whole project
+    fresh: 100 # new / changed code
+
+# ── Excluded inspections ──────────────────────────────────────────────────────
+# src/gql/ is graphql-codegen output, rewritten wholesale by `yarn codegen`. Every finding in it is unfixable by hand: the
+# only way to change the file is to change the generator config. It is excluded from eslint, prettier, coverage and Stryker
+# for the same reason.
+#
+# semgrep/vendor/ is the frozen Semgrep registry snapshot, refreshed by its own script and never edited here. Qodana reads
+# the rule *patterns* as code and reports Criticals for the literals a secret-scanning rule has to contain in order to
+# match one. They are the detector, not a leak, and the gate blocks at critical: 0. Scoped to those paths, not disabled
+# globally.
+#
+# coverage, reports, .stryker-tmp and dist are tool output.
+#
+# .agents and .claude hold the agent skills the owner vendored (huashu-design: minified React builds, demo pages, scripts). `.claude/skills/*`
+# are symlinks into `.agents/skills/*`, so every finding is reported twice. The first scan reported 1,032 HIGH findings in them and 1 in the
+# repo's own code. They are third-party bytes pinned by skills-lock.json, not shipped code, and cannot be fixed here without breaking the
+# skill's computed hash. Scoped to those two directories, not disabled globally.
+#
+# ES6PreferShortImport on vite.config.ts: the inspection wants the `@/` alias, which Vite has not set up yet while it loads its own config
+# (the file has to import `src/api/endpointPaths.ts` by relative path, so the dev proxy and the client share one table of default paths).
+#
+# JSPrimitiveTypeWrapperUsage on scripts/coverage-audit.mjs: the audit script is the same file the services carry, and the
+# inspection reads one of its idioms as a primitive wrapper.
+exclude:
+  - name: All
+    paths:
+      - src/gql
+      - semgrep/vendor
+      - coverage
+      - reports
+      - .stryker-tmp
+      - dist
+      - .agents
+      - .claude
+  - name: ES6PreferShortImport
+    paths:
+      - vite.config.ts
+  - name: HardcodedPasswords
+    paths:
+      - semgrep/vendor
+  - name: JSPrimitiveTypeWrapperUsage
+    paths:
+      - scripts/coverage-audit.mjs

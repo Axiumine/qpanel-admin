@@ -1,0 +1,100 @@
+import type { RouterHistory, SearchSchemaInput } from '@tanstack/react-router'
+import { createBrowserHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
+import { z } from 'zod'
+
+import { getSession } from '@/auth/session'
+import { AppShell } from '@/components/layout/AppShell'
+import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SetupPage } from '@/pages/SetupPage'
+
+/**
+ * The route tree, written in code rather than generated from a `routes/` directory.
+ *
+ * File-based routing would emit a `routeTree.gen.ts` that is checked in, linted, type-checked and (the part that
+ * decides it) measured by the coverage and mutation gates this repo runs at 100. A generated file cannot be tested,
+ * so it would have to be excluded from both, and every exclusion is a hole someone can later hide real code in.
+ *
+ * It is a *factory* rather than a module-level constant, and that is a testing requirement rather than a
+ * preference. Built at module scope, every path string, every `component:` reference and every search default is
+ * evaluated once, when the module is first imported, before any test runs. Stryker's vitest runner keeps its module
+ * registry between mutants, so none of that code re-executes for the mutant under test and a route whose path was
+ * blanked keeps answering as though it had not been. Building the tree inside a call puts all of it back under the
+ * test that asks for it.
+ *
+ * Called exactly once per router, from `createAppRouter`: the only caller anywhere, in the app and in the tests
+ * alike, so the factory stays private to this module.
+ */
+const createAppRouteTree = () => {
+  /**
+   * Where to go once signed in. Every field `.catch()`es to a default, which is what makes a hand-edited URL land on
+   * a usable page instead of a validation crash.
+   *
+   * ⚠️ It is only a *candidate*: whoever reads it must check that it is a path of this app before navigating (an
+   * absolute URL here would be an open redirect). The guard writes it, and the login page validates it at use.
+   */
+  const loginSearchSchema = z.object({ redirect: z.string().optional().catch(undefined) })
+
+  /**
+   * `validateSearch` is given as a function taking `Record<string, unknown>`, not as the zod schema itself, and that
+   * is a type decision rather than a style one.
+   *
+   * TanStack Router works out which search params a `<Link>` is *required* to supply from the input type of
+   * `validateSearch`. Handing it the schema makes every key required at every call site, even though each one
+   * `.catch()`es to a default. The `& SearchSchemaInput` marker is how the router is told to read the parameter type
+   * as the *input* side and the return type as the output side.
+   */
+  const validateLoginSearch = (search: Record<string, unknown> & SearchSchemaInput): z.infer<typeof loginSearchSchema> =>
+    loginSearchSchema.parse(search)
+
+  // No `component`: a route without one renders an `<Outlet/>`, which is all the root has to do.
+  const rootRoute = createRootRoute()
+
+  const setupRoute = createRoute({ getParentRoute: () => rootRoute, path: '/setup', component: SetupPage })
+
+  const loginRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/login',
+    validateSearch: validateLoginSearch,
+    component: LoginPage
+  })
+
+  /**
+   * The authenticated frame. Pathless (`id`, not `path`), so the guard below covers every page under it without
+   * repetition, and the setup and login pages stay outside it.
+   *
+   * An empty session means one of two things: never signed in, or signed in and reloaded. Telling them apart takes
+   * a round trip (only the service can say whether the httpOnly refresh cookie is still good), and that restore
+   * arrives with the auth pages. Until then the guard sends both to the login page, remembering where they were
+   * going.
+   */
+  const appRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    id: 'app',
+    component: AppShell,
+    beforeLoad: ({ location }) => {
+      if (getSession() === null) throw redirect({ to: '/login', search: { redirect: location.href } })
+    }
+  })
+
+  const homeRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: HomePage })
+
+  return rootRoute.addChildren([setupRoute, loginRoute, appRoute.addChildren([homeRoute])])
+}
+
+/**
+ * The application router. Called once by `main.tsx`, and once per render by the test helper.
+ *
+ * `history` is a parameter so the tests go through this function rather than around it: they need a memory
+ * history, and a router they built themselves would leave the one the app actually runs on untested. Left out, the
+ * router picks the browser history, which is what production wants.
+ */
+export const createAppRouter = (history: RouterHistory = createBrowserHistory()) =>
+  createRouter({ routeTree: createAppRouteTree(), history, defaultNotFoundComponent: NotFoundPage })
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>
+  }
+}

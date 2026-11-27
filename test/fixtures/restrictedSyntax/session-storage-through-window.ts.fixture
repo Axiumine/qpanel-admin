@@ -1,0 +1,1 @@
+export const recall = (): string | null => window.sessionStorage.getItem('token')

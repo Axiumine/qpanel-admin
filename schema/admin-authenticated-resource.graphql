@@ -1,0 +1,28 @@
+# Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
+#
+# A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-27 and pasted below the header.
+# Today the service has one module, `session`; every domain module (Phase 6 on) extends `Query` and `Mutation` here when it lands.
+#
+# ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
+# again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
+#
+# Errors on this endpoint carry `extensions.code` and a fixed message, nothing else (the service's README, "Errors"). `498`
+# `UNAUTHENTICATED` is the one the SPA refreshes on.
+
+type Query {
+  """
+  The current session. Read from the session data in Redis: no database read.
+  """
+  session: Session!
+}
+
+"""
+The admin session behind the access token of this request.
+"""
+type Session {
+  """
+  When the access token stops working, as an ISO 8601 UTC timestamp. The SPA schedules its refresh before it.
+  """
+  expiresAt: String!
+}

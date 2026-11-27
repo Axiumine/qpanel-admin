@@ -1,0 +1,4 @@
+export const compliant = (options: { rejectUnauthorized?: boolean }) => {
+  const token = crypto.randomUUID()
+  return { ...options, token, storage: [] as string[] }
+}

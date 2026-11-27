@@ -1,0 +1,59 @@
+# Endpoint: /public-authorization (BEs/qpanel-public-authorization, port 4141)
+#
+# A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
+# this is `printSchema(buildSchema())` of src/graphQLPublic/schema.mts, printed on 2026-11-27 and pasted below the header.
+#
+# ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
+# again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
+#
+# `loginAdmin` and `setupAdmin` answer the access token in the body; the refresh token travels in a signed httpOnly cookie
+# the browser sends back on its own (`credentials: 'include'`), so no operation here ever selects it.
+
+type Query {
+  """
+  Whether the admin account exists yet.
+  """
+  setupStatus: SetupStatus!
+}
+
+type SetupStatus {
+  """
+  True once the one admin account exists. While it is false, `setupAdmin` creates it.
+  """
+  adminExists: Boolean!
+}
+
+type Mutation {
+  """
+  Creates the one admin account and logs it in. Needs the setup token printed in the service log at boot.
+  """
+  setupAdmin(
+    email: String!
+
+    """
+    At least 12 characters, at most 72 bytes, three of four classes.
+    """
+    password: String!
+    setupToken: String!
+  ): LoginPayload!
+
+  """
+  Logs the admin in: the access token in the payload, the refresh token in a signed httpOnly cookie.
+  """
+  loginAdmin(
+    email: String!
+    password: String!
+
+    """
+    True keeps the session for 30 days instead of 1. The cap runs from this login and is never extended.
+    """
+    rememberMe: Boolean = false
+  ): LoginPayload!
+}
+
+type LoginPayload {
+  """
+  Keep it in memory only and send it as `Authorization: Bearer access:<accessToken>`.
+  """
+  accessToken: String!
+}

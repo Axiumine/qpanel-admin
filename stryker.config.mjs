@@ -1,0 +1,52 @@
+import { availableParallelism } from 'node:os'
+import process from 'node:process'
+
+/**
+ * Mutation testing gate: 100, the same as the four services and qpanel-common.
+ *
+ * Coverage proves a line ran. Mutation proves a test would have failed had that line been wrong. Do not lower
+ * `thresholds.break`, and do not add `ignoreStatic` to silence a survivor: it masks real gaps, and the survivor it
+ * appears to fix is usually a load-time mutant that needs a dynamic `await import()` or code built inside a call (see
+ * the note on `createAppRouteTree` in src/router.tsx).
+ *
+ * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
+ */
+export default {
+  testRunner: 'vitest',
+  vitest: { configFile: 'vitest.config.ts' },
+  coverageAnalysis: 'perTest',
+  reporters: ['clear-text', 'progress', 'html'],
+  /**
+   * One worker per core, minus four on a workstation so the desktop stays usable; on CI one per core, with no spare.
+   *
+   * ⚠️ "It still scored 100" is **not** a measure of a good concurrency, and must not justify the next change. A
+   * starved worker misses a `waitFor` deadline, the test fails, and Stryker records the mutant as *killed*: overload
+   * inflates the score, so 100 at any concurrency is consistent with a gate that has quietly stopped checking. What to
+   * compare when touching this is the set of mutants that timed out, where load surfaces first.
+   */
+  concurrency: process.env.CI ? availableParallelism() : Math.max(1, availableParallelism() - 4),
+  timeoutMS: 60000,
+  thresholds: { high: 100, low: 100, break: 100 },
+  // The sandbox is a file-by-file copy of the repo, and `copyFile` refuses a symlink that points at a directory:
+  // `.claude/skills/*` are symlinks into `.agents/`, and the first one aborts the whole run with `EISDIR` before a
+  // single mutant exists. None of these are inputs to a test anyway.
+  //
+  // `.qodana` is the scan output and the largest of them. `disableTypeChecks` descends into dotted directories, so
+  // copying it logs a `ParseError` for Qodana's own HTML report on every run. The env files hold this repo's own
+  // settings (and a Qodana token): keeping them out of the sandbox keeps them out of one more place, and the tests read
+  // none of them (`envDir: false` in vitest.config.ts).
+  ignorePatterns: ['.agents', '.claude', '.qodana', 'coverage', 'dist', '.env', '.env.*'],
+  mutate: [
+    'src/**/*.{ts,tsx}',
+    // graphql-codegen output: `graphql()` document maps and generated types. Mutating a generated file tests the
+    // generator, and the mutants are unkillable by design: the document strings are compared by identity, so flipping
+    // a character in one produces a document no test can send.
+    '!src/gql/**',
+    // `createRoot(document.getElementById('root')!).render(...)`. Excluded from coverage for the same reason (see
+    // vitest.config.ts): it runs only against a real document, and the one thing it could get wrong (mounting the
+    // wrong tree) is what every other test already covers.
+    '!src/main.tsx',
+    // Ambient type declarations. No runtime, nothing to mutate.
+    '!src/vite-env.d.ts'
+  ]
+}

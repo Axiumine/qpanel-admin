@@ -1,0 +1,51 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { isSectionActive, SideMenu } from '@/components/layout/SideMenu'
+
+import { renderInRouter } from '../../helpers/routerOf'
+
+describe('isSectionActive', () => {
+  it('matches the prefix exactly', () => {
+    expect(isSectionActive('/clients', ['/clients'])).toBe(true)
+  })
+
+  it('matches a path below the prefix', () => {
+    expect(isSectionActive('/clients/42/notes', ['/clients'])).toBe(true)
+  })
+
+  it('matches any of several prefixes', () => {
+    expect(isSectionActive('/client/42', ['/clients', '/client'])).toBe(true)
+  })
+
+  // `/clientsx` is not inside `/clients`. A bare `startsWith` says it is, which is why the check tests for the
+  // separator too.
+  it('does not match a sibling that merely starts with the same letters', () => {
+    expect(isSectionActive('/clientsx', ['/clients'])).toBe(false)
+  })
+
+  it('does not match an unrelated path', () => {
+    expect(isSectionActive('/domains', ['/clients'])).toBe(false)
+  })
+
+  it('is false when there is no prefix to match', () => {
+    expect(isSectionActive('/clients', [])).toBe(false)
+  })
+})
+
+describe('SideMenu', () => {
+  it('lists the sections and lights the one the admin is standing in', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/" />)
+
+    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
+    expect(container).toMatchSnapshot()
+  })
+
+  it('lights nothing when the path belongs to no section', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/elsewhere" />)
+
+    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('font-semibold')
+    expect(container).toMatchSnapshot()
+  })
+})
