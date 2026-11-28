@@ -43,6 +43,13 @@ describe('normalizeIban', () => {
     expect(normalizeIban(iban)).toBe(expected)
   })
 
+  // `0IT03X0542811101000000123456` passes the mod-97 check and ends like an IBAN: only the start of it, a digit before the
+  // country letters, makes it one that is not.
+  it('refuses text before the country code, even when the whole of it passes the check', () => {
+    expect(normalizeIban('0IT03X0542811101000000123456')).toBeNull()
+    expect(normalizeIban('IT03X0542811101000000123456')).toBeNull()
+  })
+
   it.each([
     ['nothing', ''],
     ['only spaces', '   '],

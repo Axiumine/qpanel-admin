@@ -1,4 +1,4 @@
-import { Link, useParams, useRouter } from '@tanstack/react-router'
+import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
@@ -24,6 +24,9 @@ interface Problem {
   readonly archivable: boolean
 }
 
+/** The route of this page, for its params. */
+const route = getRouteApi('/app/clients/$id')
+
 /**
  * `/clients/$id`: one client, with every field in its group, its notes, and what can be done to it: edit, archive or unarchive, delete.
  *
@@ -34,7 +37,11 @@ interface Problem {
  * archiving is what the admin wanted when they could not delete.
  */
 export const ClientDetailPage = () => {
-  const { id } = useParams({ from: '/app/clients/$id' })
+  const { id } = route.useParams()
+  // The router merges the open route's params into a link's own, and this link goes to a page with the same id: `{}` is the same
+  // address. The object is there for the types.
+  // Stryker disable next-line ObjectLiteral: equivalent, see above
+  const editParams = { id }
   const client = useClient()
   const router = useRouter()
   const [problem, setProblem] = useState<Problem | null>(null)
@@ -101,7 +108,7 @@ export const ClientDetailPage = () => {
         </div>
         <div className="flex gap-2">
           <Button asChild variant="ghost">
-            <Link to="/clients/$id/edit" params={{ id }}>
+            <Link to="/clients/$id/edit" params={editParams}>
               Edit
             </Link>
           </Button>

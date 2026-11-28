@@ -80,7 +80,6 @@ export const ClientsPage = () => {
   })
 
   const clients = data?.clients
-  const items = clients?.items ?? []
 
   return (
     <div className="flex flex-col gap-4">
@@ -119,8 +118,7 @@ export const ClientsPage = () => {
           <DataTable
             label="Clients"
             columns={columns}
-            rows={items}
-            rowId={(row) => row.id}
+            rows={clients.items}
             sort={sort}
             sortFields={SORT_FIELDS}
             onSort={(field) => {
@@ -128,8 +126,8 @@ export const ClientsPage = () => {
               setPage(1)
             }}
           />
-          {items.length === 0 ? <p className="text-sm text-ink-muted">No clients found.</p> : null}
-          <Pagination page={page} shown={items.length} total={clients.total} onPageChange={setPage} />
+          {clients.items.length === 0 ? <p className="text-sm text-ink-muted">No clients found.</p> : null}
+          <Pagination page={page} shown={clients.items.length} total={clients.total} onPageChange={setPage} />
         </>
       )}
     </div>

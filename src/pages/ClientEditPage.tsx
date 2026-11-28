@@ -1,4 +1,4 @@
-import { Link, useParams, useRouter } from '@tanstack/react-router'
+import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -11,13 +11,20 @@ import { ClientForm } from '@/components/clients/ClientForm'
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 
+/** The route of this page, for its params. */
+const route = getRouteApi('/app/clients/$id/edit')
+
 /**
  * `/clients/$id/edit`: one client, in the form. The form is built once the client has been read, because it starts from what is saved;
  * a row that is gone (`NOT_FOUND`) says so and offers no form. Always from the service (`network-only`), for the reason the registrar
  * form is: a form that started from a stale copy would save the old values over the new ones.
  */
 export const ClientEditPage = () => {
-  const { id } = useParams({ from: '/app/clients/$id/edit' })
+  const { id } = route.useParams()
+  // The router merges the open route's params into a link's own, and this link goes to a page with the same id: `{}` is the same
+  // address. The object is there for the types.
+  // Stryker disable next-line ObjectLiteral: equivalent, see above
+  const detailParams = { id }
   const client = useClient()
   const router = useRouter()
   const [{ data, error }] = useQuery({
@@ -32,7 +39,7 @@ export const ClientEditPage = () => {
 
     if (result.data?.updateClient === undefined) return clientSaveFailure(result.error)
 
-    await router.navigate({ to: '/clients/$id', params: { id } })
+    await router.navigate({ to: '/clients/$id', params: detailParams })
     return null
   }
 
@@ -52,7 +59,7 @@ export const ClientEditPage = () => {
           initial={clientToFormInput(saved)}
           submitLabel="Save client"
           cancel={
-            <Link to="/clients/$id" params={{ id }}>
+            <Link to="/clients/$id" params={detailParams}>
               Cancel
             </Link>
           }

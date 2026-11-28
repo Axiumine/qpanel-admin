@@ -40,7 +40,7 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
-  } = useForm<NoteFormInput, unknown, NoteFormValues>({ resolver: zodResolver(noteSchema), defaultValues: { body: '' } })
+  } = useForm<NoteFormInput, unknown, NoteFormValues>({ resolver: zodResolver(noteSchema) })
 
   const submit = handleSubmit(async ({ body }) => {
     const result = await client.mutation(AddClientNoteDocument, { idClient: clientId, body }, CTX_ADMIN_RESOURCE).toPromise()

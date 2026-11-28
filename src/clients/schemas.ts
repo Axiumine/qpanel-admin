@@ -60,7 +60,7 @@ const optionalIban = z
     isBlankOr((text) => normalizeIban(text) !== null),
     IBAN_MESSAGE
   )
-  .transform((text) => (text === '' ? null : normalizeIban(text)))
+  .transform((text) => normalizeIban(text))
 
 export const LEGAL_NAME_MAX = 200
 

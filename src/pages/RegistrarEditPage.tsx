@@ -1,4 +1,4 @@
-import { useParams, useRouter } from '@tanstack/react-router'
+import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -12,6 +12,9 @@ import { iconVariables } from '@/registrars/iconChange'
 import { registrarLoadFailure, registrarSaveFailure } from '@/registrars/messages'
 import type { RegistrarFormValues } from '@/registrars/schemas'
 
+/** The route of this page, for its params. */
+const route = getRouteApi('/app/registrars/$id/edit')
+
 /**
  * `/registrars/$id/edit`: one registrar, in the form. The form is built once the registrar has been read, because it starts from what
  * is saved; a row that is gone (`NOT_FOUND`) says so and offers no form.
@@ -20,7 +23,7 @@ import type { RegistrarFormValues } from '@/registrars/schemas'
  * since would save the old values over the new ones.
  */
 export const RegistrarEditPage = () => {
-  const { id } = useParams({ from: '/app/registrars/$id/edit' })
+  const { id } = route.useParams()
   const client = useClient()
   const router = useRouter()
   const [{ data, error }] = useQuery({

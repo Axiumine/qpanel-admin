@@ -15,13 +15,16 @@ export const columnHelper = <Row extends RowData>() => createColumnHelper<typeof
 /** What `column.columns([...])` of the helper above answers, and what the table is given. */
 export type TableColumns<Row extends RowData> = TableOptions<typeof features, Row>['columns']
 
-interface DataTableProps<Row extends RowData, Field extends string> {
+/** A row of a table: the service's own id names it, so that a row that moves (a new sort) is the same element in its new place. */
+interface TableRow {
+  readonly id: string
+}
+
+interface DataTableProps<Row extends RowData & TableRow, Field extends string> {
   /** Names the table for a screen reader. */
   label: string
   columns: TableColumns<Row>
   rows: readonly Row[]
-  /** The id a row is keyed by. */
-  rowId: (row: Row) => string
   /** The sort the service applied. */
   sort: ListSort<Field>
   /** Which columns can be sorted, by column id, and by what field of the service: a column that is not here has a plain header. */
@@ -37,16 +40,15 @@ const ARROW = { ASC: '▲', DESC: '▼' } as const
  * list is sorted (`aria-sort`, and an arrow for the eye); every other header is plain text, because a sort the service does not
  * offer must not be promised.
  */
-export const DataTable = <Row extends RowData, Field extends string>({
+export const DataTable = <Row extends RowData & TableRow, Field extends string>({
   label,
   columns,
   rows,
-  rowId,
   sort,
   sortFields,
   onSort
 }: DataTableProps<Row, Field>) => {
-  const table = useTable({ features, data: rows as Row[], columns, getRowId: rowId })
+  const table = useTable({ features, data: rows as Row[], columns, getRowId: (row) => row.id })
 
   return (
     <div className="overflow-x-auto rounded-box border border-line bg-surface">

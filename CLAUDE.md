@@ -137,6 +137,10 @@ credential. Installs go through the owner's own `~/.yarnrc.yml`. Never read or p
 - **`src/clients/fields.ts` is the one list of a client's fields.** The form, the detail page and the empty/loaded form values read it, a test checks it
   against the schema and against the `Client` query's selection, and `src/clients/schemas.ts` mirrors the service's caps by hand (`CLIENT_FIELDS` in
   the service's `src/modules/client/fields.mts`): a cap that changes there is a change here, with its boundary test.
+- **Pages read their params through `getRouteApi('<route id>').useParams()`**, not `useParams({ from })`: without `from` the router answers the
+  nearest match, so the `from` object is an equivalent mutant (`{}`) that no test can kill. A link or `navigate` to a page with the same id is
+  the same: the router merges the open route's params, so its `params` object is one more equivalent mutant, kept in a `const` with one
+  `Stryker disable next-line ObjectLiteral` and the argument. `DataTable` names its rows by `row.id`, so its rows carry one.
 
 ## Version control
 
