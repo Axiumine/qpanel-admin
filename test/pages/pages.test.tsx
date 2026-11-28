@@ -13,22 +13,6 @@ describe('the pages', () => {
     expect(screen.getByRole('main')).toMatchSnapshot()
   })
 
-  it('shows the login page with no session', async () => {
-    stubGraphQL({})
-    const { container } = await renderRoute('/login', { token: null, session: null })
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
-    expect(container).toMatchSnapshot()
-  })
-
-  it('shows the first-run setup page with no session', async () => {
-    stubGraphQL({})
-    const { container } = await renderRoute('/setup', { token: null, session: null })
-
-    expect(screen.getByRole('heading', { level: 1, name: 'First-run setup' })).toBeInTheDocument()
-    expect(container).toMatchSnapshot()
-  })
-
   it('shows a not-found page, with a way back, for an address no route serves', async () => {
     stubGraphQL({})
     const { container } = await renderRoute('/nowhere/at/all')

@@ -1,0 +1,256 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the login page > before it knows whether the instance is set up > says so, and shows no form yet 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Log in
+    </h1>
+    <p
+      class="text-ink-muted"
+      role="status"
+    >
+      Checking the instance…
+    </p>
+  </main>
+</div>
+`;
+
+exports[`the login page > when the fields are not filled in > says what is missing, sends nothing, and marks the fields 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Log in
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-describedby=":id-0:-message"
+          aria-invalid="true"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+        <p
+          class="text-xs text-danger"
+          id=":id-0:-message"
+          role="alert"
+        >
+          Enter your email address.
+        </p>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-describedby=":id-1:-message"
+          aria-invalid="true"
+          autocomplete="current-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+        <p
+          class="text-xs text-danger"
+          id=":id-1:-message"
+          role="alert"
+        >
+          Enter your password.
+        </p>
+      </div>
+      <label
+        class="flex items-center gap-2 text-sm"
+      >
+        <input
+          class="size-4 accent-brand"
+          name="rememberMe"
+          type="checkbox"
+        />
+        Keep me signed in for 30 days
+      </label>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Log in
+      </button>
+    </form>
+  </main>
+</div>
+`;
+
+exports[`the login page > when the service refuses > says one sentence for a wrong email or a wrong password, and leaves the admin where they are 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Log in
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <p
+        class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
+        role="alert"
+      >
+        Invalid email or password.
+      </p>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="current-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+      </div>
+      <label
+        class="flex items-center gap-2 text-sm"
+      >
+        <input
+          class="size-4 accent-brand"
+          name="rememberMe"
+          type="checkbox"
+        />
+        Keep me signed in for 30 days
+      </label>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Log in
+      </button>
+    </form>
+  </main>
+</div>
+`;
+
+exports[`the login page > with an admin account > shows the form 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Log in
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="current-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+      </div>
+      <label
+        class="flex items-center gap-2 text-sm"
+      >
+        <input
+          class="size-4 accent-brand"
+          name="rememberMe"
+          type="checkbox"
+        />
+        Keep me signed in for 30 days
+      </label>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Log in
+      </button>
+    </form>
+  </main>
+</div>
+`;

@@ -7,6 +7,7 @@ import { CTX_ADMIN_AUTHORIZATION, CTX_ADMIN_RESOURCE, CTX_LOGOUT, CTX_PUBLIC_AUT
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
 import { SessionDocument } from '@/api/operations/adminResource/session'
 import { LogoutDocument } from '@/api/operations/logout/logout'
+import { LogoutAllDocument } from '@/api/operations/logout/logoutAll'
 import { LoginAdminDocument } from '@/api/operations/publicAuthorization/loginAdmin'
 import { SetupAdminDocument } from '@/api/operations/publicAuthorization/setupAdmin'
 import { SetupStatusDocument } from '@/api/operations/publicAuthorization/setupStatus'
@@ -27,7 +28,8 @@ describe('the operations the SPA sends', () => {
       LoginAdmin: { data: { loginAdmin: { accessToken: 'tok-1' } } },
       Refresh: { data: { refresh: { status: true, accessToken: 'tok-2' } } },
       Session: { data: { session: { expiresAt: '2026-11-27T12:00:00.000Z' } } },
-      Logout: { data: { logout: true } }
+      Logout: { data: { logout: true } },
+      LogoutAll: { data: { logoutAll: true } }
     })
     setAccessToken('tok-1')
 
@@ -50,6 +52,7 @@ describe('the operations the SPA sends', () => {
     await c.mutation(RefreshDocument, {}, CTX_ADMIN_AUTHORIZATION).toPromise()
     await c.query(SessionDocument, {}, CTX_ADMIN_RESOURCE).toPromise()
     await c.mutation(LogoutDocument, {}, CTX_LOGOUT).toPromise()
+    await c.mutation(LogoutAllDocument, {}, CTX_LOGOUT).toPromise()
 
     expect(stub.calls.map((call) => [call.operationName, call.url, call.authorization])).toEqual([
       ['SetupStatus', ENDPOINT.publicAuthorization, null],
@@ -57,7 +60,8 @@ describe('the operations the SPA sends', () => {
       ['LoginAdmin', ENDPOINT.publicAuthorization, null],
       ['Refresh', ENDPOINT.adminAuthorization, 'Bearer access:tok-1'],
       ['Session', ENDPOINT.adminResource, 'Bearer access:tok-1'],
-      ['Logout', ENDPOINT.logout, 'Bearer access:tok-1']
+      ['Logout', ENDPOINT.logout, 'Bearer access:tok-1'],
+      ['LogoutAll', ENDPOINT.logout, 'Bearer access:tok-1']
     ])
     expect(stub.calls[2]?.variables).toEqual({ email: 'a@example.test', password: 'a made-up password', rememberMe: true })
   })

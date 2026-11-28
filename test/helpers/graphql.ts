@@ -125,3 +125,16 @@ export const graphQLError = (title: string, description?: string, status = 400, 
 
 /** The shape the resource service puts on the wire: a code and the one fixed message the code owns. Nothing else. */
 export const codedError = (code: string, message: string) => ({ message, extensions: { code } })
+
+/** The answer of `setupStatus`: whether the one admin account exists yet. */
+export const setupStatus = (adminExists: boolean) => ({ data: { setupStatus: { adminExists } } })
+
+/** The answer of `loginAdmin` and `setupAdmin` when they work: the bare access token, as the services mint it. */
+export const loginAdminOk = (accessToken: string) => ({ data: { loginAdmin: { accessToken } } })
+export const setupAdminOk = (accessToken: string) => ({ data: { setupAdmin: { accessToken } } })
+
+/** What the public service answers when it refuses: the status, the title and the sentence it owns. */
+export const refusedBy = (status: number, title: string, description?: string) => ({
+  errors: [graphQLError(title, description, status)],
+  status
+})

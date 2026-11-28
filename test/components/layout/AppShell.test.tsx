@@ -22,12 +22,13 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Dashboard' }))
   })
 
-  it('shows who is signed in, and a logout button that is wired to nothing yet', async () => {
+  it('shows who is signed in, and both ways out, ready to use', async () => {
     stubGraphQL({})
     await renderRoute('/')
 
     expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled()
   })
 
   it('lights the sidebar section of the path it is rendered at', async () => {

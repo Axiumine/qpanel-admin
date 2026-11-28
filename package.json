@@ -36,6 +36,7 @@
     "postinstall": "[ ! -d .githooks ] || yarn run hooks:install"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.9",
     "@radix-ui/react-slot": "^1.2.4",
     "@tanstack/react-router": "^1.170.46",
     "@urql/core": "^6.0.3",
@@ -43,6 +44,7 @@
     "graphql": "^17.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-hook-form": "^7.92.0",
     "urql": "^5.0.3",
     "zod": "^4.6.7"
   },

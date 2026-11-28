@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createGraphQLClient } from '@/api/client'
+import { createGraphQLClient, createRefreshClient } from '@/api/client'
 import { CTX_ADMIN_RESOURCE, CTX_LOGOUT, CTX_PUBLIC_AUTHORIZATION, ENDPOINT } from '@/api/endpoints'
+import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
 import { SessionDocument } from '@/api/operations/adminResource/session'
 import { LogoutDocument } from '@/api/operations/logout/logout'
 import { LoginAdminDocument } from '@/api/operations/publicAuthorization/loginAdmin'
@@ -650,5 +651,44 @@ describe('createGraphQLClient', () => {
       expect(refreshCalls(stub.calls)).toHaveLength(3)
       expect(getAccessToken()).toBe('tok-3')
     })
+  })
+})
+
+describe('createRefreshClient', () => {
+  it('sends the refresh to the refresh endpoint as a POST, with the cookie and no bearer, whatever token is held', async () => {
+    const stub = stubGraphQL({ Refresh: refreshed('tok-2') })
+    setAccessToken('tok-1')
+
+    await createRefreshClient().mutation(RefreshDocument, {}).toPromise()
+
+    expect(stub.calls).toEqual([
+      {
+        operationName: 'Refresh',
+        variables: {},
+        url: ENDPOINT.adminAuthorization,
+        method: 'POST',
+        authorization: null,
+        credentials: 'include'
+      }
+    ])
+  })
+
+  it('sends a query as a POST too', async () => {
+    const stub = stubGraphQL({ Session: { data: SESSION } })
+
+    await createRefreshClient().query(SessionDocument, {}).toPromise()
+
+    expect(stub.calls[0]?.method).toBe('POST')
+  })
+
+  // The point of a client of its own: a refusal is an answer, not an event. The app's client would end the session on
+  // it and load the login page.
+  it('does not refresh by itself, and does not retry a refusal', async () => {
+    const stub = stubGraphQL({ Refresh: expired })
+
+    const result = await createRefreshClient().mutation(RefreshDocument, {}).toPromise()
+
+    expect(result.error?.response).toBeDefined()
+    expect(stub.calls).toHaveLength(1)
   })
 })

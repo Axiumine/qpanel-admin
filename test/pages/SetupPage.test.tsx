@@ -1,0 +1,358 @@
+import { screen, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import { getAccessToken } from '@/api/tokenStore'
+import { getSession } from '@/auth/session'
+
+import { fill, press } from '../helpers/forms'
+import type { GraphQLCall } from '../helpers/graphql'
+import { refusedBy, setupAdminOk, setupStatus, stubGraphQL } from '../helpers/graphql'
+import { renderRoute } from '../helpers/render'
+
+const SIGNED_OUT = { token: null, session: null } as const
+
+/** Made-up secrets: obvious sentences, not the shape of any vendor's key. */
+const PASSWORD = 'A made-up password 1!'
+const SETUP_TOKEN = 'a made-up setup token'
+
+const fillIn = (overrides: Partial<Record<'Email' | 'Password' | 'Setup token', string>> = {}) => {
+  fill('Email', overrides.Email ?? 'admin@example.test')
+  fill('Password', overrides.Password ?? PASSWORD)
+  fill('Setup token', overrides['Setup token'] ?? SETUP_TOKEN)
+}
+
+const setupCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'SetupAdmin')
+
+const openSetup = async (replies: Parameters<typeof stubGraphQL>[0]) => {
+  const stub = stubGraphQL({ SetupStatus: setupStatus(false), ...replies })
+  const rendered = await renderRoute('/setup', SIGNED_OUT)
+  await screen.findByLabelText('Setup token')
+  return { stub, ...rendered }
+}
+
+describe('the setup page', () => {
+  describe('before it knows whether the instance is set up', () => {
+    it('says so, and shows no form yet', async () => {
+      stubGraphQL({ SetupStatus: { pending: true } })
+      const { container } = await renderRoute('/setup', SIGNED_OUT)
+
+      expect(screen.getByRole('heading', { level: 1, name: 'First-run setup' })).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent('Checking the instance…')
+      expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+      expect(container).toMatchSnapshot()
+    })
+
+    it('asks the public service, signed out', async () => {
+      const { stub } = await openSetup({})
+
+      expect(stub.calls).toEqual([
+        {
+          operationName: 'SetupStatus',
+          variables: {},
+          url: ENDPOINT.publicAuthorization,
+          method: 'POST',
+          authorization: null,
+          credentials: 'include'
+        }
+      ])
+    })
+  })
+
+  // As on the login page: the answer is read from the service every time the page opens, never from the document cache.
+  describe('the status check', () => {
+    it('asks the service again each time the page opens, and never answers from the cache', async () => {
+      const stub = stubGraphQL({ SetupStatus: setupStatus(false) })
+      const { router } = await renderRoute('/setup')
+      await screen.findByLabelText('Setup token')
+
+      await router.navigate({ to: '/' })
+      await screen.findByRole('heading', { name: 'Dashboard' })
+      await router.navigate({ to: '/setup' })
+      await screen.findByLabelText('Setup token')
+
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['SetupStatus', 'SetupStatus'])
+    })
+  })
+
+  describe('with no admin account yet', () => {
+    it('shows the form', async () => {
+      const { container } = await openSetup({})
+
+      expect(screen.getByRole('heading', { level: 1, name: 'First-run setup' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
+      expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+      expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password')
+      expect(screen.getByLabelText('Setup token')).toHaveAttribute('type', 'password')
+      expect(screen.getByLabelText('Setup token')).toHaveAttribute('autocomplete', 'off')
+      expect(screen.getByRole('button', { name: 'Create the admin account' })).toHaveAttribute('type', 'submit')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(container).toMatchSnapshot()
+    })
+
+    it('has no sidebar and no header', async () => {
+      await openSetup({})
+
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    })
+
+    it('says what the password has to be, until a field message replaces it', async () => {
+      await openSetup({})
+
+      expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+        'At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.'
+      )
+
+      fill('Password', 'short')
+      press('Create the admin account')
+
+      await screen.findByText('The password must be at least 12 characters long.')
+      expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('The password must be at least 12 characters long.')
+    })
+  })
+
+  describe('with an admin account already', () => {
+    it('sends the visitor to the login page', async () => {
+      stubGraphQL({ SetupStatus: setupStatus(true) })
+      const { router } = await renderRoute('/setup', SIGNED_OUT)
+
+      await screen.findByLabelText('Password')
+
+      expect(router.state.location.pathname).toBe('/login')
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
+      expect(router.history.length).toBe(1)
+    })
+  })
+
+  describe('when the status cannot be read', () => {
+    it.each([
+      ['the service is unreachable', { networkError: 'offline' }],
+      ['the service fails', refusedBy(500, 'Internal Server Error')]
+    ])('shows the form anyway when %s', async (_label, reply) => {
+      stubGraphQL({ SetupStatus: reply })
+      const { router } = await renderRoute('/setup', SIGNED_OUT)
+
+      await screen.findByLabelText('Setup token')
+
+      expect(router.state.location.pathname).toBe('/setup')
+    })
+  })
+
+  describe('submitting', () => {
+    it('creates the admin: the details go to the public service, the token to the store, the admin to the dashboard', async () => {
+      const { stub, router, onSessionLost } = await openSetup({ SetupAdmin: setupAdminOk('tok-1') })
+
+      fillIn()
+      press('Create the admin account')
+      await screen.findByRole('heading', { name: 'Dashboard' })
+
+      expect(setupCalls(stub.calls)).toEqual([
+        {
+          operationName: 'SetupAdmin',
+          variables: { email: 'admin@example.test', password: PASSWORD, setupToken: SETUP_TOKEN },
+          url: ENDPOINT.publicAuthorization,
+          method: 'POST',
+          authorization: null,
+          credentials: 'include'
+        }
+      ])
+      expect(getAccessToken()).toBe('tok-1')
+      expect(getSession()).toEqual({ email: 'admin@example.test' })
+      expect(router.state.location.pathname).toBe('/')
+      expect(onSessionLost).not.toHaveBeenCalled()
+      expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
+    })
+
+    it('sends the email trimmed and lower-case, and the token trimmed', async () => {
+      const { stub } = await openSetup({ SetupAdmin: setupAdminOk('tok-1') })
+
+      fillIn({ Email: '  Admin@Example.TEST ', 'Setup token': `  ${SETUP_TOKEN}\n` })
+      press('Create the admin account')
+      await screen.findByRole('heading', { name: 'Dashboard' })
+
+      expect(setupCalls(stub.calls)[0]?.variables).toEqual({
+        email: 'admin@example.test',
+        password: PASSWORD,
+        setupToken: SETUP_TOKEN
+      })
+      expect(getSession()).toEqual({ email: 'admin@example.test' })
+    })
+
+    it('writes nothing to web storage', async () => {
+      await openSetup({ SetupAdmin: setupAdminOk('tok-1') })
+
+      fillIn()
+      press('Create the admin account')
+      await screen.findByRole('heading', { name: 'Dashboard' })
+
+      expect(window.localStorage).toHaveLength(0)
+      expect(window.sessionStorage).toHaveLength(0)
+    })
+
+    it('keeps the button off while the request is in flight', async () => {
+      await openSetup({ SetupAdmin: { pending: true } })
+
+      fillIn()
+      press('Create the admin account')
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Create the admin account' })).toBeDisabled()
+      })
+    })
+  })
+
+  describe('when the fields are wrong', () => {
+    it('says what is wrong with each, sends nothing, and marks the fields', async () => {
+      const { stub, container } = await openSetup({})
+
+      fillIn({ Email: 'not an email', Password: 'short', 'Setup token': '  ' })
+      press('Create the admin account')
+
+      expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+      expect(screen.getByText('The password must be at least 12 characters long.')).toBeInTheDocument()
+      expect(screen.getByText('Enter the setup token.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Email')).toBeInvalid()
+      expect(screen.getByLabelText('Password')).toBeInvalid()
+      expect(screen.getByLabelText('Setup token')).toBeInvalid()
+      expect(setupCalls(stub.calls)).toEqual([])
+      expect(container).toMatchSnapshot()
+    })
+
+    it('does not mark a field that is fine', async () => {
+      await openSetup({})
+
+      fillIn({ Email: 'not an email' })
+      press('Create the admin account')
+      await screen.findByText('Enter a valid email address.')
+
+      expect(screen.getByLabelText('Password')).toBeValid()
+      expect(screen.getByLabelText('Setup token')).toBeValid()
+    })
+
+    it('refuses a password that mixes fewer than three classes, without asking the service', async () => {
+      const { stub } = await openSetup({})
+
+      fillIn({ Password: 'alllowercaseletters' })
+      press('Create the admin account')
+
+      expect(await screen.findByText(/must mix at least three of/)).toBeInTheDocument()
+      expect(setupCalls(stub.calls)).toEqual([])
+    })
+  })
+
+  describe('when the service refuses', () => {
+    it('passes on the sentence of a password it refuses, and empties the secrets but not the email', async () => {
+      const { router, onSessionLost, container } = await openSetup({
+        SetupAdmin: refusedBy(400, 'Bad Request', 'The password must not contain the name part of your email address.')
+      })
+
+      fillIn({ Email: 'administrator@example.test', Password: 'Administrator-1234' })
+      press('Create the admin account')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'The password must not contain the name part of your email address.'
+      )
+      expect(router.state.location.pathname).toBe('/setup')
+      expect(getAccessToken()).toBeNull()
+      expect(getSession()).toBeNull()
+      expect(onSessionLost).not.toHaveBeenCalled()
+      expect(screen.getByLabelText('Email')).toHaveValue('administrator@example.test')
+      expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.getByLabelText('Setup token')).toHaveValue('')
+      expect(document.body.innerHTML).not.toContain('Administrator-1234')
+      expect(document.body.innerHTML).not.toContain(SETUP_TOKEN)
+      expect(container).toMatchSnapshot()
+    })
+
+    it('says the setup token is not valid, and says nothing else about it', async () => {
+      await openSetup({ SetupAdmin: refusedBy(403, 'Forbidden', 'Whatever else the service says.') })
+
+      fillIn()
+      press('Create the admin account')
+
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent('The setup token is not valid.')
+      expect(alert).not.toHaveTextContent(/whatever/i)
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    })
+
+    it('says the account exists, and points at the login page', async () => {
+      const { container } = await openSetup({ SetupAdmin: refusedBy(409, 'Conflict', 'The admin account already exists.') })
+
+      fillIn()
+      press('Create the admin account')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('The admin account already exists.')
+      expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
+      expect(container).toMatchSnapshot()
+    })
+
+    it.each([
+      ['a rate limit', refusedBy(429, 'Too Many Requests'), 'Too many attempts. Try again later.'],
+      [
+        'a server error',
+        refusedBy(500, 'Internal Server Error', 'Error reported to Dev Team.'),
+        'Could not create the account. Try again in a moment.'
+      ],
+      ['an unreachable service', { networkError: 'offline' }, 'Could not create the account. Try again in a moment.']
+    ])('says what happened on %s', async (_label, reply, message) => {
+      await openSetup({ SetupAdmin: reply })
+
+      fillIn()
+      press('Create the admin account')
+
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent(message)
+      expect(alert).not.toHaveTextContent(/dev team|offline/i)
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    })
+
+    it('answers an answer with no token as a failure, not as a sign-in', async () => {
+      const { router } = await openSetup({ SetupAdmin: { data: null } })
+
+      fillIn()
+      press('Create the admin account')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not create the account. Try again in a moment.')
+      expect(router.state.location.pathname).toBe('/setup')
+      expect(getSession()).toBeNull()
+    })
+
+    it('clears the old message, and the login link, while the next request runs', async () => {
+      await openSetup({
+        SetupAdmin: [refusedBy(409, 'Conflict'), { pending: true }]
+      })
+
+      fillIn()
+      press('Create the admin account')
+      await screen.findByRole('link', { name: 'Go to the login page' })
+
+      fillIn()
+      press('Create the admin account')
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      })
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    })
+
+    it('creates the admin on the second try', async () => {
+      const { stub } = await openSetup({
+        SetupAdmin: [refusedBy(403, 'Forbidden'), setupAdminOk('tok-2')]
+      })
+
+      fillIn({ 'Setup token': 'the wrong one' })
+      press('Create the admin account')
+      await screen.findByRole('alert')
+
+      fill('Password', PASSWORD)
+      fill('Setup token', SETUP_TOKEN)
+      press('Create the admin account')
+      await screen.findByRole('heading', { name: 'Dashboard' })
+
+      expect(setupCalls(stub.calls).map((call) => call.variables.setupToken)).toEqual(['the wrong one', SETUP_TOKEN])
+      expect(getAccessToken()).toBe('tok-2')
+    })
+  })
+})

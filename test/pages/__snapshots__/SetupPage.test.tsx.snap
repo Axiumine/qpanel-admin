@@ -1,0 +1,420 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the setup page > before it knows whether the instance is set up > says so, and shows no form yet 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      First-run setup
+    </h1>
+    <p
+      class="text-ink-muted"
+      role="status"
+    >
+      Checking the instance…
+    </p>
+  </main>
+</div>
+`;
+
+exports[`the setup page > when the fields are wrong > says what is wrong with each, sends nothing, and marks the fields 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      First-run setup
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <p
+        class="text-sm text-ink-muted"
+      >
+        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+      </p>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-describedby=":id-0:-message"
+          aria-invalid="true"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+        <p
+          class="text-xs text-danger"
+          id=":id-0:-message"
+          role="alert"
+        >
+          Enter a valid email address.
+        </p>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-describedby=":id-1:-message"
+          aria-invalid="true"
+          autocomplete="new-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+        <p
+          class="text-xs text-danger"
+          id=":id-1:-message"
+          role="alert"
+        >
+          The password must be at least 12 characters long.
+        </p>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-2:"
+        >
+          Setup token
+        </label>
+        <input
+          aria-describedby=":id-2:-message"
+          aria-invalid="true"
+          autocomplete="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-2:"
+          name="setupToken"
+          type="password"
+        />
+        <p
+          class="text-xs text-danger"
+          id=":id-2:-message"
+          role="alert"
+        >
+          Enter the setup token.
+        </p>
+      </div>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Create the admin account
+      </button>
+    </form>
+  </main>
+</div>
+`;
+
+exports[`the setup page > when the service refuses > passes on the sentence of a password it refuses, and empties the secrets but not the email 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      First-run setup
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <p
+        class="text-sm text-ink-muted"
+      >
+        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+      </p>
+      <p
+        class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
+        role="alert"
+      >
+        The password must not contain the name part of your email address.
+      </p>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-describedby=":id-1:-message"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+        <p
+          class="text-xs text-ink-muted"
+          id=":id-1:-message"
+        >
+          At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+        </p>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-2:"
+        >
+          Setup token
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-2:"
+          name="setupToken"
+          type="password"
+        />
+      </div>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Create the admin account
+      </button>
+    </form>
+  </main>
+</div>
+`;
+
+exports[`the setup page > when the service refuses > says the account exists, and points at the login page 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      First-run setup
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <p
+        class="text-sm text-ink-muted"
+      >
+        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+      </p>
+      <p
+        class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
+        role="alert"
+      >
+        The admin account already exists.
+      </p>
+      <a
+        class="text-sm text-brand underline"
+        href="/login"
+      >
+        Go to the login page
+      </a>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-describedby=":id-1:-message"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+        <p
+          class="text-xs text-ink-muted"
+          id=":id-1:-message"
+        >
+          At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+        </p>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-2:"
+        >
+          Setup token
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-2:"
+          name="setupToken"
+          type="password"
+        />
+      </div>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Create the admin account
+      </button>
+    </form>
+  </main>
+</div>
+`;
+
+exports[`the setup page > with no admin account yet > shows the form 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      First-run setup
+    </h1>
+    <form
+      class="flex flex-col gap-4"
+      novalidate=""
+    >
+      <p
+        class="text-sm text-ink-muted"
+      >
+        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+      </p>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Email
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="username"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          name="email"
+          type="email"
+        />
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-1:"
+        >
+          Password
+        </label>
+        <input
+          aria-describedby=":id-1:-message"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-1:"
+          name="password"
+          type="password"
+        />
+        <p
+          class="text-xs text-ink-muted"
+          id=":id-1:-message"
+        >
+          At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+        </p>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-2:"
+        >
+          Setup token
+        </label>
+        <input
+          aria-invalid="false"
+          autocomplete="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-2:"
+          name="setupToken"
+          type="password"
+        />
+      </div>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        Create the admin account
+      </button>
+    </form>
+  </main>
+</div>
+`;

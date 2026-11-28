@@ -2,16 +2,11 @@ import { cacheExchange, Client, fetchExchange, mapExchange } from '@urql/core'
 import { authExchange } from '@urql/exchange-auth'
 
 import { CTX_ADMIN_AUTHORIZATION, ENDPOINT, requiresAuth } from '@/api/endpoints'
-import { isAuthExpired, isRateLimited, isRefreshRaceRetry, isSessionGone, statusOf } from '@/api/errors'
+import { isAuthExpired, isSessionGone } from '@/api/errors'
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
+import { refreshAccessToken } from '@/api/refreshAccessToken'
 import { createRefreshBreaker } from '@/api/refreshBreaker'
-import { clearAccessToken, getAccessToken, setAccessToken } from '@/api/tokenStore'
-
-/**
- * How many times a `refresh` refused with `REFRESH_RACE_RETRY` is sent again before the session is treated as lost.
- * Retries, not attempts: the first send is not one, so this is three calls at worst.
- */
-const REFRESH_RACE_RETRIES = 2
+import { clearAccessToken, getAccessToken } from '@/api/tokenStore'
 
 export interface CreateGraphQLClientOptions {
   /**
@@ -112,56 +107,16 @@ export const createGraphQLClient = ({ onSessionLost, now = Date.now, signal }: C
         },
 
         /**
-         * Mint a new access token from the refresh cookie, retrying the one failure that is not a failure.
-         *
-         * Two tabs reloading at the same moment both send the same refresh cookie. One wins and rotates it; the other
-         * presents a token the service consumed milliseconds ago, and inside the grace window it answers
-         * `REFRESH_RACE_RETRY` instead of revoking the family. By then the winner's `Set-Cookie` is in the jar both
-         * tabs share, so the retry sends the current token and succeeds, which is why there is no backoff here: the
-         * thing being waited for has already happened, and a timer would only delay the admin's first screen.
-         *
-         * Bounded at `REFRESH_RACE_RETRIES` because the loop is otherwise unbounded on a service that keeps answering
-         * the same code. Two is a race lost twice in a row (three tabs restoring at once); a third is not a race any
-         * more, and a logout is the honest answer.
+         * Mint a new access token from the refresh cookie (`refreshAccessToken`: the race retry, the breaker, the answers
+         * that say nothing about the session). Only a refusal ends the session; a deferred refresh keeps it and lets the
+         * operation that triggered it surface its own failure.
          */
         async refreshAuth() {
-          /*
-           * With no memory of past failures, every operation that hits an expired token would call this function
-           * again, and each one would dial straight back out: one refresh attempt per operation, no backoff between
-           * them. While the breaker is open, skip the network call entirely and keep the session: the operation that
-           * triggered this call gets its own failure back.
-           */
-          if (refreshBreaker.isOpen()) return
-
-          for (let attempt = 0; attempt <= REFRESH_RACE_RETRIES; attempt++) {
-            const result = await utils.mutate(RefreshDocument, {}, CTX_ADMIN_AUTHORIZATION)
-            const refresh = result.data?.refresh
-
-            if (refresh !== undefined && refresh.status && refresh.accessToken !== '') {
-              refreshBreaker.reset()
-              setAccessToken(refresh.accessToken)
-              return
-            }
-
-            /*
-             * ⚠️ Two answers say nothing about the session, so neither ends it.
-             *
-             * A bare transport failure (offline, DNS, a dropped connection mid-reload) never reached the server:
-             * `statusOf` answers `undefined` only when the error carries no response at all, never for a real
-             * refusal. A 429 is the service's rate limit on the refresh itself: it refused to look at the cookie.
-             * Either way, leave the token as it is, open the breaker's cooldown, and let the queued operation this
-             * refresh was for surface its own failure; a later operation gets its own chance once the connection is
-             * back or the cooldown has elapsed.
-             */
-            if (result.error !== undefined && (statusOf(result.error) === undefined || isRateLimited(result.error))) {
-              refreshBreaker.recordFailure()
-              return
-            }
-
-            // Every other failure is terminal: a second attempt would present the same cookie to a service that has
-            // already refused it.
-            if (!isRefreshRaceRetry(result.error)) break
-          }
+          const outcome = await refreshAccessToken(
+            () => utils.mutate(RefreshDocument, {}, CTX_ADMIN_AUTHORIZATION),
+            refreshBreaker
+          )
+          if (outcome !== 'refused') return
 
           clearAccessToken()
           onSessionLost()
@@ -197,3 +152,24 @@ export const createGraphQLClient = ({ onSessionLost, now = Date.now, signal }: C
     ]
   })
 }
+
+/**
+ * The client of the one request that has no session to lean on: the refresh a page load makes before anything else
+ * (`src/auth/restoreSession.ts`).
+ *
+ * ⚠️ **Not the app's client, on purpose.** Sent through `createGraphQLClient`'s, a refresh with no token is the very
+ * thing `willAuthError` answers with a refresh of its own (two round trips for one), a refusal ends the session through
+ * `onSessionLost` (a full page load, on a visit that never had a session to lose, which would throw away the
+ * `?redirect=` the guard is about to write), and the result goes through a document cache. This one has `fetchExchange`
+ * and nothing else: no cache, no retry, no verdict on the session. The caller reads the outcome and decides.
+ *
+ * Same transport as the app's client, for the same reasons: the refresh cookie travels (`credentials: 'include'`, one
+ * origin) and the request is a POST (Apollo's `csrfPrevention` refuses a GET without a preflight-forcing header).
+ */
+export const createRefreshClient = (): Client =>
+  new Client({
+    url: ENDPOINT.adminAuthorization,
+    fetchOptions: { credentials: 'include' },
+    preferGetMethod: false,
+    exchanges: [fetchExchange]
+  })

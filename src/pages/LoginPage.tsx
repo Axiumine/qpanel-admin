@@ -1,7 +1,105 @@
-/** The login form is built with the auth pages; this is the route it will live on. */
-export const LoginPage = () => (
-  <main className="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-2 p-6">
-    <h1 className="text-2xl font-semibold">Log in</h1>
-    <p className="text-ink-muted">The sign-in form is not available yet.</p>
-  </main>
-)
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Navigate, useRouter, useRouterState } from '@tanstack/react-router'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useClient, useQuery } from 'urql'
+
+import { CTX_PUBLIC_AUTHORIZATION } from '@/api/endpoints'
+import { LoginAdminDocument } from '@/api/operations/publicAuthorization/loginAdmin'
+import { SetupStatusDocument } from '@/api/operations/publicAuthorization/setupStatus'
+import { setAccessToken } from '@/api/tokenStore'
+import { safeRedirect } from '@/auth/safeRedirect'
+import type { LoginFormInput, LoginFormValues } from '@/auth/schemas'
+import { loginSchema } from '@/auth/schemas'
+import { setSession } from '@/auth/session'
+import { loginFailureMessage } from '@/auth/signInMessages'
+import { AuthLayout } from '@/components/layout/AuthLayout'
+import { Button } from '@/components/ui/Button'
+import { CheckboxField } from '@/components/ui/CheckboxField'
+import { FormError } from '@/components/ui/FormError'
+import { TextField } from '@/components/ui/TextField'
+
+const LoginForm = () => {
+  const client = useClient()
+  const router = useRouter()
+  // The `?redirect=` the router already parsed and validated for this route (`validateLoginSearch`).
+  const redirect = useRouterState({ select: (state) => state.location.search.redirect })
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    resetField,
+    formState: { errors, isSubmitting }
+  } = useForm<LoginFormInput, unknown, LoginFormValues>({ resolver: zodResolver(loginSchema) })
+
+  const submit = handleSubmit(async ({ email, password, rememberMe }) => {
+    setFailure(null)
+
+    // `toPromise()` and no `useMutation`: the hook keeps the last result in component state, and this result holds the
+    // access token. Here it lives in this function's scope until the token store has it, and nowhere else.
+    const result = await client
+      .mutation(LoginAdminDocument, { email, password, rememberMe }, CTX_PUBLIC_AUTHORIZATION)
+      .toPromise()
+    const accessToken = result.data?.loginAdmin.accessToken
+
+    if (accessToken === undefined) {
+      setFailure(loginFailureMessage(result.error))
+      // A refused password is not worth keeping on screen, or in the field's state, for the next try.
+      resetField('password')
+      return
+    }
+
+    setAccessToken(accessToken)
+    setSession({ email })
+    router.history.push(safeRedirect(redirect))
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      {failure === null ? null : <FormError message={failure} />}
+      <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        error={errors.password?.message}
+        {...register('password')}
+      />
+      <CheckboxField label="Keep me signed in for 30 days" {...register('rememberMe')} />
+      <Button type="submit" disabled={isSubmitting}>
+        Log in
+      </Button>
+    </form>
+  )
+}
+
+/**
+ * The login page.
+ *
+ * Which of the two forms to show is the service's call, not the page's: while `setupStatus` says there is no admin
+ * yet, the only thing to do here is the first-run setup, so the page sends the visitor there. A failed status check
+ * (the service is down, the network is) shows the form anyway: the form is the safe default, and its own submit will say
+ * what is wrong.
+ */
+export const LoginPage = () => {
+  const [status] = useQuery({ query: SetupStatusDocument, context: CTX_PUBLIC_AUTHORIZATION, requestPolicy: 'network-only' })
+
+  if (status.fetching) {
+    return (
+      <AuthLayout title="Log in">
+        <p role="status" className="text-ink-muted">
+          Checking the instance…
+        </p>
+      </AuthLayout>
+    )
+  }
+
+  if (status.data?.setupStatus.adminExists === false) return <Navigate to="/setup" replace />
+
+  return (
+    <AuthLayout title="Log in">
+      <LoginForm />
+    </AuthLayout>
+  )
+}

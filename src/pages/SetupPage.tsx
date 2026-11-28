@@ -1,7 +1,120 @@
-/** The first-run setup form is built with the auth pages; this is the route it will live on. */
-export const SetupPage = () => (
-  <main className="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-2 p-6">
-    <h1 className="text-2xl font-semibold">First-run setup</h1>
-    <p className="text-ink-muted">The setup form is not available yet.</p>
-  </main>
-)
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link, Navigate, useRouter } from '@tanstack/react-router'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useClient, useQuery } from 'urql'
+
+import { CTX_PUBLIC_AUTHORIZATION } from '@/api/endpoints'
+import { SetupAdminDocument } from '@/api/operations/publicAuthorization/setupAdmin'
+import { SetupStatusDocument } from '@/api/operations/publicAuthorization/setupStatus'
+import { setAccessToken } from '@/api/tokenStore'
+import { HOME_PATH } from '@/auth/safeRedirect'
+import type { SetupFormInput, SetupFormValues } from '@/auth/schemas'
+import { PASSWORD_MIN_LENGTH, setupSchema } from '@/auth/schemas'
+import { setSession } from '@/auth/session'
+import type { SetupFailure } from '@/auth/signInMessages'
+import { setupFailure } from '@/auth/signInMessages'
+import { AuthLayout } from '@/components/layout/AuthLayout'
+import { Button } from '@/components/ui/Button'
+import { FormError } from '@/components/ui/FormError'
+import { TextField } from '@/components/ui/TextField'
+
+const SetupForm = () => {
+  const client = useClient()
+  const router = useRouter()
+  const [failure, setFailure] = useState<SetupFailure | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    resetField,
+    formState: { errors, isSubmitting }
+  } = useForm<SetupFormInput, unknown, SetupFormValues>({ resolver: zodResolver(setupSchema) })
+
+  const submit = handleSubmit(async ({ email, password, setupToken }) => {
+    setFailure(null)
+
+    // As on the login form: `toPromise()`, so the access token in the answer never sits in a hook's state.
+    const result = await client
+      .mutation(SetupAdminDocument, { email, password, setupToken }, CTX_PUBLIC_AUTHORIZATION)
+      .toPromise()
+    const accessToken = result.data?.setupAdmin.accessToken
+
+    if (accessToken === undefined) {
+      setFailure(setupFailure(result.error))
+      // The password and the token are not kept for the next try: a refused token is spent as far as the form cares.
+      resetField('password')
+      resetField('setupToken')
+      return
+    }
+
+    // Setup also logs in: the account exists and the session is open, so the admin goes straight to the dashboard.
+    setAccessToken(accessToken)
+    setSession({ email })
+    router.history.push(HOME_PATH)
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <p className="text-sm text-ink-muted">
+        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service
+        when it starts.
+      </p>
+      {failure === null ? null : <FormError message={failure.message} />}
+      {failure?.adminExists === true ? (
+        <Link to="/login" className="text-sm text-brand underline">
+          Go to the login page
+        </Link>
+      ) : null}
+      <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        hint={`At least ${String(PASSWORD_MIN_LENGTH)} characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.`}
+        error={errors.password?.message}
+        {...register('password')}
+      />
+      <TextField
+        label="Setup token"
+        type="password"
+        autoComplete="off"
+        error={errors.setupToken?.message}
+        {...register('setupToken')}
+      />
+      <Button type="submit" disabled={isSubmitting}>
+        Create the admin account
+      </Button>
+    </form>
+  )
+}
+
+/**
+ * The first-run setup page.
+ *
+ * It exists only while the instance has no admin: once `setupStatus` says there is one, this page has nothing to offer
+ * and the visitor goes to the login page. As on the login page, a failed status check shows the form anyway: the
+ * service enforces the rule (409 for an existing admin), and a form that hid itself on a hiccup would leave a fresh
+ * instance with nowhere to start.
+ */
+export const SetupPage = () => {
+  const [status] = useQuery({ query: SetupStatusDocument, context: CTX_PUBLIC_AUTHORIZATION, requestPolicy: 'network-only' })
+
+  if (status.fetching) {
+    return (
+      <AuthLayout title="First-run setup">
+        <p role="status" className="text-ink-muted">
+          Checking the instance…
+        </p>
+      </AuthLayout>
+    )
+  }
+
+  if (status.data?.setupStatus.adminExists === true) return <Navigate to="/login" replace />
+
+  return (
+    <AuthLayout title="First-run setup">
+      <SetupForm />
+    </AuthLayout>
+  )
+}

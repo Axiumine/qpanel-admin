@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Header > shows a logout button that is disabled until something is wired to it 1`] = `
+exports[`Header > shows both ways out, disabled until something is wired to them 1`] = `
 <div>
   <header
     class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
@@ -13,6 +13,13 @@ exports[`Header > shows a logout button that is disabled until something is wire
     <div
       class="flex items-center gap-4"
     >
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        disabled=""
+        type="button"
+      >
+        Sign out everywhere
+      </button>
       <button
         class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
         disabled=""
@@ -43,6 +50,13 @@ exports[`Header > shows who is signed in 1`] = `
       >
         admin@example.test
       </p>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        disabled=""
+        type="button"
+      >
+        Sign out everywhere
+      </button>
       <button
         class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
         disabled=""

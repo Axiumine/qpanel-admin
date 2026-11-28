@@ -10,12 +10,33 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 
 | Path | Page | Guard |
 |---|---|---|
-| `/` | Dashboard, inside the app shell (sidebar, header, main) | redirects to `/login?redirect=<where you were going>` with no session |
-| `/login` | Log in (page body arrives with the auth phase) | none |
-| `/setup` | First-run setup (page body arrives with the auth phase) | none |
+| `/` | Dashboard, inside the app shell (sidebar, header, main) | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
+| `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
+| `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
 | anything else | Page not found, with a link back | none |
 
-The shell's header shows the signed-in email and a "Log out" button. The button is disabled until the logout flow is wired.
+The shell's header shows the signed-in email (when it is known) and two buttons: "Log out" and "Sign out everywhere".
+
+## Sign-in flows
+
+- **Session restore.** The access token lives in memory, so a page load starts with none. The guard of every authenticated page waits for
+  one `refresh` (`src/auth/restoreSession.ts`, asked once per page load) before it decides: a new access token means signed in, anything
+  else (no cookie, a refusal, the rate limit, an unreachable service) sends the visitor to the login page. `refresh` answers an access
+  token and nothing else, so after a restore the admin is signed in without the header knowing the email.
+- **Setup** (`setupAdmin(email, password, setupToken)`). Zod checks the email shape, the password policy (12 characters, at most 72
+  bytes, three of four classes) and that the token is filled in, so a typo does not spend one of the setup endpoint's few attempts. The
+  service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
+  form shows. A wrong token is "The setup token is not valid." and nothing more. Setup also logs in: the token goes to the store and the
+  admin to the dashboard.
+- **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password.", which never
+  says which half was wrong and is the SPA's own text, not the service's. A 429 says to try later. After `?redirect=` is checked to be a
+  path of this origin (`safeRedirect`) the admin goes back to where the guard turned them away.
+- **Sign out.** "Log out" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
+  refreshed and the call is sent again). Either way the token store is cleared and the page is loaded afresh at `/login`, **even when
+  the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen.
+- **Secrets.** The password and the setup token are form values and mutation variables, never cached by urql; the access token in an
+  answer goes to the token store and nowhere else (the forms call `client.mutation(...).toPromise()` instead of `useMutation`, whose
+  result would sit in component state). A refused password or token is emptied from its field.
 
 ## How the client talks to the services
 
@@ -26,7 +47,8 @@ The shell's header shows the signed-in email and a "Log out" button. The button 
   (`credentials: 'include'`) with no CORS. Each operation picks its service with a `CTX_*` constant from `src/api/endpoints.ts`.
 - **Access token.** `Bearer access:<token>`, held in a module variable (`src/api/tokenStore.ts`), sent only to endpoints that check it.
 - **Refresh.** An operation answered with 498 or `UNAUTHENTICATED`, or sent with no token at all, runs the `refresh` mutation (cookie
-  `refresh_token`) and is retried. A 409 `REFRESH_RACE_RETRY` retries the refresh, twice.
+  `refresh_token`) and is retried. A 409 `REFRESH_RACE_RETRY` retries the refresh, twice (`src/api/refreshAccessToken.ts`, shared with the
+  session restore).
 - **Refresh breaker** (`src/api/refreshBreaker.ts`): one refresh in flight at a time. After a 429 or a transport failure the breaker
   opens for 1 s, doubling to 30 s, and the session is kept; success, or the browser's `online` event, resets it.
 - **Session end.** 401, 412, 499 or `FORBIDDEN` from a service that needs a session, or a refresh the server refuses, clears the token and

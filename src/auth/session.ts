@@ -9,10 +9,15 @@ import { useSyncExternalStore } from 'react'
  *
  * Nothing is persisted, deliberately. Backing this with localStorage would leave a signed-out browser still
  * advertising the last admin's email to anything that can read storage. A reload starts empty, and the session
- * restore re-derives the identity from the refresh cookie: the same round trip the access token already needs.
+ * restore (`restoreSession.ts`) brings back the fact of being signed in through the refresh cookie: the same round trip
+ * the access token already needs.
  */
 export interface AdminIdentity {
-  readonly email: string
+  /**
+   * The address the admin typed to sign in, normalised. `null` after a session restore: the refresh answers an access
+   * token and nothing else, so a reloaded page is signed in without knowing who as.
+   */
+  readonly email: string | null
 }
 
 let current: AdminIdentity | null = null

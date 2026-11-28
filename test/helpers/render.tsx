@@ -5,8 +5,9 @@ import { render, waitFor } from '@testing-library/react'
 import { Provider as UrqlProvider } from 'urql'
 import { afterEach, vi } from 'vitest'
 
-import { createGraphQLClient } from '@/api/client'
+import { createGraphQLClient, createRefreshClient } from '@/api/client'
 import { setAccessToken } from '@/api/tokenStore'
+import { createSessionRestorer } from '@/auth/restoreSession'
 import type { AdminIdentity } from '@/auth/session'
 import { setSession } from '@/auth/session'
 import { createAppRouter } from '@/router'
@@ -20,11 +21,14 @@ export interface RenderOptions {
    * then have to stub. Pass `null` to exercise that path on purpose.
    */
   token?: string | null
-  /** Seeds the signed-in identity. Pass `null` to hit the router's redirect guard. */
+  /**
+   * Seeds the signed-in identity. Pass `null` to hit the router's guard, which then asks the session restorer: a test
+   * that does that either stubs the `Refresh` it sends or passes its own restorer as the third argument of `renderRoute`.
+   */
   session?: AdminIdentity | null
 }
 
-const DEFAULTS: Required<RenderOptions> = { token: 'tok-1', session: ADMIN }
+const DEFAULTS = { token: 'tok-1', session: ADMIN } satisfies RenderOptions
 
 /**
  * A client wired to a spy, so a test can assert the session was dropped rather than infer it.
@@ -51,7 +55,11 @@ export interface RouterRenderResult extends RenderResult {
  * Pages are tested through the router rather than in isolation because the URL *is* their input, and mounting a page
  * component by hand would test it against props no user can produce.
  */
-export const renderRoute = async (path: string, options: RenderOptions = {}): Promise<RouterRenderResult> => {
+export const renderRoute = async (
+  path: string,
+  options: RenderOptions = {},
+  restoreSession: () => Promise<boolean> = createSessionRestorer(createRefreshClient())
+): Promise<RouterRenderResult> => {
   const { token, session } = { ...DEFAULTS, ...options }
   if (token !== null) setAccessToken(token)
   if (session !== null) setSession(session)
@@ -61,7 +69,7 @@ export const renderRoute = async (path: string, options: RenderOptions = {}): Pr
   // `createRouter({ routeTree: createAppRouteTree() })` would test everything except the one function `main.tsx`
   // calls. The tree is rebuilt per render, not shared: `createAppRouteTree` is a factory precisely so the route
   // definitions are evaluated inside the test rather than at import time (see the note on it in src/router.tsx).
-  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }))
+  const router = createAppRouter({ history: createMemoryHistory({ initialEntries: [path] }), restoreSession })
 
   const result = render(
     <UrqlProvider value={client}>

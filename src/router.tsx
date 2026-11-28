@@ -2,7 +2,6 @@ import type { RouterHistory, SearchSchemaInput } from '@tanstack/react-router'
 import { createBrowserHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { getSession } from '@/auth/session'
 import { AppShell } from '@/components/layout/AppShell'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -25,8 +24,11 @@ import { SetupPage } from '@/pages/SetupPage'
  *
  * Called exactly once per router, from `createAppRouter`: the only caller anywhere, in the app and in the tests
  * alike, so the factory stays private to this module.
+ *
+ * `restoreSession` is what the guard asks (`src/auth/restoreSession.ts`); it is a parameter so the router knows nothing
+ * about how a session is brought back.
  */
-const createAppRouteTree = () => {
+const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   /**
    * Where to go once signed in. Every field `.catch()`es to a default, which is what makes a hand-edited URL land on
    * a usable page instead of a validation crash.
@@ -64,17 +66,17 @@ const createAppRouteTree = () => {
    * The authenticated frame. Pathless (`id`, not `path`), so the guard below covers every page under it without
    * repetition, and the setup and login pages stay outside it.
    *
-   * An empty session means one of two things: never signed in, or signed in and reloaded. Telling them apart takes
-   * a round trip (only the service can say whether the httpOnly refresh cookie is still good), and that restore
-   * arrives with the auth pages. Until then the guard sends both to the login page, remembering where they were
-   * going.
+   * An empty session means one of two things: never signed in, or signed in and reloaded. Telling them apart takes a
+   * round trip (only the service can say whether the httpOnly refresh cookie is still good), and the guard makes it:
+   * `restoreSession` is one `refresh`, asked once per page load, and the guard waits for the answer before it decides
+   * between the page and the login form, remembering where the admin was going.
    */
   const appRoute = createRoute({
     getParentRoute: () => rootRoute,
     id: 'app',
     component: AppShell,
-    beforeLoad: ({ location }) => {
-      if (getSession() === null) throw redirect({ to: '/login', search: { redirect: location.href } })
+    beforeLoad: async ({ location }) => {
+      if (!(await restoreSession())) throw redirect({ to: '/login', search: { redirect: location.href } })
     }
   })
 
@@ -83,15 +85,20 @@ const createAppRouteTree = () => {
   return rootRoute.addChildren([setupRoute, loginRoute, appRoute.addChildren([homeRoute])])
 }
 
-/**
- * The application router. Called once by `main.tsx`, and once per render by the test helper.
- *
- * `history` is a parameter so the tests go through this function rather than around it: they need a memory
- * history, and a router they built themselves would leave the one the app actually runs on untested. Left out, the
- * router picks the browser history, which is what production wants.
- */
-export const createAppRouter = (history: RouterHistory = createBrowserHistory()) =>
-  createRouter({ routeTree: createAppRouteTree(), history, defaultNotFoundComponent: NotFoundPage })
+export interface AppRouterOptions {
+  /**
+   * Defaults to the browser history, which is what production wants. A parameter so the tests go through this function
+   * rather than around it: they need a memory history, and a router they built themselves would leave the one the app
+   * actually runs on untested.
+   */
+  history?: RouterHistory
+  /** Whether this page load has a session (`createSessionRestorer`). The guard of every authenticated page asks it. */
+  restoreSession: () => Promise<boolean>
+}
+
+/** The application router. Called once by `main.tsx`, and once per render by the test helper. */
+export const createAppRouter = ({ history = createBrowserHistory(), restoreSession }: AppRouterOptions) =>
+  createRouter({ routeTree: createAppRouteTree(restoreSession), history, defaultNotFoundComponent: NotFoundPage })
 
 declare module '@tanstack/react-router' {
   interface Register {

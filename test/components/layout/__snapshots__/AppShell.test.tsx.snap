@@ -50,7 +50,12 @@ exports[`AppShell > frames the page with the sidebar, the header and the main ar
           </p>
           <button
             class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-            disabled=""
+            type="button"
+          >
+            Sign out everywhere
+          </button>
+          <button
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             type="button"
           >
             Log out
