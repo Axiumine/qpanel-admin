@@ -1,0 +1,126 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
+import type { ChangeEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import { Button } from '@/components/ui/Button'
+import { FormError } from '@/components/ui/FormError'
+import { TextField } from '@/components/ui/TextField'
+import { ICON_UNREADABLE, iconProblem, readIcon } from '@/registrars/icon'
+import type { IconChange } from '@/registrars/iconChange'
+import { shownIcon } from '@/registrars/iconChange'
+import type { RegistrarFormInput, RegistrarFormValues } from '@/registrars/schemas'
+import { registrarSchema } from '@/registrars/schemas'
+
+export interface RegistrarFormProps {
+  /** What the form starts with: the registrar being edited, or nothing for a new one. */
+  initial: { readonly name: string; readonly websiteUrl: string; readonly iconDataUrl: string | null }
+  submitLabel: string
+  /** Saves the registrar and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  onSave: (values: RegistrarFormValues, icon: IconChange) => Promise<string | null>
+}
+
+const KEEP: IconChange = { kind: 'keep' }
+const REMOVE: IconChange = { kind: 'remove' }
+
+/**
+ * The registrar form, for a new registrar and for an existing one.
+ *
+ * The icon is not a form field: it is what the admin has done to it (`IconChange`) and a message about the file they last chose. A
+ * chosen file is checked (type, size) before it is read, then read once into component state as `{ mime, base64 }`; the file input
+ * itself is emptied at once, so that choosing the same file again after removing it is a change the browser reports.
+ */
+export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormProps) => {
+  const [icon, setIcon] = useState<IconChange>(KEEP)
+  const [iconError, setIconError] = useState<string | undefined>(undefined)
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm<RegistrarFormInput, unknown, RegistrarFormValues>({
+    resolver: zodResolver(registrarSchema),
+    defaultValues: { name: initial.name, websiteUrl: initial.websiteUrl }
+  })
+
+  const choose = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    input.value = ''
+
+    if (file === undefined) return
+
+    const problem = iconProblem(file)
+
+    if (problem !== null) {
+      setIconError(problem)
+      return
+    }
+
+    try {
+      setIcon({ kind: 'replace', icon: await readIcon(file) })
+      setIconError(undefined)
+    } catch {
+      setIconError(ICON_UNREADABLE)
+    }
+  }
+
+  const submit = handleSubmit(async (values) => {
+    setFailure(await onSave(values, icon))
+  })
+
+  const shown = shownIcon(icon, initial.iconDataUrl)
+
+  return (
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
+      {failure === null ? null : <FormError message={failure} />}
+      <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+      <TextField
+        label="Website"
+        type="url"
+        autoComplete="off"
+        hint="Optional. An address that starts with http:// or https://."
+        error={errors.websiteUrl?.message}
+        {...register('websiteUrl')}
+      />
+      <div className="flex flex-col gap-2">
+        {shown === null ? null : (
+          <div className="flex items-center gap-3">
+            <img src={shown} alt="Icon preview" className="size-12 rounded-box border border-line object-contain" />
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setIcon(REMOVE)
+              }}
+            >
+              Remove icon
+            </Button>
+          </div>
+        )}
+        {icon.kind === 'remove' ? (
+          <p role="status" className="text-sm">
+            The icon will be removed when you save.
+          </p>
+        ) : null}
+        <TextField
+          label="Icon"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hint="Optional. PNG, JPEG or WebP, at most 128 KB."
+          error={iconError}
+          onChange={(event) => void choose(event)}
+        />
+      </div>
+      <div className="flex gap-3">
+        <Button type="submit" disabled={isSubmitting}>
+          {submitLabel}
+        </Button>
+        <Button asChild variant="ghost">
+          <Link to="/registrars">Cancel</Link>
+        </Button>
+      </div>
+    </form>
+  )
+}

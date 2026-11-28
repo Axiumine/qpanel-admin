@@ -10,6 +10,7 @@ import { Link } from '@tanstack/react-router'
  */
 const SECTIONS = [
   { to: '/', label: 'Dashboard', prefixes: ['/'] },
+  { to: '/registrars', label: 'Registrars', prefixes: ['/registrars'] },
   { to: '/settings', label: 'Settings', prefixes: ['/settings'] }
 ] as const
 

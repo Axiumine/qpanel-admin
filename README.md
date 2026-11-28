@@ -14,6 +14,9 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
 | `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address | the same guard as `/` |
+| `/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
+| `/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
+| `/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -64,6 +67,26 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
   answer goes to the token store and nowhere else (the forms call `client.mutation(...).toPromise()` instead of `useMutation`, whose
   result would sit in component state). A refused password or token is emptied from its field.
 
+## Registrars
+
+The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and `deleteRegistrar` (the resource service, `src/modules/registrar/`).
+
+- **The list** (`src/pages/RegistrarsPage.tsx`) is a TanStack Table (`src/components/ui/DataTable.tsx`) of one page of 25 rows. The table registers
+  no feature: search, sort and paging are the service's work, and the page holds them in component state (`src/lists/listState.ts`), so a list
+  opened again starts from the first page, sorted by name. Any change to the search or the sort goes back to page 1. The search is sent with its
+  button, not on every key. Name and Created are sortable; the headers say which way (`aria-sort`).
+- **Always the service.** The list and the edit form ask with `requestPolicy: 'network-only'`: a list drawn from urql's cache after a registrar
+  was created, edited or deleted elsewhere shows the old rows, and an edit form that started from a cached copy would save the old values over
+  the new ones. `deleteRegistrar` answers `true`, which names no type the cache could drop a list on, so the page asks again itself.
+- **Delete** asks first (the alert dialog, "Cancel" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
+- **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG or WebP,
+  never SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
+  input is emptied. The service checks again, from the bytes. ⚠️ **Absent and `null` mean different things**: an `icon` that is absent leaves the saved
+  icon alone, `null` removes it. The form's "Remove icon" sends `null`; a form that has not touched the icon sends no `icon` key at all
+  (`src/registrars/iconChange.ts`). Icons are drawn as `<img src="data:...">`, so the edge's Content-Security-Policy needs `img-src 'self' data:` (the nginx phase).
+- **Errors** are one fixed sentence per code (`src/registrars/messages.ts`): `BAD_USER_INPUT`, `CONFLICT` (the name is taken, or a domain names the
+  registrar), `NOT_FOUND` (deleted from another tab). Never the service's text.
+
 ## How the client talks to the services
 
 `src/api/client.ts` builds one urql client with `cacheExchange`, then `authExchange`, then `mapExchange`, then `fetchExchange`.
@@ -113,7 +136,7 @@ Every `VITE_` value is compiled into the public bundle: never put a secret in on
 
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 4644ab8); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

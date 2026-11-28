@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Loading > says what is loading, as a status 1`] = `
+<div>
+  <p
+    class="text-sm text-ink-muted"
+    role="status"
+  >
+    Loading things…
+  </p>
+</div>
+`;

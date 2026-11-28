@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Pagination > names the rows on the page and disables the arrow that has nowhere to go 1`] = `
+<div>
+  <nav
+    aria-label="Pagination"
+    class="flex items-center justify-between gap-4 text-sm"
+  >
+    <p
+      aria-live="polite"
+    >
+      1–25 of 60
+    </p>
+    <div
+      class="flex gap-2"
+    >
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        disabled=""
+        type="button"
+      >
+        Previous
+      </button>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        type="button"
+      >
+        Next
+      </button>
+    </div>
+  </nav>
+</div>
+`;

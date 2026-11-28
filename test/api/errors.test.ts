@@ -68,7 +68,9 @@ describe('ERROR_CODE', () => {
       weakPassword: 'WEAK_PASSWORD',
       mailUnavailable: 'MAIL_UNAVAILABLE',
       mailFailed: 'MAIL_FAILED',
-      badUserInput: 'BAD_USER_INPUT'
+      badUserInput: 'BAD_USER_INPUT',
+      notFound: 'NOT_FOUND',
+      conflict: 'CONFLICT'
     })
   })
 })

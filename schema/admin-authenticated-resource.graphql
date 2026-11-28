@@ -1,16 +1,18 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 17f8dfd) and pasted below the header.
-# Today the service has two modules, `session` and `account` (me, changePassword, requestEmailChange); every domain module (Phase 6 on)
-# extends `Query` and `Mutation` here when it lands.
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 4644ab8) and pasted below the header.
+# Today the service has four modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
+# createRegistrar, updateRegistrar, deleteRegistrar) and `client` (clients, client, createClient, updateClient, archiveClient,
+# unarchiveClient, deleteClient and the three note operations); every domain module still to come extends `Query` and `Mutation` here.
 #
 # ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
 # again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
 #
 # Errors on this endpoint carry `extensions.code` and a fixed message, nothing else (the service's README, "Errors"). `498`
 # `UNAUTHENTICATED` is the one the SPA refreshes on. The account operations add INVALID_PASSWORD, WEAK_PASSWORD, MAIL_UNAVAILABLE,
-# MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session.
+# MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session; the registrar and client operations add
+# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain) the same way.
 
 type Query {
   """
@@ -22,6 +24,29 @@ type Query {
   The admin behind this session. Read from the session data in Redis: no database read.
   """
   me: Me!
+
+  """
+  A page of registrars. search matches the name and the website anywhere in them, ignoring case (% and _ match themselves);
+  sort defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
+  """
+  registrars(search: String, sort: RegistrarSort, limit: Int = 25, offset: Int = 0): RegistrarPage!
+
+  """
+  One registrar. Errors: NOT_FOUND.
+  """
+  registrar(id: ID!): Registrar!
+
+  """
+  A page of clients. search matches legalName, tradingName, vatNumber, taxCode, city, email, pec, contactName and contactEmail
+  anywhere in them, ignoring case (% and _ match themselves); sort defaults to LEGAL_NAME ASC; limit is 1 to 100; ties are
+  broken by id, so pages are stable; archived clients are left out unless includeArchived. Errors: BAD_USER_INPUT.
+  """
+  clients(search: String, sort: ClientSort, limit: Int = 25, offset: Int = 0, includeArchived: Boolean = false): ClientPage!
+
+  """
+  One client, archived or not, with its notes. Errors: NOT_FOUND.
+  """
+  client(id: ID!): Client!
 }
 
 type Mutation {
@@ -37,6 +62,69 @@ type Mutation {
   the current one), INVALID_PASSWORD, RATE_LIMITED, MAIL_UNAVAILABLE (this server cannot send mail), MAIL_FAILED.
   """
   requestEmailChange(newEmail: String!, currentPassword: String!): Boolean!
+
+  """
+  Errors: BAD_USER_INPUT (a field or the icon is refused), CONFLICT (the name is taken).
+  """
+  createRegistrar(input: RegistrarInput!): Registrar!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the name is taken).
+  """
+  updateRegistrar(id: ID!, input: RegistrarUpdateInput!): Registrar!
+
+  """
+  Answers true. Errors: NOT_FOUND, CONFLICT (a domain still names this registrar).
+  """
+  deleteRegistrar(id: ID!): Boolean!
+
+  """
+  Errors: BAD_USER_INPUT (a field is refused).
+  """
+  createClient(input: ClientInput!): Client!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT.
+  """
+  updateClient(id: ID!, input: ClientUpdateInput!): Client!
+
+  """
+  Sets archivedAt (an archived client keeps the date it was archived). Errors: NOT_FOUND.
+  """
+  archiveClient(id: ID!): Client!
+
+  """
+  Clears archivedAt. Errors: NOT_FOUND.
+  """
+  unarchiveClient(id: ID!): Client!
+
+  """
+  Deletes the client and its notes. Answers true. Errors: NOT_FOUND, CONFLICT (the client still holds domains: archive it instead).
+  """
+  deleteClient(id: ID!): Boolean!
+
+  """
+  body is trimmed, 1 to 10000 characters. Errors: NOT_FOUND (no such client), BAD_USER_INPUT.
+  """
+  addClientNote(idClient: ID!, body: String!): ClientNote!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT.
+  """
+  updateClientNote(id: ID!, body: String!): ClientNote!
+
+  """
+  Answers true. Errors: NOT_FOUND.
+  """
+  deleteClientNote(id: ID!): Boolean!
+}
+
+"""
+The direction of a list's `sort` argument. Every list names its own sortable fields (an enum of its own) and takes this one.
+"""
+enum SortDirection {
+  ASC
+  DESC
 }
 
 """
@@ -73,4 +161,424 @@ type PasswordChange {
   spared). The SPA then leaves the session, as for any sign-out.
   """
   signedOut: Boolean!
+}
+
+"""
+A domain registrar: where the agency's domains are registered.
+"""
+type Registrar {
+  id: ID!
+  name: String!
+
+  """
+  The registrar's website, an absolute http or https address.
+  """
+  websiteUrl: String
+
+  """
+  The registrar's icon as a data URL (data:<mime>;base64,...) an <img> renders as it is, or null when it has none.
+  """
+  iconDataUrl: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+One page of registrars and how many match in all.
+"""
+type RegistrarPage {
+  items: [Registrar!]!
+  total: Int!
+}
+
+"""
+What registrars can be sorted by. Text is compared case-insensitively.
+"""
+enum RegistrarSortField {
+  NAME
+  CREATED_AT
+  UPDATED_AT
+}
+
+input RegistrarSort {
+  field: RegistrarSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+An icon, uploaded as JSON (this API takes no multipart upload). mime is image/png, image/jpeg or image/webp; base64 is the
+file's bytes in standard base64 with padding, at most 128 KB once decoded, and they must be the format mime declares. SVG is
+refused.
+"""
+input IconInput {
+  mime: String!
+  base64: String!
+}
+
+input RegistrarInput {
+  """
+  1 to 100 characters, unique.
+  """
+  name: String!
+
+  """
+  An absolute http or https address, up to 2048 characters. Blank or null for none.
+  """
+  websiteUrl: String
+
+  """
+  Absent or null: no icon.
+  """
+  icon: IconInput
+}
+
+"""
+What updateRegistrar changes. A field that is absent stays as it is; websiteUrl and icon accept null to clear the value.
+"""
+input RegistrarUpdateInput {
+  name: String
+  websiteUrl: String
+  icon: IconInput
+}
+
+"""
+One of the agency's clients. Only legalName is required: a client is created with what is known and completed later. Every
+text is trimmed, and a blank one is null.
+"""
+type Client {
+  id: ID!
+  legalName: String!
+
+  """
+  The name the client trades under, when it differs from the legal name. Up to 200 characters.
+  """
+  tradingName: String
+
+  """
+  Partita IVA (the VAT number), as the client gives it. Free text, up to 32 characters: a foreign client has none, so no checksum is asked.
+  """
+  vatNumber: String
+
+  """
+  Codice fiscale (the tax code). Free text, up to 32 characters.
+  """
+  taxCode: String
+
+  """
+  Up to 200 characters.
+  """
+  addressLine: String
+
+  """
+  Up to 20 characters.
+  """
+  postalCode: String
+
+  """
+  Up to 100 characters.
+  """
+  city: String
+
+  """
+  Up to 100 characters (an Italian client writes the two-letter code).
+  """
+  province: String
+
+  """
+  ISO 3166-1 alpha-2, two letters. Stored in upper case.
+  """
+  countryCode: String
+
+  """
+  An email address, stored in lower case.
+  """
+  email: String
+
+  """
+  Up to 40 characters.
+  """
+  phone: String
+
+  """
+  The certified email address (PEC, Italian). Same shape as email.
+  """
+  pec: String
+
+  """
+  The e-invoicing recipient code (codice SDI, Italian). Free text, up to 16 characters.
+  """
+  sdiCode: String
+
+  """
+  Where invoices go. Same shape as email.
+  """
+  billingEmail: String
+
+  """
+  The billing address, when it differs from the address. Up to 200 characters.
+  """
+  billingAddressLine: String
+
+  """
+  Up to 20 characters.
+  """
+  billingPostalCode: String
+
+  """
+  Up to 100 characters.
+  """
+  billingCity: String
+
+  """
+  Up to 100 characters.
+  """
+  billingProvince: String
+
+  """
+  ISO 3166-1 alpha-2, two letters. Stored in upper case.
+  """
+  billingCountryCode: String
+
+  """
+  Spaces are ignored and the value is stored in upper case, once its ISO 7064 mod-97 check passes.
+  """
+  iban: String
+
+  """
+  The person to talk to. Up to 200 characters.
+  """
+  contactName: String
+
+  """
+  Up to 40 characters.
+  """
+  contactPhone: String
+
+  """
+  Same shape as email.
+  """
+  contactEmail: String
+
+  """
+  When the client was archived, ISO 8601 UTC, or null for an active client. An archived client keeps its domains and is left
+  out of clients unless includeArchived is true.
+  """
+  archivedAt: String
+
+  """
+  The client's notes, newest first.
+  """
+  notes: [ClientNote!]!
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+A free-text note on a client.
+"""
+type ClientNote {
+  id: ID!
+  idClient: ID!
+  body: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+One page of clients and how many match in all.
+"""
+type ClientPage {
+  items: [Client!]!
+  total: Int!
+}
+
+"""
+What clients can be sorted by. Text is compared case-insensitively, and a client with no value comes last in either direction.
+"""
+enum ClientSortField {
+  LEGAL_NAME
+  TRADING_NAME
+  CITY
+  CREATED_AT
+  UPDATED_AT
+}
+
+input ClientSort {
+  field: ClientSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+What createClient takes: the fields of Client a caller may set. Every field but legalName is optional, and null or blank leaves
+it empty.
+"""
+input ClientInput {
+  """
+  1 to 200 characters.
+  """
+  legalName: String!
+
+  """
+  The name the client trades under, when it differs from the legal name. Up to 200 characters.
+  """
+  tradingName: String
+
+  """
+  Partita IVA (the VAT number), as the client gives it. Free text, up to 32 characters: a foreign client has none, so no checksum is asked.
+  """
+  vatNumber: String
+
+  """
+  Codice fiscale (the tax code). Free text, up to 32 characters.
+  """
+  taxCode: String
+
+  """
+  Up to 200 characters.
+  """
+  addressLine: String
+
+  """
+  Up to 20 characters.
+  """
+  postalCode: String
+
+  """
+  Up to 100 characters.
+  """
+  city: String
+
+  """
+  Up to 100 characters (an Italian client writes the two-letter code).
+  """
+  province: String
+
+  """
+  ISO 3166-1 alpha-2, two letters. Stored in upper case.
+  """
+  countryCode: String
+
+  """
+  An email address, stored in lower case.
+  """
+  email: String
+
+  """
+  Up to 40 characters.
+  """
+  phone: String
+
+  """
+  The certified email address (PEC, Italian). Same shape as email.
+  """
+  pec: String
+
+  """
+  The e-invoicing recipient code (codice SDI, Italian). Free text, up to 16 characters.
+  """
+  sdiCode: String
+
+  """
+  Where invoices go. Same shape as email.
+  """
+  billingEmail: String
+
+  """
+  The billing address, when it differs from the address. Up to 200 characters.
+  """
+  billingAddressLine: String
+
+  """
+  Up to 20 characters.
+  """
+  billingPostalCode: String
+
+  """
+  Up to 100 characters.
+  """
+  billingCity: String
+
+  """
+  Up to 100 characters.
+  """
+  billingProvince: String
+
+  """
+  ISO 3166-1 alpha-2, two letters. Stored in upper case.
+  """
+  billingCountryCode: String
+
+  """
+  Spaces are ignored and the value is stored in upper case, once its ISO 7064 mod-97 check passes.
+  """
+  iban: String
+
+  """
+  The person to talk to. Up to 200 characters.
+  """
+  contactName: String
+
+  """
+  Up to 40 characters.
+  """
+  contactPhone: String
+
+  """
+  Same shape as email.
+  """
+  contactEmail: String
+}
+
+"""
+What updateClient changes. A field that is absent stays as it is; null or blank clears an optional one; legalName cannot be
+cleared. The caps and shapes are those of ClientInput.
+"""
+input ClientUpdateInput {
+  legalName: String
+  tradingName: String
+  vatNumber: String
+  taxCode: String
+  addressLine: String
+  postalCode: String
+  city: String
+  province: String
+  countryCode: String
+  email: String
+  phone: String
+  pec: String
+  sdiCode: String
+  billingEmail: String
+  billingAddressLine: String
+  billingPostalCode: String
+  billingCity: String
+  billingProvince: String
+  billingCountryCode: String
+  iban: String
+  contactName: String
+  contactPhone: String
+  contactEmail: String
 }

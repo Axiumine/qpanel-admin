@@ -47,7 +47,15 @@ export const ERROR_CODE = {
   weakPassword: 'WEAK_PASSWORD',
   mailUnavailable: 'MAIL_UNAVAILABLE',
   mailFailed: 'MAIL_FAILED',
-  badUserInput: 'BAD_USER_INPUT'
+  badUserInput: 'BAD_USER_INPUT',
+  /**
+   * The registrar and client operations' own, with `BAD_USER_INPUT` above. `NOT_FOUND` is a row that is gone (deleted from another tab);
+   * `CONFLICT` is a name already taken, or a row a domain still names (a registrar to delete, a client to delete). They arrive in the
+   * `errors` of a 200, end no session, and each page has a sentence of its own for them (`src/registrars/messages.ts`,
+   * `src/clients/messages.ts`).
+   */
+  notFound: 'NOT_FOUND',
+  conflict: 'CONFLICT'
 } as const
 
 /**

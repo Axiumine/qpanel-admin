@@ -8,6 +8,9 @@ import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RegistrarCreatePage } from '@/pages/RegistrarCreatePage'
+import { RegistrarEditPage } from '@/pages/RegistrarEditPage'
+import { RegistrarsPage } from '@/pages/RegistrarsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SetupPage } from '@/pages/SetupPage'
 
@@ -108,7 +111,24 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   const homeRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: HomePage })
   const settingsRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings', component: SettingsPage })
 
-  return rootRoute.addChildren([setupRoute, loginRoute, confirmEmailRoute, appRoute.addChildren([homeRoute, settingsRoute])])
+  const registrarsRoute = createRoute({ getParentRoute: () => appRoute, path: '/registrars', component: RegistrarsPage })
+  const registrarCreateRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/registrars/new',
+    component: RegistrarCreatePage
+  })
+  const registrarEditRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/registrars/$id/edit',
+    component: RegistrarEditPage
+  })
+
+  return rootRoute.addChildren([
+    setupRoute,
+    loginRoute,
+    confirmEmailRoute,
+    appRoute.addChildren([homeRoute, settingsRoute, registrarsRoute, registrarCreateRoute, registrarEditRoute])
+  ])
 }
 
 export interface AppRouterOptions {
