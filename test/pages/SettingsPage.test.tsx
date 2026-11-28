@@ -40,6 +40,16 @@ const fillEmail = (newEmail = 'new@example.test', currentPassword = OLD_PASSWORD
   type(emailForm(), 'Current password', currentPassword)
 }
 
+/** A request held open by the test: the answer is sent once `release` is called, and the form is in flight until then. */
+const hold = () => {
+  let release: () => void = () => undefined
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+
+  return { gate, release }
+}
+
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
 const changed = (endedSessions: number, signedOut = false) => ({ data: { changePassword: { endedSessions, signedOut } } })
@@ -307,8 +317,11 @@ describe('the settings page', () => {
         expect(await passwordForm().findByRole('alert')).not.toHaveTextContent('admin@example.test')
       })
 
-      it('forgets the last answer when the admin tries again', async () => {
-        stubGraphQL({ ChangePassword: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), changed(0)] })
+      // The old sentence goes the moment the admin tries again, not when the new answer replaces it: a refusal that stays on screen
+      // while the retry is in flight reads as the retry's answer.
+      it('forgets the last answer as soon as the admin tries again', async () => {
+        const { gate, release } = hold()
+        stubGraphQL({ ChangePassword: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), { ...changed(0), gate }] })
         await renderRoute('/settings')
         fillPassword()
         press(passwordForm(), 'Change password')
@@ -316,6 +329,13 @@ describe('the settings page', () => {
 
         fillPassword()
         press(passwordForm(), 'Change password')
+
+        await waitFor(() => {
+          expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+        })
+        expect(passwordForm().queryByRole('status')).not.toBeInTheDocument()
+
+        release()
 
         expect(await passwordForm().findByRole('status')).toBeInTheDocument()
         expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -496,8 +516,9 @@ describe('the settings page', () => {
         }
       )
 
-      it('forgets the last answer when the admin tries again', async () => {
-        stubGraphQL({ RequestEmailChange: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), requested] })
+      it('forgets the last answer as soon as the admin tries again', async () => {
+        const { gate, release } = hold()
+        stubGraphQL({ RequestEmailChange: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), { ...requested, gate }] })
         await renderRoute('/settings')
         fillEmail()
         press(emailForm(), 'Send the confirmation link')
@@ -505,6 +526,13 @@ describe('the settings page', () => {
 
         fillEmail()
         press(emailForm(), 'Send the confirmation link')
+
+        await waitFor(() => {
+          expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+        })
+        expect(emailForm().queryByRole('status')).not.toBeInTheDocument()
+
+        release()
 
         expect(await emailForm().findByRole('status')).toBeInTheDocument()
         expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
