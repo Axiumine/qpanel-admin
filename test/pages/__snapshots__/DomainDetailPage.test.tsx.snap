@@ -250,6 +250,31 @@ exports[`the domain page > shows the domain, with its name as a person reads it,
               </div>
             </dl>
           </section>
+          <section
+            aria-label="Subdomains"
+            class="flex flex-col gap-4"
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <h2
+                class="text-lg font-semibold"
+              >
+                Subdomains
+              </h2>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                type="button"
+              >
+                Add subdomain
+              </button>
+            </div>
+            <p
+              class="text-sm text-ink-muted"
+            >
+              No subdomains yet.
+            </p>
+          </section>
           <p
             class="text-xs text-ink-muted"
           >

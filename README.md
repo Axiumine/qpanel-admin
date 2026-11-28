@@ -23,7 +23,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/$id/edit` | Edit a client | the same guard as `/` |
 | `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
-| `/domains/$id` | One domain: its lines, edit, delete | the same guard as `/` |
+| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place) | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
@@ -118,10 +118,10 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
   A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
 - **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
 
-## Domains
+## Domains, subdomains and services
 
-The pages of `domains`, `domain`, `createDomain`, `updateDomain` and `deleteDomain` (the resource service, `src/modules/domain/`), and the "Domains" section
-of a client's page (`Client.domains`). The list works as the clients' does (`DataTable`, `SearchBox`, `Pagination`, `network-only`), and a change of
+The pages of `domains`, `domain`, `createDomain`, `updateDomain` and `deleteDomain` (the resource service, `src/modules/domain/`), the "Domains" section
+of a client's page (`Client.domains`), and the tree on a domain's page (`src/modules/subdomain/` and `src/modules/service/`). The list works as the clients' does (`DataTable`, `SearchBox`, `Pagination`, `network-only`), and a change of
 search, sort or filter starts again from the first page.
 
 - **Filters**: a client, a registrar (both `<select>`, the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
@@ -138,8 +138,17 @@ search, sort or filter starts again from the first page.
   have answered, so that the saved registrar and client are selected from the first frame, and a saved value the list does not hold (an archived holder,
   a registrar past the first 100) is added to the options. ⚠️ Only the first 100 of each are listed; the field says so when there are more.
 - **Delete** asks first and says what goes with the domain: its subdomains and services.
+- **The tree** (`DomainTree`, on `/domains/$id`) is the one `domain(id)` answers: the subdomains (the FQDN as a person reads it, the A-label as its
+  tooltip, an environment badge, notes), each with its services (name, port, billing line, notes). Add, edit and delete work in place and are each
+  followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed in it). A delete asks first
+  (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
+- **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
+  checked at 253 characters (`subdomainSchema(domain.name)`). An empty environment is sent as `null`.
+- **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
+  it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
+  and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
-  exists.".
+  exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
 
 ## How the client talks to the services
 

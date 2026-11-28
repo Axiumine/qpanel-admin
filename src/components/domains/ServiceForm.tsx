@@ -1,0 +1,95 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+
+import { Button } from '@/components/ui/Button'
+import { CheckboxField } from '@/components/ui/CheckboxField'
+import { FormError } from '@/components/ui/FormError'
+import { SelectField } from '@/components/ui/SelectField'
+import { TextareaField } from '@/components/ui/TextareaField'
+import { TextField } from '@/components/ui/TextField'
+import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
+import type { ServiceFormInput, ServiceFormValues } from '@/domains/schemas'
+import { serviceSchema } from '@/domains/schemas'
+
+interface ServiceFormProps {
+  /** What the form starts with: the service being edited, or an empty one. */
+  initial: ServiceFormInput
+  submitLabel: string
+  /** Saves the service and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  onSave: (values: ServiceFormValues) => Promise<string | null>
+  onCancel: () => void
+}
+
+/**
+ * The form of a service, for a new one and for an existing one. The price, how often it is invoiced and the days to pay are one group
+ * that is all there or not at all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
+ */
+export const ServiceForm = ({ initial, submitLabel, onSave, onCancel }: ServiceFormProps) => {
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting }
+  } = useForm<ServiceFormInput, unknown, ServiceFormValues>({ resolver: zodResolver(serviceSchema), defaultValues: initial })
+
+  const invoiced = useWatch({ control, name: 'invoiced' })
+
+  const submit = handleSubmit(async (values) => {
+    setFailure(await onSave(values))
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
+      {failure === null ? null : <FormError message={failure} />}
+      <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+      <TextField
+        label="Port"
+        autoComplete="off"
+        inputMode="numeric"
+        hint="1 to 65535, or empty for none."
+        error={errors.port?.message}
+        {...register('port')}
+      />
+      <CheckboxField label="Billed on its own" {...register('invoiced')} />
+      {invoiced ? (
+        <>
+          <TextField
+            label="Price (EUR)"
+            autoComplete="off"
+            inputMode="decimal"
+            hint="The amount of each invoice, in euro: 12.50."
+            error={errors.price?.message}
+            {...register('price')}
+          />
+          <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
+            {INVOICE_FREQUENCIES.map((frequency) => (
+              <option key={frequency} value={frequency}>
+                {FREQUENCY_LABEL[frequency]}
+              </option>
+            ))}
+          </SelectField>
+          <TextField
+            label="Days to pay"
+            autoComplete="off"
+            inputMode="numeric"
+            hint="0 to 365 days from the invoice."
+            error={errors.paymentTermsDays?.message}
+            {...register('paymentTermsDays')}
+          />
+        </>
+      ) : null}
+      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
+      <div className="flex gap-2">
+        <Button type="submit" disabled={isSubmitting}>
+          {submitLabel}
+        </Button>
+        <Button variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  )
+}

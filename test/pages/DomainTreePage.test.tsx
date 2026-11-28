@@ -1,0 +1,896 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import {
+  DOMAIN_GONE,
+  SERVICE_DELETE_UNAVAILABLE,
+  SERVICE_EXISTS,
+  SERVICE_GONE,
+  SERVICE_REFUSED,
+  SERVICE_SAVE_UNAVAILABLE,
+  SUBDOMAIN_DELETE_UNAVAILABLE,
+  SUBDOMAIN_EXISTS,
+  SUBDOMAIN_GONE,
+  SUBDOMAIN_REFUSED,
+  SUBDOMAIN_SAVE_UNAVAILABLE
+} from '@/domains/messages'
+
+import { domainReply, serviceRow, subdomainRow } from '../helpers/domains'
+import { fill, press, tick } from '../helpers/forms'
+import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { renderRoute } from '../helpers/render'
+
+const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
+
+const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count: number) => {
+  await waitFor(() => {
+    expect(callsOf(calls, name)).toHaveLength(count)
+  })
+}
+
+const choose = (label: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+/** The page of `dom-1` with this tree, the first answer being the first read and the second the read after a change. */
+const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}, after?: readonly unknown[]) => {
+  const stub = stubGraphQL({
+    Domain:
+      after === undefined ? domainReply({ subdomains }) : [domainReply({ subdomains }), domainReply({ subdomains: after })],
+    ...replies
+  })
+  const rendered = await renderRoute('/domains/dom-1')
+  await screen.findByRole('heading', { level: 1, name: 'müller.de' })
+
+  return { stub, ...rendered }
+}
+
+const tree = () => within(screen.getByRole('region', { name: 'Subdomains' }))
+const subdomainItem = (fqdn: string) => tree().getByRole('heading', { level: 3, name: fqdn }).closest('li') as HTMLElement
+const confirm = async (title: string) => {
+  fireEvent.click(within(await screen.findByRole('alertdialog', { name: title })).getByRole('button', { name: 'Delete' }))
+}
+
+const SERVICES = [
+  serviceRow('sub-1', 1, {
+    name: 'api',
+    port: 8080,
+    priceCents: 550,
+    invoiceFrequency: 'MONTHLY',
+    paymentTermsDays: 15,
+    notes: 'Behind the proxy.'
+  }),
+  serviceRow('sub-1', 2, { name: 'web' })
+]
+
+const TWO = [
+  subdomainRow(1, SERVICES, { environment: 'STAGING', notes: 'The staging area.' }),
+  subdomainRow(2, [], { label: 'xn--mnchen-3ya', fqdn: 'xn--mnchen-3ya.xn--mller-kva.de', unicodeFqdn: 'münchen.müller.de' })
+]
+
+describe('the tree of a domain', () => {
+  describe('what it shows', () => {
+    it('says there are no subdomains yet, and offers to add one', async () => {
+      await open([])
+
+      expect(tree().getByRole('heading', { level: 2, name: 'Subdomains' })).toBeInTheDocument()
+      expect(tree().getByText('No subdomains yet.')).toBeInTheDocument()
+      expect(tree().queryByRole('list')).not.toBeInTheDocument()
+      expect(tree().getByRole('button', { name: 'Add subdomain' })).toBeInTheDocument()
+      expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
+    })
+
+    it('lists each subdomain as a person reads it, with its environment, its notes and its services', async () => {
+      await open(TWO)
+      const list = tree().getByRole('list', { name: 'Domain subdomains' })
+
+      expect(
+        within(list)
+          .getAllByRole('heading', { level: 3 })
+          .map((heading) => heading.textContent)
+      ).toEqual(['label1.müller.de', 'münchen.müller.de'])
+      const first = within(subdomainItem('label1.müller.de'))
+      expect(first.getByText('Staging')).toHaveClass('border-line')
+      expect(first.getByText('The staging area.')).toBeInTheDocument()
+      expect(first.getByRole('list', { name: 'Services of label1.müller.de' })).toBeInTheDocument()
+      expect(first.queryByText('No services.')).not.toBeInTheDocument()
+      const second = within(subdomainItem('münchen.müller.de'))
+      expect(second.queryByText('Staging')).not.toBeInTheDocument()
+      expect(second.getByText('No services.')).toBeInTheDocument()
+      expect(second.queryByRole('list')).not.toBeInTheDocument()
+    })
+
+    it('says the A-label of a name that has one, as its tooltip, and nothing for a name that has none', async () => {
+      await open([subdomainRow(1), TWO[1]])
+
+      expect(tree().getByRole('heading', { level: 3, name: 'münchen.müller.de' })).toHaveAttribute(
+        'title',
+        'xn--mnchen-3ya.xn--mller-kva.de'
+      )
+      expect(tree().getByRole('heading', { level: 3, name: 'label1.müller.de' })).toHaveAttribute(
+        'title',
+        'label1.xn--mller-kva.de'
+      )
+    })
+
+    it('writes the name of a domain that has no IDN label once, with no tooltip', async () => {
+      stubGraphQL({
+        Domain: domainReply({
+          name: 'example.com',
+          unicodeName: 'example.com',
+          subdomains: [subdomainRow(1, [], { fqdn: 'www.example.com', unicodeFqdn: 'www.example.com' })]
+        })
+      })
+      await renderRoute('/domains/dom-1')
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'www.example.com' })).not.toHaveAttribute('title')
+    })
+
+    it('shows each service with its port, its billing and its notes, and leaves out what it has not', async () => {
+      await open(TWO)
+      const services = within(
+        within(subdomainItem('label1.müller.de')).getByRole('list', { name: 'Services of label1.müller.de' })
+      )
+      const [api, web] = services.getAllByRole('listitem')
+
+      expect(api?.textContent).toContain('api')
+      expect(within(api as HTMLElement).getByText('Port 8080')).toBeInTheDocument()
+      expect(within(api as HTMLElement).getByText('€5.50 monthly, due in 15 days')).toBeInTheDocument()
+      expect(within(api as HTMLElement).getByText('Behind the proxy.')).toBeInTheDocument()
+      expect(within(web as HTMLElement).getByText('web')).toBeInTheDocument()
+      expect(within(web as HTMLElement).queryByText(/Port/)).not.toBeInTheDocument()
+      expect(within(web as HTMLElement).queryByText(/€/)).not.toBeInTheDocument()
+      expect(web?.textContent).toBe('webEditDelete')
+    })
+
+    it('shows each of the four environments by its name', async () => {
+      await open(
+        ['DEVELOPMENT', 'TESTING', 'STAGING', 'PRODUCTION'].map((environment, index) =>
+          subdomainRow(index + 1, [], { environment })
+        )
+      )
+
+      expect(['Development', 'Testing', 'Staging', 'Production'].map((name) => tree().getByText(name).tagName)).toEqual([
+        'SPAN',
+        'SPAN',
+        'SPAN',
+        'SPAN'
+      ])
+    })
+
+    it('draws the whole tree', async () => {
+      const { container } = await open(TWO)
+
+      expect(container).toMatchSnapshot()
+    })
+
+    it('asks for the tree with the domain, in the same request', async () => {
+      const { stub } = await open(TWO)
+
+      expect(stub.calls).toHaveLength(1)
+      expect(stub.calls[0]).toMatchObject({ operationName: 'Domain', variables: { id: 'dom-1' } })
+    })
+  })
+
+  describe('adding a subdomain', () => {
+    it('opens a form under the heading, and closes it again on Cancel without sending anything', async () => {
+      const { stub } = await open(TWO)
+
+      press('Add subdomain')
+
+      expect(screen.getByLabelText('Label')).toHaveValue('')
+      expect(screen.getByLabelText('Environment')).toHaveValue('')
+      expect(screen.getByLabelText('Notes')).toHaveValue('')
+      expect(screen.getByLabelText('Label')).toHaveAccessibleDescription(
+        'Such as staging or api.staging: the name of the domain follows it.'
+      )
+      expect(
+        Array.from((screen.getByLabelText('Environment') as HTMLSelectElement).options).map((option) => option.textContent)
+      ).toEqual(['No environment', 'Development', 'Testing', 'Staging', 'Production'])
+      expect(screen.getByRole('button', { name: 'Create subdomain' })).toBeInTheDocument()
+
+      press('Cancel')
+
+      expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('says what is missing or wrong beside the label, and sends nothing', async () => {
+      const { stub } = await open([])
+      press('Add subdomain')
+
+      press('Create subdomain')
+      expect(await screen.findByText('Enter the label.')).toBeInTheDocument()
+
+      fill('Label', 'not a label')
+      press('Create subdomain')
+      expect(await screen.findByText('Enter a label such as staging or api.staging.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Label')).toBeInvalid()
+      expect(callsOf(stub.calls, 'CreateSubdomain')).toHaveLength(0)
+    })
+
+    it('checks the label against the name of the domain: the name they make is at most 253 characters', async () => {
+      const { stub } = await open([])
+      press('Add subdomain')
+
+      fill('Label', [63, 63, 63, 50].map((length) => 'a'.repeat(length)).join('.'))
+      press('Create subdomain')
+
+      expect(await screen.findByText('Enter a label such as staging or api.staging.')).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateSubdomain')).toHaveLength(0)
+    })
+
+    it('sends the label in its A-label form with the domain, the environment and the notes, then reads the domain again', async () => {
+      const added = [
+        ...TWO,
+        subdomainRow(3, [], { label: 'api.staging', fqdn: 'api.staging.xn--mller-kva.de', unicodeFqdn: 'api.staging.müller.de' })
+      ]
+      const { stub } = await open(TWO, { CreateSubdomain: { data: { createSubdomain: { id: 'sub-3' } } } }, added)
+      press('Add subdomain')
+
+      fill('Label', '  API.Staging  ')
+      choose('Environment', 'STAGING')
+      fill('Notes', '  A note.  ')
+      press('Create subdomain')
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'api.staging.müller.de' })).toBeInTheDocument()
+      expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateSubdomain')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { input: { idDomain: 'dom-1', label: 'api.staging', environment: 'STAGING', notes: 'A note.' } }
+      })
+      expect(callsOf(stub.calls, 'CreateSubdomain')[0]?.variables).toStrictEqual({
+        input: { idDomain: 'dom-1', label: 'api.staging', environment: 'STAGING', notes: 'A note.' }
+      })
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+    })
+
+    it('sends null for the environment and the notes that were left empty, and an IDN label as its A-label', async () => {
+      const { stub } = await open([], { CreateSubdomain: { data: { createSubdomain: { id: 'sub-3' } } } })
+      press('Add subdomain')
+
+      fill('Label', 'München')
+      press('Create subdomain')
+
+      await waitForCalls(stub.calls, 'CreateSubdomain', 1)
+      expect(callsOf(stub.calls, 'CreateSubdomain')[0]?.variables).toStrictEqual({
+        input: { idDomain: 'dom-1', label: 'xn--mnchen-3ya', environment: null, notes: null }
+      })
+    })
+
+    it.each([
+      ['a label the service refused', 'BAD_USER_INPUT', SUBDOMAIN_REFUSED],
+      ['a label the domain already has', 'CONFLICT', SUBDOMAIN_EXISTS],
+      ['a domain that is gone', 'NOT_FOUND', DOMAIN_GONE],
+      ['any other refusal', 'INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form with what was typed', async (_label, code, sentence) => {
+      const { stub } = await open([], { CreateSubdomain: refusedWithCode(code, 'a message of the service') })
+      press('Add subdomain')
+
+      fill('Label', 'staging')
+      press('Create subdomain')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Label')).toHaveValue('staging')
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
+    })
+
+    it('says its own sentence when the service cannot be reached', async () => {
+      await open([], { CreateSubdomain: { networkError: 'offline' } })
+      press('Add subdomain')
+
+      fill('Label', 'staging')
+      press('Create subdomain')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(SUBDOMAIN_SAVE_UNAVAILABLE)
+    })
+
+    it('drops the sentence of a refusal when the next try works', async () => {
+      const { stub } = await open(
+        [],
+        { CreateSubdomain: [refusedWithCode('CONFLICT', 'x'), { data: { createSubdomain: { id: 'sub-3' } } }] },
+        []
+      )
+      press('Add subdomain')
+
+      fill('Label', 'staging')
+      press('Create subdomain')
+      await screen.findByRole('alert')
+      press('Create subdomain')
+
+      await waitForCalls(stub.calls, 'Domain', 2)
+      await waitFor(() => {
+        expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('editing a subdomain', () => {
+    it('turns that subdomain, and no other, into a form with what is saved', async () => {
+      await open(TWO)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      expect(screen.getAllByLabelText('Label')).toHaveLength(1)
+      expect(screen.getByLabelText('Label')).toHaveValue('label1')
+      expect(screen.getByLabelText('Environment')).toHaveValue('STAGING')
+      expect(screen.getByLabelText('Notes')).toHaveValue('The staging area.')
+      expect(screen.queryByRole('heading', { level: 3, name: 'label1.müller.de' })).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 3, name: 'münchen.müller.de' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Edit münchen.müller.de' })).toBeInTheDocument()
+      expect(within(subdomainItem('münchen.müller.de')).queryByLabelText('Label')).not.toBeInTheDocument()
+    })
+
+    it('still shows the services of the subdomain being edited', async () => {
+      await open(TWO)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      expect(screen.getByRole('list', { name: 'Services of label1.müller.de' })).toBeInTheDocument()
+    })
+
+    it('puts the form back to what is saved, and sends nothing, on Cancel', async () => {
+      const { stub } = await open(TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      fill('Label', 'changed')
+      press('Cancel')
+
+      expect(screen.getByRole('heading', { level: 3, name: 'label1.müller.de' })).toBeInTheDocument()
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('shows empty fields for the environment and the notes a subdomain does not have', async () => {
+      await open([subdomainRow(1)])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      expect(screen.getByLabelText('Environment')).toHaveValue('')
+      expect(screen.getByLabelText('Notes')).toHaveValue('')
+    })
+
+    it('sends every field, then reads the domain again and shows what the service has', async () => {
+      const after = [
+        subdomainRow(1, SERVICES, { label: 'api', fqdn: 'api.xn--mller-kva.de', unicodeFqdn: 'api.müller.de' }),
+        TWO[1]
+      ]
+      const { stub } = await open(TWO, { UpdateSubdomain: { data: { updateSubdomain: { id: 'sub-1' } } } }, after)
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      fill('Label', 'API')
+      choose('Environment', '')
+      fill('Notes', '   ')
+      press('Save subdomain')
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'api.müller.de' })).toBeInTheDocument()
+      expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'UpdateSubdomain')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1'
+      })
+      expect(callsOf(stub.calls, 'UpdateSubdomain')[0]?.variables).toStrictEqual({
+        id: 'sub-1',
+        input: { label: 'api', environment: null, notes: null }
+      })
+    })
+
+    it('does not let the label be emptied', async () => {
+      const { stub } = await open(TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      fill('Label', ' ')
+      press('Save subdomain')
+
+      expect(await screen.findByText('Enter the label.')).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'UpdateSubdomain')).toHaveLength(0)
+    })
+
+    it.each([
+      ['a label the service refused', 'BAD_USER_INPUT', SUBDOMAIN_REFUSED],
+      ['a label the domain already has', 'CONFLICT', SUBDOMAIN_EXISTS],
+      ['a subdomain that was deleted meanwhile', 'NOT_FOUND', SUBDOMAIN_GONE],
+      ['any other refusal', 'INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form', async (_label, code, sentence) => {
+      await open(TWO, { UpdateSubdomain: refusedWithCode(code, 'a message of the service') })
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+
+      press('Save subdomain')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Label')).toHaveValue('label1')
+    })
+  })
+
+  describe('deleting a subdomain', () => {
+    it('asks first, says what goes with it, and sends nothing when the admin cancels', async () => {
+      const { stub } = await open(TWO)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      const dialog = await screen.findByRole('alertdialog', { name: 'Delete this subdomain?' })
+      expect(dialog).toHaveTextContent('Deleting this subdomain also deletes its services. This cannot be undone.')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('deletes on confirmation, then reads the domain again', async () => {
+      const { stub } = await open(TWO, { DeleteSubdomain: { data: { deleteSubdomain: true } } }, [TWO[1]])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      await confirm('Delete this subdomain?')
+
+      await waitFor(() => {
+        expect(screen.queryByRole('heading', { level: 3, name: 'label1.müller.de' })).not.toBeInTheDocument()
+      })
+      expect(callsOf(stub.calls, 'DeleteSubdomain')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { id: 'sub-1' }
+      })
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+    })
+
+    it.each([
+      ['a subdomain that is gone', refusedWithCode('NOT_FOUND', 'x'), SUBDOMAIN_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), SUBDOMAIN_DELETE_UNAVAILABLE],
+      ['a service that cannot be reached', { networkError: 'offline' }, SUBDOMAIN_DELETE_UNAVAILABLE],
+      ['an answer that is not true', { data: { deleteSubdomain: false } }, SUBDOMAIN_DELETE_UNAVAILABLE]
+    ])('says its own sentence for %s, under that subdomain only, and reads nothing again', async (_label, reply, sentence) => {
+      const { stub } = await open(TWO, { DeleteSubdomain: reply })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      await confirm('Delete this subdomain?')
+
+      expect(await within(subdomainItem('label1.müller.de')).findByRole('alert')).toHaveTextContent(sentence)
+      expect(within(subdomainItem('münchen.müller.de')).queryByRole('alert')).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
+    })
+
+    it('drops the sentence when another delete works, and when another form is opened', async () => {
+      await open(TWO, { DeleteSubdomain: [refusedWithCode('INTERNAL', 'x'), { data: { deleteSubdomain: true } }] })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      await confirm('Delete this subdomain?')
+      await screen.findByRole('alert')
+      fireEvent.click(screen.getByRole('button', { name: 'Delete münchen.müller.de' }))
+      await confirm('Delete this subdomain?')
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      })
+    })
+
+    it('drops the sentence when a form is opened', async () => {
+      await open(TWO, { DeleteSubdomain: refusedWithCode('INTERNAL', 'x') })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      await confirm('Delete this subdomain?')
+      await screen.findByRole('alert')
+      press('Add subdomain')
+
+      expect(screen.queryByText(SUBDOMAIN_DELETE_UNAVAILABLE)).not.toBeInTheDocument()
+    })
+  })
+
+  describe('adding a service', () => {
+    it('opens a form under that subdomain only, with no billing fields until the box is ticked', async () => {
+      await open(TWO)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      expect(screen.getAllByLabelText('Name')).toHaveLength(1)
+      expect(within(subdomainItem('münchen.müller.de')).getByLabelText('Name')).toHaveValue('')
+      expect(screen.getByLabelText('Port')).toHaveValue('')
+      expect(screen.getByLabelText('Port')).toHaveAccessibleDescription('1 to 65535, or empty for none.')
+      expect(screen.getByLabelText('Billed on its own')).not.toBeChecked()
+      expect(screen.queryByLabelText('Price (EUR)')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Invoiced')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Days to pay')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Notes')).toHaveValue('')
+      expect(within(subdomainItem('label1.müller.de')).queryByLabelText('Name')).not.toBeInTheDocument()
+      expect(
+        within(subdomainItem('label1.müller.de')).getByRole('button', { name: 'Add service to label1.müller.de' })
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Add service to münchen.müller.de' })).not.toBeInTheDocument()
+    })
+
+    it('shows the billing group with its defaults when the box is ticked, and takes it away when it is not', async () => {
+      await open(TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      tick('Billed on its own')
+
+      expect(screen.getByLabelText('Price (EUR)')).toHaveValue('')
+      expect(screen.getByLabelText('Price (EUR)')).toHaveAccessibleDescription('The amount of each invoice, in euro: 12.50.')
+      expect(screen.getByLabelText('Invoiced')).toHaveValue('ANNUAL')
+      expect(screen.getByLabelText('Days to pay')).toHaveValue('30')
+      expect(screen.getByLabelText('Days to pay')).toHaveAccessibleDescription('0 to 365 days from the invoice.')
+      expect(
+        Array.from((screen.getByLabelText('Invoiced') as HTMLSelectElement).options).map((option) => option.textContent)
+      ).toEqual(['Monthly', 'Quarterly', 'Every six months', 'Annual', 'One-off'])
+
+      tick('Billed on its own')
+
+      expect(screen.queryByLabelText('Price (EUR)')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Invoiced')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Days to pay')).not.toBeInTheDocument()
+    })
+
+    it('closes on Cancel and sends nothing', async () => {
+      const { stub } = await open(TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      press('Cancel')
+
+      expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Add service to münchen.müller.de' })).toBeInTheDocument()
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('says what is missing or wrong beside each field, and sends nothing', async () => {
+      const { stub } = await open(TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      fill('Name', '   ')
+      fill('Port', '70000')
+      fill('Notes', 'n'.repeat(10_001))
+      press('Create service')
+
+      expect(await screen.findByText('Enter the service name.')).toBeInTheDocument()
+      expect(screen.getByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
+      expect(screen.getByText('Use at most 10000 characters.')).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateService')).toHaveLength(0)
+    })
+
+    it('says what is wrong with the billing group once it is on', async () => {
+      const { stub } = await open(TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      fill('Name', 'api')
+      tick('Billed on its own')
+      fill('Price (EUR)', '12.505')
+      fill('Days to pay', '400')
+      press('Create service')
+
+      expect(await screen.findByText('Enter the price in euro, such as 12.50.')).toBeInTheDocument()
+      expect(screen.getByText('Enter a whole number of days, 0 to 365.')).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateService')).toHaveLength(0)
+    })
+
+    it('sends a service that is not billed on its own with the three billing fields null, whatever the hidden ones hold', async () => {
+      const { stub } = await open(TWO, { CreateService: { data: { createService: { id: 'svc-9' } } } }, TWO)
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      fill('Name', '  Web  ')
+      tick('Billed on its own')
+      fill('Price (EUR)', 'not a price')
+      tick('Billed on its own')
+      press('Create service')
+
+      await waitForCalls(stub.calls, 'CreateService', 1)
+      expect(callsOf(stub.calls, 'CreateService')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1'
+      })
+      expect(callsOf(stub.calls, 'CreateService')[0]?.variables).toStrictEqual({
+        input: {
+          idSubdomain: 'sub-2',
+          name: 'Web',
+          port: null,
+          notes: null,
+          priceCents: null,
+          invoiceFrequency: null,
+          paymentTermsDays: null
+        }
+      })
+    })
+
+    it('sends the port as a number and the billing group in cents, then reads the domain again', async () => {
+      const { stub } = await open(TWO, { CreateService: { data: { createService: { id: 'svc-9' } } } }, [
+        TWO[0],
+        { ...TWO[1], services: [serviceRow('sub-2', 9, { name: 'api' })] }
+      ])
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      fill('Name', 'api')
+      fill('Port', ' 8080 ')
+      fill('Notes', '  A note.  ')
+      tick('Billed on its own')
+      fill('Price (EUR)', '5,5')
+      choose('Invoiced', 'MONTHLY')
+      fill('Days to pay', '15')
+      press('Create service')
+
+      expect(await within(subdomainItem('münchen.müller.de')).findByText('api')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateService')[0]?.variables).toStrictEqual({
+        input: {
+          idSubdomain: 'sub-2',
+          name: 'api',
+          port: 8080,
+          notes: 'A note.',
+          priceCents: 550,
+          invoiceFrequency: 'MONTHLY',
+          paymentTermsDays: 15
+        }
+      })
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+    })
+
+    it.each([
+      ['a field the service refused', 'BAD_USER_INPUT', SERVICE_REFUSED],
+      ['a name the subdomain already has', 'CONFLICT', SERVICE_EXISTS],
+      ['a subdomain that is gone', 'NOT_FOUND', SUBDOMAIN_GONE],
+      ['any other refusal', 'INTERNAL', SERVICE_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form with what was typed', async (_label, code, sentence) => {
+      const { stub } = await open(TWO, { CreateService: refusedWithCode(code, 'a message of the service') })
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      fill('Name', 'api')
+      press('Create service')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Name')).toHaveValue('api')
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
+    })
+
+    it('says its own sentence when the service cannot be reached', async () => {
+      await open(TWO, { CreateService: { networkError: 'offline' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+
+      fill('Name', 'api')
+      press('Create service')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(SERVICE_SAVE_UNAVAILABLE)
+    })
+  })
+
+  describe('editing a service', () => {
+    const edit = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: `Edit ${name}` }))
+    }
+
+    it('turns that service, and no other, into a form with what is saved, the billing group on', async () => {
+      await open(TWO)
+
+      edit('api')
+
+      expect(screen.getAllByLabelText('Name')).toHaveLength(1)
+      expect(screen.getByLabelText('Name')).toHaveValue('api')
+      expect(screen.getByLabelText('Port')).toHaveValue('8080')
+      expect(screen.getByLabelText('Billed on its own')).toBeChecked()
+      expect(screen.getByLabelText('Price (EUR)')).toHaveValue('5.50')
+      expect(screen.getByLabelText('Invoiced')).toHaveValue('MONTHLY')
+      expect(screen.getByLabelText('Days to pay')).toHaveValue('15')
+      expect(screen.getByLabelText('Notes')).toHaveValue('Behind the proxy.')
+      expect(screen.getByRole('button', { name: 'Edit web' })).toBeInTheDocument()
+      expect(screen.queryByText('Port 8080')).not.toBeInTheDocument()
+    })
+
+    it('shows the billing group off, and empty fields, for a service that has none of it', async () => {
+      await open(TWO)
+
+      edit('web')
+
+      expect(screen.getByLabelText('Port')).toHaveValue('')
+      expect(screen.getByLabelText('Billed on its own')).not.toBeChecked()
+      expect(screen.queryByLabelText('Price (EUR)')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Notes')).toHaveValue('')
+    })
+
+    it('shows a price of nothing as 0.00 with the billing group on', async () => {
+      await open([
+        subdomainRow(1, [
+          serviceRow('sub-1', 1, { name: 'free', priceCents: 0, invoiceFrequency: 'ONE_OFF', paymentTermsDays: 0 })
+        ])
+      ])
+
+      edit('free')
+
+      expect(screen.getByLabelText('Billed on its own')).toBeChecked()
+      expect(screen.getByLabelText('Price (EUR)')).toHaveValue('0.00')
+      expect(screen.getByLabelText('Invoiced')).toHaveValue('ONE_OFF')
+      expect(screen.getByLabelText('Days to pay')).toHaveValue('0')
+    })
+
+    it('puts the service back, and sends nothing, on Cancel', async () => {
+      const { stub } = await open(TWO)
+      edit('api')
+
+      fill('Name', 'changed')
+      press('Cancel')
+
+      expect(screen.getByText('Port 8080')).toBeInTheDocument()
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('sends every field, then reads the domain again', async () => {
+      const after = [{ ...TWO[0], services: [SERVICES[1]] }, TWO[1]]
+      const { stub } = await open(TWO, { UpdateService: { data: { updateService: { id: 'svc-1' } } } }, after)
+      edit('api')
+
+      fill('Name', 'api2')
+      fill('Port', '')
+      fill('Price (EUR)', '7')
+      choose('Invoiced', 'QUARTERLY')
+      fill('Days to pay', '0')
+      fill('Notes', '  ')
+      press('Save service')
+
+      await waitFor(() => {
+        expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+      })
+      expect(callsOf(stub.calls, 'UpdateService')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1'
+      })
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toStrictEqual({
+        id: 'svc-1',
+        input: { name: 'api2', port: null, notes: null, priceCents: 700, invoiceFrequency: 'QUARTERLY', paymentTermsDays: 0 }
+      })
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+    })
+
+    it('clears the whole billing group when the box is unticked', async () => {
+      const { stub } = await open(TWO, { UpdateService: { data: { updateService: { id: 'svc-1' } } } }, TWO)
+      edit('api')
+
+      tick('Billed on its own')
+      press('Save service')
+
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toStrictEqual({
+        id: 'svc-1',
+        input: {
+          name: 'api',
+          port: 8080,
+          notes: 'Behind the proxy.',
+          priceCents: null,
+          invoiceFrequency: null,
+          paymentTermsDays: null
+        }
+      })
+    })
+
+    it('sets the whole billing group when the box is ticked', async () => {
+      const { stub } = await open(TWO, { UpdateService: { data: { updateService: { id: 'svc-2' } } } }, TWO)
+      edit('web')
+
+      tick('Billed on its own')
+      fill('Price (EUR)', '3')
+      press('Save service')
+
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toStrictEqual({
+        id: 'svc-2',
+        input: { name: 'web', port: null, notes: null, priceCents: 300, invoiceFrequency: 'ANNUAL', paymentTermsDays: 30 }
+      })
+    })
+
+    it('does not let the name be emptied', async () => {
+      const { stub } = await open(TWO)
+      edit('api')
+
+      fill('Name', ' ')
+      press('Save service')
+
+      expect(await screen.findByText('Enter the service name.')).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'UpdateService')).toHaveLength(0)
+    })
+
+    it.each([
+      ['a field the service refused', 'BAD_USER_INPUT', SERVICE_REFUSED],
+      ['a name the subdomain already has', 'CONFLICT', SERVICE_EXISTS],
+      ['a service that was deleted meanwhile', 'NOT_FOUND', SERVICE_GONE],
+      ['any other refusal', 'INTERNAL', SERVICE_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form', async (_label, code, sentence) => {
+      await open(TWO, { UpdateService: refusedWithCode(code, 'a message of the service') })
+      edit('api')
+
+      press('Save service')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Name')).toHaveValue('api')
+    })
+  })
+
+  describe('deleting a service', () => {
+    it('asks first, and sends nothing when the admin cancels', async () => {
+      const { stub } = await open(TWO)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      const dialog = await screen.findByRole('alertdialog', { name: 'Delete this service?' })
+      expect(dialog).toHaveTextContent('The service will be deleted. This cannot be undone.')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('deletes on confirmation, then reads the domain again', async () => {
+      const { stub } = await open(TWO, { DeleteService: { data: { deleteService: true } } }, [
+        { ...TWO[0], services: [SERVICES[1]] },
+        TWO[1]
+      ])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      await confirm('Delete this service?')
+
+      await waitFor(() => {
+        expect(screen.queryByText('Port 8080')).not.toBeInTheDocument()
+      })
+      expect(callsOf(stub.calls, 'DeleteService')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { id: 'svc-1' }
+      })
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+    })
+
+    it.each([
+      ['a service that is gone', refusedWithCode('NOT_FOUND', 'x'), SERVICE_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), SERVICE_DELETE_UNAVAILABLE],
+      ['a service that cannot be reached', { networkError: 'offline' }, SERVICE_DELETE_UNAVAILABLE],
+      ['an answer that is not true', { data: { deleteService: false } }, SERVICE_DELETE_UNAVAILABLE]
+    ])('says its own sentence for %s, under that service only, and reads nothing again', async (_label, reply, sentence) => {
+      const { stub } = await open(TWO, { DeleteService: reply })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      await confirm('Delete this service?')
+
+      const services = within(screen.getByRole('list', { name: 'Services of label1.müller.de' }))
+      const [api, web] = services.getAllByRole('listitem') as HTMLElement[]
+      expect(await within(api as HTMLElement).findByRole('alert')).toHaveTextContent(sentence)
+      expect(within(web as HTMLElement).queryByRole('alert')).not.toBeInTheDocument()
+      expect(within(subdomainItem('label1.müller.de')).getAllByRole('alert')).toHaveLength(1)
+      expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
+    })
+
+    it('drops the sentence when another delete works', async () => {
+      await open(TWO, { DeleteService: [refusedWithCode('INTERNAL', 'x'), { data: { deleteService: true } }] })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      await confirm('Delete this service?')
+      await screen.findByRole('alert')
+      fireEvent.click(screen.getByRole('button', { name: 'Delete web' }))
+      await confirm('Delete this service?')
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('one form at a time', () => {
+    it('drops the form that is open when another is opened', async () => {
+      await open(TWO)
+
+      press('Add subdomain')
+      expect(screen.getAllByLabelText('Label')).toHaveLength(1)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit web' }))
+      expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
+      expect(screen.getAllByLabelText('Name')).toHaveLength(1)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+      expect(screen.getAllByLabelText('Name')).toHaveLength(1)
+      expect(screen.getByRole('button', { name: 'Edit web' })).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+      expect(screen.getAllByLabelText('Label')).toHaveLength(1)
+    })
+  })
+})

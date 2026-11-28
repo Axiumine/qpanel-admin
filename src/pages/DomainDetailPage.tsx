@@ -5,6 +5,7 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DeleteDomainDocument } from '@/api/operations/adminResource/deleteDomain'
 import { DomainDocument } from '@/api/operations/adminResource/domain'
+import { DomainTree } from '@/components/domains/DomainTree'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -20,7 +21,9 @@ const route = getRouteApi('/app/domains/$id')
 /**
  * `/domains/$id`: one domain with every field, and what can be done to it: edit, delete. Always asked of the service (`network-only`).
  *
- * The delete is asked first, and says what goes with the domain: its subdomains and their services.
+ * The delete is asked first, and says what goes with the domain: its subdomains and their services. Below the details hangs the tree
+ * (`DomainTree`): the subdomains, each with its services, added, rewritten and deleted in place; every change is followed by a new
+ * read of the domain.
  */
 export const DomainDetailPage = () => {
   const { id } = route.useParams()
@@ -31,12 +34,16 @@ export const DomainDetailPage = () => {
   const client = useClient()
   const router = useRouter()
   const [failure, setFailure] = useState<string | null>(null)
-  const [{ data, error }] = useQuery({
+  const [{ data, error }, reexecute] = useQuery({
     query: DomainDocument,
     variables: { id },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
+
+  const refresh = () => {
+    reexecute()
+  }
 
   const remove = async () => {
     const result = await client.mutation(DeleteDomainDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
@@ -114,6 +121,8 @@ export const DomainDetailPage = () => {
           ))}
         </dl>
       </section>
+
+      <DomainTree domain={saved} subdomains={saved.subdomains} onChanged={refresh} />
 
       <p className="text-xs text-ink-muted">
         Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.

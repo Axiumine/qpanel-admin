@@ -23,11 +23,15 @@ type Documents = {
     "\n  mutation CreateClient($input: ClientInput!) {\n    createClient(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateClientDocument,
     "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDomainDocument,
     "\n  mutation CreateRegistrar($input: RegistrarInput!) {\n    createRegistrar(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateRegistrarDocument,
+    "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateServiceDocument,
+    "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSubdomainDocument,
     "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n": typeof types.DeleteClientDocument,
     "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n": typeof types.DeleteClientNoteDocument,
     "\n  mutation DeleteDomain($id: ID!) {\n    deleteDomain(id: $id)\n  }\n": typeof types.DeleteDomainDocument,
     "\n  mutation DeleteRegistrar($id: ID!) {\n    deleteRegistrar(id: $id)\n  }\n": typeof types.DeleteRegistrarDocument,
-    "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.DomainDocument,
+    "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n": typeof types.DeleteServiceDocument,
+    "\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n": typeof types.DeleteSubdomainDocument,
+    "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n      subdomains {\n        id\n        idDomain\n        label\n        fqdn\n        unicodeFqdn\n        environment\n        notes\n        services {\n          id\n          idSubdomain\n          name\n          port\n          priceCents\n          invoiceFrequency\n          paymentTermsDays\n          notes\n        }\n      }\n    }\n  }\n": typeof types.DomainDocument,
     "\n  query Domains(\n    $search: String\n    $sort: DomainSort\n    $limit: Int\n    $offset: Int\n    $idClient: ID\n    $idRegistrar: ID\n    $expiringWithinDays: Int\n  ) {\n    domains(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      idClient: $idClient\n      idRegistrar: $idRegistrar\n      expiringWithinDays: $expiringWithinDays\n    ) {\n      total\n      items {\n        id\n        name\n        unicodeName\n        idRegistrar\n        registrarName\n        idClient\n        clientName\n        expiresOn\n        daysToExpiry\n        priceCents\n        invoiceFrequency\n      }\n    }\n  }\n": typeof types.DomainsDocument,
     "\n  query Me {\n    me {\n      email\n    }\n  }\n": typeof types.MeDocument,
     "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n": typeof types.RegistrarDocument,
@@ -40,6 +44,8 @@ type Documents = {
     "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n": typeof types.UpdateClientNoteDocument,
     "\n  mutation UpdateDomain($id: ID!, $input: DomainUpdateInput!) {\n    updateDomain(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDomainDocument,
     "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateRegistrarDocument,
+    "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateServiceDocument,
+    "\n  mutation UpdateSubdomain($id: ID!, $input: SubdomainUpdateInput!) {\n    updateSubdomain(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateSubdomainDocument,
 };
 const documents: Documents = {
     "\n  mutation AddClientNote($idClient: ID!, $body: String!) {\n    addClientNote(idClient: $idClient, body: $body) {\n      id\n    }\n  }\n": types.AddClientNoteDocument,
@@ -51,11 +57,15 @@ const documents: Documents = {
     "\n  mutation CreateClient($input: ClientInput!) {\n    createClient(input: $input) {\n      id\n    }\n  }\n": types.CreateClientDocument,
     "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n": types.CreateDomainDocument,
     "\n  mutation CreateRegistrar($input: RegistrarInput!) {\n    createRegistrar(input: $input) {\n      id\n    }\n  }\n": types.CreateRegistrarDocument,
+    "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n": types.CreateServiceDocument,
+    "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": types.CreateSubdomainDocument,
     "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n": types.DeleteClientDocument,
     "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n": types.DeleteClientNoteDocument,
     "\n  mutation DeleteDomain($id: ID!) {\n    deleteDomain(id: $id)\n  }\n": types.DeleteDomainDocument,
     "\n  mutation DeleteRegistrar($id: ID!) {\n    deleteRegistrar(id: $id)\n  }\n": types.DeleteRegistrarDocument,
-    "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": types.DomainDocument,
+    "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n": types.DeleteServiceDocument,
+    "\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n": types.DeleteSubdomainDocument,
+    "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n      subdomains {\n        id\n        idDomain\n        label\n        fqdn\n        unicodeFqdn\n        environment\n        notes\n        services {\n          id\n          idSubdomain\n          name\n          port\n          priceCents\n          invoiceFrequency\n          paymentTermsDays\n          notes\n        }\n      }\n    }\n  }\n": types.DomainDocument,
     "\n  query Domains(\n    $search: String\n    $sort: DomainSort\n    $limit: Int\n    $offset: Int\n    $idClient: ID\n    $idRegistrar: ID\n    $expiringWithinDays: Int\n  ) {\n    domains(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      idClient: $idClient\n      idRegistrar: $idRegistrar\n      expiringWithinDays: $expiringWithinDays\n    ) {\n      total\n      items {\n        id\n        name\n        unicodeName\n        idRegistrar\n        registrarName\n        idClient\n        clientName\n        expiresOn\n        daysToExpiry\n        priceCents\n        invoiceFrequency\n      }\n    }\n  }\n": types.DomainsDocument,
     "\n  query Me {\n    me {\n      email\n    }\n  }\n": types.MeDocument,
     "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n": types.RegistrarDocument,
@@ -68,6 +78,8 @@ const documents: Documents = {
     "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n": types.UpdateClientNoteDocument,
     "\n  mutation UpdateDomain($id: ID!, $input: DomainUpdateInput!) {\n    updateDomain(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDomainDocument,
     "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateRegistrarDocument,
+    "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateServiceDocument,
+    "\n  mutation UpdateSubdomain($id: ID!, $input: SubdomainUpdateInput!) {\n    updateSubdomain(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateSubdomainDocument,
 };
 
 /**
@@ -123,6 +135,14 @@ export function graphql(source: "\n  mutation CreateRegistrar($input: RegistrarI
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -139,7 +159,15 @@ export function graphql(source: "\n  mutation DeleteRegistrar($id: ID!) {\n    d
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"];
+export function graphql(source: "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n      subdomains {\n        id\n        idDomain\n        label\n        fqdn\n        unicodeFqdn\n        environment\n        notes\n        services {\n          id\n          idSubdomain\n          name\n          port\n          priceCents\n          invoiceFrequency\n          paymentTermsDays\n          notes\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n      subdomains {\n        id\n        idDomain\n        label\n        fqdn\n        unicodeFqdn\n        environment\n        notes\n        services {\n          id\n          idSubdomain\n          name\n          port\n          priceCents\n          invoiceFrequency\n          paymentTermsDays\n          notes\n        }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -188,6 +216,14 @@ export function graphql(source: "\n  mutation UpdateDomain($id: ID!, $input: Dom
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateSubdomain($id: ID!, $input: SubdomainUpdateInput!) {\n    updateSubdomain(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateSubdomain($id: ID!, $input: SubdomainUpdateInput!) {\n    updateSubdomain(id: $id, input: $input) {\n      id\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

@@ -5,7 +5,7 @@ import { normalizeDomainName, normalizeSubdomainLabel } from '@/domains/dns'
 import { ENVIRONMENTS } from '@/domains/environment'
 import { INVOICE_FREQUENCIES } from '@/domains/frequency'
 import { eurosToCents } from '@/domains/money'
-import { blankToNull, optionalText } from '@/lib/optional'
+import { optionalText } from '@/lib/optional'
 
 /**
  * The domain, subdomain and service forms, rule for rule what the service reads (its `src/modules/{domain,subdomain,service}/input.mts`):
@@ -164,7 +164,7 @@ export const subdomainSchema = (domainName: string) =>
 
         return label
       }),
-    environment: z.enum(['', ...ENVIRONMENTS]).transform(blankToNull),
+    environment: z.enum(['', ...ENVIRONMENTS]).transform((value) => (value === '' ? null : value)),
     notes: optionalText(NOTE_BODY_MAX)
   })
 

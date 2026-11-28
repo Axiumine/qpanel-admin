@@ -12,3 +12,20 @@ export const termsText = (days: number): string => {
 
   return `${String(days)} ${days === 1 ? 'day' : 'days'}`
 }
+
+/** What a service that is invoiced on its own costs, how often, and when it is due: `€5.00 monthly, due in 30 days`, `€5.00 monthly, due on receipt`. */
+export const billingText = (priceCents: number, frequency: InvoiceFrequencyName, termsDays: number): string =>
+  `${priceText(priceCents, frequency)}, ${termsDays === 0 ? 'due on receipt' : `due in ${termsText(termsDays)}`}`
+
+/** The billing line of a service, or `null` for one that is not invoiced on its own (the three are all set or all `null`). */
+export const serviceBilling = (service: {
+  readonly priceCents?: number | null
+  readonly invoiceFrequency?: InvoiceFrequencyName | null
+  readonly paymentTermsDays?: number | null
+}): string | null => {
+  const { priceCents, invoiceFrequency, paymentTermsDays } = service
+
+  if (priceCents == null || invoiceFrequency == null || paymentTermsDays == null) return null
+
+  return billingText(priceCents, invoiceFrequency, paymentTermsDays)
+}

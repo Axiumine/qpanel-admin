@@ -38,6 +38,7 @@ export const savedDomain = (overrides: Record<string, unknown> = {}) => ({
   notes: 'Renew with the hosting.',
   createdAt: '2026-11-28T09:30:00.000Z',
   updatedAt: '2026-11-29T10:00:00.000Z',
+  subdomains: [],
   ...overrides
 })
 
@@ -67,5 +68,31 @@ export const clientDomain = (number: number, overrides: Record<string, unknown> 
   unicodeName: `domain-${String(number)}.example.test`,
   expiresOn: '2027-03-15',
   daysToExpiry: 107,
+  ...overrides
+})
+
+/** A service as `domain(id)` answers it inside a subdomain. Not invoiced on its own, no port, no notes, unless told otherwise. */
+export const serviceRow = (idSubdomain: string, number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `svc-${String(number)}`,
+  idSubdomain,
+  name: `service-${String(number)}`,
+  port: null,
+  priceCents: null,
+  invoiceFrequency: null,
+  paymentTermsDays: null,
+  notes: null,
+  ...overrides
+})
+
+/** A subdomain of `dom-1` as `domain(id)` answers it, with the services it is given. */
+export const subdomainRow = (number: number, services: readonly unknown[] = [], overrides: Record<string, unknown> = {}) => ({
+  id: `sub-${String(number)}`,
+  idDomain: 'dom-1',
+  label: `label${String(number)}`,
+  fqdn: `label${String(number)}.xn--mller-kva.de`,
+  unicodeFqdn: `label${String(number)}.müller.de`,
+  environment: null,
+  notes: null,
+  services,
   ...overrides
 })

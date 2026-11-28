@@ -1,0 +1,500 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
+<div>
+  <div
+    class="flex h-full"
+  >
+    <nav
+      aria-label="Main menu"
+      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+    >
+      <p
+        class="mb-6 text-lg font-bold tracking-tight text-white"
+      >
+        qPanel
+      </p>
+      <ul
+        class="flex flex-col gap-1"
+      >
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/"
+          >
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/registrars"
+          >
+            Registrars
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/clients"
+          >
+            Clients
+          </a>
+        </li>
+        <li>
+          <a
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+            data-status="active"
+            href="/domains"
+          >
+            Domains
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/settings"
+          >
+            Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div
+      class="flex min-w-0 flex-1 flex-col"
+    >
+      <header
+        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+      >
+        <p
+          class="text-sm font-medium text-ink-muted"
+        >
+          Admin panel
+        </p>
+        <div
+          class="flex items-center gap-4"
+        >
+          <p
+            class="text-sm text-ink-muted"
+          >
+            admin@example.test
+          </p>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            Sign out everywhere
+          </button>
+          <button
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            type="button"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      <main
+        class="flex-1 overflow-auto p-6"
+      >
+        <div
+          class="flex flex-col gap-6"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-4"
+          >
+            <div
+              class="flex flex-col gap-1"
+            >
+              <h1
+                class="text-2xl font-semibold"
+              >
+                müller.de
+              </h1>
+              <p
+                class="text-sm text-ink-muted"
+              >
+                xn--mller-kva.de
+              </p>
+              <div>
+                <span
+                  class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                >
+                  107 days
+                </span>
+              </div>
+            </div>
+            <div
+              class="flex gap-2"
+            >
+              <a
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                href="/domains/dom-1/edit"
+              >
+                Edit
+              </a>
+              <button
+                aria-expanded="false"
+                aria-haspopup="dialog"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
+                type="button"
+              >
+                Delete domain
+              </button>
+            </div>
+          </div>
+          <section
+            aria-label="Details"
+            class="rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="mb-4 text-lg font-semibold"
+            >
+              Details
+            </h2>
+            <dl
+              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+            >
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Registrar
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  Registrar 1
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Client
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  <a
+                    class="text-brand underline"
+                    href="/clients/cli-1"
+                  >
+                    Acme S.r.l.
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Expires on
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  2027-03-15
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Price
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  €120.00 annual
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Days to pay
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  30 days
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Renews automatically
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  Yes
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Notes
+                </dt>
+                <dd
+                  class="text-sm break-words whitespace-pre-wrap"
+                >
+                  Renew with the hosting.
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section
+            aria-label="Subdomains"
+            class="flex flex-col gap-4"
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <h2
+                class="text-lg font-semibold"
+              >
+                Subdomains
+              </h2>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                type="button"
+              >
+                Add subdomain
+              </button>
+            </div>
+            <ul
+              aria-label="Domain subdomains"
+              class="flex flex-col gap-3"
+            >
+              <li
+                class="flex flex-col gap-3 rounded-box border border-line bg-surface p-4"
+              >
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div
+                    class="flex flex-wrap items-center gap-2"
+                  >
+                    <h3
+                      class="font-semibold"
+                      title="label1.xn--mller-kva.de"
+                    >
+                      label1.müller.de
+                    </h3>
+                    <span
+                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                    >
+                      Staging
+                    </span>
+                  </div>
+                  <div
+                    class="flex gap-2"
+                  >
+                    <button
+                      aria-label="Edit label1.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      type="button"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      aria-expanded="false"
+                      aria-haspopup="dialog"
+                      aria-label="Delete label1.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+                <p
+                  class="text-sm whitespace-pre-wrap"
+                >
+                  The staging area.
+                </p>
+                <ul
+                  aria-label="Services of label1.müller.de"
+                  class="flex flex-col gap-2 border-l border-line pl-4"
+                >
+                  <li
+                    class="flex flex-col gap-2"
+                  >
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <div
+                        class="flex flex-col text-sm"
+                      >
+                        <span
+                          class="font-medium"
+                        >
+                          api
+                        </span>
+                        <span
+                          class="text-ink-muted"
+                        >
+                          Port 
+                          8080
+                        </span>
+                        <span
+                          class="text-ink-muted"
+                        >
+                          €5.50 monthly, due in 15 days
+                        </span>
+                        <span
+                          class="whitespace-pre-wrap"
+                        >
+                          Behind the proxy.
+                        </span>
+                      </div>
+                      <div
+                        class="flex gap-2"
+                      >
+                        <button
+                          aria-label="Edit api"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-expanded="false"
+                          aria-haspopup="dialog"
+                          aria-label="Delete api"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          data-state="closed"
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                  <li
+                    class="flex flex-col gap-2"
+                  >
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <div
+                        class="flex flex-col text-sm"
+                      >
+                        <span
+                          class="font-medium"
+                        >
+                          web
+                        </span>
+                      </div>
+                      <div
+                        class="flex gap-2"
+                      >
+                        <button
+                          aria-label="Edit web"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-expanded="false"
+                          aria-haspopup="dialog"
+                          aria-label="Delete web"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          data-state="closed"
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <div>
+                  <button
+                    aria-label="Add service to label1.müller.de"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    type="button"
+                  >
+                    Add service
+                  </button>
+                </div>
+              </li>
+              <li
+                class="flex flex-col gap-3 rounded-box border border-line bg-surface p-4"
+              >
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div
+                    class="flex flex-wrap items-center gap-2"
+                  >
+                    <h3
+                      class="font-semibold"
+                      title="xn--mnchen-3ya.xn--mller-kva.de"
+                    >
+                      münchen.müller.de
+                    </h3>
+                  </div>
+                  <div
+                    class="flex gap-2"
+                  >
+                    <button
+                      aria-label="Edit münchen.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      type="button"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      aria-expanded="false"
+                      aria-haspopup="dialog"
+                      aria-label="Delete münchen.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+                <p
+                  class="text-sm text-ink-muted"
+                >
+                  No services.
+                </p>
+                <div>
+                  <button
+                    aria-label="Add service to münchen.müller.de"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    type="button"
+                  >
+                    Add service
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <p
+            class="text-xs text-ink-muted"
+          >
+            Created 
+            2026-11-28
+            . Last changed 
+            2026-11-29
+            .
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+`;
