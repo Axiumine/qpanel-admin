@@ -103,6 +103,10 @@ describe('domainSchema', () => {
     expect(issuesOf(domain({ price }))).toEqual([['price', 'Enter the price in euro, such as 12.50.']])
   })
 
+  it('takes a price typed with spaces around it', () => {
+    expect(domain({ price: '  12,50  ' }).data).toMatchObject({ priceCents: 1250 })
+  })
+
   it('takes a price of nothing, as a free domain', () => {
     expect(domain({ price: '0' }).data).toMatchObject({ priceCents: 0 })
   })
@@ -219,6 +223,13 @@ describe('serviceSchema', () => {
     ).toEqual({ name: 'api', port: 8080, notes: 'n', priceCents: 999, invoiceFrequency: 'MONTHLY', paymentTermsDays: 15 })
   })
 
+  it('reads the price and the terms of a service without the spaces around them', () => {
+    expect(service({ invoiced: true, price: ' 9,99 ', paymentTermsDays: ' 15 ' }).data).toMatchObject({
+      priceCents: 999,
+      paymentTermsDays: 15
+    })
+  })
+
   it('sends the group as nulls when it is off, whatever the hidden fields hold', () => {
     expect(
       service({ invoiced: false, price: 'rubbish', invoiceFrequency: 'MONTHLY', paymentTermsDays: 'x' }).data
@@ -239,6 +250,15 @@ describe('serviceSchema', () => {
     ])
     expect(issuesOf(service({ invoiced: true, price: 'x', paymentTermsDays: '0' }))).toEqual([
       ['price', 'Enter the price in euro, such as 12.50.']
+    ])
+  })
+
+  it('raises the price and the terms as custom issues, each on its own path', () => {
+    const issues = service({ invoiced: true, price: '', paymentTermsDays: '' }).error?.issues
+
+    expect(issues?.map((issue) => [issue.code, issue.path])).toEqual([
+      ['custom', ['price']],
+      ['custom', ['paymentTermsDays']]
     ])
   })
 

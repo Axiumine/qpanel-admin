@@ -28,7 +28,9 @@ describe('normalizeDomainName', () => {
     ['an A-label, as it is', 'xn--mller-kva.de', 'xn--mller-kva.de'],
     ['a name in another script', 'пример.рф', 'xn--e1afmkfd.xn--p1ai'],
     ['an all-digit label that is not the last', '1.2.example', '1.2.example'],
-    ['a TLD with a digit and a letter', 'example.c0m', 'example.c0m']
+    ['a TLD with a digit and a letter', 'example.c0m', 'example.c0m'],
+    ['a TLD that starts with digits', 'example.1com', 'example.1com'],
+    ['a TLD that ends with digits', 'example.com1', 'example.com1']
   ])('accepts %s', (_label, raw, expected) => {
     expect(normalizeDomainName(raw)).toBe(expected)
   })
@@ -54,7 +56,10 @@ describe('normalizeDomainName', () => {
     ['a symbol', 'example!.com'],
     ['an IP address', '192.168.0.1'],
     ['a short IP address', '127.1'],
-    ['an all-digit last label', 'example.123']
+    ['an IP address whose last part has three digits', '10.0.0.255'],
+    ['an IP address whose last part has two digits', '1.2.3.45'],
+    ['an all-digit last label', 'example.123'],
+    ['a label that starts with a combining mark', '\u0301.example.com']
   ])('refuses %s', (_label, raw) => {
     expect(normalizeDomainName(raw)).toBeNull()
   })
@@ -115,7 +120,8 @@ describe('normalizeSubdomainLabel', () => {
     ['a slash', 'sta/ging'],
     ['an underscore', 'sta_ging'],
     ['a percent escape', 'sta%67ing'],
-    ['a port', 'staging:80']
+    ['a port', 'staging:80'],
+    ['a label that starts with a combining mark, which the URL parser refuses', '\u0301']
   ])('refuses %s', (_label, raw) => {
     expect(normalizeSubdomainLabel(raw, DOMAIN)).toBeNull()
   })

@@ -35,6 +35,8 @@ describe('SelectField', () => {
 
     expect(screen.getByLabelText('Client')).toHaveAccessibleDescription('Only the first 100 are listed.')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Only the first 100 are listed.')).toHaveClass('text-xs', 'text-ink-muted')
+    expect(screen.getByText('Only the first 100 are listed.')).not.toHaveClass('text-danger')
   })
 
   it('says why it was refused, as an alert the field points to, in place of its hint', () => {
@@ -48,5 +50,7 @@ describe('SelectField', () => {
     expect(screen.getByLabelText('Client')).toBeInvalid()
     expect(screen.getByLabelText('Client')).toHaveAccessibleDescription('Choose the client.')
     expect(screen.queryByText('A hint')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveClass('text-xs', 'text-danger')
+    expect(screen.getByRole('alert')).not.toHaveClass('text-ink-muted')
   })
 })

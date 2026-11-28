@@ -19,8 +19,11 @@ const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u
 
 const ALL_DIGITS = /^\d+$/u
 
-/** The A-label form of a text, as the URL host parser writes it (what Node's `domainToASCII` is): lower case, IDN labels as punycode. */
-const toAscii = (text: string): string => URL.parse(`http://${text}`)?.hostname ?? ''
+/**
+ * The A-label form of a text, as the URL host parser writes it (what Node's `domainToASCII` is): lower case, IDN labels as punycode.
+ * `null` when the parser refuses the host: a name that ends in a number (`example.123`), a label that starts with a combining mark.
+ */
+const toAscii = (text: string): string | null => URL.parse(`http://${text}`)?.hostname ?? null
 
 /**
  * The A-label form of a domain name a person typed (a U-label such as `müller.de` or an A-label), or `null` when it is not a name
@@ -31,6 +34,9 @@ export const normalizeDomainName = (raw: string): string | null => {
   if (!TYPED.test(raw)) return null
 
   const ascii = toAscii(raw)
+
+  if (ascii === null) return null
+
   const name = ascii.endsWith('.') ? ascii.slice(0, -1) : ascii
   const labels = name.split('.')
 
@@ -52,6 +58,9 @@ export const normalizeSubdomainLabel = (raw: string, domainName: string): string
   if (!TYPED.test(raw)) return null
 
   const fqdn = toAscii(`${raw}.${domainName}`)
+
+  if (fqdn === null) return null
+
   const label = fqdn.slice(0, -(domainName.length + 1))
 
   return fqdn.length <= FQDN_MAX && label.split('.').every((part) => LABEL.test(part)) ? label : null

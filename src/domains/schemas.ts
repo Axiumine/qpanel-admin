@@ -31,29 +31,34 @@ const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
 
-/** `YYYY-MM-DD` of a year from 1000 (PostgreSQL has no year 0, and no domain expires before 1000). */
-const CALENDAR_DATE = /^[1-9]\d{3}-\d{2}-\d{2}$/u
+/** The first day a domain may expire on: PostgreSQL has no year 0, and no domain expires before the year 1000. */
+const FIRST_DATE = '1000-01-01'
 
-/** True for a real calendar date written `YYYY-MM-DD`: `2028-02-29`, not `2026-02-29` or `2026-13-01`. */
+/**
+ * True for a real calendar date written `YYYY-MM-DD`, from the year 1000: `2028-02-29`, not `2026-02-29`, `2026-13-01` or `2026-1-1`. The
+ * date is read as JavaScript reads it and written back as ISO: it is a date when the two texts are the same, which only a ten-character
+ * `YYYY-MM-DD` of a real day can be.
+ */
 export const isCalendarDate = (text: string): boolean => {
-  if (!CALENDAR_DATE.test(text)) return false
-
   const time = Date.parse(text)
 
-  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text && text >= FIRST_DATE
 }
 
 /** A whole number of days or a port as typed: digits only, so that `1e3`, `-1`, `+1` and `1.5` are not numbers here. */
 const WHOLE_NUMBER = /^\d+$/u
 
-const wholeNumber = (text: string): number | null => (WHOLE_NUMBER.test(text) ? Number(text) : null)
+/** A whole number as typed, from `min` to `max`, or `null`. */
+const wholeNumberBetween = (text: string, min: number, max: number): number | null => {
+  if (!WHOLE_NUMBER.test(text)) return null
+
+  const value = Number(text)
+
+  return value >= min && value <= max ? value : null
+}
 
 /** Payment terms in days, 0 to 365, or `null`. */
-const termsOf = (text: string): number | null => {
-  const days = wholeNumber(text)
-
-  return days === null || days > PAYMENT_TERMS_MAX ? null : days
-}
+const termsOf = (text: string): number | null => wholeNumberBetween(text, 0, PAYMENT_TERMS_MAX)
 
 const frequencyField = z.enum(INVOICE_FREQUENCIES, FREQUENCY_MESSAGE)
 
@@ -72,20 +77,17 @@ const termsField = z
     return days
   })
 
-/** A price typed in euro, kept in cents. */
-const priceField = z
-  .string()
-  .trim()
-  .transform((text, context) => {
-    const cents = eurosToCents(text)
+/** A price typed in euro, kept in cents (`eurosToCents` takes the spaces around it off). */
+const priceField = z.string().transform((text, context) => {
+  const cents = eurosToCents(text)
 
-    if (cents === null) {
-      context.addIssue(PRICE_MESSAGE)
-      return z.NEVER
-    }
+  if (cents === null) {
+    context.addIssue(PRICE_MESSAGE)
+    return z.NEVER
+  }
 
-    return cents
-  })
+  return cents
+})
 
 /** A port, typed: 1 to 65535, or nothing for a service with no port of its own. */
 const portField = z
@@ -94,9 +96,9 @@ const portField = z
   .transform((text, context) => {
     if (text === '') return null
 
-    const port = wholeNumber(text)
+    const port = wholeNumberBetween(text, 1, PORT_MAX)
 
-    if (port === null || port < 1 || port > PORT_MAX) {
+    if (port === null) {
       context.addIssue(PORT_MESSAGE)
       return z.NEVER
     }
@@ -185,7 +187,7 @@ export const serviceSchema = z
     port: portField,
     notes: optionalText(NOTE_BODY_MAX),
     invoiced: z.boolean(),
-    price: z.string().trim(),
+    price: z.string(),
     invoiceFrequency: frequencyField,
     paymentTermsDays: z.string().trim()
   })

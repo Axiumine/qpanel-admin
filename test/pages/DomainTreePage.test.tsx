@@ -190,6 +190,7 @@ describe('the tree of a domain', () => {
         Array.from((screen.getByLabelText('Environment') as HTMLSelectElement).options).map((option) => option.textContent)
       ).toEqual(['No environment', 'Development', 'Testing', 'Staging', 'Production'])
       expect(screen.getByRole('button', { name: 'Create subdomain' })).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
       press('Cancel')
 
@@ -495,6 +496,7 @@ describe('the tree of a domain', () => {
       expect(screen.queryByLabelText('Invoiced')).not.toBeInTheDocument()
       expect(screen.queryByLabelText('Days to pay')).not.toBeInTheDocument()
       expect(screen.getByLabelText('Notes')).toHaveValue('')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(within(subdomainItem('label1.müller.de')).queryByLabelText('Name')).not.toBeInTheDocument()
       expect(
         within(subdomainItem('label1.müller.de')).getByRole('button', { name: 'Add service to label1.müller.de' })

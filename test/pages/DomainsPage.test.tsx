@@ -109,6 +109,8 @@ describe('the domains page', () => {
     await screen.findByRole('table')
 
     expect(listCalls(stub.calls)).toHaveLength(2)
+    expect(stub.calls.filter((call) => call.operationName === 'RegistrarOptions')).toHaveLength(2)
+    expect(stub.calls.filter((call) => call.operationName === 'ClientOptions')).toHaveLength(2)
   })
 
   describe('a row', () => {
