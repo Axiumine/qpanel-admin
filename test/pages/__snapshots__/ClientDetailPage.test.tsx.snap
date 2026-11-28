@@ -46,6 +46,14 @@ exports[`the client page > shows the client with every field in its group, insid
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/domains"
+          >
+            Domains
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/settings"
           >
             Settings
@@ -464,6 +472,21 @@ exports[`the client page > shows the client with every field in its group, insid
                 </dd>
               </div>
             </dl>
+          </section>
+          <section
+            aria-label="Domains"
+            class="rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="mb-4 text-lg font-semibold"
+            >
+              Domains
+            </h2>
+            <p
+              class="text-sm text-ink-muted"
+            >
+              No domains.
+            </p>
           </section>
           <p
             class="text-xs text-ink-muted"

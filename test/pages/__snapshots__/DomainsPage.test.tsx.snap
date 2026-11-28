@@ -1,0 +1,488 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the domains page > lists the domains, in the shell, and asks for the first page by name, with no filter 1`] = `
+<div>
+  <div
+    class="flex h-full"
+  >
+    <nav
+      aria-label="Main menu"
+      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+    >
+      <p
+        class="mb-6 text-lg font-bold tracking-tight text-white"
+      >
+        qPanel
+      </p>
+      <ul
+        class="flex flex-col gap-1"
+      >
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/"
+          >
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/registrars"
+          >
+            Registrars
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/clients"
+          >
+            Clients
+          </a>
+        </li>
+        <li>
+          <a
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+            data-status="active"
+            href="/domains"
+          >
+            Domains
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/settings"
+          >
+            Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div
+      class="flex min-w-0 flex-1 flex-col"
+    >
+      <header
+        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+      >
+        <p
+          class="text-sm font-medium text-ink-muted"
+        >
+          Admin panel
+        </p>
+        <div
+          class="flex items-center gap-4"
+        >
+          <p
+            class="text-sm text-ink-muted"
+          >
+            admin@example.test
+          </p>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            Sign out everywhere
+          </button>
+          <button
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            type="button"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      <main
+        class="flex-1 overflow-auto p-6"
+      >
+        <div
+          class="flex flex-col gap-4"
+        >
+          <div
+            class="flex items-center justify-between gap-4"
+          >
+            <h1
+              class="text-2xl font-semibold"
+            >
+              Domains
+            </h1>
+            <a
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+              href="/domains/new"
+            >
+              New domain
+            </a>
+          </div>
+          <div
+            class="flex flex-wrap items-end gap-4"
+          >
+            <form
+              class="flex items-end gap-2"
+              role="search"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  Search domains
+                </label>
+                <input
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
+                  id=":id-0:"
+                  type="search"
+                  value=""
+                />
+              </div>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                Search
+              </button>
+            </form>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium"
+                for=":id-1:"
+              >
+                Client
+              </label>
+              <select
+                aria-invalid="false"
+                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                id=":id-1:"
+              >
+                <option
+                  value=""
+                >
+                  All clients
+                </option>
+                <option
+                  value="cli-1"
+                >
+                  Acme S.r.l.
+                </option>
+                <option
+                  value="cli-2"
+                >
+                  Beta S.p.A.
+                </option>
+                <option
+                  value="cli-3"
+                >
+                  Gamma S.r.l.
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium"
+                for=":id-2:"
+              >
+                Registrar
+              </label>
+              <select
+                aria-invalid="false"
+                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                id=":id-2:"
+              >
+                <option
+                  value=""
+                >
+                  All registrars
+                </option>
+                <option
+                  value="reg-1"
+                >
+                  Registrar 1
+                </option>
+                <option
+                  value="reg-2"
+                >
+                  Registrar 2
+                </option>
+                <option
+                  value="reg-3"
+                >
+                  Registrar 3
+                </option>
+              </select>
+            </div>
+          </div>
+          <form
+            aria-label="Expiring within"
+            class="flex flex-wrap items-end gap-2"
+          >
+            <p
+              class="self-center text-sm font-medium"
+            >
+              Expiring within
+            </p>
+            <button
+              aria-pressed="false"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              type="button"
+            >
+              30 days
+            </button>
+            <button
+              aria-pressed="false"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              type="button"
+            >
+              60 days
+            </button>
+            <button
+              aria-pressed="false"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              type="button"
+            >
+              90 days
+            </button>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium"
+                for=":id-3:"
+              >
+                Days
+              </label>
+              <input
+                aria-invalid="false"
+                class="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                id=":id-3:"
+                inputmode="numeric"
+                value=""
+              />
+            </div>
+            <button
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+              type="submit"
+            >
+              Apply
+            </button>
+            <button
+              aria-pressed="true"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              type="button"
+            >
+              Any time
+            </button>
+          </form>
+          <div
+            class="overflow-x-auto rounded-box border border-line bg-surface"
+          >
+            <table
+              aria-label="Domains"
+              class="w-full text-left text-sm"
+            >
+              <thead>
+                <tr>
+                  <th
+                    aria-sort="ascending"
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    <button
+                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      type="button"
+                    >
+                      Name
+                      <span
+                        aria-hidden="true"
+                      >
+                        ▲
+                      </span>
+                    </button>
+                  </th>
+                  <th
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    Registrar
+                  </th>
+                  <th
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    Client
+                  </th>
+                  <th
+                    aria-sort="none"
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    <button
+                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      type="button"
+                    >
+                      Expires
+                    </button>
+                  </th>
+                  <th
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    Time left
+                  </th>
+                  <th
+                    aria-sort="none"
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    <button
+                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      type="button"
+                    >
+                      Price
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  class="border-b border-line last:border-b-0"
+                >
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    <a
+                      class="text-brand underline"
+                      href="/domains/dom-1"
+                    >
+                      domain-1.example.test
+                    </a>
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    Registrar 1
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    <a
+                      class="text-brand underline"
+                      href="/clients/cli-1"
+                    >
+                      Client 1 S.r.l.
+                    </a>
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    2027-03-15
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    <span
+                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                    >
+                      107 days
+                    </span>
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    €15.00 annual
+                  </td>
+                </tr>
+                <tr
+                  class="border-b border-line last:border-b-0"
+                >
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    <a
+                      class="text-brand underline"
+                      href="/domains/dom-2"
+                    >
+                      domain-2.example.test
+                    </a>
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    Registrar 2
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    <a
+                      class="text-brand underline"
+                      href="/clients/cli-1"
+                    >
+                      Client 2 S.r.l.
+                    </a>
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    2027-03-15
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    <span
+                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                    >
+                      107 days
+                    </span>
+                  </td>
+                  <td
+                    class="px-3 py-2 align-middle"
+                  >
+                    €15.00 annual
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <nav
+            aria-label="Pagination"
+            class="flex items-center justify-between gap-4 text-sm"
+          >
+            <p
+              aria-live="polite"
+            >
+              1–2 of 2
+            </p>
+            <div
+              class="flex gap-2"
+            >
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                disabled=""
+                type="button"
+              >
+                Previous
+              </button>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                disabled=""
+                type="button"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+`;

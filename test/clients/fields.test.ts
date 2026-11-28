@@ -77,13 +77,22 @@ describe('CLIENT_FIELD_NAMES', () => {
     expect([...CLIENT_FIELD_NAMES].sort()).toEqual(Object.keys(clientSchema.shape).sort())
   })
 
-  it('is what the Client query asks for, apart from the id, the dates and the notes', () => {
+  it('is what the Client query asks for, apart from the id, the dates, the notes and the domains', () => {
+    // The notes and the domains come last, each with a selection of its own.
     const selected = print(ClientDocument)
+      .split('notes {')[0]!
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => /^[a-zA-Z]+$/.test(line))
-      .filter((name) => !['client', 'notes', 'id', 'archivedAt', 'createdAt', 'updatedAt', 'body'].includes(name))
+      .filter((name) => !['client', 'id', 'archivedAt', 'createdAt', 'updatedAt'].includes(name))
 
     expect(selected.sort()).toEqual([...CLIENT_FIELD_NAMES].sort())
+  })
+
+  it('asks for the notes and the domains of the client after its fields', () => {
+    const text = print(ClientDocument)
+
+    expect(text.indexOf('notes {')).toBeGreaterThan(text.indexOf('updatedAt'))
+    expect(text.indexOf('domains {')).toBeGreaterThan(text.indexOf('notes {'))
   })
 })

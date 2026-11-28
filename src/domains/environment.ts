@@ -1,0 +1,11 @@
+/** Where a subdomain runs: the service's `Environment`, in the order a picker lists it. */
+export const ENVIRONMENTS = ['DEVELOPMENT', 'TESTING', 'STAGING', 'PRODUCTION'] as const
+
+export type EnvironmentName = (typeof ENVIRONMENTS)[number]
+
+export const ENVIRONMENT_LABEL: Record<EnvironmentName, string> = {
+  DEVELOPMENT: 'Development',
+  TESTING: 'Testing',
+  STAGING: 'Staging',
+  PRODUCTION: 'Production'
+}

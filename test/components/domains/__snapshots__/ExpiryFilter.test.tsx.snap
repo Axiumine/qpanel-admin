@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ExpiryFilter > offers three presets, a number field, Apply and "Any time", with "Any time" on at first 1`] = `
+<div>
+  <form
+    aria-label="Expiring within"
+    class="flex flex-wrap items-end gap-2"
+  >
+    <p
+      class="self-center text-sm font-medium"
+    >
+      Expiring within
+    </p>
+    <button
+      aria-pressed="false"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      type="button"
+    >
+      30 days
+    </button>
+    <button
+      aria-pressed="false"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      type="button"
+    >
+      60 days
+    </button>
+    <button
+      aria-pressed="false"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      type="button"
+    >
+      90 days
+    </button>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-0:"
+      >
+        Days
+      </label>
+      <input
+        aria-invalid="false"
+        class="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-0:"
+        inputmode="numeric"
+        value=""
+      />
+    </div>
+    <button
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      type="submit"
+    >
+      Apply
+    </button>
+    <button
+      aria-pressed="true"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      type="button"
+    >
+      Any time
+    </button>
+  </form>
+</div>
+`;

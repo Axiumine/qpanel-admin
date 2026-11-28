@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { EMAIL_MAX_LENGTH, EMAIL_SHAPE } from '@/auth/schemas'
 import { normalizeIban } from '@/clients/iban'
+import { blankToNull, isBlankOr, optionalText } from '@/lib/optional'
 
 /**
  * The client form, rule for rule what the service reads (its `src/modules/client/fields.mts`): every text trimmed, a blank one is `null`,
@@ -12,17 +13,6 @@ import { normalizeIban } from '@/clients/iban'
  * ⚠️ A rule here is a courtesy: the service checks all of it again, and its answer is `BAD_USER_INPUT`. What this file adds is a sentence
  * beside the field instead of one sentence for the whole form.
  */
-const blankToNull = (text: string): string | null => (text === '' ? null : text)
-
-const isBlankOr = (test: (text: string) => boolean) => (text: string) => text === '' || test(text)
-
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Use at most ${String(max)} characters.`)
-    .transform(blankToNull)
-
 const EMAIL_MESSAGE = 'Enter a valid email address.'
 
 const optionalEmail = z

@@ -1,0 +1,208 @@
+import { z } from 'zod'
+
+import { NOTE_BODY_MAX } from '@/clients/schemas'
+import { normalizeDomainName, normalizeSubdomainLabel } from '@/domains/dns'
+import { ENVIRONMENTS } from '@/domains/environment'
+import { INVOICE_FREQUENCIES } from '@/domains/frequency'
+import { eurosToCents } from '@/domains/money'
+import { blankToNull, optionalText } from '@/lib/optional'
+
+/**
+ * The domain, subdomain and service forms, rule for rule what the service reads (its `src/modules/{domain,subdomain,service}/input.mts`):
+ * texts trimmed, a blank one is `null`, a name in its A-label form, a real calendar date, a price in whole cents, payment terms of 0 to
+ * 365 days, a port of 1 to 65535.
+ *
+ * ⚠️ A rule here is a courtesy: the service checks all of it again, and its answer is `BAD_USER_INPUT`. What this file adds is a sentence
+ * beside the field instead of one sentence for the whole form.
+ */
+
+/** The longest payment term, in days (`payment_terms_days BETWEEN 0 AND 365`). */
+export const PAYMENT_TERMS_MAX = 365
+
+/** The highest TCP or UDP port. */
+export const PORT_MAX = 65_535
+
+/** The longest service name. */
+export const SERVICE_NAME_MAX = 100
+
+const DOMAIN_NAME_MESSAGE = 'Enter a domain name such as example.com or müller.de.'
+const PRICE_MESSAGE = 'Enter the price in euro, such as 12.50.'
+const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS_MAX)}.`
+const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
+const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
+
+/** `YYYY-MM-DD` of a year from 1000 (PostgreSQL has no year 0, and no domain expires before 1000). */
+const CALENDAR_DATE = /^[1-9]\d{3}-\d{2}-\d{2}$/u
+
+/** True for a real calendar date written `YYYY-MM-DD`: `2028-02-29`, not `2026-02-29` or `2026-13-01`. */
+export const isCalendarDate = (text: string): boolean => {
+  if (!CALENDAR_DATE.test(text)) return false
+
+  const time = Date.parse(text)
+
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text
+}
+
+/** A whole number of days or a port as typed: digits only, so that `1e3`, `-1`, `+1` and `1.5` are not numbers here. */
+const WHOLE_NUMBER = /^\d+$/u
+
+const wholeNumber = (text: string): number | null => (WHOLE_NUMBER.test(text) ? Number(text) : null)
+
+/** Payment terms in days, 0 to 365, or `null`. */
+const termsOf = (text: string): number | null => {
+  const days = wholeNumber(text)
+
+  return days === null || days > PAYMENT_TERMS_MAX ? null : days
+}
+
+const frequencyField = z.enum(INVOICE_FREQUENCIES, FREQUENCY_MESSAGE)
+
+/** The payment terms, typed: 0 to 365. Anything else says why on the field. */
+const termsField = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    const days = termsOf(text)
+
+    if (days === null) {
+      context.addIssue(TERMS_MESSAGE)
+      return z.NEVER
+    }
+
+    return days
+  })
+
+/** A price typed in euro, kept in cents. */
+const priceField = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    const cents = eurosToCents(text)
+
+    if (cents === null) {
+      context.addIssue(PRICE_MESSAGE)
+      return z.NEVER
+    }
+
+    return cents
+  })
+
+/** A port, typed: 1 to 65535, or nothing for a service with no port of its own. */
+const portField = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    if (text === '') return null
+
+    const port = wholeNumber(text)
+
+    if (port === null || port < 1 || port > PORT_MAX) {
+      context.addIssue(PORT_MESSAGE)
+      return z.NEVER
+    }
+
+    return port
+  })
+
+/**
+ * The domain form. `name` comes out in its A-label form and `price` as `priceCents`, so that the output is what `DomainInput` takes
+ * (the form's own names are for a person: they type euros, not cents).
+ */
+export const domainSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Enter the domain name.')
+      .transform((text, context) => {
+        const name = normalizeDomainName(text)
+
+        if (name === null) {
+          context.addIssue(DOMAIN_NAME_MESSAGE)
+          return z.NEVER
+        }
+
+        return name
+      }),
+    idRegistrar: z.string().min(1, 'Choose the registrar.'),
+    idClient: z.string().min(1, 'Choose the client.'),
+    expiresOn: z
+      .string()
+      .trim()
+      .superRefine((text, context) => {
+        if (text === '') context.addIssue('Enter the expiry date.')
+        else if (!isCalendarDate(text)) context.addIssue('Enter a real date, YYYY-MM-DD.')
+      }),
+    price: priceField,
+    invoiceFrequency: frequencyField,
+    paymentTermsDays: termsField,
+    autoRenew: z.boolean(),
+    notes: optionalText(NOTE_BODY_MAX)
+  })
+  .transform(({ price, ...rest }) => ({ ...rest, priceCents: price }))
+
+export type DomainFormInput = z.input<typeof domainSchema>
+export type DomainFormValues = z.output<typeof domainSchema>
+
+/**
+ * The form of a subdomain under the domain named `domainName` (an A-label): the label comes out in its A-label form, an empty
+ * environment as `null`.
+ */
+export const subdomainSchema = (domainName: string) =>
+  z.object({
+    label: z
+      .string()
+      .trim()
+      .min(1, 'Enter the label.')
+      .transform((text, context) => {
+        const label = normalizeSubdomainLabel(text, domainName)
+
+        if (label === null) {
+          context.addIssue('Enter a label such as staging or api.staging.')
+          return z.NEVER
+        }
+
+        return label
+      }),
+    environment: z.enum(['', ...ENVIRONMENTS]).transform(blankToNull),
+    notes: optionalText(NOTE_BODY_MAX)
+  })
+
+export type SubdomainFormInput = z.input<ReturnType<typeof subdomainSchema>>
+export type SubdomainFormValues = z.output<ReturnType<typeof subdomainSchema>>
+
+/**
+ * The form of a service. The price, the frequency and the payment terms are one group (all set or none): `invoiced` says which, and
+ * the three come out all `null` when it is off, whatever the hidden fields hold.
+ */
+export const serviceSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Enter the service name.')
+      .max(SERVICE_NAME_MAX, `Use at most ${String(SERVICE_NAME_MAX)} characters.`),
+    port: portField,
+    notes: optionalText(NOTE_BODY_MAX),
+    invoiced: z.boolean(),
+    price: z.string().trim(),
+    invoiceFrequency: frequencyField,
+    paymentTermsDays: z.string().trim()
+  })
+  .transform((form, context) => {
+    const { name, port, notes } = form
+
+    if (!form.invoiced) return { name, port, notes, priceCents: null, invoiceFrequency: null, paymentTermsDays: null }
+
+    const priceCents = eurosToCents(form.price)
+    const paymentTermsDays = termsOf(form.paymentTermsDays)
+
+    if (priceCents === null) context.addIssue({ code: 'custom', message: PRICE_MESSAGE, path: ['price'] })
+
+    if (paymentTermsDays === null) context.addIssue({ code: 'custom', message: TERMS_MESSAGE, path: ['paymentTermsDays'] })
+
+    return { name, port, notes, priceCents, invoiceFrequency: form.invoiceFrequency, paymentTermsDays }
+  })
+
+export type ServiceFormInput = z.input<typeof serviceSchema>
+export type ServiceFormValues = z.output<typeof serviceSchema>

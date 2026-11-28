@@ -21,6 +21,10 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
 | `/clients/$id/edit` | Edit a client | the same guard as `/` |
+| `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
+| `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
+| `/domains/$id` | One domain: its lines, edit, delete | the same guard as `/` |
+| `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -113,6 +117,29 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
 - **Notes** (newest first, as the service answers them): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
   A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
 - **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
+
+## Domains
+
+The pages of `domains`, `domain`, `createDomain`, `updateDomain` and `deleteDomain` (the resource service, `src/modules/domain/`), and the "Domains" section
+of a client's page (`Client.domains`). The list works as the clients' does (`DataTable`, `SearchBox`, `Pagination`, `network-only`), and a change of
+search, sort or filter starts again from the first page.
+
+- **Filters**: a client, a registrar (both `<select>`, the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
+  a number field (0 to 3650) and "Any time". The service includes the domains that have already expired. With the filter on and no sort chosen the page
+  asks for `EXPIRES_ON ASC` (soonest first), else `NAME ASC`; a sort the admin chose is kept.
+- **Columns**: the name (as a person reads it, `unicodeName`; the A-label is the link's tooltip when the two differ), registrar, client (a link), the
+  day it expires, the time left in a badge (red once expired, amber from 30 days out, "Expires today" counts as amber) and the price in euro with how
+  often it is invoiced.
+- **The form** takes the name as a U-label or an A-label (`müller.de` or `xn--mller-kva.de`) and sends the A-label, normalised as the service does
+  (`src/domains/dns.ts`: trim, lower case, `URL.parse` for the IDNA conversion, at least two labels, 63 per label, 253 in all, a TLD that is not all
+  digits). The price is typed in euro (`12`, `12.5`, `12,50`) and sent as `priceCents` with integer arithmetic (`src/domains/money.ts`: a float would
+  turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`.
+- **The two pickers** are `<select>`s fed by `registrars` and `clients` (100 rows, by name, archived clients left out). The form is drawn only once both
+  have answered, so that the saved registrar and client are selected from the first frame, and a saved value the list does not hold (an archived holder,
+  a registrar past the first 100) is added to the options. ⚠️ Only the first 100 of each are listed; the field says so when there are more.
+- **Delete** asks first and says what goes with the domain: its subdomains and services.
+- **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
+  exists.".
 
 ## How the client talks to the services
 

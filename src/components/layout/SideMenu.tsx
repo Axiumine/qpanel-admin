@@ -12,6 +12,7 @@ const SECTIONS = [
   { to: '/', label: 'Dashboard', prefixes: ['/'] },
   { to: '/registrars', label: 'Registrars', prefixes: ['/registrars'] },
   { to: '/clients', label: 'Clients', prefixes: ['/clients'] },
+  { to: '/domains', label: 'Domains', prefixes: ['/domains'] },
   { to: '/settings', label: 'Settings', prefixes: ['/settings'] }
 ] as const
 

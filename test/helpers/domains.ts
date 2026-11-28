@@ -1,0 +1,71 @@
+/** A domain as `domains` answers it: the columns of the list. */
+export const domainRow = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `dom-${String(number)}`,
+  name: `domain-${String(number)}.example.test`,
+  unicodeName: `domain-${String(number)}.example.test`,
+  idRegistrar: 'reg-1',
+  registrarName: `Registrar ${String(number)}`,
+  idClient: 'cli-1',
+  clientName: `Client ${String(number)} S.r.l.`,
+  expiresOn: '2027-03-15',
+  daysToExpiry: 107,
+  priceCents: 1500,
+  invoiceFrequency: 'ANNUAL',
+  ...overrides
+})
+
+/** The answer of `domains`: a page of rows and how many match in all. */
+export const domainsPage = (items: readonly unknown[], total = items.length) => ({ data: { domains: { total, items } } })
+
+/** `count` domains numbered from `first`. */
+export const domainRows = (first: number, count: number) => Array.from({ length: count }, (_, index) => domainRow(first + index))
+
+/** A domain as `domain(id)` answers it, without its tree. */
+export const savedDomain = (overrides: Record<string, unknown> = {}) => ({
+  id: 'dom-1',
+  name: 'xn--mller-kva.de',
+  unicodeName: 'müller.de',
+  idRegistrar: 'reg-1',
+  registrarName: 'Registrar 1',
+  idClient: 'cli-1',
+  clientName: 'Acme S.r.l.',
+  expiresOn: '2027-03-15',
+  daysToExpiry: 107,
+  priceCents: 12_000,
+  invoiceFrequency: 'ANNUAL',
+  paymentTermsDays: 30,
+  autoRenew: true,
+  notes: 'Renew with the hosting.',
+  createdAt: '2026-11-28T09:30:00.000Z',
+  updatedAt: '2026-11-29T10:00:00.000Z',
+  ...overrides
+})
+
+/** The answer of `domain`. */
+export const domainReply = (overrides: Record<string, unknown> = {}) => ({ data: { domain: savedDomain(overrides) } })
+
+/** The answer of `registrars` for a picker: the id and the name of each. */
+export const registrarOptions = (names: readonly string[], total = names.length) => ({
+  data: { registrars: { total, items: names.map((name, index) => ({ id: `reg-${String(index + 1)}`, name })) } }
+})
+
+/** The answer of `clients` for a picker: the id and the legal name of each. */
+export const clientOptions = (names: readonly string[], total = names.length) => ({
+  data: { clients: { total, items: names.map((legalName, index) => ({ id: `cli-${String(index + 1)}`, legalName })) } }
+})
+
+/** Both pickers' answers, as the replies of a stub: three registrars and three clients. */
+export const PICKERS = {
+  RegistrarOptions: registrarOptions(['Registrar 1', 'Registrar 2', 'Registrar 3']),
+  ClientOptions: clientOptions(['Acme S.r.l.', 'Beta S.p.A.', 'Gamma S.r.l.'])
+}
+
+/** A domain of a client, as `client(id)` answers it. */
+export const clientDomain = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `dom-${String(number)}`,
+  name: `domain-${String(number)}.example.test`,
+  unicodeName: `domain-${String(number)}.example.test`,
+  expiresOn: '2027-03-15',
+  daysToExpiry: 107,
+  ...overrides
+})

@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Badge > is its words in a pill 1`] = `
+<div>
+  <span
+    class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+  >
+    Staging
+  </span>
+</div>
+`;

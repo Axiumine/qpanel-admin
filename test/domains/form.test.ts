@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  domainToFormInput,
+  EMPTY_DOMAIN,
+  EMPTY_SERVICE,
+  EMPTY_SUBDOMAIN,
+  serviceToFormInput,
+  subdomainToFormInput
+} from '@/domains/form'
+
+describe('EMPTY_DOMAIN', () => {
+  it('starts on the service defaults: an annual invoice, 30 days to pay, no auto-renew', () => {
+    expect(EMPTY_DOMAIN).toEqual({
+      name: '',
+      idRegistrar: '',
+      idClient: '',
+      expiresOn: '',
+      price: '',
+      invoiceFrequency: 'ANNUAL',
+      paymentTermsDays: '30',
+      autoRenew: false,
+      notes: ''
+    })
+  })
+})
+
+describe('domainToFormInput', () => {
+  const saved = {
+    unicodeName: 'müller.de',
+    idRegistrar: 'reg-1',
+    idClient: 'cli-1',
+    expiresOn: '2027-03-15',
+    priceCents: 123_450,
+    invoiceFrequency: 'QUARTERLY',
+    paymentTermsDays: 0,
+    autoRenew: true,
+    notes: 'keep'
+  } as const
+
+  it('puts each saved value in its field: the name as a person reads it, the price in euro, the terms as text', () => {
+    expect(domainToFormInput(saved)).toEqual({
+      name: 'müller.de',
+      idRegistrar: 'reg-1',
+      idClient: 'cli-1',
+      expiresOn: '2027-03-15',
+      price: '1234.50',
+      invoiceFrequency: 'QUARTERLY',
+      paymentTermsDays: '0',
+      autoRenew: true,
+      notes: 'keep'
+    })
+  })
+
+  it('writes an empty string for notes that are null or missing', () => {
+    expect(domainToFormInput({ ...saved, notes: null }).notes).toBe('')
+
+    const { notes: _notes, ...withoutNotes } = saved
+
+    expect(domainToFormInput(withoutNotes).notes).toBe('')
+  })
+})
+
+describe('EMPTY_SUBDOMAIN', () => {
+  it('has no label, no environment and no notes', () => {
+    expect(EMPTY_SUBDOMAIN).toEqual({ label: '', environment: '', notes: '' })
+  })
+})
+
+describe('subdomainToFormInput', () => {
+  it('puts each saved value in its field', () => {
+    expect(subdomainToFormInput({ label: 'api.staging', environment: 'STAGING', notes: 'n' })).toEqual({
+      label: 'api.staging',
+      environment: 'STAGING',
+      notes: 'n'
+    })
+  })
+
+  it('writes an empty string for an environment and notes that are null or missing', () => {
+    expect(subdomainToFormInput({ label: 'www', environment: null, notes: null })).toEqual({
+      label: 'www',
+      environment: '',
+      notes: ''
+    })
+    expect(subdomainToFormInput({ label: 'www' })).toEqual({ label: 'www', environment: '', notes: '' })
+  })
+})
+
+describe('EMPTY_SERVICE', () => {
+  it('has no port, is not invoiced on its own, and holds the billing defaults behind that choice', () => {
+    expect(EMPTY_SERVICE).toEqual({
+      name: '',
+      port: '',
+      notes: '',
+      invoiced: false,
+      price: '',
+      invoiceFrequency: 'ANNUAL',
+      paymentTermsDays: '30'
+    })
+  })
+})
+
+describe('serviceToFormInput', () => {
+  it('puts a service that is invoiced on its own in the form with the group on', () => {
+    expect(
+      serviceToFormInput({
+        name: 'api',
+        port: 8080,
+        notes: 'n',
+        priceCents: 999,
+        invoiceFrequency: 'MONTHLY',
+        paymentTermsDays: 15
+      })
+    ).toEqual({
+      name: 'api',
+      port: '8080',
+      notes: 'n',
+      invoiced: true,
+      price: '9.99',
+      invoiceFrequency: 'MONTHLY',
+      paymentTermsDays: '15'
+    })
+  })
+
+  it('puts a service with a price of nothing in the form with the group on', () => {
+    expect(serviceToFormInput({ name: 'api', priceCents: 0, invoiceFrequency: 'ONE_OFF', paymentTermsDays: 0 })).toMatchObject({
+      invoiced: true,
+      price: '0.00',
+      invoiceFrequency: 'ONE_OFF',
+      paymentTermsDays: '0'
+    })
+  })
+
+  it('puts a service with no price, no port and no notes in the form with the group off, on the defaults', () => {
+    const empty = { ...EMPTY_SERVICE, name: 'web' }
+
+    expect(
+      serviceToFormInput({
+        name: 'web',
+        port: null,
+        notes: null,
+        priceCents: null,
+        invoiceFrequency: null,
+        paymentTermsDays: null
+      })
+    ).toEqual({ ...empty })
+    expect(serviceToFormInput({ name: 'web' })).toEqual({ ...empty })
+  })
+})

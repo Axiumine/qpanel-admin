@@ -1,10 +1,12 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 4644ab8) and pasted below the header.
-# Today the service has four modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
-# createRegistrar, updateRegistrar, deleteRegistrar) and `client` (clients, client, createClient, updateClient, archiveClient,
-# unarchiveClient, deleteClient and the three note operations); every domain module still to come extends `Query` and `Mutation` here.
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 6f02d1a) and pasted below the header.
+# Today the service has seven modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
+# createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
+# unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
+# deleteDomain), `subdomain` (Domain.subdomains and its three mutations) and `service` (Subdomain.services and its three mutations);
+# every domain module still to come extends `Query` and `Mutation` here.
 #
 # ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
 # again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
@@ -12,7 +14,7 @@
 # Errors on this endpoint carry `extensions.code` and a fixed message, nothing else (the service's README, "Errors"). `498`
 # `UNAUTHENTICATED` is the one the SPA refreshes on. The account operations add INVALID_PASSWORD, WEAK_PASSWORD, MAIL_UNAVAILABLE,
 # MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session; the registrar and client operations add
-# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain) the same way.
+# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain, a subdomain label or a service name already used) the same way.
 
 type Query {
   """
@@ -47,6 +49,27 @@ type Query {
   One client, archived or not, with its notes. Errors: NOT_FOUND.
   """
   client(id: ID!): Client!
+
+  """
+  A page of domains. search matches the A-label name (a text with non-ASCII characters is converted first). idClient and
+  idRegistrar narrow the list. expiringWithinDays (0 to 3650) keeps the domains that expire on or before today plus that many
+  days, the ones that have already expired included, and orders them soonest first when no sort is named. Without it the
+  default sort is NAME ASC.
+  """
+  domains(
+    search: String
+    sort: DomainSort
+    limit: Int = 25
+    offset: Int = 0
+    idClient: ID
+    idRegistrar: ID
+    expiringWithinDays: Int
+  ): DomainPage!
+
+  """
+  One domain, or NOT_FOUND.
+  """
+  domain(id: ID!): Domain!
 }
 
 type Mutation {
@@ -117,6 +140,23 @@ type Mutation {
   Answers true. Errors: NOT_FOUND.
   """
   deleteClientNote(id: ID!): Boolean!
+  createDomain(input: DomainInput!): Domain!
+  updateDomain(id: ID!, input: DomainUpdateInput!): Domain!
+
+  """
+  Deletes the domain and, with it, its subdomains and their services.
+  """
+  deleteDomain(id: ID!): Boolean!
+  createSubdomain(input: SubdomainInput!): Subdomain!
+  updateSubdomain(id: ID!, input: SubdomainUpdateInput!): Subdomain!
+
+  """
+  Deletes the subdomain and, with it, its services and its links to database users.
+  """
+  deleteSubdomain(id: ID!): Boolean!
+  createService(input: ServiceInput!): Service!
+  updateService(id: ID!, input: ServiceUpdateInput!): Service!
+  deleteService(id: ID!): Boolean!
 }
 
 """
@@ -125,6 +165,28 @@ The direction of a list's `sort` argument. Every list names its own sortable fie
 enum SortDirection {
   ASC
   DESC
+}
+
+"""
+Where a piece of infrastructure runs. A subdomain and, later, a database instance carry one.
+"""
+enum Environment {
+  DEVELOPMENT
+  TESTING
+  STAGING
+  PRODUCTION
+}
+
+"""
+How often a priced item is invoiced. The price is the amount of each invoice: EUR 10 invoiced MONTHLY is 10 a month, and
+ONE_OFF is invoiced once.
+"""
+enum InvoiceFrequency {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  ANNUAL
+  ONE_OFF
 }
 
 """
@@ -387,6 +449,11 @@ type Client {
   ISO 8601, UTC.
   """
   updatedAt: String!
+
+  """
+  The domains the client holds, by name.
+  """
+  domains: [Domain!]!
 }
 
 """
@@ -581,4 +648,265 @@ input ClientUpdateInput {
   contactName: String
   contactPhone: String
   contactEmail: String
+}
+
+"""
+A domain name the agency manages for a client: who holds it, where it is registered, when it expires and what it costs.
+"""
+type Domain {
+  id: ID!
+
+  """
+  The name in its A-label form, lower case (`xn--mller-kva.de`). This is what is stored and what a search matches.
+  """
+  name: String!
+
+  """
+  The name as a person reads it (`müller.de`). The same as name for a name with no IDN label.
+  """
+  unicodeName: String!
+  idRegistrar: ID!
+
+  """
+  The registrar's name, so a list needs no second query.
+  """
+  registrarName: String!
+
+  """
+  The client that holds the domain.
+  """
+  idClient: ID!
+
+  """
+  The holder's legal name.
+  """
+  clientName: String!
+
+  """
+  The day the registration expires, YYYY-MM-DD (a calendar date, with no time zone).
+  """
+  expiresOn: String!
+
+  """
+  Whole days from today (UTC) to expiresOn: 0 on the day, negative once it has expired.
+  """
+  daysToExpiry: Int!
+
+  """
+  The amount of each invoice, in euro cents (EUR is the only currency): 1500 is EUR 15.
+  """
+  priceCents: Int!
+  invoiceFrequency: InvoiceFrequency!
+
+  """
+  Days the client has to pay an invoice, 0 to 365.
+  """
+  paymentTermsDays: Int!
+  autoRenew: Boolean!
+  notes: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+
+  """
+  The domain's subdomains by label, each with its services: the whole tree in two statements.
+  """
+  subdomains: [Subdomain!]!
+}
+
+"""
+One page of domains and how many match in all.
+"""
+type DomainPage {
+  items: [Domain!]!
+  total: Int!
+}
+
+"""
+What domains can be sorted by. NAME is compared case-insensitively.
+"""
+enum DomainSortField {
+  NAME
+  EXPIRES_ON
+  PRICE_CENTS
+  CREATED_AT
+  UPDATED_AT
+}
+
+input DomainSort {
+  field: DomainSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+A new domain. name is a U-label or an A-label (müller.de or xn--mller-kva.de), at least two labels, at most 253 characters in
+the A-label form, one final dot allowed. expiresOn is a real calendar date, YYYY-MM-DD. priceCents is at least 0. The client
+must exist and must not be archived. A field left out takes the column's default: ANNUAL, 30 days, no auto-renew, no notes.
+None of the fields that have a default takes null.
+"""
+input DomainInput {
+  name: String!
+  idRegistrar: ID!
+  idClient: ID!
+  expiresOn: String!
+  priceCents: Int!
+  invoiceFrequency: InvoiceFrequency
+  paymentTermsDays: Int
+  autoRenew: Boolean
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged, and only notes takes null (which clears it). A move to another client is refused when
+that client is archived.
+"""
+input DomainUpdateInput {
+  name: String
+  idRegistrar: ID
+  idClient: ID
+  expiresOn: String
+  priceCents: Int
+  invoiceFrequency: InvoiceFrequency
+  paymentTermsDays: Int
+  autoRenew: Boolean
+  notes: String
+}
+
+"""
+A name under a domain: staging.example.com, api.staging.example.com. It may carry the environment it serves.
+"""
+type Subdomain {
+  id: ID!
+  idDomain: ID!
+
+  """
+  One or more DNS labels joined by dots (`staging`, `api.staging`), in the A-label form, lower case.
+  """
+  label: String!
+
+  """
+  The label and the domain's name (`staging.xn--mller-kva.de`), A-labels. What is stored and what DNS knows.
+  """
+  fqdn: String!
+
+  """
+  The FQDN as a person reads it (`staging.müller.de`).
+  """
+  unicodeFqdn: String!
+
+  """
+  Where it runs, or null for a name that belongs to no environment.
+  """
+  environment: Environment
+  notes: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+
+  """
+  The services it runs, by name. Read through a domain's tree they cost one statement for all its subdomains.
+  """
+  services: [Service!]!
+}
+
+"""
+A new subdomain. label is one or more labels joined by dots (staging, api.staging); an IDN label is accepted and stored as its
+A-label. The FQDN it makes with the domain's name is at most 253 characters. The domain must exist, else NOT_FOUND. A label
+already used under the domain is a CONFLICT.
+"""
+input SubdomainInput {
+  idDomain: ID!
+  label: String!
+  environment: Environment
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged; environment and notes take null, which clears them. A subdomain does not move to another
+domain.
+"""
+input SubdomainUpdateInput {
+  label: String
+  environment: Environment
+  notes: String
+}
+
+"""
+A service a subdomain runs: a name, an optional port and, when it is invoiced on its own, a price.
+"""
+type Service {
+  id: ID!
+  idSubdomain: ID!
+  name: String!
+
+  """
+  1 to 65535, or null when the service has no port of its own.
+  """
+  port: Int
+
+  """
+  The amount of each invoice, in euro cents (EUR is the only currency), or null when the service is not invoiced on its own.
+  priceCents, invoiceFrequency and paymentTermsDays are all null or all set.
+  """
+  priceCents: Int
+  invoiceFrequency: InvoiceFrequency
+
+  """
+  Days the client has to pay an invoice, 0 to 365, or null with the price.
+  """
+  paymentTermsDays: Int
+  notes: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+A new service. name is 1 to 100 characters, unique within its subdomain (else CONFLICT). port is 1 to 65535. The three billing
+fields come together or not at all: all null (or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The
+subdomain must exist, else NOT_FOUND.
+"""
+input ServiceInput {
+  idSubdomain: ID!
+  name: String!
+  port: Int
+  priceCents: Int
+  invoiceFrequency: InvoiceFrequency
+  paymentTermsDays: Int
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged; port and notes take null, which clears them. The billing fields are written as a group:
+when the input names any of the three, an absent one counts as null, and the three must be all null (the service is no longer
+invoiced on its own) or all set. A service does not move to another subdomain.
+"""
+input ServiceUpdateInput {
+  name: String
+  port: Int
+  priceCents: Int
+  invoiceFrequency: InvoiceFrequency
+  paymentTermsDays: Int
+  notes: String
 }

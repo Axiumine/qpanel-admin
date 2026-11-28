@@ -9,6 +9,10 @@ import { ClientDetailPage } from '@/pages/ClientDetailPage'
 import { ClientEditPage } from '@/pages/ClientEditPage'
 import { ClientsPage } from '@/pages/ClientsPage'
 import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
+import { DomainCreatePage } from '@/pages/DomainCreatePage'
+import { DomainDetailPage } from '@/pages/DomainDetailPage'
+import { DomainEditPage } from '@/pages/DomainEditPage'
+import { DomainsPage } from '@/pages/DomainsPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -132,6 +136,11 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   const clientDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/$id', component: ClientDetailPage })
   const clientEditRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/$id/edit', component: ClientEditPage })
 
+  const domainsRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains', component: DomainsPage })
+  const domainCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/new', component: DomainCreatePage })
+  const domainDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/$id', component: DomainDetailPage })
+  const domainEditRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/$id/edit', component: DomainEditPage })
+
   return rootRoute.addChildren([
     setupRoute,
     loginRoute,
@@ -145,7 +154,11 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       clientsRoute,
       clientCreateRoute,
       clientDetailRoute,
-      clientEditRoute
+      clientEditRoute,
+      domainsRoute,
+      domainCreateRoute,
+      domainDetailRoute,
+      domainEditRoute
     ])
   ])
 }

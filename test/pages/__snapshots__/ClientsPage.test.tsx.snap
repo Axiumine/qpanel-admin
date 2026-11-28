@@ -46,6 +46,14 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/domains"
+          >
+            Domains
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/settings"
           >
             Settings

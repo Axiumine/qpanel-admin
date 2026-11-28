@@ -63,6 +63,18 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('lists the domains after the clients, and lights them on their own pages only', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/domains/dom-1/edit" />)
+
+    expect(screen.getByRole('link', { name: 'Domains' })).toHaveAttribute('href', '/domains')
+    expect(screen.getByRole('link', { name: 'Domains' })).toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Registrars' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Clients' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Settings' })).not.toHaveClass('font-semibold')
+    expect(container).toMatchSnapshot()
+  })
+
   it('lists the settings last, and lights them on their own path only', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/settings" />)
 
@@ -70,6 +82,7 @@ describe('SideMenu', () => {
       'Dashboard',
       'Registrars',
       'Clients',
+      'Domains',
       'Settings'
     ])
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
@@ -84,6 +97,7 @@ describe('SideMenu', () => {
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Registrars' })).not.toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Clients' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Domains' })).not.toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Settings' })).not.toHaveClass('font-semibold')
     expect(container).toMatchSnapshot()
   })

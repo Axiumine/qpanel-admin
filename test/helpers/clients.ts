@@ -68,6 +68,7 @@ export const savedClient = (overrides: Record<string, unknown> = {}) => ({
   createdAt: '2026-11-28T09:30:00.000Z',
   updatedAt: '2026-11-29T10:00:00.000Z',
   notes: [],
+  domains: [],
   ...overrides
 })
 

@@ -10,6 +10,7 @@ import { DeleteClientDocument } from '@/api/operations/adminResource/deleteClien
 import { UnarchiveClientDocument } from '@/api/operations/adminResource/unarchiveClient'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import { clientArchiveFailure, clientDeleteFailure, clientLoadFailure, clientUnarchiveFailure } from '@/clients/messages'
+import { ClientDomains } from '@/components/clients/ClientDomains'
 import { ClientNotes } from '@/components/clients/ClientNotes'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -169,6 +170,8 @@ export const ClientDetailPage = () => {
           </dl>
         </section>
       ))}
+
+      <ClientDomains domains={saved.domains} />
 
       <p className="text-xs text-ink-muted">
         Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.

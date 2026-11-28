@@ -1,0 +1,157 @@
+import { CombinedError } from '@urql/core'
+import { GraphQLError } from 'graphql'
+import { describe, expect, it } from 'vitest'
+
+import {
+  DOMAIN_DELETE_UNAVAILABLE,
+  DOMAIN_EXISTS,
+  DOMAIN_GONE,
+  DOMAIN_LOAD_UNAVAILABLE,
+  DOMAIN_REFUSED,
+  DOMAIN_SAVE_UNAVAILABLE,
+  domainDeleteFailure,
+  domainLoadFailure,
+  DOMAINS_LOAD_UNAVAILABLE,
+  domainSaveFailure,
+  OPTIONS_UNAVAILABLE,
+  SERVICE_DELETE_UNAVAILABLE,
+  SERVICE_EXISTS,
+  SERVICE_GONE,
+  SERVICE_REFUSED,
+  SERVICE_SAVE_UNAVAILABLE,
+  serviceCreateFailure,
+  serviceDeleteFailure,
+  serviceUpdateFailure,
+  SUBDOMAIN_DELETE_UNAVAILABLE,
+  SUBDOMAIN_EXISTS,
+  SUBDOMAIN_GONE,
+  SUBDOMAIN_REFUSED,
+  SUBDOMAIN_SAVE_UNAVAILABLE,
+  subdomainCreateFailure,
+  subdomainDeleteFailure,
+  subdomainUpdateFailure
+} from '@/domains/messages'
+
+const coded = (code: string) =>
+  new CombinedError({ graphQLErrors: [new GraphQLError('a message of the service', { extensions: { code } })] })
+const unreachable = new CombinedError({ networkError: new Error('offline') })
+
+describe('the domain, subdomain and service sentences', () => {
+  it('are fixed text', () => {
+    expect(DOMAINS_LOAD_UNAVAILABLE).toBe('Could not load the domains. Try again in a moment.')
+    expect(DOMAIN_LOAD_UNAVAILABLE).toBe('Could not load the domain. Try again in a moment.')
+    expect(DOMAIN_GONE).toBe('This domain no longer exists.')
+    expect(DOMAIN_REFUSED).toBe('The domain was refused: check the fields.')
+    expect(DOMAIN_EXISTS).toBe('A domain with this name already exists.')
+    expect(DOMAIN_SAVE_UNAVAILABLE).toBe('Could not save the domain. Try again in a moment.')
+    expect(DOMAIN_DELETE_UNAVAILABLE).toBe('Could not delete the domain. Try again in a moment.')
+    expect(OPTIONS_UNAVAILABLE).toBe('Could not load the registrars and the clients. Try again in a moment.')
+    expect(SUBDOMAIN_GONE).toBe('This subdomain no longer exists.')
+    expect(SUBDOMAIN_REFUSED).toBe('The subdomain was refused: check the label.')
+    expect(SUBDOMAIN_EXISTS).toBe('This domain already has a subdomain with that label.')
+    expect(SUBDOMAIN_SAVE_UNAVAILABLE).toBe('Could not save the subdomain. Try again in a moment.')
+    expect(SUBDOMAIN_DELETE_UNAVAILABLE).toBe('Could not delete the subdomain. Try again in a moment.')
+    expect(SERVICE_GONE).toBe('This service no longer exists.')
+    expect(SERVICE_REFUSED).toBe('The service was refused: check the fields.')
+    expect(SERVICE_EXISTS).toBe('This subdomain already has a service with that name.')
+    expect(SERVICE_SAVE_UNAVAILABLE).toBe('Could not save the service. Try again in a moment.')
+    expect(SERVICE_DELETE_UNAVAILABLE).toBe('Could not delete the service. Try again in a moment.')
+  })
+})
+
+describe('domainLoadFailure', () => {
+  it('says the domain is gone for NOT_FOUND, and that it could not be read for anything else', () => {
+    expect(domainLoadFailure(coded('NOT_FOUND'))).toBe(DOMAIN_GONE)
+    expect(domainLoadFailure(coded('INTERNAL'))).toBe(DOMAIN_LOAD_UNAVAILABLE)
+    expect(domainLoadFailure(coded('BAD_USER_INPUT'))).toBe(DOMAIN_LOAD_UNAVAILABLE)
+    expect(domainLoadFailure(unreachable)).toBe(DOMAIN_LOAD_UNAVAILABLE)
+    expect(domainLoadFailure(undefined)).toBe(DOMAIN_LOAD_UNAVAILABLE)
+  })
+})
+
+describe('domainSaveFailure', () => {
+  it.each([
+    ['BAD_USER_INPUT', DOMAIN_REFUSED],
+    ['CONFLICT', DOMAIN_EXISTS],
+    ['NOT_FOUND', DOMAIN_GONE],
+    ['INTERNAL', DOMAIN_SAVE_UNAVAILABLE]
+  ])('says its own sentence for %s', (code, sentence) => {
+    expect(domainSaveFailure(coded(code))).toBe(sentence)
+  })
+
+  it('says it could not save when the service cannot be reached, or says nothing', () => {
+    expect(domainSaveFailure(unreachable)).toBe(DOMAIN_SAVE_UNAVAILABLE)
+    expect(domainSaveFailure(undefined)).toBe(DOMAIN_SAVE_UNAVAILABLE)
+  })
+})
+
+describe('domainDeleteFailure', () => {
+  it('says the domain is gone for NOT_FOUND, and that it could not be deleted for anything else', () => {
+    expect(domainDeleteFailure(coded('NOT_FOUND'))).toBe(DOMAIN_GONE)
+    expect(domainDeleteFailure(coded('CONFLICT'))).toBe(DOMAIN_DELETE_UNAVAILABLE)
+    expect(domainDeleteFailure(unreachable)).toBe(DOMAIN_DELETE_UNAVAILABLE)
+    expect(domainDeleteFailure(undefined)).toBe(DOMAIN_DELETE_UNAVAILABLE)
+  })
+})
+
+describe('the subdomain failures', () => {
+  it.each([
+    ['BAD_USER_INPUT', SUBDOMAIN_REFUSED],
+    ['CONFLICT', SUBDOMAIN_EXISTS],
+    ['NOT_FOUND', DOMAIN_GONE],
+    ['INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
+  ])('say, for a subdomain that is created, %s as its own sentence: a NOT_FOUND is the domain', (code, sentence) => {
+    expect(subdomainCreateFailure(coded(code))).toBe(sentence)
+  })
+
+  it.each([
+    ['BAD_USER_INPUT', SUBDOMAIN_REFUSED],
+    ['CONFLICT', SUBDOMAIN_EXISTS],
+    ['NOT_FOUND', SUBDOMAIN_GONE],
+    ['INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
+  ])('say, for a subdomain that is changed, %s as its own sentence: a NOT_FOUND is the subdomain', (code, sentence) => {
+    expect(subdomainUpdateFailure(coded(code))).toBe(sentence)
+  })
+
+  it('say it could not save when the service cannot be reached', () => {
+    expect(subdomainCreateFailure(unreachable)).toBe(SUBDOMAIN_SAVE_UNAVAILABLE)
+    expect(subdomainUpdateFailure(undefined)).toBe(SUBDOMAIN_SAVE_UNAVAILABLE)
+  })
+
+  it('say the subdomain is gone for a delete that finds nothing, and that it could not be deleted for anything else', () => {
+    expect(subdomainDeleteFailure(coded('NOT_FOUND'))).toBe(SUBDOMAIN_GONE)
+    expect(subdomainDeleteFailure(coded('INTERNAL'))).toBe(SUBDOMAIN_DELETE_UNAVAILABLE)
+    expect(subdomainDeleteFailure(undefined)).toBe(SUBDOMAIN_DELETE_UNAVAILABLE)
+  })
+})
+
+describe('the service failures', () => {
+  it.each([
+    ['BAD_USER_INPUT', SERVICE_REFUSED],
+    ['CONFLICT', SERVICE_EXISTS],
+    ['NOT_FOUND', SUBDOMAIN_GONE],
+    ['INTERNAL', SERVICE_SAVE_UNAVAILABLE]
+  ])('say, for a service that is created, %s as its own sentence: a NOT_FOUND is the subdomain', (code, sentence) => {
+    expect(serviceCreateFailure(coded(code))).toBe(sentence)
+  })
+
+  it.each([
+    ['BAD_USER_INPUT', SERVICE_REFUSED],
+    ['CONFLICT', SERVICE_EXISTS],
+    ['NOT_FOUND', SERVICE_GONE],
+    ['INTERNAL', SERVICE_SAVE_UNAVAILABLE]
+  ])('say, for a service that is changed, %s as its own sentence: a NOT_FOUND is the service', (code, sentence) => {
+    expect(serviceUpdateFailure(coded(code))).toBe(sentence)
+  })
+
+  it('say it could not save when the service cannot be reached', () => {
+    expect(serviceCreateFailure(unreachable)).toBe(SERVICE_SAVE_UNAVAILABLE)
+    expect(serviceUpdateFailure(undefined)).toBe(SERVICE_SAVE_UNAVAILABLE)
+  })
+
+  it('say the service is gone for a delete that finds nothing, and that it could not be deleted for anything else', () => {
+    expect(serviceDeleteFailure(coded('NOT_FOUND'))).toBe(SERVICE_GONE)
+    expect(serviceDeleteFailure(coded('INTERNAL'))).toBe(SERVICE_DELETE_UNAVAILABLE)
+    expect(serviceDeleteFailure(undefined)).toBe(SERVICE_DELETE_UNAVAILABLE)
+  })
+})

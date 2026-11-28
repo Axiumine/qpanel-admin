@@ -16,6 +16,7 @@ import {
 } from '@/clients/messages'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, note } from '../helpers/clients'
+import { clientDomain } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
@@ -308,6 +309,39 @@ describe('the client page', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/clients/cli-1')
+    })
+  })
+
+  describe('the domains', () => {
+    it('says there are none', async () => {
+      await open()
+
+      const domains = within(screen.getByRole('region', { name: 'Domains' }))
+      expect(domains.getByRole('heading', { level: 2, name: 'Domains' })).toBeInTheDocument()
+      expect(domains.getByText('No domains.')).toBeInTheDocument()
+      expect(domains.queryByRole('list')).not.toBeInTheDocument()
+    })
+
+    it('lists them in the order the service gave, each a link with its day and the time left', async () => {
+      await open({
+        Client: clientReply({
+          domains: [
+            clientDomain(2, { daysToExpiry: -2, expiresOn: '2026-11-26' }),
+            clientDomain(1, { name: 'xn--mller-kva.de', unicodeName: 'müller.de' })
+          ]
+        })
+      })
+
+      const items = within(screen.getByRole('list', { name: 'Client domains' })).getAllByRole('listitem')
+      expect(items.map((item) => item.textContent)).toEqual([
+        'domain-2.example.testExpires 2026-11-26Expired 2 days ago',
+        'müller.deExpires 2027-03-15107 days'
+      ])
+      expect(within(items[0] as HTMLElement).getByRole('link')).toHaveAttribute('href', '/domains/dom-2')
+      expect(within(items[0] as HTMLElement).getByRole('link')).not.toHaveAttribute('title')
+      expect(within(items[1] as HTMLElement).getByRole('link')).toHaveAttribute('title', 'xn--mller-kva.de')
+      expect(within(items[0] as HTMLElement).getByText('Expired 2 days ago')).toHaveClass('bg-danger')
+      expect(screen.queryByText('No domains.')).not.toBeInTheDocument()
     })
   })
 
