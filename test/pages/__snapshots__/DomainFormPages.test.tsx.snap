@@ -70,6 +70,14 @@ exports[`the edit domain page > reads the domain named in the address and fills 
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/settings"
           >
             Settings
@@ -452,6 +460,14 @@ exports[`the new domain page > shows the form with the service defaults, inside 
             href="/instances"
           >
             Instances
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
           </a>
         </li>
         <li>

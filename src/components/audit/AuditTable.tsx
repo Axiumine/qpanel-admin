@@ -1,0 +1,112 @@
+import type { AuditEventsQuery } from '@gql/adminResource/graphql'
+import { useState } from 'react'
+
+import { Button } from '@/components/ui/Button'
+import { EMPTY_CELL, momentOf } from '@/lib/format'
+
+type AuditEvent = AuditEventsQuery['auditEvents']['items'][number]
+
+/** What the row is about: the type of the entity, with its id when it has one. */
+const aboutOf = ({ entityType, entityId }: AuditEvent): string => {
+  if (entityType === null) return EMPTY_CELL
+
+  return entityId === null ? entityType : `${entityType} ${entityId}`
+}
+
+/** A fact of an event as text: a text as it is, anything else as JSON writes it. */
+const valueText = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value))
+
+/** Everything about an event that the columns do not show. Each value is rendered as text, never as markup. */
+const AuditDetails = ({ event }: { event: AuditEvent }) => {
+  const facts = Object.entries(event.detail)
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p>User agent: {event.userAgent ?? EMPTY_CELL}</p>
+      {facts.length === 0 ? (
+        <p className="text-ink-muted">No further details.</p>
+      ) : (
+        <dl aria-label={`Details of event ${event.id}`} className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+          {facts.map(([key, value]) => (
+            <div key={key} className="contents">
+              <dt className="font-medium">{key}</dt>
+              <dd className="break-all">{valueText(value)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  )
+}
+
+/** One event as a row, with a second row under it for its details while the admin has them open. */
+const AuditRow = ({ event }: { event: AuditEvent }) => {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <tr className="border-b border-line">
+        <td className="px-3 py-2 whitespace-nowrap">
+          <time dateTime={event.occurredAt}>{momentOf(event.occurredAt)}</time>
+        </td>
+        <td className="px-3 py-2">{event.action}</td>
+        <td className="px-3 py-2 break-all">{aboutOf(event)}</td>
+        <td className="px-3 py-2">{event.ip ?? EMPTY_CELL}</td>
+        <td className="px-3 py-2 text-right">
+          <Button
+            variant="ghost"
+            aria-expanded={open}
+            aria-label={`${open ? 'Hide' : 'Show'} details of event ${event.id}`}
+            onClick={() => {
+              setOpen((value) => !value)
+            }}
+          >
+            {open ? 'Hide' : 'Details'}
+          </Button>
+        </td>
+      </tr>
+      {open ? (
+        <tr className="border-b border-line bg-canvas">
+          <td colSpan={5} className="px-3 py-3">
+            <AuditDetails event={event} />
+          </td>
+        </tr>
+      ) : null}
+    </>
+  )
+}
+
+/**
+ * A page of the audit log, in the order the service gave it (newest first). Not the `DataTable` of the other lists: the log has no
+ * sort to offer, and its rows open to show their details.
+ */
+export const AuditTable = ({ events }: { events: readonly AuditEvent[] }) => (
+  <div className="overflow-x-auto rounded-box border border-line bg-surface">
+    <table aria-label="Audit log events" className="w-full text-left text-sm">
+      <thead>
+        <tr className="border-b border-line">
+          <th scope="col" className="px-3 py-2 font-semibold">
+            When
+          </th>
+          <th scope="col" className="px-3 py-2 font-semibold">
+            Action
+          </th>
+          <th scope="col" className="px-3 py-2 font-semibold">
+            About
+          </th>
+          <th scope="col" className="px-3 py-2 font-semibold">
+            IP address
+          </th>
+          <th scope="col" className="px-3 py-2">
+            <span className="sr-only">Details</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {events.map((event) => (
+          <AuditRow key={event.id} event={event} />
+        ))}
+      </tbody>
+    </table>
+  </div>
+)

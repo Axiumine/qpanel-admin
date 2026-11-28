@@ -226,6 +226,14 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
         </li>
         <li>
           <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
+          </a>
+        </li>
+        <li>
+          <a
             aria-current="page"
             class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
             data-status="active"

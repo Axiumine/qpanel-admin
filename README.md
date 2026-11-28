@@ -32,6 +32,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/instances/new` | New instance: engine, topology, environment, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
+| `/audit` | Audit log: what was done and when, newest first (action, entity and date filters, paging), each row opening its details | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -265,9 +266,18 @@ Deleting a database says its users, their passwords and their subdomain links go
   each render, which nothing keeps. It never reaches the urql cache, a log, an error, a URL or storage. Tests use `FAKE_PASSWORD`.
 - **Errors** are one fixed sentence per code (`src/databases/messages.ts`), never the service's text.
 
+## Audit log
+
+`/audit` reads the resource service's `audit` module and writes nothing. The events are listed newest first, 25 to a page (`auditEvents`,
+`network-only`): when (UTC, to the second), the action, what it is about (entity type and id) and the address it came from; "Details" opens the
+user agent and the event's facts as a name and value list, every value rendered as text. The filters (`src/audit/filter.ts`) are sent together
+with "Apply filters": any number of actions (the choices are `auditActions`), an entity type and an entity id (exact, trimmed), and a first and a
+last UTC day, both included; a first day after the last is refused before the service is asked. New filters start again from the first page. Errors
+are one fixed sentence each (`src/audit/messages.ts`).
+
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service ee080ee); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 20665f5); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

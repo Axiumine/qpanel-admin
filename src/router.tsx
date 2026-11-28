@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { CONFIRM_EMAIL_PATH } from '@/auth/confirmEmail'
 import { AppShell } from '@/components/layout/AppShell'
+import { AuditPage } from '@/pages/AuditPage'
 import { ClientCreatePage } from '@/pages/ClientCreatePage'
 import { ClientDetailPage } from '@/pages/ClientDetailPage'
 import { ClientEditPage } from '@/pages/ClientEditPage'
@@ -125,6 +126,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
 
   const homeRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: HomePage })
   const settingsRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings', component: SettingsPage })
+  const auditRoute = createRoute({ getParentRoute: () => appRoute, path: '/audit', component: AuditPage })
 
   const registrarsRoute = createRoute({ getParentRoute: () => appRoute, path: '/registrars', component: RegistrarsPage })
   const registrarCreateRoute = createRoute({
@@ -184,6 +186,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     appRoute.addChildren([
       homeRoute,
       settingsRoute,
+      auditRoute,
       registrarsRoute,
       registrarCreateRoute,
       registrarEditRoute,

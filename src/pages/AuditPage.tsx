@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { useQuery } from 'urql'
+
+import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { AuditActionsDocument } from '@/api/operations/adminResource/auditActions'
+import { AuditEventsDocument } from '@/api/operations/adminResource/auditEvents'
+import { EMPTY_AUDIT_DRAFT, toAuditFilter } from '@/audit/filter'
+import { AUDIT_ACTIONS_UNAVAILABLE, AUDIT_LOAD_UNAVAILABLE } from '@/audit/messages'
+import { AuditFilterForm } from '@/components/audit/AuditFilterForm'
+import { AuditTable } from '@/components/audit/AuditTable'
+import { FormError } from '@/components/ui/FormError'
+import { Loading } from '@/components/ui/Loading'
+import { Pagination } from '@/components/ui/Pagination'
+import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+
+/**
+ * `/audit`: the audit log, newest first, a page at a time, with its filters. Reading it writes nothing and there is nothing here to
+ * change. Filters and page are the service's work and the page's state; new filters start again from the first page. Always asked of
+ * the service (`network-only`), for the reason the registrars list is: the log grows with everything the admin does.
+ */
+export const AuditPage = () => {
+  const [filter, setFilter] = useState(() => toAuditFilter(EMPTY_AUDIT_DRAFT))
+  const [page, setPage] = useState(1)
+
+  const [actions] = useQuery({ query: AuditActionsDocument, context: CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
+  const [{ data, error }] = useQuery({
+    query: AuditEventsDocument,
+    variables: { filter, limit: PAGE_SIZE, offset: offsetOf(page) },
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+
+  const events = data?.auditEvents
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-semibold">Audit log</h1>
+
+      <AuditFilterForm
+        actions={actions.data?.auditActions ?? []}
+        onApply={(next) => {
+          setFilter(next)
+          setPage(1)
+        }}
+      />
+
+      {actions.error === undefined ? null : <FormError message={AUDIT_ACTIONS_UNAVAILABLE} />}
+
+      {error === undefined ? null : <FormError message={AUDIT_LOAD_UNAVAILABLE} />}
+
+      {events === undefined && error === undefined ? <Loading label="Loading the audit log…" /> : null}
+
+      {events === undefined ? null : (
+        <>
+          <AuditTable events={events.items} />
+          {events.items.length === 0 ? <p className="text-sm text-ink-muted">No events found.</p> : null}
+          <Pagination page={page} shown={events.items.length} total={events.total} onPageChange={setPage} />
+        </>
+      )}
+    </div>
+  )
+}

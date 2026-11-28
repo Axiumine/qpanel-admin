@@ -70,6 +70,14 @@ exports[`the edit registrar page > reads the registrar named in the address and 
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/settings"
           >
             Settings
@@ -304,6 +312,14 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
             href="/instances"
           >
             Instances
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
           </a>
         </li>
         <li>

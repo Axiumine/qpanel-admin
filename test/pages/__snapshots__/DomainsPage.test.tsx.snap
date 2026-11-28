@@ -70,6 +70,14 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/settings"
           >
             Settings

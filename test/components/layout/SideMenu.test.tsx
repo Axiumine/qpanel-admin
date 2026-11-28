@@ -97,6 +97,17 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('lists the audit log before the settings, and lights it on its own path only', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/audit" />)
+
+    expect(screen.getByRole('link', { name: 'Audit log' })).toHaveAttribute('href', '/audit')
+    expect(screen.getByRole('link', { name: 'Audit log' })).toHaveClass('font-semibold')
+    for (const name of ['Dashboard', 'Registrars', 'Clients', 'Domains', 'Datacenters', 'Instances', 'Settings']) {
+      expect(screen.getByRole('link', { name })).not.toHaveClass('font-semibold')
+    }
+    expect(container).toMatchSnapshot()
+  })
+
   it('lists the settings last, and lights them on their own path only', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/settings" />)
 
@@ -107,6 +118,7 @@ describe('SideMenu', () => {
       'Domains',
       'Datacenters',
       'Instances',
+      'Audit log',
       'Settings'
     ])
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')

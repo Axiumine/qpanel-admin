@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { dayOf, EMPTY_CELL } from '@/lib/format'
+import { dayOf, EMPTY_CELL, momentOf } from '@/lib/format'
 
 describe('dayOf', () => {
   it('keeps the day of an ISO 8601 UTC timestamp', () => {
@@ -9,6 +9,12 @@ describe('dayOf', () => {
 
   it('keeps the day of a timestamp that has no time', () => {
     expect(dayOf('2026-01-02')).toBe('2026-01-02')
+  })
+})
+
+describe('momentOf', () => {
+  it('keeps the day and the time to the second of an ISO 8601 UTC timestamp, and says it is UTC', () => {
+    expect(momentOf('2026-11-28T09:30:05.123Z')).toBe('2026-11-28 09:30:05 UTC')
   })
 })
 
