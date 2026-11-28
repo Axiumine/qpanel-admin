@@ -6,7 +6,7 @@ import { renderRoute } from '../../helpers/render'
 
 describe('AppShell', () => {
   it('frames the page with the sidebar, the header and the main area', async () => {
-    stubGraphQL({})
+    stubGraphQL({ GlobalStats: { pending: true } })
     const { container } = await renderRoute('/')
 
     expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument()
@@ -16,14 +16,14 @@ describe('AppShell', () => {
   })
 
   it('renders the page inside the main area, and nowhere else', async () => {
-    stubGraphQL({})
+    stubGraphQL({ GlobalStats: { pending: true } })
     await renderRoute('/')
 
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Dashboard' }))
   })
 
   it('shows who is signed in, and both ways out, ready to use', async () => {
-    stubGraphQL({})
+    stubGraphQL({ GlobalStats: { pending: true } })
     await renderRoute('/')
 
     expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
@@ -32,7 +32,7 @@ describe('AppShell', () => {
   })
 
   it('lights the sidebar section of the path it is rendered at', async () => {
-    stubGraphQL({})
+    stubGraphQL({ GlobalStats: { pending: true } })
     await renderRoute('/')
 
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass('font-semibold')

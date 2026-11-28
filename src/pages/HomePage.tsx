@@ -1,6 +1,34 @@
-export const HomePage = () => (
-  <section>
-    <h1 className="text-2xl font-semibold">Dashboard</h1>
-    <p className="mt-2 text-ink-muted">Nothing to show yet.</p>
-  </section>
-)
+import { useQuery } from 'urql'
+
+import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { GlobalStatsDocument } from '@/api/operations/adminResource/globalStats'
+import { Dashboard } from '@/components/stats/Dashboard'
+import { FormError } from '@/components/ui/FormError'
+import { Loading } from '@/components/ui/Loading'
+import { STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
+
+/**
+ * `/`: the dashboard, the figures of everything the agency keeps. Always asked of the service (`network-only`): the service counts
+ * again on every call, and a figure from before the admin's last change would be wrong.
+ */
+export const HomePage = () => {
+  const [{ data, error }] = useQuery({
+    query: GlobalStatsDocument,
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+
+  const stats = data?.globalStats
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold">Dashboard</h1>
+
+      {error === undefined ? null : <FormError message={STATS_LOAD_UNAVAILABLE} />}
+
+      {stats === undefined && error === undefined ? <Loading label="Loading the statistics…" /> : null}
+
+      {stats === undefined ? null : <Dashboard stats={stats} />}
+    </div>
+  )
+}

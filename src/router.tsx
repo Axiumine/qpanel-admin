@@ -9,6 +9,7 @@ import { ClientCreatePage } from '@/pages/ClientCreatePage'
 import { ClientDetailPage } from '@/pages/ClientDetailPage'
 import { ClientEditPage } from '@/pages/ClientEditPage'
 import { ClientsPage } from '@/pages/ClientsPage'
+import { ClientStatisticsPage } from '@/pages/ClientStatisticsPage'
 import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { DatacenterCreatePage } from '@/pages/DatacenterCreatePage'
 import { DatacenterEditPage } from '@/pages/DatacenterEditPage'
@@ -17,6 +18,7 @@ import { DomainCreatePage } from '@/pages/DomainCreatePage'
 import { DomainDetailPage } from '@/pages/DomainDetailPage'
 import { DomainEditPage } from '@/pages/DomainEditPage'
 import { DomainsPage } from '@/pages/DomainsPage'
+import { EnginePage } from '@/pages/EnginePage'
 import { HomePage } from '@/pages/HomePage'
 import { InstanceCreatePage } from '@/pages/InstanceCreatePage'
 import { InstanceDetailPage } from '@/pages/InstanceDetailPage'
@@ -144,6 +146,12 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   const clientCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/new', component: ClientCreatePage })
   const clientDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/$id', component: ClientDetailPage })
   const clientEditRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/$id/edit', component: ClientEditPage })
+  const clientStatisticsRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/clients/$id/statistics',
+    component: ClientStatisticsPage
+  })
+  const engineRoute = createRoute({ getParentRoute: () => appRoute, path: '/engines/$engine', component: EnginePage })
 
   const domainsRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains', component: DomainsPage })
   const domainCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/new', component: DomainCreatePage })
@@ -194,6 +202,8 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       clientCreateRoute,
       clientDetailRoute,
       clientEditRoute,
+      clientStatisticsRoute,
+      engineRoute,
       domainsRoute,
       domainCreateRoute,
       domainDetailRoute,

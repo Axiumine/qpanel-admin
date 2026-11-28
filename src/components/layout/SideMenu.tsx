@@ -9,7 +9,7 @@ import { Link } from '@tanstack/react-router'
  * own highlight goes stale the first time a page forgets.
  */
 const SECTIONS = [
-  { to: '/', label: 'Dashboard', prefixes: ['/'] },
+  { to: '/', label: 'Dashboard', prefixes: ['/', '/engines'] },
   { to: '/registrars', label: 'Registrars', prefixes: ['/registrars'] },
   { to: '/clients', label: 'Clients', prefixes: ['/clients'] },
   { to: '/domains', label: 'Domains', prefixes: ['/domains'] },

@@ -12,6 +12,7 @@ import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import { clientArchiveFailure, clientDeleteFailure, clientLoadFailure, clientUnarchiveFailure } from '@/clients/messages'
 import { ClientDomains } from '@/components/clients/ClientDomains'
 import { ClientNotes } from '@/components/clients/ClientNotes'
+import { ClientTabs } from '@/components/clients/ClientTabs'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
@@ -141,6 +142,8 @@ export const ClientDetailPage = () => {
           />
         </div>
       </div>
+
+      <ClientTabs id={id} />
 
       {problem === null ? null : (
         <div className="flex flex-col items-start gap-2">

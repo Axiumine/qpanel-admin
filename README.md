@@ -10,7 +10,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 
 | Path | Page | Guard |
 |---|---|---|
-| `/` | Dashboard, inside the app shell (sidebar, header, main) | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
+| `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
 | `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address | the same guard as `/` |
@@ -21,6 +21,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
 | `/clients/$id/edit` | Edit a client | the same guard as `/` |
+| `/clients/$id/statistics` | The "Statistics" tab of a client: counts, revenue, next expiry, application databases | the same guard as `/` |
 | `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
 | `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place), with the database users of each subdomain (link, unlink, make in place, connection panel) | the same guard as `/` |
@@ -32,6 +33,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/instances/new` | New instance: engine, topology, environment, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
+| `/engines/$engine` | One database engine (`mongodb`, `redis`, `postgres`, `mysql`): counts, versions, application databases | the same guard as `/` |
 | `/audit` | Audit log: what was done and when, newest first (action, entity and date filters, paging), each row opening its details | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
@@ -275,9 +277,27 @@ with "Apply filters": any number of actions (the choices are `auditActions`), an
 last UTC day, both included; a first day after the last is refused before the service is asked. New filters start again from the first page. Errors
 are one fixed sentence each (`src/audit/messages.ts`).
 
+## Statistics
+
+Three pages read the resource service's `stats` module and write nothing, every time they are opened (`network-only`): the service counts again on
+each call. Money is whole euro cents, shown in euro.
+
+- **The dashboard** (`/`): the headline counts; the domains expired and expiring within 30, 60 and 90 days (counted from today, UTC; each window
+  includes the shorter ones and none includes an expired domain); yearly recurring and one-off revenue, per registrar (domains only) and for the
+  top clients; the instances and nodes of each engine, which links to that engine's page; the application databases and users of each engine in each
+  environment, "Shared" being the instances that serve them all.
+- **A client's statistics** (`/clients/$id/statistics`, a tab beside "Details"): its counts and revenue, the domain that expires next, and the
+  application databases linked to its subdomains.
+- **An engine** (`/engines/$engine`, the engine in lower case): instances, nodes, datacenters, management accounts and clients using it, the
+  instances of each version ("Unknown" for those with none recorded) and the application databases per environment. An address naming no engine
+  says so and asks nothing.
+
+The charts are `BarList` (`src/components/stats/`): bars drawn in CSS, one colour, every value written beside its bar. There is no chart library.
+Errors are one fixed sentence each (`src/stats/messages.ts`).
+
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 20665f5); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 20813d9); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

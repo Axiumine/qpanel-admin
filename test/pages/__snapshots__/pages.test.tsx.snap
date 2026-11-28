@@ -29,17 +29,791 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
 <main
   class="flex-1 overflow-auto p-6"
 >
-  <section>
+  <div
+    class="flex flex-col gap-6"
+  >
     <h1
       class="text-2xl font-semibold"
     >
       Dashboard
     </h1>
-    <p
-      class="mt-2 text-ink-muted"
+    <dl
+      class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3"
     >
-      Nothing to show yet.
-    </p>
-  </section>
+      <div
+        class="rounded-box border border-line bg-surface p-4"
+      >
+        <dt
+          class="text-xs text-ink-muted"
+        >
+          Active clients
+        </dt>
+        <dd
+          class="text-2xl font-semibold break-words"
+        >
+          12
+        </dd>
+      </div>
+      <div
+        class="rounded-box border border-line bg-surface p-4"
+      >
+        <dt
+          class="text-xs text-ink-muted"
+        >
+          Archived clients
+        </dt>
+        <dd
+          class="text-2xl font-semibold break-words"
+        >
+          3
+        </dd>
+      </div>
+      <div
+        class="rounded-box border border-line bg-surface p-4"
+      >
+        <dt
+          class="text-xs text-ink-muted"
+        >
+          Domains
+        </dt>
+        <dd
+          class="text-2xl font-semibold break-words"
+        >
+          25
+        </dd>
+      </div>
+      <div
+        class="rounded-box border border-line bg-surface p-4"
+      >
+        <dt
+          class="text-xs text-ink-muted"
+        >
+          Subdomains
+        </dt>
+        <dd
+          class="text-2xl font-semibold break-words"
+        >
+          40
+        </dd>
+      </div>
+      <div
+        class="rounded-box border border-line bg-surface p-4"
+      >
+        <dt
+          class="text-xs text-ink-muted"
+        >
+          Services
+        </dt>
+        <dd
+          class="text-2xl font-semibold break-words"
+        >
+          31
+        </dd>
+      </div>
+      <div
+        class="rounded-box border border-line bg-surface p-4"
+      >
+        <dt
+          class="text-xs text-ink-muted"
+        >
+          Datacenters
+        </dt>
+        <dd
+          class="text-2xl font-semibold break-words"
+        >
+          4
+        </dd>
+      </div>
+    </dl>
+    <section
+      aria-label="Domain expiry"
+      class="flex flex-col gap-3 rounded-box border border-line bg-surface p-6"
+    >
+      <h2
+        class="text-lg font-semibold"
+      >
+        Domain expiry
+      </h2>
+      <ul
+        aria-label="Domains by expiry"
+        class="flex flex-col gap-3"
+      >
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              Expired
+            </span>
+            <span>
+              1 domain
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 12.5%;"
+            />
+          </div>
+        </li>
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              Within 30 days
+            </span>
+            <span>
+              2 domains
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 25%;"
+            />
+          </div>
+        </li>
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              Within 60 days
+            </span>
+            <span>
+              5 domains
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 62.5%;"
+            />
+          </div>
+        </li>
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              Within 90 days
+            </span>
+            <span>
+              8 domains
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 100%;"
+            />
+          </div>
+        </li>
+      </ul>
+      <p
+        class="text-xs text-ink-muted"
+      >
+        Counted from today (UTC). Each window includes the shorter ones, and a domain that has expired is in none of them.
+      </p>
+    </section>
+    <section
+      aria-label="Revenue"
+      class="flex flex-col gap-3 rounded-box border border-line bg-surface p-6"
+    >
+      <h2
+        class="text-lg font-semibold"
+      >
+        Revenue
+      </h2>
+      <dl
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3"
+      >
+        <div
+          class="rounded-box border border-line bg-surface p-4"
+        >
+          <dt
+            class="text-xs text-ink-muted"
+          >
+            Yearly recurring revenue
+          </dt>
+          <dd
+            class="text-2xl font-semibold break-words"
+          >
+            €12,345.00
+          </dd>
+        </div>
+        <div
+          class="rounded-box border border-line bg-surface p-4"
+        >
+          <dt
+            class="text-xs text-ink-muted"
+          >
+            One-off revenue
+          </dt>
+          <dd
+            class="text-2xl font-semibold break-words"
+          >
+            €0.99
+          </dd>
+        </div>
+      </dl>
+      <h3
+        class="font-semibold"
+      >
+        Yearly revenue by registrar
+      </h3>
+      <p
+        class="text-xs text-ink-muted"
+      >
+        Domains only: a service has no registrar.
+      </p>
+      <ul
+        aria-label="Yearly revenue by registrar"
+        class="flex flex-col gap-3"
+      >
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              Gandi
+            </span>
+            <span>
+              €1,000.00 a year, €50.00 one-off, 20 domains
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 100%;"
+            />
+          </div>
+        </li>
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              Aruba
+            </span>
+            <span>
+              €250.00 a year, €0.00 one-off, 1 domain
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 25%;"
+            />
+          </div>
+        </li>
+        <li
+          class="flex flex-col gap-1 text-sm"
+        >
+          <div
+            class="flex flex-wrap justify-between gap-x-4"
+          >
+            <span
+              class="font-medium break-all"
+            >
+              OVH
+            </span>
+            <span>
+              €0.00 a year, €0.00 one-off, 0 domains
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-2 bg-canvas"
+          >
+            <div
+              class="h-2 rounded-r-[4px] bg-brand"
+              style="width: 0%;"
+            />
+          </div>
+        </li>
+      </ul>
+      <h3
+        class="font-semibold"
+      >
+        Top clients
+      </h3>
+      <div
+        class="overflow-x-auto"
+      >
+        <table
+          aria-label="Top clients"
+          class="w-full text-left text-sm"
+        >
+          <thead>
+            <tr
+              class="border-b border-line"
+            >
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Client
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Yearly revenue
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                One-off revenue
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                <a
+                  class="text-brand underline"
+                  href="/clients/cli-1"
+                >
+                  Acme S.r.l.
+                </a>
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                €900.00
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                €12.50
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                <a
+                  class="text-brand underline"
+                  href="/clients/cli-2"
+                >
+                  Beta S.p.A.
+                </a>
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                €300.00
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                €0.00
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section
+      aria-label="Database instances"
+      class="flex flex-col gap-3 rounded-box border border-line bg-surface p-6"
+    >
+      <h2
+        class="text-lg font-semibold"
+      >
+        Database instances
+      </h2>
+      <div
+        class="overflow-x-auto"
+      >
+        <table
+          aria-label="Database instances by engine"
+          class="w-full text-left text-sm"
+        >
+          <thead>
+            <tr
+              class="border-b border-line"
+            >
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Engine
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Instances
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Nodes
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                <a
+                  class="text-brand underline"
+                  href="/engines/mongodb"
+                >
+                  MongoDB
+                </a>
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                2
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                5
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                <a
+                  class="text-brand underline"
+                  href="/engines/redis"
+                >
+                  Redis
+                </a>
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                1
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                6
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                <a
+                  class="text-brand underline"
+                  href="/engines/postgres"
+                >
+                  PostgreSQL
+                </a>
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                3
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                7
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                <a
+                  class="text-brand underline"
+                  href="/engines/mysql"
+                >
+                  MySQL
+                </a>
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                0
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                0
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section
+      aria-label="Application databases"
+      class="flex flex-col gap-3 rounded-box border border-line bg-surface p-6"
+    >
+      <h2
+        class="text-lg font-semibold"
+      >
+        Application databases
+      </h2>
+      <div
+        class="overflow-x-auto"
+      >
+        <table
+          aria-label="Application databases by engine and environment"
+          class="w-full text-left text-sm"
+        >
+          <caption
+            class="pb-2 text-left text-xs text-ink-muted"
+          >
+            Databases / users
+          </caption>
+          <thead>
+            <tr
+              class="border-b border-line"
+            >
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Engine
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Development
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Testing
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Staging
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Production
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Shared
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <th
+                class="px-3 py-2 font-medium"
+                scope="row"
+              >
+                MongoDB
+              </th>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                10 / 11
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                11 / 12
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                12 / 13
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                13 / 14
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                14 / 15
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <th
+                class="px-3 py-2 font-medium"
+                scope="row"
+              >
+                Redis
+              </th>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                20 / 21
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                21 / 22
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                22 / 23
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                23 / 24
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                24 / 25
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <th
+                class="px-3 py-2 font-medium"
+                scope="row"
+              >
+                PostgreSQL
+              </th>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                30 / 31
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                31 / 32
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                32 / 33
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                33 / 34
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                34 / 35
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <th
+                class="px-3 py-2 font-medium"
+                scope="row"
+              >
+                MySQL
+              </th>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                40 / 41
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                41 / 42
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                42 / 43
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                43 / 44
+              </td>
+              <td
+                class="px-3 py-2 whitespace-nowrap"
+              >
+                44 / 45
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </main>
 `;

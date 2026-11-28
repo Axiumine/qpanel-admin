@@ -62,7 +62,7 @@ describe('the setup page', () => {
   // As on the login page: the answer is read from the service every time the page opens, never from the document cache.
   describe('the status check', () => {
     it('asks the service again each time the page opens, and never answers from the cache', async () => {
-      const stub = stubGraphQL({ SetupStatus: setupStatus(false) })
+      const stub = stubGraphQL({ SetupStatus: setupStatus(false), GlobalStats: { pending: true } })
       const { router } = await renderRoute('/setup')
       await screen.findByLabelText('Setup token')
 
@@ -71,7 +71,7 @@ describe('the setup page', () => {
       await router.navigate({ to: '/setup' })
       await screen.findByLabelText('Setup token')
 
-      expect(stub.calls.map((call) => call.operationName)).toEqual(['SetupStatus', 'SetupStatus'])
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['SetupStatus', 'GlobalStats', 'SetupStatus'])
     })
   })
 

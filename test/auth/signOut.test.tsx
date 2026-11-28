@@ -31,7 +31,7 @@ describe('signing out from the header', () => {
     it('ends this session on the logout service, then leaves for the login page', async () => {
       const assign = stubLocationAssign()
       const stub = stubGraphQL({ Logout: { data: { logout: true } } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       press('Log out')
       await waitFor(() => {
@@ -56,7 +56,7 @@ describe('signing out from the header', () => {
     it('leaves after the answer, not before it', async () => {
       const assign = stubLocationAssign()
       stubGraphQL({ Logout: { pending: true } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       press('Log out')
       await waitFor(() => {
@@ -74,7 +74,7 @@ describe('signing out from the header', () => {
     ])('leaves all the same after %s', async (_label, reply) => {
       const assign = stubLocationAssign()
       stubGraphQL({ Logout: reply })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       press('Log out')
       await waitFor(() => {
@@ -88,7 +88,7 @@ describe('signing out from the header', () => {
     it('refreshes first when the page was reloaded and holds no access token', async () => {
       const assign = stubLocationAssign()
       const stub = stubGraphQL({ Refresh: minted('tok-2'), Logout: { data: { logout: true } } })
-      await renderRoute('/', { token: null })
+      await renderRoute('/settings', { token: null })
 
       press('Log out')
       await waitFor(() => {
@@ -104,7 +104,7 @@ describe('signing out from the header', () => {
     it('leaves even when the refresh behind it is refused', async () => {
       const assign = stubLocationAssign()
       stubGraphQL({ Refresh: refusedBy(401, 'Unauthorized'), Logout: refusedBy(499, 'Token required') })
-      const { onSessionLost } = await renderRoute('/', { token: null })
+      const { onSessionLost } = await renderRoute('/settings', { token: null })
 
       press('Log out')
       await waitFor(() => {
@@ -118,7 +118,7 @@ describe('signing out from the header', () => {
     it('sends one request however often the button is pressed', async () => {
       stubLocationAssign()
       const stub = stubGraphQL({ Logout: { pending: true } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       press('Log out')
       await waitFor(() => {
@@ -133,7 +133,7 @@ describe('signing out from the header', () => {
     it('turns both buttons off while it runs', async () => {
       stubLocationAssign()
       stubGraphQL({ Logout: { pending: true } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       press('Log out')
 
@@ -148,7 +148,7 @@ describe('signing out from the header', () => {
     it('ends every session on the logout service, then leaves for the login page', async () => {
       const assign = stubLocationAssign()
       const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       signOutEverywhere()
       await waitFor(() => {
@@ -174,7 +174,7 @@ describe('signing out from the header', () => {
     it('refreshes and sends again when the access token has expired', async () => {
       const assign = stubLocationAssign()
       const stub = stubGraphQL({ LogoutAll: [expired, { data: { logoutAll: true } }], Refresh: minted('tok-2') })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       signOutEverywhere()
       await waitFor(() => {
@@ -194,7 +194,7 @@ describe('signing out from the header', () => {
     ])('leaves all the same after %s', async (_label, reply) => {
       const assign = stubLocationAssign()
       stubGraphQL({ LogoutAll: reply })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       signOutEverywhere()
       await waitFor(() => {
@@ -208,7 +208,7 @@ describe('signing out from the header', () => {
     it('asks first, and sends nothing while the dialog is open', async () => {
       const assign = stubLocationAssign()
       const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       press('Sign out everywhere')
 
@@ -226,7 +226,7 @@ describe('signing out from the header', () => {
     ])('stays signed in when the dialog is dismissed with %s', async (_label, dismiss) => {
       const assign = stubLocationAssign()
       const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
-      await renderRoute('/')
+      await renderRoute('/settings')
       press('Sign out everywhere')
 
       dismiss(screen.getByRole('alertdialog'))
@@ -242,7 +242,7 @@ describe('signing out from the header', () => {
     it('turns both buttons off while it runs', async () => {
       stubLocationAssign()
       stubGraphQL({ LogoutAll: { pending: true } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       signOutEverywhere()
 
@@ -255,7 +255,7 @@ describe('signing out from the header', () => {
     it('does not touch the single-session logout', async () => {
       stubLocationAssign()
       const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
-      await renderRoute('/')
+      await renderRoute('/settings')
 
       signOutEverywhere()
       await waitFor(() => {
@@ -269,7 +269,7 @@ describe('signing out from the header', () => {
   it('never puts a token in the page or in web storage', async () => {
     stubLocationAssign()
     stubGraphQL({ Logout: { data: { logout: true } } })
-    await renderRoute('/')
+    await renderRoute('/settings')
 
     expect(document.body.innerHTML).not.toContain('tok-1')
 

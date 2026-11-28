@@ -4,6 +4,7 @@ import {
   ENGINE_KEY,
   ENGINE_LABEL,
   ENGINE_TOPOLOGIES,
+  engineBySlug,
   engineOf,
   ENGINES,
   hasReplicaSetName,
@@ -93,5 +94,24 @@ describe('engineOf', () => {
 
   it.each(['', 'mongodb', 'ORACLE'])('reads %j as "all"', (value) => {
     expect(engineOf(value)).toBe('')
+  })
+})
+
+describe('engineBySlug', () => {
+  it.each([
+    ['mongodb', 'MONGODB'],
+    ['redis', 'REDIS'],
+    ['postgres', 'POSTGRES'],
+    ['mysql', 'MYSQL']
+  ])('reads the engine the address %s names', (slug, engine) => {
+    expect(engineBySlug(slug)).toBe(engine)
+  })
+
+  it.each([
+    ['an engine qPanel does not keep', 'oracle'],
+    ['the name in upper case', 'POSTGRES'],
+    ['nothing', '']
+  ])('finds none in %s', (_label, slug) => {
+    expect(engineBySlug(slug)).toBeUndefined()
   })
 })

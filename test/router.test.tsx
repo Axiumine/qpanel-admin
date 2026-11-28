@@ -22,20 +22,20 @@ const refreshCalls = (calls: readonly { operationName: string }[]) => calls.filt
 describe('route guard', () => {
   it('lets a signed-in admin through, without asking the service anything', async () => {
     const stub = stubGraphQL({})
-    const { router } = await renderRoute('/')
+    const { router } = await renderRoute('/settings')
 
-    expect(router.state.location.pathname).toBe('/')
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/settings')
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
     expect(stub.calls).toEqual([])
   })
 
   describe('on a page load that holds no session', () => {
     it('restores the session from the refresh cookie before it decides, and shows the page', async () => {
       const stub = stubGraphQL({ Refresh: minted('tok-9'), Me: meOk('admin@example.test') })
-      const { router } = await renderRoute('/', SIGNED_OUT)
+      const { router } = await renderRoute('/settings', SIGNED_OUT)
 
-      expect(router.state.location.pathname).toBe('/')
-      expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/settings')
+      expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
       expect(getAccessToken()).toBe('tok-9')
       // The refresh answers a token and no email: `me` is what says who it is, once the page is up.
       await waitFor(() => {

@@ -127,6 +127,15 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('keeps the dashboard lit on an engine page, which the dashboard leads to', async () => {
+    await renderInRouter(<SideMenu pathname="/engines/postgres" />)
+
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass('font-semibold')
+    for (const name of ['Registrars', 'Clients', 'Domains', 'Datacenters', 'Instances', 'Audit log', 'Settings']) {
+      expect(screen.getByRole('link', { name })).not.toHaveClass('font-semibold')
+    }
+  })
+
   it('lights nothing when the path belongs to no section', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/elsewhere" />)
 

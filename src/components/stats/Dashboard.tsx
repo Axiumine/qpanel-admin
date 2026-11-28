@@ -1,0 +1,117 @@
+import type { GlobalStatsQuery } from '@gql/adminResource/graphql'
+import { Link } from '@tanstack/react-router'
+
+import { AppDatabaseGrid } from '@/components/stats/AppDatabaseGrid'
+import { BarList } from '@/components/stats/BarList'
+import { FigureTable } from '@/components/stats/FigureTable'
+import { Panel } from '@/components/stats/Panel'
+import { StatCard, StatCards } from '@/components/stats/StatCards'
+import { formatEur } from '@/domains/money'
+import { ENGINE_KEY, ENGINE_LABEL, ENGINES } from '@/instances/engines'
+import { countOf } from '@/lib/format'
+
+type Stats = GlobalStatsQuery['globalStats']
+
+const Expiry = ({ expiry }: { expiry: Stats['expiry'] }) => (
+  <Panel title="Domain expiry">
+    <BarList
+      label="Domains by expiry"
+      bars={[
+        { label: 'Expired', value: expiry.expired, text: countOf(expiry.expired, 'domain') },
+        { label: 'Within 30 days', value: expiry.within30Days, text: countOf(expiry.within30Days, 'domain') },
+        { label: 'Within 60 days', value: expiry.within60Days, text: countOf(expiry.within60Days, 'domain') },
+        { label: 'Within 90 days', value: expiry.within90Days, text: countOf(expiry.within90Days, 'domain') }
+      ]}
+    />
+    <p className="text-xs text-ink-muted">
+      Counted from today (UTC). Each window includes the shorter ones, and a domain that has expired is in none of them.
+    </p>
+  </Panel>
+)
+
+const Revenue = ({ revenue }: { revenue: Stats['revenue'] }) => (
+  <Panel title="Revenue">
+    <StatCards>
+      <StatCard label="Yearly recurring revenue">{formatEur(revenue.yearlyCents)}</StatCard>
+      <StatCard label="One-off revenue">{formatEur(revenue.oneOffCents)}</StatCard>
+    </StatCards>
+
+    <h3 className="font-semibold">Yearly revenue by registrar</h3>
+    <p className="text-xs text-ink-muted">Domains only: a service has no registrar.</p>
+    {revenue.byRegistrar.length === 0 ? (
+      <p className="text-sm text-ink-muted">No registrars yet.</p>
+    ) : (
+      <BarList
+        label="Yearly revenue by registrar"
+        bars={revenue.byRegistrar.map((registrar) => ({
+          label: registrar.name,
+          value: registrar.yearlyCents,
+          text: `${formatEur(registrar.yearlyCents)} a year, ${formatEur(registrar.oneOffCents)} one-off, ${countOf(registrar.domains, 'domain')}`
+        }))}
+      />
+    )}
+
+    <h3 className="font-semibold">Top clients</h3>
+    {revenue.topClients.length === 0 ? (
+      <p className="text-sm text-ink-muted">No client has yearly revenue yet.</p>
+    ) : (
+      <FigureTable
+        label="Top clients"
+        headers={['Client', 'Yearly revenue', 'One-off revenue']}
+        rows={revenue.topClients.map((client) => ({
+          key: client.id,
+          cells: [
+            <Link key="name" to="/clients/$id" params={{ id: client.id }} className="text-brand underline">
+              {client.legalName}
+            </Link>,
+            formatEur(client.yearlyCents),
+            formatEur(client.oneOffCents)
+          ]
+        }))}
+      />
+    )}
+  </Panel>
+)
+
+/** Everything the dashboard shows of the service's figures, a panel for each kind. */
+export const Dashboard = ({ stats }: { stats: Stats }) => (
+  <>
+    <StatCards>
+      <StatCard label="Active clients">{stats.clients.active}</StatCard>
+      <StatCard label="Archived clients">{stats.clients.archived}</StatCard>
+      <StatCard label="Domains">{stats.domains}</StatCard>
+      <StatCard label="Subdomains">{stats.subdomains}</StatCard>
+      <StatCard label="Services">{stats.services}</StatCard>
+      <StatCard label="Datacenters">{stats.datacenters}</StatCard>
+    </StatCards>
+
+    <Expiry expiry={stats.expiry} />
+    <Revenue revenue={stats.revenue} />
+
+    <Panel title="Database instances">
+      <FigureTable
+        label="Database instances by engine"
+        headers={['Engine', 'Instances', 'Nodes']}
+        rows={stats.instances.map((row) => ({
+          key: row.engine,
+          cells: [
+            <Link
+              key="engine"
+              to="/engines/$engine"
+              params={{ engine: ENGINE_KEY[row.engine] }}
+              className="text-brand underline"
+            >
+              {ENGINE_LABEL[row.engine]}
+            </Link>,
+            row.instances,
+            row.nodes
+          ]
+        }))}
+      />
+    </Panel>
+
+    <Panel title="Application databases">
+      <AppDatabaseGrid rows={stats.appDatabases} engines={ENGINES} />
+    </Panel>
+  </>
+)

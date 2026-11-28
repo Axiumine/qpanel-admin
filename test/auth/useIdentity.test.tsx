@@ -36,7 +36,7 @@ const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve
 describe('useIdentity', () => {
   it('asks the resource service who is signed in, with the access token, and fills the session', async () => {
     const stub = stubGraphQL({ Me: meOk('admin@example.test') })
-    await renderRoute('/', UNKNOWN)
+    await renderRoute('/settings', UNKNOWN)
 
     await waitFor(() => {
       expect(getSession()).toEqual({ email: 'admin@example.test' })
@@ -57,7 +57,7 @@ describe('useIdentity', () => {
 
   it('asks nothing when the session already knows who it is', async () => {
     const stub = stubGraphQL({})
-    await renderRoute('/')
+    await renderRoute('/settings')
     await settle()
 
     expect(stub.calls).toEqual([])
@@ -66,7 +66,7 @@ describe('useIdentity', () => {
 
   it('asks nothing when there is no session to ask about', async () => {
     const stub = stubGraphQL({ Me: meOk('admin@example.test') })
-    await renderRoute('/', { session: null }, () => Promise.resolve(true))
+    await renderRoute('/settings', { session: null }, () => Promise.resolve(true))
     await settle()
 
     expect(stub.calls).toEqual([])
@@ -89,7 +89,7 @@ describe('useIdentity', () => {
     ['a service that cannot be reached', { networkError: 'offline' }],
     ['an error of the resource service', { errors: [codedError('INTERNAL_SERVER_ERROR', 'Internal server error')] }]
   ])('leaves the identity unknown, and asks no more, after %s', async (_label, reply) => {
-    const stub = stubGraphQL({ Me: reply })
+    const stub = stubGraphQL({ Me: reply, GlobalStats: { pending: true } })
     const { router } = await renderRoute('/', UNKNOWN)
     await waitFor(() => {
       expect(meCalls(stub.calls)).toHaveLength(1)
@@ -106,7 +106,7 @@ describe('useIdentity', () => {
   })
 
   it('asks once for the whole visit, however many pages the admin opens', async () => {
-    const stub = stubGraphQL({ Me: meOk('admin@example.test') })
+    const stub = stubGraphQL({ Me: meOk('admin@example.test'), GlobalStats: { pending: true } })
     const { router } = await renderRoute('/', UNKNOWN)
     await waitFor(() => {
       expect(getSession()).toEqual({ email: 'admin@example.test' })

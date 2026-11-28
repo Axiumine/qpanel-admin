@@ -54,6 +54,9 @@ export const ENGINE_KEY = {
   MYSQL: 'mysql'
 } as const satisfies Record<EngineName, InstanceDescription['engine']>
 
+/** The engine an address names (`/engines/postgres`: its lower-case name), or `undefined` when it names none. */
+export const engineBySlug = (slug: string): EngineName | undefined => ENGINES.find((name) => ENGINE_KEY[name] === slug)
+
 /** The topology as `@thedoctorweb_agency/qpanel-common` names it (lower case). */
 export const TOPOLOGY_KEY = {
   STANDALONE: 'standalone',

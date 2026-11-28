@@ -165,6 +165,25 @@ exports[`the client page > shows the client with every field in its group, insid
               </button>
             </div>
           </div>
+          <nav
+            aria-label="Client pages"
+            class="flex gap-2 border-b border-line"
+          >
+            <a
+              aria-current="page"
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink active"
+              data-status="active"
+              href="/clients/cli-1"
+            >
+              Details
+            </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/clients/cli-1/statistics"
+            >
+              Statistics
+            </a>
+          </nav>
           <section
             aria-label="Identity"
             class="rounded-box border border-line bg-surface p-6"

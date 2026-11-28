@@ -83,7 +83,7 @@ describe('the login page', () => {
   // that the page can be left for the dashboard and come back to, with no other page asking the same question between.
   describe('the status check', () => {
     it('asks the service again each time the page opens, and never answers from the cache', async () => {
-      const stub = stubGraphQL({ SetupStatus: setupStatus(true) })
+      const stub = stubGraphQL({ SetupStatus: setupStatus(true), GlobalStats: { pending: true } })
       const { router } = await renderRoute('/login')
       await screen.findByLabelText('Email')
 
@@ -92,7 +92,7 @@ describe('the login page', () => {
       await router.navigate({ to: '/login' })
       await screen.findByLabelText('Email')
 
-      expect(stub.calls.map((call) => call.operationName)).toEqual(['SetupStatus', 'SetupStatus'])
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['SetupStatus', 'GlobalStats', 'SetupStatus'])
     })
   })
 

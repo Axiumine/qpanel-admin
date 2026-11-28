@@ -161,6 +161,8 @@ password field is emptied after every attempt, empty means "no change" (send no 
   sentences first; a rule changes with a release of the library.
 - **`semgrep` is native here**, and the trivy gate needs a writable cache: if `~/.cache/trivy/db` is owned by root, run it with
   `TRIVY_CACHE_DIR` pointing elsewhere.
+- **`/` is the dashboard, and it asks the service** (`GlobalStats`). A test that renders `/` stubs that operation; a test about the shell, the guard
+  or the session renders `/settings`, which asks nothing on load.
 - **Lists ask the service every time.** The registrar and client lists, and the edit and detail pages, use `requestPolicy: 'network-only'`, and the
   page asks again itself after a mutation that answers a bare `true` or leaves the page open. A test per page ("asks the service again each time it is
   opened") is what kills the cache-first mutant; do not "optimise" it away. Search, sort, page and "Show archived" are component state, not the address.
