@@ -70,6 +70,9 @@ describe('the instance page', () => {
     expect(detail('TLS')).toBe('No')
     expect(within(screen.getByRole('region', { name: 'Details' })).queryByText('Replica set name')).not.toBeInTheDocument()
   })
+    expect(
+      Array.from(screen.getByRole('region', { name: 'Details' }).querySelectorAll('dt')).map((term) => term.textContent)
+    ).toEqual(['Engine', 'Version', 'Topology', 'Environment', 'TLS', 'SRV host', 'Notes'])
 
   it('lists the nodes in their order, with the datacenter, host, port and role', async () => {
     await open({ nodes: [node(1, { nodeRole: 'primary', port: 27_017 }), node(2, { nodeRole: null })] })
@@ -879,10 +882,9 @@ describe('the management accounts of an instance', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
-    it('drops the sentence when a later delete works', async () => {
-      await openDelete({
-        DeleteDbAccount: [refusedWithCode('INTERNAL', 'x'), { data: { deleteDbAccount: true } }],
-        DbInstance: [instanceDetail(1, { accounts: [account(1), account(2)] }), instanceDetail(1, { accounts: [account(2)] })]
+    it('drops the sentence when a later delete works, though the page still lists the account', async () => {
+      const { stub } = await openDelete({
+        DeleteDbAccount: [refusedWithCode('INTERNAL', 'x'), { data: { deleteDbAccount: true } }]
       })
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
       await screen.findByRole('alert')
@@ -891,9 +893,13 @@ describe('the management accounts of an instance', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
 
       await waitFor(() => {
-        expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
+        expect(stub.calls.filter((call) => call.operationName === 'DeleteDbAccount')).toHaveLength(2)
+      })
+      await waitFor(() => {
+        expect(stub.calls.filter((call) => call.operationName === 'DbInstance')).toHaveLength(2)
       })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 })
+      expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()

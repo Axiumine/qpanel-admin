@@ -15,7 +15,7 @@ interface RoleChipsProps {
 export const RoleChips = ({ label, roles, unknown, onRemove }: RoleChipsProps) => (
   <ul aria-label={label} className="flex flex-col gap-1">
     {roles.map((role, index) => (
-      <li key={`${String(index)}:${role}`} className="flex flex-wrap items-center gap-2 text-sm">
+      <li key={role} className="flex flex-wrap items-center gap-2 text-sm">
         <code className="rounded-box border border-line bg-canvas px-2 py-0.5 break-all">{role}</code>
         {unknown.includes(role) ? <Badge tone="warning">Not in the catalogue</Badge> : null}
         {onRemove === undefined ? null : (

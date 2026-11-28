@@ -349,6 +349,30 @@ describe('instanceSchema', () => {
   })
 })
 
+describe('the issues the rules raise', () => {
+  const codesOf = (result: { error?: { issues: readonly { code: string }[] } }) =>
+    result.error?.issues.map((issue) => issue.code)
+
+  it.each([
+    ['a number that is not one', { params: [{ key: 'k', type: 'number', value: 'x' }] }],
+    ['a topology the engine lacks', { engine: 'MONGODB', topology: 'CLUSTER' }],
+    ['a replica set name that is too long', { engine: 'MONGODB', topology: 'REPLICA_SET', replicaSetName: 'r'.repeat(101) }],
+    ['an SRV host that is not a host', { srvHost: 'cluster0:27017' }],
+    [
+      'a key used twice',
+      {
+        params: [
+          { key: 'k', type: 'text', value: '' },
+          { key: 'k', type: 'text', value: '' }
+        ]
+      }
+    ],
+    ['parameters over 4096 bytes', { params: [{ key: 'k', type: 'text', value: 'x'.repeat(4096) }] }]
+  ])('are custom issues for %s', (_label, overrides) => {
+    expect(codesOf(instance(overrides))).toEqual(['custom'])
+  })
+})
+
 describe('the instance form values', () => {
   it('starts with PostgreSQL, a standalone, shared by every environment, without TLS and with one empty node', () => {
     expect(DEFAULT_ENGINE).toBe('POSTGRES')

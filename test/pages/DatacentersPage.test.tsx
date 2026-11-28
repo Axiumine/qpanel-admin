@@ -37,6 +37,8 @@ describe('the datacenters page', () => {
     expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
     expect(names()).toEqual(['Datacenter 1', 'Datacenter 2'])
     expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
+    expect(screen.queryByText('Loading the datacenters…')).not.toBeInTheDocument()
+    expect(screen.queryByText('No datacenters found.')).not.toBeInTheDocument()
     expect(stub.calls).toHaveLength(1)
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Datacenters',

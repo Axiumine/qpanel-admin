@@ -150,6 +150,20 @@ describe('the new instance page', () => {
       })
     })
 
+    it('sends standalone, not the topology the old engine had, when the engine was changed', async () => {
+      const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fillValid()
+      choose('Topology', 'CLUSTER')
+
+      choose('Engine', 'MONGODB')
+      press('Create instance')
+
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toMatchObject({
+        input: { engine: 'MONGODB', topology: 'STANDALONE' }
+      })
+    })
+
     it('keeps the topology when the new engine has it too', async () => {
       await openNew()
       choose('Topology', 'CLUSTER')
@@ -332,6 +346,12 @@ describe('the new instance page', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 3 up' }))
       expect(hosts()).toEqual(['two.example.test', 'three.example.test', 'one.example.test'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Move node 2 down' }))
+      expect(hosts()).toEqual(['two.example.test', 'one.example.test', 'three.example.test'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Move node 2 up' }))
+      expect(hosts()).toEqual(['one.example.test', 'two.example.test', 'three.example.test'])
     })
 
     it('adds at most 50 nodes', async () => {
@@ -354,6 +374,7 @@ describe('the new instance page', () => {
 
       addParam()
 
+      expect(screen.getByRole('group', { name: 'Parameter 1' })).toContainElement(screen.getByLabelText('Parameter 1 key'))
       expect(screen.getByLabelText('Parameter 1 key')).toHaveValue('')
       expect(screen.getByLabelText('Parameter 1 type')).toHaveValue('text')
       expect(optionsOf('Parameter 1 type')).toEqual(['Text', 'Number', 'Yes or no'])
@@ -694,6 +715,8 @@ describe('the edit instance page', () => {
     await screen.findByLabelText('Name')
 
     expect(stub.calls.filter((call) => call.operationName === 'DbInstance')).toHaveLength(2)
+    // The form, then the list's datacenter filter, then the form again: each one asks, none answers from the cache.
+    expect(stub.calls.filter((call) => call.operationName === 'DatacenterOptions')).toHaveLength(3)
   })
 
   it('says it is loading until the instance is read', async () => {

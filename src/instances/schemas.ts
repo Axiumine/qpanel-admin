@@ -150,7 +150,7 @@ export const instanceSchema = z
       })
     }
 
-    const host = srvHost === '' ? null : normalizeHost(srvHost)
+    const host = normalizeHost(srvHost)
 
     if (srvHost !== '' && host === null) context.addIssue({ code: 'custom', message: HOST_MESSAGE, path: ['srvHost'] })
 

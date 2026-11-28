@@ -28,6 +28,7 @@ describe('the new datacenter page', () => {
     expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/datacenters')
     expect(screen.getByRole('button', { name: 'Create datacenter' })).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
   })
 

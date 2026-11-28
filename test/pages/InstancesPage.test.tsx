@@ -64,6 +64,8 @@ describe('the instances page', () => {
     expect(screen.getByRole('link', { name: 'Instances' })).toHaveClass('font-semibold')
     expect(names()).toEqual(['Instance 1', 'Instance 2'])
     expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
+    expect(screen.queryByText('Loading the instances…')).not.toBeInTheDocument()
+    expect(screen.queryByText('No instances found.')).not.toBeInTheDocument()
     expect(listCalls(stub.calls)).toHaveLength(1)
     expect(listCalls(stub.calls)[0]).toMatchObject({
       operationName: 'DbInstances',
