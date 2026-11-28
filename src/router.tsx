@@ -9,11 +9,18 @@ import { ClientDetailPage } from '@/pages/ClientDetailPage'
 import { ClientEditPage } from '@/pages/ClientEditPage'
 import { ClientsPage } from '@/pages/ClientsPage'
 import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
+import { DatacenterCreatePage } from '@/pages/DatacenterCreatePage'
+import { DatacenterEditPage } from '@/pages/DatacenterEditPage'
+import { DatacentersPage } from '@/pages/DatacentersPage'
 import { DomainCreatePage } from '@/pages/DomainCreatePage'
 import { DomainDetailPage } from '@/pages/DomainDetailPage'
 import { DomainEditPage } from '@/pages/DomainEditPage'
 import { DomainsPage } from '@/pages/DomainsPage'
 import { HomePage } from '@/pages/HomePage'
+import { InstanceCreatePage } from '@/pages/InstanceCreatePage'
+import { InstanceDetailPage } from '@/pages/InstanceDetailPage'
+import { InstanceEditPage } from '@/pages/InstanceEditPage'
+import { InstancesPage } from '@/pages/InstancesPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegistrarCreatePage } from '@/pages/RegistrarCreatePage'
@@ -141,6 +148,35 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   const domainDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/$id', component: DomainDetailPage })
   const domainEditRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/$id/edit', component: DomainEditPage })
 
+  const datacentersRoute = createRoute({ getParentRoute: () => appRoute, path: '/datacenters', component: DatacentersPage })
+  const datacenterCreateRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/datacenters/new',
+    component: DatacenterCreatePage
+  })
+  const datacenterEditRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/datacenters/$id/edit',
+    component: DatacenterEditPage
+  })
+
+  const instancesRoute = createRoute({ getParentRoute: () => appRoute, path: '/instances', component: InstancesPage })
+  const instanceCreateRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/instances/new',
+    component: InstanceCreatePage
+  })
+  const instanceDetailRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/instances/$id',
+    component: InstanceDetailPage
+  })
+  const instanceEditRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/instances/$id/edit',
+    component: InstanceEditPage
+  })
+
   return rootRoute.addChildren([
     setupRoute,
     loginRoute,
@@ -158,7 +194,14 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       domainsRoute,
       domainCreateRoute,
       domainDetailRoute,
-      domainEditRoute
+      domainEditRoute,
+      datacentersRoute,
+      datacenterCreateRoute,
+      datacenterEditRoute,
+      instancesRoute,
+      instanceCreateRoute,
+      instanceDetailRoute,
+      instanceEditRoute
     ])
   ])
 }

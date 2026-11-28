@@ -108,6 +108,14 @@ exist.
 ⚠️ **`.yarnrc.yml` has exactly three settings** (`nodeLinker`, `enableScripts: false`, `enableTelemetry: false`). No registry, no
 credential. Installs go through the owner's own `~/.yarnrc.yml`. Never read or print it, or `.env`.
 
+⚠️ **Only the browser-safe parts of `@thedoctorweb_agency/qpanel-common`** (`catalogues/*`, `connection/*`; ADR-010) may be imported here. The rest is Node
+code (`pg`, `kysely`, `node:crypto`). `no-restricted-imports` and a `no-restricted-syntax` selector for `import()` refuse the other subpaths and the bare
+package; `test/restrictedImports.test.ts` proves both.
+
+⚠️ **A database account's password is write-only, and `revealSecret` is the only plaintext** (`RevealPassword`). Reveal with `client.mutation(...).toPromise()`,
+never `useMutation`; keep the value in component state, hide it after 30 s, on Hide and on unmount; never log it, put it in an error, a URL or storage. A
+password field is emptied after every attempt, empty means "no change" (send no `password` key), and "Remove password" sends `null`. Tests use `FAKE_PASSWORD`.
+
 ## Traps
 
 - **The route tree is built in a function** (`createAppRouteTree` in `src/router.tsx`), not at module load: Stryker re-runs tests against a

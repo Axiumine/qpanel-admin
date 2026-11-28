@@ -34,6 +34,15 @@ const config = {
   useTypeImports: true
 }
 
+/**
+ * The resource schema's one custom scalar. `JSONObject` carries the flat `params` of a database instance: an object of string, number
+ * or boolean values (the service refuses anything else), which codegen would otherwise type as `any`.
+ */
+const resourceConfig = {
+  ...config,
+  scalars: { JSONObject: '{ readonly [key: string]: string | number | boolean }' }
+}
+
 const codegenConfig: CodegenConfig = {
   config: { useTypeImports: true },
   generates: {
@@ -63,7 +72,7 @@ const codegenConfig: CodegenConfig = {
       documents: 'src/api/operations/adminResource/**/*.ts',
       preset,
       presetConfig,
-      config
+      config: resourceConfig
     }
   }
 }

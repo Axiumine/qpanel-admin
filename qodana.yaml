@@ -25,9 +25,9 @@ image: jetbrains/qodana-js:2026.2
 # covered files, which we neither modify nor distribute.
 #
 # AGPL-3.0-or-later covers `@thedoctorweb_agency/qpanel-common` and `@axiumine/koa-utils`, which the services carry. The
-# SPA does not import either today; the licence is allowed here so that importing the browser-safe parts of qpanel-common
-# (the role catalogues and the connection-string builders, ADR-010) does not turn the scan red. Same list as the four
-# services. Added at the owner's instruction (2026-11-28).
+# SPA imports the browser-safe parts of qpanel-common (the role catalogues and the connection-string builders, ADR-010; ESLint
+# refuses every other subpath) and never koa-utils; the licence is allowed here so that the scan stays green. Same list as the
+# four services. Added at the owner's instruction (2026-11-28).
 raiseLicenseProblems: true
 licenseRules:
   - keys: ['PROPRIETARY-LICENSE']

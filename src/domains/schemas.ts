@@ -49,7 +49,7 @@ export const isCalendarDate = (text: string): boolean => {
 const WHOLE_NUMBER = /^\d+$/u
 
 /** A whole number as typed, from `min` to `max`, or `null`. */
-const wholeNumberBetween = (text: string, min: number, max: number): number | null => {
+export const wholeNumberBetween = (text: string, min: number, max: number): number | null => {
   if (!WHOLE_NUMBER.test(text)) return null
 
   const value = Number(text)

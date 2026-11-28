@@ -65,3 +65,35 @@ export const normalizeSubdomainLabel = (raw: string, domainName: string): string
 
   return fqdn.length <= FQDN_MAX && label.split('.').every((part) => LABEL.test(part)) ? label : null
 }
+
+/** A dotted IPv4 address: four decimal octets of 0 to 255, no leading zero. */
+const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/u
+
+/** What an IPv6 literal is written with, lower case: hexadecimal digits, colons, and dots for an embedded IPv4 address. */
+const IPV6_TEXT = /^[0-9a-f:.]+$/u
+
+/**
+ * Whether the text is an IPv6 literal without brackets or a zone id. The URL parser does the grammar; the characters are checked
+ * first, because a text such as `::1]/x[` would otherwise make a valid URL of its own.
+ */
+const isIpv6 = (text: string): boolean => IPV6_TEXT.test(text) && URL.parse(`http://[${text}]`) !== null
+
+/**
+ * The host of a server as the service stores it (`normalizeHost` of its `src/input/dns.mts`): lower case, and either an IP literal
+ * or a host name of one or more labels (a single label is a host: `db1`), each a valid A-label, at most 253 characters, the last label
+ * not all digits. One final dot is accepted and dropped. No scheme, port, path, user or space: anything else is `null`. The caller
+ * trims the text first.
+ */
+export const normalizeHost = (raw: string): string | null => {
+  const host = raw.toLowerCase()
+
+  if (IPV4.test(host) || isIpv6(host)) return host
+
+  const name = host.endsWith('.') ? host.slice(0, -1) : host
+
+  return name.length <= FQDN_MAX &&
+    name.split('.').every((label) => LABEL.test(label)) &&
+    !ALL_DIGITS.test(name.slice(name.lastIndexOf('.') + 1))
+    ? name
+    : null
+}

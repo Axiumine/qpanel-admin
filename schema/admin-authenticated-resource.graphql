@@ -1,11 +1,14 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 6f02d1a) and pasted below the header.
-# Today the service has seven modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service f371fc9) and pasted below the header.
+# Today the service has eleven modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
-# deleteDomain), `subdomain` (Domain.subdomains and its three mutations) and `service` (Subdomain.services and its three mutations);
+# deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
+# `datacenter` (datacenters, datacenter, createDatacenter, updateDatacenter, deleteDatacenter), `dbInstance` (dbInstances, dbInstance, the three
+# mutations; nodes are part of the instance), `dbAccount` (DbInstance.accounts, createDbAccount, updateDbAccount, deleteDbAccount; the password is
+# written, never read) and `secret` (revealSecret, the one operation that answers a stored password);
 # every domain module still to come extends `Query` and `Mutation` here.
 #
 # ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
@@ -14,7 +17,8 @@
 # Errors on this endpoint carry `extensions.code` and a fixed message, nothing else (the service's README, "Errors"). `498`
 # `UNAUTHENTICATED` is the one the SPA refreshes on. The account operations add INVALID_PASSWORD, WEAK_PASSWORD, MAIL_UNAVAILABLE,
 # MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session; the registrar and client operations add
-# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain, a subdomain label or a service name already used) the same way.
+# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain, a subdomain label or a service name already used, a datacenter that
+# still hosts instance nodes) the same way; `revealSecret` adds RATE_LIMITED and answers INTERNAL_SERVER_ERROR for a secret it cannot decrypt.
 
 type Query {
   """
@@ -70,6 +74,39 @@ type Query {
   One domain, or NOT_FOUND.
   """
   domain(id: ID!): Domain!
+
+  """
+  A page of datacenters. search matches the name, the provider and the region anywhere in them, ignoring case (% and _ match
+  themselves); sort defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
+  """
+  datacenters(search: String, sort: DatacenterSort, limit: Int = 25, offset: Int = 0): DatacenterPage!
+
+  """
+  One datacenter. Errors: NOT_FOUND.
+  """
+  datacenter(id: ID!): Datacenter!
+
+  """
+  A page of database instances. search matches the name, the version, the replica set name, the SRV host and the host of any node
+  anywhere in them, ignoring case (% and _ match themselves). engine and environment keep exactly that engine or environment (a
+  shared instance has no environment, so an environment filter does not match it); idDatacenter keeps the instances that have a
+  node in that datacenter. sort defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors:
+  BAD_USER_INPUT.
+  """
+  dbInstances(
+    search: String
+    sort: DbInstanceSort
+    limit: Int = 25
+    offset: Int = 0
+    engine: DbEngine
+    environment: Environment
+    idDatacenter: ID
+  ): DbInstancePage!
+
+  """
+  One database instance. Errors: NOT_FOUND.
+  """
+  dbInstance(id: ID!): DbInstance!
 }
 
 type Mutation {
@@ -157,6 +194,63 @@ type Mutation {
   createService(input: ServiceInput!): Service!
   updateService(id: ID!, input: ServiceUpdateInput!): Service!
   deleteService(id: ID!): Boolean!
+
+  """
+  Errors: BAD_USER_INPUT (a field is refused), CONFLICT (the name is taken).
+  """
+  createDatacenter(input: DatacenterInput!): Datacenter!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the name is taken).
+  """
+  updateDatacenter(id: ID!, input: DatacenterUpdateInput!): Datacenter!
+
+  """
+  Answers true. Errors: NOT_FOUND, CONFLICT (a database instance still has a node in this datacenter).
+  """
+  deleteDatacenter(id: ID!): Boolean!
+
+  """
+  Errors: BAD_USER_INPUT (a field, the engine and topology together, a node or a datacenter that does not exist is refused),
+  CONFLICT (the name is taken).
+  """
+  createDbInstance(input: DbInstanceInput!): DbInstance!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the name is taken).
+  """
+  updateDbInstance(id: ID!, input: DbInstanceUpdateInput!): DbInstance!
+
+  """
+  Deletes the instance, its nodes and its management accounts (with their passwords). Answers true. Errors: NOT_FOUND, CONFLICT
+  (an application database still uses the instance).
+  """
+  deleteDbInstance(id: ID!): Boolean!
+
+  """
+  Errors: NOT_FOUND (no such instance), BAD_USER_INPUT (a field is refused, an empty password, a field the instance's engine does
+  not have).
+  """
+  createDbAccount(input: DbAccountInput!): DbAccount!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT.
+  """
+  updateDbAccount(id: ID!, input: DbAccountUpdateInput!): DbAccount!
+
+  """
+  Deletes the account and its stored password. Answers true. Errors: NOT_FOUND.
+  """
+  deleteDbAccount(id: ID!): Boolean!
+
+  """
+  The plaintext of the secret with this id (the secretId of a management account), which is the one place a stored password is
+  ever answered. A mutation, so nothing caches it. At most 30 calls a minute per admin (RATE_LIMITED, counted before anything is
+  read); every successful call is written to the audit trail (secret_revealed, with the secret's id and never the value). If the
+  audit row cannot be written, nothing is answered. Errors: NOT_FOUND (no such secret, or an id that is no UUID), RATE_LIMITED,
+  INTERNAL_SERVER_ERROR (the secret cannot be decrypted, or the audit row cannot be written: nothing says which).
+  """
+  revealSecret(id: ID!): String!
 }
 
 """
@@ -188,6 +282,33 @@ enum InvoiceFrequency {
   ANNUAL
   ONE_OFF
 }
+
+"""
+The database engines qPanel keeps instances of.
+"""
+enum DbEngine {
+  MONGODB
+  REDIS
+  POSTGRES
+  MYSQL
+}
+
+"""
+How a database instance is laid out. Which ones an engine has is the instance's rule (MongoDB: STANDALONE, REPLICA_SET, SHARDED;
+Redis: STANDALONE, CLUSTER, SENTINEL; PostgreSQL and MySQL: STANDALONE, REPLICA_SET, CLUSTER).
+"""
+enum DbTopology {
+  STANDALONE
+  REPLICA_SET
+  SHARDED
+  CLUSTER
+  SENTINEL
+}
+
+"""
+A JSON object, as it is in the request and the answer. The operation that takes one says what it may hold.
+"""
+scalar JSONObject
 
 """
 The admin session behind the access token of this request.
@@ -908,5 +1029,348 @@ input ServiceUpdateInput {
   priceCents: Int
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
+  notes: String
+}
+
+"""
+A place the agency's servers run in: a provider's datacenter, an office, a rack at home. A database instance names the
+datacenters its nodes are in.
+"""
+type Datacenter {
+  id: ID!
+  name: String!
+
+  """
+  Who runs it (Hetzner, OVH, the agency itself).
+  """
+  provider: String
+
+  """
+  Where it is (fsn1, Milan, rack 3).
+  """
+  region: String
+  notes: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+One page of datacenters and how many match in all.
+"""
+type DatacenterPage {
+  items: [Datacenter!]!
+  total: Int!
+}
+
+"""
+What datacenters can be sorted by. NAME is compared case-insensitively.
+"""
+enum DatacenterSortField {
+  NAME
+  CREATED_AT
+  UPDATED_AT
+}
+
+input DatacenterSort {
+  field: DatacenterSortField!
+  direction: SortDirection! = ASC
+}
+
+input DatacenterInput {
+  """
+  1 to 100 characters, unique.
+  """
+  name: String!
+
+  """
+  Up to 100 characters. Blank or null for none.
+  """
+  provider: String
+
+  """
+  Up to 100 characters. Blank or null for none.
+  """
+  region: String
+
+  """
+  Up to 10000 characters. Blank or null for none.
+  """
+  notes: String
+}
+
+"""
+What updateDatacenter changes. A field that is absent stays as it is; provider, region and notes accept null (or a blank text) to clear the value.
+"""
+input DatacenterUpdateInput {
+  name: String
+  provider: String
+  region: String
+  notes: String
+}
+
+"""
+One server of a database instance: where it runs and how it is reached.
+"""
+type DbInstanceNode {
+  id: ID!
+  idDatacenter: ID!
+
+  """
+  The datacenter's name, so a list needs no second query.
+  """
+  datacenterName: String!
+
+  """
+  A host name or an IP literal, lower case, with no scheme, port or path.
+  """
+  host: String!
+  port: Int!
+
+  """
+  What the server does in the instance (primary, secondary, arbiter, master, replica, sentinel, a shard...). Free text.
+  """
+  nodeRole: String
+}
+
+"""
+A database instance the agency runs: a MongoDB replica set, a Redis cluster, a PostgreSQL server. It has one or more nodes, and
+management accounts (DbInstance.accounts).
+"""
+type DbInstance {
+  id: ID!
+  engine: DbEngine!
+
+  """
+  Unique.
+  """
+  name: String!
+  version: String
+  topology: DbTopology!
+
+  """
+  MongoDB replica sets only.
+  """
+  replicaSetName: String
+
+  """
+  Null means the instance is shared by every environment.
+  """
+  environment: Environment
+  tls: Boolean!
+
+  """
+  The SRV record host of a mongodb+srv connection.
+  """
+  srvHost: String
+
+  """
+  Connection options a connection string carries (a flat object of string, number or boolean values). Never a password or a key:
+  those belong to the management accounts, which are encrypted.
+  """
+  params: JSONObject!
+  notes: String
+
+  """
+  In the order the admin wrote them.
+  """
+  nodes: [DbInstanceNode!]!
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+
+  """
+  The instance's management accounts, by username (ignoring case).
+  """
+  accounts: [DbAccount!]!
+}
+
+"""
+One page of database instances and how many match in all.
+"""
+type DbInstancePage {
+  items: [DbInstance!]!
+  total: Int!
+}
+
+"""
+What database instances can be sorted by. NAME is compared case-insensitively.
+"""
+enum DbInstanceSortField {
+  NAME
+  CREATED_AT
+  UPDATED_AT
+}
+
+input DbInstanceSort {
+  field: DbInstanceSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+One server of an instance. idDatacenter must name a datacenter (BAD_USER_INPUT otherwise). host is a host name (one or more
+labels) or an IP literal, up to 253 characters. port is 1 to 65535. nodeRole is up to 100 characters.
+"""
+input DbInstanceNodeInput {
+  idDatacenter: ID!
+  host: String!
+  port: Int!
+  nodeRole: String
+}
+
+"""
+A new instance. The topology must be one the engine has (MONGODB: STANDALONE, REPLICA_SET, SHARDED; REDIS: STANDALONE, CLUSTER,
+SENTINEL; POSTGRES and MYSQL: STANDALONE, REPLICA_SET, CLUSTER). replicaSetName goes with a MONGODB REPLICA_SET and with nothing
+else. nodes has 1 to 50 entries. params is a flat object: keys a letter followed by up to 63 letters, digits or underscores,
+values strings, numbers or booleans, 4096 bytes of JSON at most. A field left out takes the column's default: no environment,
+tls false, params {}. tls and params take no null.
+"""
+input DbInstanceInput {
+  engine: DbEngine!
+
+  """
+  1 to 100 characters, unique.
+  """
+  name: String!
+
+  """
+  Up to 50 characters.
+  """
+  version: String
+  topology: DbTopology!
+
+  """
+  Up to 100 characters.
+  """
+  replicaSetName: String
+  environment: Environment
+  tls: Boolean
+
+  """
+  A host name or an IP literal.
+  """
+  srvHost: String
+  params: JSONObject
+
+  """
+  Up to 10000 characters.
+  """
+  notes: String
+  nodes: [DbInstanceNodeInput!]!
+}
+
+"""
+What updateDbInstance changes. The engine is not here: an instance keeps its engine. A field that is absent stays as it is;
+version, replicaSetName, environment, srvHost and notes accept null to clear the value. nodes, when present, replaces the whole
+list (1 to 50 entries). The topology and the replica set name are checked as they would be after the update: moving a MongoDB
+replica set to another topology needs replicaSetName: null in the same call.
+"""
+input DbInstanceUpdateInput {
+  name: String
+  version: String
+  topology: DbTopology
+  replicaSetName: String
+  environment: Environment
+  tls: Boolean
+  srvHost: String
+  params: JSONObject
+  notes: String
+  nodes: [DbInstanceNodeInput!]
+}
+
+"""
+A management account of a database instance (root, postgres, userAdminAnyDatabase...): the credentials the agency itself uses to
+administer it. ⚠️ No operation answers its password: hasPassword says whether one is stored, and secretId is what revealSecret takes.
+"""
+type DbAccount {
+  id: ID!
+  idDbInstance: ID!
+  username: String!
+
+  """
+  MongoDB's authSource. Null for the other engines.
+  """
+  authDatabase: String
+
+  """
+  MySQL's host part ('%' by default). Null for the other engines.
+  """
+  hostPattern: String
+
+  """
+  As written: engine-specific grants (MongoDB roles or role@db, PostgreSQL attributes and memberships, MySQL privileges, a Redis ACL rule).
+  """
+  roles: [String!]!
+  hasPassword: Boolean!
+
+  """
+  The id of the stored secret, or null when there is none: what revealSecret takes.
+  """
+  secretId: ID
+
+  """
+  The entries of roles that the engine's catalogue knows, in order.
+  """
+  knownRoles: [String!]!
+
+  """
+  The free entries of roles (the catalogue does not know them). They are allowed: the SPA warns about each.
+  """
+  unknownRoles: [String!]!
+  notes: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+A new management account. username is 1 to 128 characters. authDatabase (up to 64 characters) is for MONGODB instances and must be
+null for the others. hostPattern (up to 255 characters of letters, digits and . - _ : / %) is for MYSQL instances, where it defaults
+to '%', and must be null for the others. roles is up to 100 entries of 1 to 500 characters each, free entries allowed; left out it is
+empty. password is written, never read: left out or null, the account has none; a string is stored encrypted (1 byte to 64 KB, kept
+exactly as typed, no trimming).
+"""
+input DbAccountInput {
+  idDbInstance: ID!
+  username: String!
+  authDatabase: String
+  hostPattern: String
+  roles: [String!]
+  password: String
+  notes: String
+}
+
+"""
+What updateDbAccount changes. An account stays on its instance. A field that is absent stays as it is; authDatabase, hostPattern
+(a MySQL account takes '%') and notes accept null (or a blank text) to clear the value; username and roles take no null. password:
+absent leaves the stored password alone, null removes it, a string replaces it (or stores the first one).
+"""
+input DbAccountUpdateInput {
+  username: String
+  authDatabase: String
+  hostPattern: String
+  roles: [String!]
+  password: String
   notes: String
 }

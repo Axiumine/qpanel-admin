@@ -25,6 +25,13 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
 | `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place) | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
+| `/datacenters` | Datacenters: the list (search, sort, paging), edit and delete per row | the same guard as `/` |
+| `/datacenters/new` | New datacenter: name, provider, region, notes | the same guard as `/` |
+| `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
+| `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
+| `/instances/new` | New instance: engine, topology, environment, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
+| `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, and its management accounts (add, edit, delete in place, reveal a password) | the same guard as `/` |
+| `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -197,9 +204,42 @@ Every `VITE_` value is compiled into the public bundle: never put a secret in on
 
 `yarn test:mutation` is for `pre-push` and CI only.
 
+## Datacenters, database instances and their accounts
+
+The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` modules. The two lists work as the domains' does (`DataTable`,
+`SearchBox`, `Pagination`, `network-only`; search, sort and every filter start again from the first page). Deleting a datacenter that still hosts nodes
+is `CONFLICT`: "This datacenter still hosts instance nodes." Deleting an instance asks first and says its nodes and its accounts, passwords included, go
+with it; an application database that still uses it is `CONFLICT`.
+
+- **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
+  the engine's (`src/instances/engines.ts`, the service's table): MongoDB standalone, replica set, sharded; Redis standalone, cluster, sentinel; PostgreSQL and
+  MySQL standalone, replica set, cluster. Changing the engine puts a topology the new engine lacks back on standalone. The replica set name exists for a
+  MongoDB replica set only and is sent as `null` otherwise, whatever a hidden field holds. An environment left empty is "shared by every environment"
+  (`null`); an instance with no environment never matches the list's environment filter, and the filter says so.
+- **The nodes** are 1 to 50 rows (datacenter, host, port, role), added, removed (never the last one) and moved up or down; the order is kept. Hosts are
+  written as the service writes them (`normalizeHost` in `src/domains/dns.ts`: lower case, an IPv4 or IPv6 literal as it is, else a host name of valid labels
+  with one final dot dropped; no port, scheme or path). The datacenter pickers list the first 100 datacenters, and add the instance's own when it is
+  not among them.
+- **The parameters** are key and value rows, each a text, a number or a yes-or-no; the form sends the flat object the service stores (at most 4096 bytes of
+  JSON, a key used once, a key a letter and up to 63 letters, digits or underscores). Never put a password there.
+- **The accounts** (`InstanceAccounts`, on `/instances/$id`) are added, edited and deleted in place, one form open at a time, each change followed by a new
+  read of the instance. Roles come from `ROLE_CATALOGUES` of `@thedoctorweb_agency/qpanel-common` (a picker of the engine's catalogue and a free field);
+  one the catalogue does not know is allowed and shown with a warning. The authentication database is MongoDB's, the host part is MySQL's.
+- **Passwords are write-only.** No query returns one: an account has `hasPassword` and `secretId`. On the form an empty password field means "no change"
+  (no `password` key is sent), a typed one replaces the stored one, and "Remove password" sends `null`, hiding the field meanwhile so that what is shown is what
+  is sent. The field is emptied after every attempt and never filled from the service.
+- **Reveal** (`RevealPassword`) is the one place that holds a plaintext: a button calls `revealSecret(secretId)` with `client.mutation(...).toPromise()`
+  (never `useMutation`, and a mutation is never cached), keeps the value in component state, shows it with Copy and Hide, and drops it after 30 seconds, on
+  Hide and when the component goes. `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other failure have a fixed
+  sentence of their own. The value is never in a log, a URL, an error or storage; tests use an obviously fake value.
+- **qpanel-common** is a dependency, and the SPA may import only its browser-safe folders, `catalogues/*` and `connection/*` (ADR-010): ESLint's
+  `no-restricted-imports` (`eslint.config.js`) and a selector for dynamic `import()` refuse every other subpath and the bare package name, proved by
+  `test/restrictedImports.test.ts`.
+- **Errors** are one fixed sentence per code (`src/datacenters/messages.ts`, `src/instances/messages.ts`, `src/accounts/messages.ts`), never the service's text.
+
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 4644ab8); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service f371fc9); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

@@ -1,0 +1,899 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ACCOUNT_DELETE_UNAVAILABLE, ACCOUNT_GONE, ACCOUNT_REFUSED, ACCOUNT_SAVE_UNAVAILABLE } from '@/accounts/messages'
+import { ENDPOINT } from '@/api/endpoints'
+import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
+
+import { datacenterOptionsPage } from '../helpers/datacenters'
+import { fill, press } from '../helpers/forms'
+import type { GraphQLReplies } from '../helpers/graphql'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
+import { renderRoute } from '../helpers/render'
+
+const open = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
+  const stub = stubGraphQL({ DbInstance: instanceDetail(1, overrides), ...replies })
+  const rendered = await renderRoute('/instances/ins-1')
+  await screen.findByRole('heading', { level: 1, name: 'Instance 1' })
+
+  return { stub, ...rendered }
+}
+
+const detail = (name: string) => {
+  const term = within(screen.getByRole('region', { name: 'Details' })).getByText(name, { selector: 'dt' })
+
+  return term.nextElementSibling?.textContent
+}
+
+const accountCard = (username: string) => screen.getByRole('heading', { level: 3, name: username }).closest('li') as HTMLElement
+
+describe('the instance page', () => {
+  it('shows the instance with every field, inside the shell, asking the service for it by id', async () => {
+    const { stub } = await open({
+      engine: 'MONGODB',
+      topology: 'REPLICA_SET',
+      replicaSetName: 'rs0',
+      environment: 'PRODUCTION',
+      tls: true,
+      srvHost: 'cluster0.example.test',
+      notes: 'A note\nover two lines'
+    })
+
+    expect(screen.getByRole('link', { name: 'Instances' })).toHaveClass('font-semibold')
+    expect(screen.getByText('MongoDB', { selector: 'span' })).toBeInTheDocument()
+    expect(detail('Engine')).toBe('MongoDB')
+    expect(detail('Version')).toBe('16.4')
+    expect(detail('Topology')).toBe('Replica set')
+    expect(detail('Replica set name')).toBe('rs0')
+    expect(detail('Environment')).toBe('Production')
+    expect(detail('TLS')).toBe('Yes')
+    expect(detail('SRV host')).toBe('cluster0.example.test')
+    expect(detail('Notes')).toBe('A note\nover two lines')
+    expect(screen.getByText('Created 2026-11-28. Last changed 2026-11-29.')).toBeInTheDocument()
+    expect(stub.calls).toHaveLength(1)
+    expect(stub.calls[0]).toMatchObject({
+      operationName: 'DbInstance',
+      url: ENDPOINT.adminResource,
+      authorization: 'Bearer access:tok-1',
+      variables: { id: 'ins-1' }
+    })
+  })
+
+  it('says a dash where a field is empty, no TLS, and leaves out a replica set name that is not set', async () => {
+    await open({ version: null, srvHost: null, notes: null, replicaSetName: null })
+
+    expect(detail('Version')).toBe('—')
+    expect(detail('SRV host')).toBe('—')
+    expect(detail('Notes')).toBe('—')
+    expect(detail('Environment')).toBe('Shared by every environment')
+    expect(detail('TLS')).toBe('No')
+    expect(within(screen.getByRole('region', { name: 'Details' })).queryByText('Replica set name')).not.toBeInTheDocument()
+  })
+
+  it('lists the nodes in their order, with the datacenter, host, port and role', async () => {
+    await open({ nodes: [node(1, { nodeRole: 'primary', port: 27_017 }), node(2, { nodeRole: null })] })
+
+    const rows = within(screen.getByRole('table', { name: 'Instance nodes' })).getAllByRole('row')
+    expect(
+      rows.map((row) =>
+        within(row)
+          .queryAllByRole('cell')
+          .map((cell) => cell.textContent)
+      )
+    ).toEqual([[], ['Datacenter 1', 'db1.example.test', '27017', 'primary'], ['Datacenter 2', 'db2.example.test', '5432', '—']])
+  })
+
+  it('lists the parameters as written, and no section for none', async () => {
+    await open({ params: { retryWrites: true, maxPoolSize: 20, appName: 'qpanel', verify: false } })
+
+    const section = screen.getByRole('region', { name: 'Parameters' })
+    expect(within(section).getByText('retryWrites').nextElementSibling).toHaveTextContent('true')
+    expect(within(section).getByText('maxPoolSize').nextElementSibling).toHaveTextContent('20')
+    expect(within(section).getByText('appName').nextElementSibling).toHaveTextContent('qpanel')
+    expect(within(section).getByText('verify').nextElementSibling).toHaveTextContent('false')
+  })
+
+  it('leaves out the parameters section when there are none', async () => {
+    await open({ params: {} })
+
+    expect(screen.queryByRole('region', { name: 'Parameters' })).not.toBeInTheDocument()
+  })
+
+  it('links to the edit form, and says nothing of a password it was never sent', async () => {
+    const { container } = await open({ accounts: [account(1)] })
+
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/instances/ins-1/edit')
+    expect(container.textContent).not.toContain(FAKE_PASSWORD)
+  })
+
+  it('says it is loading until the instance is read', async () => {
+    stubGraphQL({ DbInstance: { pending: true } })
+    await renderRoute('/instances/ins-1')
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading the instance…')
+    expect(screen.getByRole('heading', { level: 1, name: 'Instance' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['an instance that is gone', 'NOT_FOUND', INSTANCE_GONE],
+    ['any other refusal', 'INTERNAL', INSTANCE_LOAD_UNAVAILABLE]
+  ])('says its own sentence for %s, and shows no details', async (_label, code, sentence) => {
+    stubGraphQL({ DbInstance: refusedWithCode(code, 'a message of the service') })
+    await renderRoute('/instances/ins-1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Details' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Loading the instance…')).not.toBeInTheDocument()
+  })
+
+  it('asks the service again each time it is opened', async () => {
+    const { stub, router } = await open({}, { DbInstances: instancesPage([]), DatacenterOptions: datacenterOptionsPage([]) })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Instances' }))
+    await screen.findByRole('table', { name: 'Instances' })
+    await router.navigate({ to: '/instances/$id', params: { id: 'ins-1' } })
+    await screen.findByRole('heading', { level: 1, name: 'Instance 1' })
+
+    expect(stub.calls.filter((call) => call.operationName === 'DbInstance')).toHaveLength(2)
+  })
+
+  describe('deleting', () => {
+    const openDelete = async (replies: GraphQLReplies) => {
+      const rendered = await open({ accounts: [account(1)] }, replies)
+      fireEvent.click(screen.getByRole('button', { name: 'Delete instance' }))
+
+      return rendered
+    }
+
+    it('asks first, says what goes with the instance, and sends nothing when the admin cancels', async () => {
+      const { stub } = await openDelete({})
+
+      const dialog = await screen.findByRole('alertdialog', { name: 'Delete this instance?' })
+      expect(dialog).toHaveTextContent(
+        'Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone.'
+      )
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
+    })
+
+    it('deletes on confirmation and shows the list', async () => {
+      const { stub, router } = await openDelete({
+        DeleteDbInstance: { data: { deleteDbInstance: true } },
+        DbInstances: instancesPage([]),
+        DatacenterOptions: datacenterOptionsPage([])
+      })
+
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+
+      await screen.findByRole('table', { name: 'Instances' })
+      expect(router.state.location.pathname).toBe('/instances')
+      expect(stub.calls.find((call) => call.operationName === 'DeleteDbInstance')).toMatchObject({
+        variables: { id: 'ins-1' },
+        authorization: 'Bearer access:tok-1'
+      })
+    })
+
+    it.each([
+      ['an application database that still uses it', refusedWithCode('CONFLICT', 'a message of the service'), INSTANCE_IN_USE],
+      ['an instance that is already gone', refusedWithCode('NOT_FOUND', 'x'), INSTANCE_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), INSTANCE_DELETE_UNAVAILABLE],
+      ['a service that cannot be reached', { networkError: 'offline' }, INSTANCE_DELETE_UNAVAILABLE],
+      ['an answer that is not true', { data: { deleteDbInstance: false } }, INSTANCE_DELETE_UNAVAILABLE]
+    ])('says its own sentence for %s, and stays on the page', async (_label, reply, sentence) => {
+      const { router } = await openDelete({ DeleteDbInstance: reply })
+
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/instances/ins-1')
+    })
+  })
+})
+
+describe('the management accounts of an instance', () => {
+  it('says there are none yet', async () => {
+    await open({ accounts: [] })
+
+    const section = screen.getByRole('region', { name: 'Management accounts' })
+    expect(within(section).getByText('No management accounts yet.')).toBeInTheDocument()
+    expect(within(section).queryByRole('list')).not.toBeInTheDocument()
+  })
+
+  it('lists each account with what it has, and a Reveal button for a stored password only', async () => {
+    await open({
+      engine: 'MONGODB',
+      accounts: [
+        account(1, {
+          authDatabase: 'admin',
+          roles: ['readWrite', 'custom'],
+          knownRoles: ['readWrite'],
+          unknownRoles: ['custom'],
+          notes: 'for the app'
+        }),
+        account(2, { hasPassword: false, secretId: null })
+      ]
+    })
+
+    const first = accountCard('user1')
+    expect(within(first).getByText('Password stored')).toBeInTheDocument()
+    expect(within(first).getByText('Authentication database: admin')).toBeInTheDocument()
+    expect(within(first).getByText('for the app')).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: 'Reveal password of user1' })).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: 'Edit user1' })).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: 'Delete user1' })).toBeInTheDocument()
+
+    const second = accountCard('user2')
+    expect(within(second).getByText('No password')).toBeInTheDocument()
+    expect(within(second).queryByRole('button', { name: /Reveal/ })).not.toBeInTheDocument()
+    expect(within(second).queryByText(/Authentication database/)).not.toBeInTheDocument()
+    expect(within(second).queryByRole('list')).not.toBeInTheDocument()
+  })
+
+  it('shows the host part of a MySQL account, and nothing for one without', async () => {
+    await open({ engine: 'MYSQL', accounts: [account(1, { hostPattern: '10.0.%' }), account(2, { hostPattern: null })] })
+
+    expect(within(accountCard('user1')).getByText('Host part: 10.0.%')).toBeInTheDocument()
+    expect(within(accountCard('user2')).queryByText(/Host part/)).not.toBeInTheDocument()
+  })
+
+  it('lists the roles, and warns about each one the catalogue does not know', async () => {
+    await open({
+      engine: 'MONGODB',
+      accounts: [
+        account(1, { roles: ['readWrite', 'custom', 'other'], knownRoles: ['readWrite'], unknownRoles: ['custom', 'other'] })
+      ]
+    })
+
+    const roles = within(accountCard('user1')).getByRole('list', { name: 'Roles of user1' })
+    const items = within(roles).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      'readWrite',
+      'customNot in the catalogue',
+      'otherNot in the catalogue'
+    ])
+    expect(within(roles).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('reveals the password of an account on request, and nothing else is asked for it', async () => {
+    const { stub } = await open({ accounts: [account(1)] }, { RevealSecret: { data: { revealSecret: FAKE_PASSWORD } } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal password of user1' }))
+
+    expect(await screen.findByText(FAKE_PASSWORD)).toBeInTheDocument()
+    expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'RevealSecret'])
+    expect(stub.calls[1]?.variables).toStrictEqual({ id: 'sec-1' })
+  })
+
+  describe('adding an account', () => {
+    const openAdd = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
+      const rendered = await open(overrides, replies)
+      fireEvent.click(screen.getByRole('button', { name: 'Add account' }))
+      await screen.findByLabelText('Username')
+
+      return rendered
+    }
+
+    it('opens a form with a username, roles, a password and notes, and only the fields of the engine', async () => {
+      await openAdd()
+
+      for (const label of ['Username', 'Password', 'Notes']) expect(screen.getByLabelText(label)).toHaveValue('')
+      expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+      expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password')
+      expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+        'Optional. It is stored encrypted and can be revealed later.'
+      )
+      expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Remove password|Keep password/ })).not.toBeInTheDocument()
+      expect(screen.getByText('No roles.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+    })
+
+    it('asks for the authentication database of a MongoDB instance only, and the host part of a MySQL one only', async () => {
+      await openAdd({ engine: 'MONGODB' })
+      expect(screen.getByLabelText('Authentication database')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
+    })
+
+    it('asks for the host part of a MySQL instance', async () => {
+      await openAdd({ engine: 'MYSQL' })
+      expect(screen.getByLabelText('Host part')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
+    })
+
+    it('closes the form on Cancel, and sends nothing', async () => {
+      const { stub } = await openAdd()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+      expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
+    })
+
+    it('asks for a username, and sends nothing', async () => {
+      const { stub } = await openAdd()
+
+      press('Create account')
+
+      expect(await screen.findByText('Enter the username.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Username')).toBeInvalid()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
+    })
+
+    it('holds the host part of a MySQL account to its characters', async () => {
+      await openAdd({ engine: 'MYSQL' })
+      fill('Username', 'app')
+      fill('Host part', "a'b")
+
+      press('Create account')
+
+      expect(await screen.findByText('Use letters, digits and . : / % _ - only.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Host part')).toBeInvalid()
+    })
+
+    it('sends the account without a password key when none is typed, then shows the instance as it is now', async () => {
+      const { stub } = await openAdd(
+        { accounts: [] },
+        {
+          CreateDbAccount: { data: { createDbAccount: { id: 'acc-9' } } },
+          DbInstance: [instanceDetail(1), instanceDetail(1, { accounts: [account(9, { username: 'app' })] })]
+        }
+      )
+
+      fill('Username', '  app  ')
+      fill('Notes', '  a note  ')
+      press('Create account')
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'app' })).toBeInTheDocument()
+      expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+      const call = stub.calls.find((candidate) => candidate.operationName === 'CreateDbAccount')
+      expect(call).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
+      expect(call?.variables).toStrictEqual({
+        input: { idDbInstance: 'ins-1', username: 'app', authDatabase: null, hostPattern: null, notes: 'a note', roles: [] }
+      })
+      expect(stub.calls.filter((candidate) => candidate.operationName === 'DbInstance')).toHaveLength(2)
+    })
+
+    it('sends the password exactly as typed, and the fields of the engine', async () => {
+      const { stub } = await openAdd({ engine: 'MONGODB' }, { CreateDbAccount: { data: { createDbAccount: { id: 'acc-9' } } } })
+
+      fill('Username', 'app')
+      fill('Authentication database', ' admin ')
+      fill('Password', `  ${FAKE_PASSWORD}  `)
+      press('Create account')
+
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbAccount')
+      })
+      expect(stub.calls.find((call) => call.operationName === 'CreateDbAccount')?.variables).toStrictEqual({
+        input: {
+          idDbInstance: 'ins-1',
+          username: 'app',
+          authDatabase: 'admin',
+          hostPattern: null,
+          notes: null,
+          roles: [],
+          password: `  ${FAKE_PASSWORD}  `
+        }
+      })
+    })
+
+    it('sends the host part of a MySQL account, and null for the authentication database', async () => {
+      const { stub } = await openAdd({ engine: 'MYSQL' }, { CreateDbAccount: { data: { createDbAccount: { id: 'acc-9' } } } })
+
+      fill('Username', 'app')
+      fill('Host part', ' 10.0.% ')
+      press('Create account')
+
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbAccount')
+      })
+      expect(stub.calls.find((call) => call.operationName === 'CreateDbAccount')?.variables).toMatchObject({
+        input: { authDatabase: null, hostPattern: '10.0.%' }
+      })
+    })
+
+    it.each([
+      ['a field the service refused', 'BAD_USER_INPUT', ACCOUNT_REFUSED],
+      ['an instance that is gone', 'NOT_FOUND', INSTANCE_GONE],
+      ['any other refusal', 'INTERNAL', ACCOUNT_SAVE_UNAVAILABLE],
+      ['a conflict', 'CONFLICT', ACCOUNT_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, keeps the form, and empties the password', async (_label, code, sentence) => {
+      await openAdd({}, { CreateDbAccount: refusedWithCode(code, 'a message of the service') })
+      fill('Username', 'app')
+      fill('Password', FAKE_PASSWORD)
+
+      press('Create account')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Username')).toHaveValue('app')
+      expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled()
+    })
+
+    it('says its own sentence when the service cannot be reached, and drops it when the next try works', async () => {
+      await openAdd({}, { CreateDbAccount: [{ networkError: 'offline' }, { data: { createDbAccount: { id: 'acc-9' } } }] })
+      fill('Username', 'app')
+
+      press('Create account')
+      expect(await screen.findByRole('alert')).toHaveTextContent(ACCOUNT_SAVE_UNAVAILABLE)
+      press('Create account')
+
+      await waitFor(() => {
+        expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+      })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    describe('the roles', () => {
+      const roleList = () => within(screen.getByRole('list', { name: 'Roles of this account' }))
+
+      it('adds one from the catalogue of the engine, without the ones already listed', async () => {
+        await openAdd({ engine: 'MONGODB' })
+        expect(within(screen.getByLabelText('Add a role from the catalogue')).getAllByRole('option')[1]?.textContent).toBe(
+          'read'
+        )
+
+        fireEvent.change(screen.getByLabelText('Add a role from the catalogue'), { target: { value: 'readWrite' } })
+
+        expect(
+          roleList()
+            .getAllByRole('listitem')
+            .map((item) => item.textContent)
+        ).toEqual(['readWriteRemove'])
+        expect(
+          within(screen.getByLabelText('Add a role from the catalogue')).queryByRole('option', { name: 'readWrite' })
+        ).not.toBeInTheDocument()
+        expect(screen.queryByText('No roles.')).not.toBeInTheDocument()
+        expect(screen.getByLabelText('Add a role from the catalogue')).toHaveValue('')
+      })
+
+      it('offers the catalogue of the engine of the instance, not another', async () => {
+        await openAdd({ engine: 'MYSQL' })
+
+        const options = within(screen.getByLabelText('Add a role from the catalogue'))
+          .getAllByRole('option')
+          .map((option) => option.textContent)
+        expect(options).toContain('SELECT')
+        expect(options).not.toContain('readWrite')
+      })
+
+      it('adds a free role from the field, trimmed, and warns that the catalogue does not know it', async () => {
+        await openAdd({ engine: 'MONGODB' })
+
+        fill('Add another role', '  somethingNew  ')
+        press('Add role')
+
+        expect(
+          roleList()
+            .getAllByRole('listitem')
+            .map((item) => item.textContent)
+        ).toEqual(['somethingNewNot in the catalogueRemove'])
+        expect(screen.getByLabelText('Add another role')).toHaveValue('')
+      })
+
+      it('does not warn about a role of the catalogue added by hand', async () => {
+        await openAdd({ engine: 'MONGODB' })
+
+        fill('Add another role', 'dbAdmin')
+        press('Add role')
+
+        expect(
+          roleList()
+            .getAllByRole('listitem')
+            .map((item) => item.textContent)
+        ).toEqual(['dbAdminRemove'])
+      })
+
+      it('adds the role on Enter, and saves nothing', async () => {
+        const { stub } = await openAdd({ engine: 'MONGODB' })
+
+        fill('Add another role', 'custom')
+        // `fireEvent` answers false when the handler cancelled the event: Enter must not submit the form around the field.
+        expect(fireEvent.keyDown(screen.getByLabelText('Add another role'), { key: 'Enter' })).toBe(false)
+
+        expect(roleList().getAllByRole('listitem')).toHaveLength(1)
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
+      })
+
+      it('ignores a key that is not Enter', async () => {
+        await openAdd({ engine: 'MONGODB' })
+
+        fill('Add another role', 'custom')
+        expect(fireEvent.keyDown(screen.getByLabelText('Add another role'), { key: 'a' })).toBe(true)
+
+        expect(screen.queryByRole('list', { name: 'Roles of this account' })).not.toBeInTheDocument()
+        expect(screen.getByLabelText('Add another role')).toHaveValue('custom')
+      })
+
+      it.each([
+        ['blank', '   ', 'Enter a role.'],
+        ['too long', 'r'.repeat(501), 'A role is at most 500 characters.']
+      ])('says why a role that is %s is refused, and keeps what was typed', async (_label, text, sentence) => {
+        await openAdd({ engine: 'MONGODB' })
+
+        fill('Add another role', text)
+        press('Add role')
+
+        expect(await screen.findByText(sentence)).toBeInTheDocument()
+        expect(screen.getByLabelText('Add another role')).toBeInvalid()
+        expect(screen.getByLabelText('Add another role')).toHaveValue(text)
+        expect(screen.getByText('No roles.')).toBeInTheDocument()
+      })
+
+      it('says a role is already listed, and clears the sentence when a role is removed', async () => {
+        await openAdd({ engine: 'MONGODB' })
+        fill('Add another role', 'custom')
+        press('Add role')
+
+        fill('Add another role', 'custom')
+        press('Add role')
+        expect(await screen.findByText('This role is already listed.')).toBeInTheDocument()
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove role custom' }))
+
+        expect(screen.queryByText('This role is already listed.')).not.toBeInTheDocument()
+        expect(screen.getByText('No roles.')).toBeInTheDocument()
+      })
+
+      it('clears a sentence when the next role is added', async () => {
+        await openAdd({ engine: 'MONGODB' })
+        press('Add role')
+        expect(await screen.findByText('Enter a role.')).toBeInTheDocument()
+
+        fill('Add another role', 'custom')
+        press('Add role')
+
+        expect(screen.queryByText('Enter a role.')).not.toBeInTheDocument()
+      })
+
+      it('refuses the hundred and first role', async () => {
+        await openAdd({ engine: 'MONGODB' })
+        for (let index = 0; index < 100; index += 1) {
+          fill('Add another role', `role${String(index)}`)
+          press('Add role')
+        }
+
+        fill('Add another role', 'one-more')
+        press('Add role')
+
+        expect(await screen.findByText('An account has at most 100 roles.')).toBeInTheDocument()
+        expect(roleList().getAllByRole('listitem')).toHaveLength(100)
+      })
+
+      it('removes the role that is asked, and keeps the order of the others', async () => {
+        await openAdd({ engine: 'MONGODB' })
+        for (const role of ['a-role', 'b-role', 'c-role']) {
+          fill('Add another role', role)
+          press('Add role')
+        }
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove role b-role' }))
+
+        expect(
+          roleList()
+            .getAllByRole('listitem')
+            .map((item) => item.textContent)
+        ).toEqual(['a-roleNot in the catalogueRemove', 'c-roleNot in the catalogueRemove'])
+      })
+
+      it('sends the roles in order', async () => {
+        const { stub } = await openAdd(
+          { engine: 'MONGODB' },
+          { CreateDbAccount: { data: { createDbAccount: { id: 'acc-9' } } } }
+        )
+        fill('Username', 'app')
+        fireEvent.change(screen.getByLabelText('Add a role from the catalogue'), { target: { value: 'dbAdmin' } })
+        fill('Add another role', 'custom')
+        press('Add role')
+        press('Create account')
+
+        await waitFor(() => {
+          expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbAccount')
+        })
+        expect(stub.calls.find((call) => call.operationName === 'CreateDbAccount')?.variables).toMatchObject({
+          input: { roles: ['dbAdmin', 'custom'] }
+        })
+      })
+    })
+  })
+
+  describe('editing an account', () => {
+    const SAVED = account(1, {
+      authDatabase: 'admin',
+      roles: ['readWrite', 'custom'],
+      knownRoles: ['readWrite'],
+      unknownRoles: ['custom'],
+      notes: 'for the app'
+    })
+
+    const openEdit = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
+      const rendered = await open({ engine: 'MONGODB', accounts: [SAVED, account(2)], ...overrides }, replies)
+      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+      await screen.findByLabelText('Username')
+
+      return rendered
+    }
+
+    it('fills the form with the account, and never with its password', async () => {
+      await openEdit()
+
+      expect(screen.getByLabelText('Username')).toHaveValue('user1')
+      expect(screen.getByLabelText('Authentication database')).toHaveValue('admin')
+      expect(screen.getByLabelText('Notes')).toHaveValue('for the app')
+      expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+        'A password is stored. Leave this empty to keep it, or type a new one.'
+      )
+      expect(screen.getByRole('button', { name: 'Remove password' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Save account' })).toBeInTheDocument()
+      expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveTextContent('readWrite')
+      expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveTextContent('customNot in the catalogue')
+    })
+
+    it('puts the form in place of the card of that account only', async () => {
+      await openEdit()
+
+      expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 3, name: 'user2' })).toBeInTheDocument()
+    })
+
+    it('closes on Cancel, and sends nothing', async () => {
+      const { stub } = await openEdit()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+      expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
+    })
+
+    it('leaves the form of the other editor behind when another account is opened', async () => {
+      await openEdit()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit user2' }))
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
+      expect(screen.getAllByLabelText('Username')).toHaveLength(1)
+      expect(screen.getByLabelText('Username')).toHaveValue('user2')
+    })
+
+    it('keeps the stored password by sending no password key when none is typed', async () => {
+      const { stub } = await openEdit({}, { UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } } })
+
+      fill('Username', 'renamed')
+      press('Save account')
+
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDbAccount')
+      })
+      const call = stub.calls.find((candidate) => candidate.operationName === 'UpdateDbAccount')
+      expect(call).toMatchObject({ authorization: 'Bearer access:tok-1' })
+      expect(call?.variables).toStrictEqual({
+        id: 'acc-1',
+        input: {
+          username: 'renamed',
+          authDatabase: 'admin',
+          hostPattern: null,
+          notes: 'for the app',
+          roles: ['readWrite', 'custom']
+        }
+      })
+      expect('password' in ((call?.variables.input as object) ?? {})).toBe(false)
+    })
+
+    it('sends a typed password as the new one', async () => {
+      const { stub } = await openEdit({}, { UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } } })
+
+      fill('Password', FAKE_PASSWORD)
+      press('Save account')
+
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDbAccount')
+      })
+      expect(stub.calls.find((call) => call.operationName === 'UpdateDbAccount')?.variables).toMatchObject({
+        input: { password: FAKE_PASSWORD }
+      })
+    })
+
+    it('sends null to remove the password, hiding the field until the admin changes their mind', async () => {
+      const { stub } = await openEdit({}, { UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } } })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove password' }))
+
+      expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent('The password will be removed when you save.')
+      expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+
+      press('Save account')
+
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDbAccount')
+      })
+      expect(stub.calls.find((call) => call.operationName === 'UpdateDbAccount')?.variables).toMatchObject({
+        input: { password: null }
+      })
+    })
+
+    it('sends null even when a password was typed before the removal was asked', async () => {
+      const { stub } = await openEdit({}, { UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } } })
+      fill('Password', FAKE_PASSWORD)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove password' }))
+      press('Save account')
+
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDbAccount')
+      })
+      expect(JSON.stringify(stub.calls.find((call) => call.operationName === 'UpdateDbAccount')?.variables)).not.toContain(
+        FAKE_PASSWORD
+      )
+    })
+
+    it('goes back to keeping the password when the admin changes their mind', async () => {
+      const { stub } = await openEdit({}, { UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } } })
+      fireEvent.click(screen.getByRole('button', { name: 'Remove password' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Keep password' }))
+
+      expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Remove password' })).toBeInTheDocument()
+      press('Save account')
+      await waitFor(() => {
+        expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDbAccount')
+      })
+      expect(
+        'password' in (stub.calls.find((call) => call.operationName === 'UpdateDbAccount')?.variables.input as object)
+      ).toBe(false)
+    })
+
+    it('offers no removal for an account without a password, and a different hint', async () => {
+      await open({ engine: 'MONGODB', accounts: [account(1, { hasPassword: false, secretId: null })] })
+      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+
+      expect(await screen.findByLabelText('Password')).toHaveAccessibleDescription(
+        'Optional. It is stored encrypted and can be revealed later.'
+      )
+      expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+    })
+
+    it('shows the account as it is now once saved, with the form closed', async () => {
+      await openEdit(
+        {},
+        {
+          UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } },
+          DbInstance: [
+            instanceDetail(1, { engine: 'MONGODB', accounts: [SAVED] }),
+            instanceDetail(1, { engine: 'MONGODB', accounts: [account(1, { username: 'renamed' })] })
+          ]
+        }
+      )
+
+      press('Save account')
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'renamed' })).toBeInTheDocument()
+      expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['a field the service refused', 'BAD_USER_INPUT', ACCOUNT_REFUSED],
+      ['an account that is gone', 'NOT_FOUND', ACCOUNT_GONE],
+      ['any other refusal', 'INTERNAL', ACCOUNT_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, keeps the form, and empties the password', async (_label, code, sentence) => {
+      await openEdit({}, { UpdateDbAccount: refusedWithCode(code, 'a message of the service') })
+      fill('Password', FAKE_PASSWORD)
+
+      press('Save account')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.getByLabelText('Username')).toHaveValue('user1')
+    })
+
+    it('shows the host part of a MySQL account in the form', async () => {
+      await open({ engine: 'MYSQL', accounts: [account(1, { hostPattern: '10.0.%' })] })
+      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+
+      expect(await screen.findByLabelText('Host part')).toHaveValue('10.0.%')
+      expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
+    })
+
+    it('starts with blank fields where the account has none', async () => {
+      await open({ engine: 'MONGODB', accounts: [account(1, { authDatabase: null, notes: null })] })
+      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+
+      expect(await screen.findByLabelText('Authentication database')).toHaveValue('')
+      expect(screen.getByLabelText('Notes')).toHaveValue('')
+    })
+  })
+
+  describe('deleting an account', () => {
+    const openDelete = async (replies: GraphQLReplies) => {
+      const rendered = await open({ accounts: [account(1), account(2)] }, replies)
+      fireEvent.click(screen.getByRole('button', { name: 'Delete user1' }))
+
+      return rendered
+    }
+
+    it('asks first, says the password goes with it, and sends nothing when the admin cancels', async () => {
+      const { stub } = await openDelete({})
+
+      const dialog = await screen.findByRole('alertdialog', { name: 'Delete this account?' })
+      expect(dialog).toHaveTextContent('The account and its stored password will be deleted. This cannot be undone.')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
+    })
+
+    it('deletes on confirmation and shows the instance as it is now', async () => {
+      const { stub } = await openDelete({
+        DeleteDbAccount: { data: { deleteDbAccount: true } },
+        DbInstance: [instanceDetail(1, { accounts: [account(1), account(2)] }), instanceDetail(1, { accounts: [account(2)] })]
+      })
+
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
+      })
+      expect(screen.getByRole('heading', { level: 3, name: 'user2' })).toBeInTheDocument()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'DeleteDbAccount', 'DbInstance'])
+      expect(stub.calls[1]).toMatchObject({ variables: { id: 'acc-1' }, authorization: 'Bearer access:tok-1' })
+    })
+
+    it.each([
+      ['an account that is already gone', refusedWithCode('NOT_FOUND', 'a message of the service'), ACCOUNT_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), ACCOUNT_DELETE_UNAVAILABLE],
+      ['a service that cannot be reached', { networkError: 'offline' }, ACCOUNT_DELETE_UNAVAILABLE],
+      ['an answer that is not true', { data: { deleteDbAccount: false } }, ACCOUNT_DELETE_UNAVAILABLE]
+    ])('says its own sentence for %s, beside that account only', async (_label, reply, sentence) => {
+      await openDelete({ DeleteDbAccount: reply })
+
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+
+      expect(await within(accountCard('user1')).findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(within(accountCard('user2')).queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('drops the sentence when the admin opens the editor of that account', async () => {
+      await openDelete({ DeleteDbAccount: refusedWithCode('INTERNAL', 'x') })
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      await screen.findByRole('alert')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+
+      await screen.findByLabelText('Username')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('drops the sentence when a later delete works', async () => {
+      await openDelete({
+        DeleteDbAccount: [refusedWithCode('INTERNAL', 'x'), { data: { deleteDbAccount: true } }],
+        DbInstance: [instanceDetail(1, { accounts: [account(1), account(2)] }), instanceDetail(1, { accounts: [account(2)] })]
+      })
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      await screen.findByRole('alert')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete user1' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
+      })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+})

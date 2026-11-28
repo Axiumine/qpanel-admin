@@ -26,6 +26,30 @@ import globals from 'globals'
 const SOURCES = ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}']
 const CONFIG_ROOT = ['*.{ts,js,mjs}', 'scripts/*.mjs']
 
+/**
+ * qpanel-common is a Node library, and only two of its folders are written for a browser (ADR-010): `catalogues/*` and `connection/*`.
+ * Every other subpath imports Node code (`pg`, `kysely`, `node:crypto`) that must never reach the bundle, and the bare package name
+ * has no export at all, so `paths` names it. The patterns are gitignore-style: the two lines that start with `!` take the browser-safe
+ * folders back out, and everything under them with them (a pattern for a folder's files could not, because a file cannot be
+ * re-included once its folder is excluded; and the bare package name cannot be a pattern, because it would exclude everything below it).
+ *
+ * `no-restricted-imports` does not read a dynamic `import()`, so the same rule is a selector of `no-restricted-syntax` below.
+ */
+const QPANEL_COMMON = '@thedoctorweb_agency/qpanel-common'
+
+const QPANEL_COMMON_MESSAGE =
+  'The SPA may import only the browser-safe parts of qpanel-common: catalogues/* and connection/* (ADR-010). Every other subpath is for the services.'
+
+const BROWSER_SAFE_IMPORTS_ONLY = {
+  paths: [{ name: QPANEL_COMMON, message: QPANEL_COMMON_MESSAGE }],
+  patterns: [
+    {
+      group: [`${QPANEL_COMMON}/*`, `!${QPANEL_COMMON}/catalogues`, `!${QPANEL_COMMON}/connection`],
+      message: QPANEL_COMMON_MESSAGE
+    }
+  ]
+}
+
 const CERTIFICATE_MESSAGE =
   'Certificate verification stays on. Trust a private CA from outside the process, with NODE_EXTRA_CA_CERTS=/path/to/ca.pem.'
 
@@ -36,6 +60,10 @@ const EVERYWHERE = [
   { selector: "Property[key.value='rejectUnauthorized']", message: CERTIFICATE_MESSAGE },
   { selector: "MemberExpression[property.name='NODE_TLS_REJECT_UNAUTHORIZED']", message: CERTIFICATE_MESSAGE },
   { selector: "Literal[value='NODE_TLS_REJECT_UNAUTHORIZED']", message: CERTIFICATE_MESSAGE },
+  {
+    selector: `ImportExpression[source.value=/^${QPANEL_COMMON.replaceAll('/', '\\/')}(?!\\/(catalogues|connection)\\/)/]`,
+    message: QPANEL_COMMON_MESSAGE
+  },
   {
     selector: "MemberExpression[object.name='Math'][property.name='random']",
     message: 'Never use Math.random: random values come from the Web Crypto API (crypto.getRandomValues, crypto.randomUUID).'
@@ -139,6 +167,11 @@ export default [
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', ...EVERYWHERE, ...SHIPPED_ONLY] }
+  },
+  // Proved by `test/restrictedImports.test.ts`, like the blocks above, and scoped like them.
+  {
+    files: SOURCES,
+    rules: { 'no-restricted-imports': ['error', BROWSER_SAFE_IMPORTS_ONLY] }
   },
   // Last: turns off every rule prettier owns, so `yarn lint` and `yarn lint:check` can never disagree with
   // `prettier --write` about formatting. Scoped like the rest.

@@ -1,0 +1,21 @@
+import { graphql } from '@gql/adminResource'
+
+/**
+ * One page of datacenters, with how many match in all: the columns of the list and nothing more (the edit form asks for the notes).
+ * `$search` matches the name, the provider and the region; `$sort` is `{ field, direction }`, which the page always names, as the
+ * service would (name ascending). Ties are broken by id on the service's side, so a page is the same page when it is asked for again.
+ */
+export const DatacentersDocument = graphql(`
+  query Datacenters($search: String, $sort: DatacenterSort, $limit: Int, $offset: Int) {
+    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {
+      total
+      items {
+        id
+        name
+        provider
+        region
+        createdAt
+      }
+    }
+  }
+`)

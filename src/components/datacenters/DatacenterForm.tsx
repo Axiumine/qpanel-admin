@@ -1,0 +1,67 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import { Button } from '@/components/ui/Button'
+import { FormError } from '@/components/ui/FormError'
+import { TextareaField } from '@/components/ui/TextareaField'
+import { TextField } from '@/components/ui/TextField'
+import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
+import { datacenterSchema } from '@/datacenters/schemas'
+
+export interface DatacenterFormProps {
+  /** What the form starts with: the datacenter being edited, or the empty form of a new one. */
+  initial: DatacenterFormInput
+  submitLabel: string
+  /** Saves the datacenter and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  onSave: (values: DatacenterFormValues) => Promise<string | null>
+}
+
+/** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is, a note. */
+export const DatacenterForm = ({ initial, submitLabel, onSave }: DatacenterFormProps) => {
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm<DatacenterFormInput, unknown, DatacenterFormValues>({
+    resolver: zodResolver(datacenterSchema),
+    defaultValues: initial
+  })
+
+  const submit = handleSubmit(async (values) => {
+    setFailure(await onSave(values))
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
+      {failure === null ? null : <FormError message={failure} />}
+      <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+      <TextField
+        label="Provider"
+        autoComplete="off"
+        hint="Optional. Who runs it: Hetzner, OVH, the agency itself."
+        error={errors.provider?.message}
+        {...register('provider')}
+      />
+      <TextField
+        label="Region"
+        autoComplete="off"
+        hint="Optional. Where it is: fsn1, Milan, rack 3."
+        error={errors.region?.message}
+        {...register('region')}
+      />
+      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
+      <div className="flex gap-3">
+        <Button type="submit" disabled={isSubmitting}>
+          {submitLabel}
+        </Button>
+        <Button asChild variant="ghost">
+          <Link to="/datacenters">Cancel</Link>
+        </Button>
+      </div>
+    </form>
+  )
+}

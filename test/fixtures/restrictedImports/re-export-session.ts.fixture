@@ -1,0 +1,1 @@
+export { MASK } from '@thedoctorweb_agency/qpanel-common/session/errors'

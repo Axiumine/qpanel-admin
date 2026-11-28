@@ -9,3 +9,6 @@ export const ENVIRONMENT_LABEL: Record<EnvironmentName, string> = {
   STAGING: 'Staging',
   PRODUCTION: 'Production'
 }
+
+/** The environment a filter's `<select>` chose, or `''` for "all": a value that is none of the environments is "all" too. */
+export const environmentOf = (value: string): EnvironmentName | '' => ENVIRONMENTS.find((name) => name === value) ?? ''

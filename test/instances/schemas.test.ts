@@ -1,0 +1,463 @@
+import { describe, expect, it } from 'vitest'
+
+import { PORT_MAX } from '@/domains/schemas'
+import {
+  DEFAULT_ENGINE,
+  defaultParamValue,
+  EMPTY_INSTANCE,
+  EMPTY_NODE,
+  EMPTY_PARAM,
+  instanceToFormInput,
+  paramsToRows
+} from '@/instances/form'
+import {
+  INSTANCE_NAME_MAX,
+  INSTANCE_VERSION_MAX,
+  instanceSchema,
+  NODE_ROLE_MAX,
+  NODES_MAX,
+  PARAMS_MAX_BYTES,
+  REPLICA_SET_NAME_MAX
+} from '@/instances/schemas'
+
+const NODE = { idDatacenter: 'dc-1', host: 'db1.example.test', port: '5432', nodeRole: '' }
+
+const VALID = { ...EMPTY_INSTANCE, name: 'Main database', nodes: [NODE] }
+
+const instance = (overrides: Record<string, unknown> = {}) => instanceSchema.safeParse({ ...VALID, ...overrides })
+
+const node = (overrides: Record<string, unknown> = {}) => instance({ nodes: [{ ...NODE, ...overrides }] })
+
+/** Each issue as `[path, message]`, the path joined with dots. */
+const issuesOf = (result: { error?: { issues: readonly { path: readonly PropertyKey[]; message: string }[] } }) =>
+  result.error?.issues.map((issue) => [issue.path.map(String).join('.'), issue.message])
+
+describe('instanceSchema', () => {
+  it('turns a form into what createDbInstance takes', () => {
+    expect(
+      instance({
+        engine: 'MONGODB',
+        name: '  Main  ',
+        version: ' 8.0 ',
+        topology: 'REPLICA_SET',
+        replicaSetName: ' rs0 ',
+        environment: 'PRODUCTION',
+        tls: true,
+        srvHost: ' Cluster0.Example.test. ',
+        params: [
+          { key: 'retryWrites', type: 'boolean', value: 'true' },
+          { key: 'maxPool', type: 'number', value: ' 20 ' },
+          { key: 'appName', type: 'text', value: ' keep spaces ' }
+        ],
+        notes: ' note ',
+        nodes: [{ idDatacenter: 'dc-1', host: ' DB1.Example.test ', port: ' 27017 ', nodeRole: ' primary ' }]
+      }).data
+    ).toEqual({
+      engine: 'MONGODB',
+      name: 'Main',
+      version: '8.0',
+      topology: 'REPLICA_SET',
+      replicaSetName: 'rs0',
+      environment: 'PRODUCTION',
+      tls: true,
+      srvHost: 'cluster0.example.test',
+      params: { retryWrites: true, maxPool: 20, appName: ' keep spaces ' },
+      notes: 'note',
+      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 27_017, nodeRole: 'primary' }]
+    })
+  })
+
+  it('reads the blank form of a shared instance: environment, version, SRV host, notes, role and replica set name are null', () => {
+    expect(instance().data).toEqual({
+      engine: DEFAULT_ENGINE,
+      name: 'Main database',
+      version: null,
+      topology: 'STANDALONE',
+      replicaSetName: null,
+      environment: null,
+      tls: false,
+      srvHost: null,
+      params: {},
+      notes: null,
+      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 5432, nodeRole: null }]
+    })
+  })
+
+  describe('the name', () => {
+    it('is needed', () => {
+      expect(issuesOf(instance({ name: '   ' }))).toEqual([['name', 'Enter the instance name.']])
+    })
+
+    it('takes 100 characters after the trim and refuses 101', () => {
+      expect(instance({ name: ` ${'n'.repeat(INSTANCE_NAME_MAX)} ` }).success).toBe(true)
+      expect(issuesOf(instance({ name: 'n'.repeat(INSTANCE_NAME_MAX + 1) }))).toEqual([
+        ['name', 'The name is at most 100 characters.']
+      ])
+    })
+  })
+
+  it('takes a version of 50 characters and refuses 51', () => {
+    expect(instance({ version: 'v'.repeat(INSTANCE_VERSION_MAX) }).success).toBe(true)
+    expect(issuesOf(instance({ version: 'v'.repeat(INSTANCE_VERSION_MAX + 1) }))).toEqual([
+      ['version', 'Use at most 50 characters.']
+    ])
+  })
+
+  it('takes notes of 10000 characters and refuses 10001', () => {
+    expect(instance({ notes: 'x'.repeat(10_000) }).success).toBe(true)
+    expect(issuesOf(instance({ notes: 'x'.repeat(10_001) }))).toEqual([['notes', 'Use at most 10000 characters.']])
+  })
+
+  it('refuses an engine, a topology and an environment that are not in the lists', () => {
+    expect(instance({ engine: 'ORACLE' }).success).toBe(false)
+    expect(instance({ topology: 'RING' }).success).toBe(false)
+    expect(instance({ environment: 'QA' }).success).toBe(false)
+  })
+
+  describe('the topology', () => {
+    it.each([
+      ['MONGODB', 'SHARDED'],
+      ['REDIS', 'SENTINEL'],
+      ['POSTGRES', 'CLUSTER'],
+      ['MYSQL', 'REPLICA_SET']
+    ])('is accepted when %s has %s', (engine, topology) => {
+      expect(instance({ engine, topology }).success).toBe(true)
+    })
+
+    it.each([
+      ['MONGODB', 'CLUSTER', 'MongoDB has no such topology.'],
+      ['REDIS', 'REPLICA_SET', 'Redis has no such topology.'],
+      ['POSTGRES', 'SENTINEL', 'PostgreSQL has no such topology.'],
+      ['MYSQL', 'SHARDED', 'MySQL has no such topology.']
+    ])('is refused beside the field when %s lacks %s', (engine, topology, message) => {
+      expect(issuesOf(instance({ engine, topology }))).toEqual([['topology', message]])
+    })
+  })
+
+  describe('the replica set name', () => {
+    it('is kept for a MongoDB replica set only', () => {
+      expect(instance({ engine: 'MONGODB', topology: 'REPLICA_SET', replicaSetName: 'rs0' }).data?.replicaSetName).toBe('rs0')
+      expect(instance({ engine: 'MONGODB', topology: 'STANDALONE', replicaSetName: 'rs0' }).data?.replicaSetName).toBeNull()
+      expect(instance({ engine: 'POSTGRES', topology: 'REPLICA_SET', replicaSetName: 'rs0' }).data?.replicaSetName).toBeNull()
+    })
+
+    it('is null when a MongoDB replica set has none', () => {
+      expect(instance({ engine: 'MONGODB', topology: 'REPLICA_SET', replicaSetName: '  ' }).data?.replicaSetName).toBeNull()
+    })
+
+    it('takes 100 characters on a MongoDB replica set and refuses 101', () => {
+      const form = { engine: 'MONGODB', topology: 'REPLICA_SET' }
+
+      expect(instance({ ...form, replicaSetName: 'r'.repeat(REPLICA_SET_NAME_MAX) }).success).toBe(true)
+      expect(issuesOf(instance({ ...form, replicaSetName: 'r'.repeat(REPLICA_SET_NAME_MAX + 1) }))).toEqual([
+        ['replicaSetName', 'The replica set name is at most 100 characters.']
+      ])
+    })
+
+    it('is not judged where it is not kept: a hidden field with a long text is no error', () => {
+      expect(instance({ engine: 'POSTGRES', replicaSetName: 'r'.repeat(REPLICA_SET_NAME_MAX + 1) }).success).toBe(true)
+    })
+  })
+
+  describe('the SRV host', () => {
+    it('is written as the service writes a host', () => {
+      expect(instance({ srvHost: 'Cluster0.Example.TEST' }).data?.srvHost).toBe('cluster0.example.test')
+    })
+
+    it.each(['cluster0:27017', 'mongodb+srv://cluster0', 'a b', '-bad'])('refuses %j beside the field', (srvHost) => {
+      expect(issuesOf(instance({ srvHost }))).toEqual([
+        ['srvHost', 'Enter a host name or an IP address, with no port or scheme.']
+      ])
+    })
+  })
+
+  describe('the parameters', () => {
+    it('are a flat object, in the order of the rows', () => {
+      expect(
+        instance({
+          params: [
+            { key: 'b', type: 'text', value: 'x' },
+            { key: 'a', type: 'number', value: '1.5' }
+          ]
+        }).data?.params
+      ).toEqual({ b: 'x', a: 1.5 })
+    })
+
+    it.each([
+      ['a text as typed', { key: 'k', type: 'text', value: '  as typed  ' }, '  as typed  '],
+      ['an empty text', { key: 'k', type: 'text', value: '' }, ''],
+      ['a boolean true', { key: 'k', type: 'boolean', value: 'true' }, true],
+      ['a boolean false', { key: 'k', type: 'boolean', value: 'false' }, false],
+      ['a boolean that is anything else, false', { key: 'k', type: 'boolean', value: 'yes' }, false],
+      ['a number', { key: 'k', type: 'number', value: '42' }, 42],
+      ['a negative number', { key: 'k', type: 'number', value: '-3' }, -3],
+      ['a number with a fraction', { key: 'k', type: 'number', value: '0.25' }, 0.25],
+      ['a number with spaces round it', { key: 'k', type: 'number', value: '  7  ' }, 7],
+      ['zero', { key: 'k', type: 'number', value: '0' }, 0]
+    ])('read %s', (_label, row, value) => {
+      expect(instance({ params: [row] }).data?.params).toEqual({ k: value })
+    })
+
+    it.each([
+      ['a blank', ''],
+      ['spaces only', '   '],
+      ['text', 'abc'],
+      ['a number followed by text', '12px'],
+      ['infinity', 'Infinity'],
+      ['a value too large to be a number', `1${'0'.repeat(400)}`]
+    ])('refuse %s as a number, beside the value', (_label, value) => {
+      expect(issuesOf(instance({ params: [{ key: 'k', type: 'number', value }] }))).toEqual([
+        ['params.0.value', 'Enter a number.']
+      ])
+    })
+
+    it.each(['a', 'Z', 'a1', 'a_b', 'A_1_b', `a${'b'.repeat(63)}`])('accept the key %j', (key) => {
+      expect(instance({ params: [{ key, type: 'text', value: '' }] }).success).toBe(true)
+    })
+
+    it.each([
+      ['empty', ''],
+      ['spaces only', '   '],
+      ['starting with a digit', '1a'],
+      ['starting with an underscore', '_a'],
+      ['with a hyphen', 'a-b'],
+      ['with a dot', 'a.b'],
+      ['with a space inside', 'a b'],
+      ['with a letter that is not ASCII', 'abé'],
+      ['64 characters after the first', `a${'b'.repeat(64)}`],
+      ['with a line break inside', 'ab\nc']
+    ])('refuse a key %s, beside the key', (_label, key) => {
+      expect(issuesOf(instance({ params: [{ key, type: 'text', value: '' }] }))).toEqual([
+        ['params.0.key', 'A key starts with a letter and has up to 64 letters, digits or underscores.']
+      ])
+    })
+
+    it('trim a key before judging it', () => {
+      expect(instance({ params: [{ key: '  a  ', type: 'text', value: '' }] }).data?.params).toEqual({ a: '' })
+    })
+
+    it('refuse a key used twice, beside the second', () => {
+      expect(
+        issuesOf(
+          instance({
+            params: [
+              { key: 'a', type: 'text', value: '1' },
+              { key: 'b', type: 'text', value: '2' },
+              { key: 'a', type: 'number', value: '3' }
+            ]
+          })
+        )
+      ).toEqual([['params.2.key', 'This key is used twice.']])
+    })
+
+    it('treat keys that differ only in case as two keys', () => {
+      expect(
+        instance({
+          params: [
+            { key: 'a', type: 'text', value: '1' },
+            { key: 'A', type: 'text', value: '2' }
+          ]
+        }).success
+      ).toBe(true)
+    })
+
+    it('take JSON of exactly 4096 bytes and refuse 4097', () => {
+      // {"k":"…"} is 8 bytes without the value.
+      const room = PARAMS_MAX_BYTES - 8
+
+      expect(instance({ params: [{ key: 'k', type: 'text', value: 'x'.repeat(room) }] }).success).toBe(true)
+      expect(issuesOf(instance({ params: [{ key: 'k', type: 'text', value: 'x'.repeat(room + 1) }] }))).toEqual([
+        ['params', 'The parameters are at most 4096 bytes as JSON.']
+      ])
+    })
+
+    it('count bytes and not characters', () => {
+      const room = PARAMS_MAX_BYTES - 8
+
+      // 'é' is two bytes: half the room in characters is all of it in bytes.
+      expect(instance({ params: [{ key: 'k', type: 'text', value: 'é'.repeat(room / 2) }] }).success).toBe(true)
+      expect(issuesOf(instance({ params: [{ key: 'k', type: 'text', value: 'é'.repeat(room / 2 + 1) }] }))).toEqual([
+        ['params', 'The parameters are at most 4096 bytes as JSON.']
+      ])
+    })
+  })
+
+  describe('the nodes', () => {
+    it('are at least one', () => {
+      expect(issuesOf(instance({ nodes: [] }))).toEqual([['nodes', 'Add at least one node.']])
+    })
+
+    it('are at most 50', () => {
+      expect(instance({ nodes: Array.from({ length: NODES_MAX }, () => NODE) }).success).toBe(true)
+      expect(issuesOf(instance({ nodes: Array.from({ length: NODES_MAX + 1 }, () => NODE) }))).toEqual([
+        ['nodes', 'An instance has at most 50 nodes.']
+      ])
+    })
+
+    it('need a datacenter', () => {
+      expect(issuesOf(node({ idDatacenter: '' }))).toEqual([['nodes.0.idDatacenter', 'Choose the datacenter.']])
+    })
+
+    it('need a host, with a sentence of its own for none', () => {
+      expect(issuesOf(node({ host: '   ' }))).toEqual([['nodes.0.host', 'Enter the host.']])
+    })
+
+    it.each(['db1:5432', 'http://db1', 'db 1', 'db1/x', '[::1]'])('refuse the host %j', (host) => {
+      expect(issuesOf(node({ host }))).toEqual([['nodes.0.host', 'Enter a host name or an IP address, with no port or scheme.']])
+    })
+
+    it.each([
+      ['a name in upper case', 'DB1.Example.TEST', 'db1.example.test'],
+      ['a final dot', 'db1.example.test.', 'db1.example.test'],
+      ['an IPv4 address', '192.168.100.20', '192.168.100.20'],
+      ['an IPv6 address', '2001:DB8::1', '2001:db8::1']
+    ])('write %s as the service does', (_label, host, written) => {
+      expect(node({ host }).data?.nodes[0]?.host).toBe(written)
+    })
+
+    it.each([
+      ['1', 1],
+      ['5432', 5432],
+      [String(PORT_MAX), PORT_MAX]
+    ])('take the port %s', (port, value) => {
+      expect(node({ port }).data?.nodes[0]?.port).toBe(value)
+    })
+
+    it.each(['', '0', '-1', String(PORT_MAX + 1), '1.5', 'abc', '5432x', '1e3', '0x10'])('refuse the port %j', (port) => {
+      expect(issuesOf(node({ port }))).toEqual([['nodes.0.port', 'Enter a port from 1 to 65535.']])
+    })
+
+    it('take a role of 100 characters and refuse 101', () => {
+      expect(node({ nodeRole: 'r'.repeat(NODE_ROLE_MAX) }).success).toBe(true)
+      expect(issuesOf(node({ nodeRole: 'r'.repeat(NODE_ROLE_MAX + 1) }))).toEqual([
+        ['nodes.0.nodeRole', 'Use at most 100 characters.']
+      ])
+    })
+
+    it('name the row that is wrong', () => {
+      expect(issuesOf(instance({ nodes: [NODE, { ...NODE, port: '0' }, NODE] }))).toEqual([
+        ['nodes.1.port', 'Enter a port from 1 to 65535.']
+      ])
+    })
+  })
+
+  it('judges the rules between fields only once every field is fine on its own', () => {
+    // The row's port is wrong, so the cross-field rules (topology) do not run: the form shows one stage at a time.
+    expect(issuesOf(instance({ engine: 'REDIS', topology: 'SHARDED', nodes: [{ ...NODE, port: '0' }] }))).toEqual([
+      ['nodes.0.port', 'Enter a port from 1 to 65535.']
+    ])
+  })
+})
+
+describe('the instance form values', () => {
+  it('starts with PostgreSQL, a standalone, shared by every environment, without TLS and with one empty node', () => {
+    expect(DEFAULT_ENGINE).toBe('POSTGRES')
+    expect(EMPTY_NODE).toEqual({ idDatacenter: '', host: '', port: '', nodeRole: '' })
+    expect(EMPTY_PARAM).toEqual({ key: '', type: 'text', value: '' })
+    expect(EMPTY_INSTANCE).toEqual({
+      engine: 'POSTGRES',
+      name: '',
+      version: '',
+      topology: 'STANDALONE',
+      replicaSetName: '',
+      environment: '',
+      tls: false,
+      srvHost: '',
+      params: [],
+      notes: '',
+      nodes: [{ idDatacenter: '', host: '', port: '', nodeRole: '' }]
+    })
+  })
+
+  it('starts a boolean parameter on false and the other types empty', () => {
+    expect(defaultParamValue('boolean')).toBe('false')
+    expect(defaultParamValue('text')).toBe('')
+    expect(defaultParamValue('number')).toBe('')
+  })
+
+  it('types the rows of a saved params object by what each value is, in order', () => {
+    expect(paramsToRows({ z: 'text', a: 12, m: true, f: false, zero: 0, empty: '' })).toEqual([
+      { key: 'z', type: 'text', value: 'text' },
+      { key: 'a', type: 'number', value: '12' },
+      { key: 'm', type: 'boolean', value: 'true' },
+      { key: 'f', type: 'boolean', value: 'false' },
+      { key: 'zero', type: 'number', value: '0' },
+      { key: 'empty', type: 'text', value: '' }
+    ])
+    expect(paramsToRows({})).toEqual([])
+  })
+
+  const SAVED = {
+    engine: 'MONGODB',
+    name: 'Main',
+    version: '8.0',
+    topology: 'REPLICA_SET',
+    replicaSetName: 'rs0',
+    environment: 'STAGING',
+    tls: true,
+    srvHost: 'cluster0.example.test',
+    params: { retryWrites: true },
+    notes: 'note',
+    nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 27_017, nodeRole: 'primary' }]
+  } as const
+
+  it('puts a saved instance in the form, the port as text', () => {
+    expect(instanceToFormInput(SAVED)).toEqual({
+      engine: 'MONGODB',
+      name: 'Main',
+      version: '8.0',
+      topology: 'REPLICA_SET',
+      replicaSetName: 'rs0',
+      environment: 'STAGING',
+      tls: true,
+      srvHost: 'cluster0.example.test',
+      params: [{ key: 'retryWrites', type: 'boolean', value: 'true' }],
+      notes: 'note',
+      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: '27017', nodeRole: 'primary' }]
+    })
+  })
+
+  it('puts a blank where a field is null', () => {
+    expect(
+      instanceToFormInput({
+        ...SAVED,
+        version: null,
+        replicaSetName: null,
+        environment: null,
+        srvHost: null,
+        notes: null,
+        nodes: [{ idDatacenter: 'dc-1', host: 'h', port: 1, nodeRole: null }]
+      })
+    ).toMatchObject({ version: '', replicaSetName: '', environment: '', srvHost: '', notes: '', nodes: [{ nodeRole: '' }] })
+  })
+
+  it('puts a blank where a field is absent', () => {
+    const { version, replicaSetName, environment, srvHost, notes, ...bare } = SAVED
+
+    expect([version, replicaSetName, environment, srvHost, notes]).toHaveLength(5)
+    expect(instanceToFormInput({ ...bare, nodes: [{ idDatacenter: 'dc-1', host: 'h', port: 1 }] })).toMatchObject({
+      version: '',
+      replicaSetName: '',
+      environment: '',
+      srvHost: '',
+      notes: '',
+      nodes: [{ nodeRole: '' }]
+    })
+  })
+
+  it('round-trips through the schema', () => {
+    expect(instanceSchema.safeParse(instanceToFormInput(SAVED)).data).toEqual({
+      engine: 'MONGODB',
+      name: 'Main',
+      version: '8.0',
+      topology: 'REPLICA_SET',
+      replicaSetName: 'rs0',
+      environment: 'STAGING',
+      tls: true,
+      srvHost: 'cluster0.example.test',
+      params: { retryWrites: true },
+      notes: 'note',
+      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 27_017, nodeRole: 'primary' }]
+    })
+  })
+})

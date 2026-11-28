@@ -1,0 +1,47 @@
+import type { CombinedError } from '@urql/core'
+
+import { codeOf, ERROR_CODE } from '@/api/errors'
+
+/**
+ * What the datacenter pages say when the service refuses, in this file's words and not the service's (the same rule as
+ * `src/registrars/messages.ts`): one fixed sentence per code, never the service's text and never a name or a value.
+ */
+export const DATACENTERS_LOAD_UNAVAILABLE = 'Could not load the datacenters. Try again in a moment.'
+export const DATACENTER_LOAD_UNAVAILABLE = 'Could not load the datacenter. Try again in a moment.'
+export const DATACENTER_GONE = 'This datacenter no longer exists.'
+export const DATACENTER_REFUSED = 'The datacenter was refused: check the fields.'
+export const DATACENTER_NAME_TAKEN = 'A datacenter with this name already exists.'
+export const DATACENTER_SAVE_UNAVAILABLE = 'Could not save the datacenter. Try again in a moment.'
+export const DATACENTER_HAS_NODES = 'This datacenter still hosts instance nodes.'
+export const DATACENTER_DELETE_UNAVAILABLE = 'Could not delete the datacenter. Try again in a moment.'
+export const DATACENTER_OPTIONS_UNAVAILABLE = 'Could not load the datacenters to choose from. Try again in a moment.'
+
+/** Why `datacenter(id)` found nothing: the row is gone (deleted from another tab), or the service could not be asked. */
+export const datacenterLoadFailure = (error: CombinedError | undefined): string =>
+  codeOf(error) === ERROR_CODE.notFound ? DATACENTER_GONE : DATACENTER_LOAD_UNAVAILABLE
+
+/** Why `createDatacenter` or `updateDatacenter` refused. `CONFLICT` is the one way a name can clash: it is unique. */
+export const datacenterSaveFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.badUserInput:
+      return DATACENTER_REFUSED
+    case ERROR_CODE.conflict:
+      return DATACENTER_NAME_TAKEN
+    case ERROR_CODE.notFound:
+      return DATACENTER_GONE
+    default:
+      return DATACENTER_SAVE_UNAVAILABLE
+  }
+}
+
+/** Why `deleteDatacenter` refused. `CONFLICT` is an instance that still has a node here: its nodes have to move first. */
+export const datacenterDeleteFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.conflict:
+      return DATACENTER_HAS_NODES
+    case ERROR_CODE.notFound:
+      return DATACENTER_GONE
+    default:
+      return DATACENTER_DELETE_UNAVAILABLE
+  }
+}

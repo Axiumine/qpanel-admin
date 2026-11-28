@@ -75,6 +75,28 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('lists the datacenters after the domains, and lights them on their own pages only', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/datacenters/dc-1/edit" />)
+
+    expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveAttribute('href', '/datacenters')
+    expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
+    for (const name of ['Dashboard', 'Registrars', 'Clients', 'Domains', 'Instances', 'Settings']) {
+      expect(screen.getByRole('link', { name })).not.toHaveClass('font-semibold')
+    }
+    expect(container).toMatchSnapshot()
+  })
+
+  it('lists the instances after the datacenters, and lights them on their own pages only', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/instances/ins-1" />)
+
+    expect(screen.getByRole('link', { name: 'Instances' })).toHaveAttribute('href', '/instances')
+    expect(screen.getByRole('link', { name: 'Instances' })).toHaveClass('font-semibold')
+    for (const name of ['Dashboard', 'Registrars', 'Clients', 'Domains', 'Datacenters', 'Settings']) {
+      expect(screen.getByRole('link', { name })).not.toHaveClass('font-semibold')
+    }
+    expect(container).toMatchSnapshot()
+  })
+
   it('lists the settings last, and lights them on their own path only', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/settings" />)
 
@@ -83,6 +105,8 @@ describe('SideMenu', () => {
       'Registrars',
       'Clients',
       'Domains',
+      'Datacenters',
+      'Instances',
       'Settings'
     ])
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
@@ -98,6 +122,8 @@ describe('SideMenu', () => {
     expect(screen.getByRole('link', { name: 'Registrars' })).not.toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Clients' })).not.toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Domains' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Datacenters' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Instances' })).not.toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Settings' })).not.toHaveClass('font-semibold')
     expect(container).toMatchSnapshot()
   })

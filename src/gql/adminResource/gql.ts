@@ -21,12 +21,23 @@ type Documents = {
     "\n  query ClientOptions($includeArchived: Boolean) {\n    clients(limit: 100, sort: { field: LEGAL_NAME, direction: ASC }, includeArchived: $includeArchived) {\n      total\n      items {\n        id\n        legalName\n      }\n    }\n  }\n": typeof types.ClientOptionsDocument,
     "\n  query Clients($search: String, $sort: ClientSort, $limit: Int, $offset: Int, $includeArchived: Boolean) {\n    clients(search: $search, sort: $sort, limit: $limit, offset: $offset, includeArchived: $includeArchived) {\n      total\n      items {\n        id\n        legalName\n        tradingName\n        city\n        email\n        archivedAt\n        createdAt\n      }\n    }\n  }\n": typeof types.ClientsDocument,
     "\n  mutation CreateClient($input: ClientInput!) {\n    createClient(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateClientDocument,
+    "\n  mutation CreateDatacenter($input: DatacenterInput!) {\n    createDatacenter(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDatacenterDocument,
+    "\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDbAccountDocument,
+    "\n  mutation CreateDbInstance($input: DbInstanceInput!) {\n    createDbInstance(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDbInstanceDocument,
     "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDomainDocument,
     "\n  mutation CreateRegistrar($input: RegistrarInput!) {\n    createRegistrar(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateRegistrarDocument,
     "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateServiceDocument,
     "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSubdomainDocument,
+    "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.DatacenterDocument,
+    "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: { field: NAME, direction: ASC }) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": typeof types.DatacenterOptionsDocument,
+    "\n  query Datacenters($search: String, $sort: DatacenterSort, $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        createdAt\n      }\n    }\n  }\n": typeof types.DatacentersDocument,
+    "\n  query DbInstance($id: ID!) {\n    dbInstance(id: $id) {\n      id\n      engine\n      name\n      version\n      topology\n      replicaSetName\n      environment\n      tls\n      srvHost\n      params\n      notes\n      createdAt\n      updatedAt\n      nodes {\n        id\n        idDatacenter\n        datacenterName\n        host\n        port\n        nodeRole\n      }\n      accounts {\n        id\n        idDbInstance\n        username\n        authDatabase\n        hostPattern\n        roles\n        hasPassword\n        secretId\n        knownRoles\n        unknownRoles\n        notes\n        createdAt\n        updatedAt\n      }\n    }\n  }\n": typeof types.DbInstanceDocument,
+    "\n  query DbInstances(\n    $search: String\n    $sort: DbInstanceSort\n    $limit: Int\n    $offset: Int\n    $engine: DbEngine\n    $environment: Environment\n    $idDatacenter: ID\n  ) {\n    dbInstances(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      engine: $engine\n      environment: $environment\n      idDatacenter: $idDatacenter\n    ) {\n      total\n      items {\n        id\n        engine\n        name\n        version\n        topology\n        environment\n        nodes {\n          id\n        }\n        createdAt\n      }\n    }\n  }\n": typeof types.DbInstancesDocument,
     "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n": typeof types.DeleteClientDocument,
     "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n": typeof types.DeleteClientNoteDocument,
+    "\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n": typeof types.DeleteDatacenterDocument,
+    "\n  mutation DeleteDbAccount($id: ID!) {\n    deleteDbAccount(id: $id)\n  }\n": typeof types.DeleteDbAccountDocument,
+    "\n  mutation DeleteDbInstance($id: ID!) {\n    deleteDbInstance(id: $id)\n  }\n": typeof types.DeleteDbInstanceDocument,
     "\n  mutation DeleteDomain($id: ID!) {\n    deleteDomain(id: $id)\n  }\n": typeof types.DeleteDomainDocument,
     "\n  mutation DeleteRegistrar($id: ID!) {\n    deleteRegistrar(id: $id)\n  }\n": typeof types.DeleteRegistrarDocument,
     "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n": typeof types.DeleteServiceDocument,
@@ -38,10 +49,14 @@ type Documents = {
     "\n  query RegistrarOptions {\n    registrars(limit: 100, sort: { field: NAME, direction: ASC }) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": typeof types.RegistrarOptionsDocument,
     "\n  query Registrars($search: String, $sort: RegistrarSort, $limit: Int, $offset: Int) {\n    registrars(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        iconDataUrl\n        createdAt\n      }\n    }\n  }\n": typeof types.RegistrarsDocument,
     "\n  mutation RequestEmailChange($newEmail: String!, $currentPassword: String!) {\n    requestEmailChange(newEmail: $newEmail, currentPassword: $currentPassword)\n  }\n": typeof types.RequestEmailChangeDocument,
+    "\n  mutation RevealSecret($id: ID!) {\n    revealSecret(id: $id)\n  }\n": typeof types.RevealSecretDocument,
     "\n  query Session {\n    session {\n      expiresAt\n    }\n  }\n": typeof types.SessionDocument,
     "\n  mutation UnarchiveClient($id: ID!) {\n    unarchiveClient(id: $id) {\n      id\n      archivedAt\n    }\n  }\n": typeof types.UnarchiveClientDocument,
     "\n  mutation UpdateClient($id: ID!, $input: ClientUpdateInput!) {\n    updateClient(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateClientDocument,
     "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n": typeof types.UpdateClientNoteDocument,
+    "\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDatacenterDocument,
+    "\n  mutation UpdateDbAccount($id: ID!, $input: DbAccountUpdateInput!) {\n    updateDbAccount(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDbAccountDocument,
+    "\n  mutation UpdateDbInstance($id: ID!, $input: DbInstanceUpdateInput!) {\n    updateDbInstance(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDbInstanceDocument,
     "\n  mutation UpdateDomain($id: ID!, $input: DomainUpdateInput!) {\n    updateDomain(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDomainDocument,
     "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateRegistrarDocument,
     "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateServiceDocument,
@@ -55,12 +70,23 @@ const documents: Documents = {
     "\n  query ClientOptions($includeArchived: Boolean) {\n    clients(limit: 100, sort: { field: LEGAL_NAME, direction: ASC }, includeArchived: $includeArchived) {\n      total\n      items {\n        id\n        legalName\n      }\n    }\n  }\n": types.ClientOptionsDocument,
     "\n  query Clients($search: String, $sort: ClientSort, $limit: Int, $offset: Int, $includeArchived: Boolean) {\n    clients(search: $search, sort: $sort, limit: $limit, offset: $offset, includeArchived: $includeArchived) {\n      total\n      items {\n        id\n        legalName\n        tradingName\n        city\n        email\n        archivedAt\n        createdAt\n      }\n    }\n  }\n": types.ClientsDocument,
     "\n  mutation CreateClient($input: ClientInput!) {\n    createClient(input: $input) {\n      id\n    }\n  }\n": types.CreateClientDocument,
+    "\n  mutation CreateDatacenter($input: DatacenterInput!) {\n    createDatacenter(input: $input) {\n      id\n    }\n  }\n": types.CreateDatacenterDocument,
+    "\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n": types.CreateDbAccountDocument,
+    "\n  mutation CreateDbInstance($input: DbInstanceInput!) {\n    createDbInstance(input: $input) {\n      id\n    }\n  }\n": types.CreateDbInstanceDocument,
     "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n": types.CreateDomainDocument,
     "\n  mutation CreateRegistrar($input: RegistrarInput!) {\n    createRegistrar(input: $input) {\n      id\n    }\n  }\n": types.CreateRegistrarDocument,
     "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n": types.CreateServiceDocument,
     "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": types.CreateSubdomainDocument,
+    "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": types.DatacenterDocument,
+    "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: { field: NAME, direction: ASC }) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": types.DatacenterOptionsDocument,
+    "\n  query Datacenters($search: String, $sort: DatacenterSort, $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        createdAt\n      }\n    }\n  }\n": types.DatacentersDocument,
+    "\n  query DbInstance($id: ID!) {\n    dbInstance(id: $id) {\n      id\n      engine\n      name\n      version\n      topology\n      replicaSetName\n      environment\n      tls\n      srvHost\n      params\n      notes\n      createdAt\n      updatedAt\n      nodes {\n        id\n        idDatacenter\n        datacenterName\n        host\n        port\n        nodeRole\n      }\n      accounts {\n        id\n        idDbInstance\n        username\n        authDatabase\n        hostPattern\n        roles\n        hasPassword\n        secretId\n        knownRoles\n        unknownRoles\n        notes\n        createdAt\n        updatedAt\n      }\n    }\n  }\n": types.DbInstanceDocument,
+    "\n  query DbInstances(\n    $search: String\n    $sort: DbInstanceSort\n    $limit: Int\n    $offset: Int\n    $engine: DbEngine\n    $environment: Environment\n    $idDatacenter: ID\n  ) {\n    dbInstances(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      engine: $engine\n      environment: $environment\n      idDatacenter: $idDatacenter\n    ) {\n      total\n      items {\n        id\n        engine\n        name\n        version\n        topology\n        environment\n        nodes {\n          id\n        }\n        createdAt\n      }\n    }\n  }\n": types.DbInstancesDocument,
     "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n": types.DeleteClientDocument,
     "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n": types.DeleteClientNoteDocument,
+    "\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n": types.DeleteDatacenterDocument,
+    "\n  mutation DeleteDbAccount($id: ID!) {\n    deleteDbAccount(id: $id)\n  }\n": types.DeleteDbAccountDocument,
+    "\n  mutation DeleteDbInstance($id: ID!) {\n    deleteDbInstance(id: $id)\n  }\n": types.DeleteDbInstanceDocument,
     "\n  mutation DeleteDomain($id: ID!) {\n    deleteDomain(id: $id)\n  }\n": types.DeleteDomainDocument,
     "\n  mutation DeleteRegistrar($id: ID!) {\n    deleteRegistrar(id: $id)\n  }\n": types.DeleteRegistrarDocument,
     "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n": types.DeleteServiceDocument,
@@ -72,10 +98,14 @@ const documents: Documents = {
     "\n  query RegistrarOptions {\n    registrars(limit: 100, sort: { field: NAME, direction: ASC }) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": types.RegistrarOptionsDocument,
     "\n  query Registrars($search: String, $sort: RegistrarSort, $limit: Int, $offset: Int) {\n    registrars(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        iconDataUrl\n        createdAt\n      }\n    }\n  }\n": types.RegistrarsDocument,
     "\n  mutation RequestEmailChange($newEmail: String!, $currentPassword: String!) {\n    requestEmailChange(newEmail: $newEmail, currentPassword: $currentPassword)\n  }\n": types.RequestEmailChangeDocument,
+    "\n  mutation RevealSecret($id: ID!) {\n    revealSecret(id: $id)\n  }\n": types.RevealSecretDocument,
     "\n  query Session {\n    session {\n      expiresAt\n    }\n  }\n": types.SessionDocument,
     "\n  mutation UnarchiveClient($id: ID!) {\n    unarchiveClient(id: $id) {\n      id\n      archivedAt\n    }\n  }\n": types.UnarchiveClientDocument,
     "\n  mutation UpdateClient($id: ID!, $input: ClientUpdateInput!) {\n    updateClient(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateClientDocument,
     "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n": types.UpdateClientNoteDocument,
+    "\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDatacenterDocument,
+    "\n  mutation UpdateDbAccount($id: ID!, $input: DbAccountUpdateInput!) {\n    updateDbAccount(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDbAccountDocument,
+    "\n  mutation UpdateDbInstance($id: ID!, $input: DbInstanceUpdateInput!) {\n    updateDbInstance(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDbInstanceDocument,
     "\n  mutation UpdateDomain($id: ID!, $input: DomainUpdateInput!) {\n    updateDomain(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDomainDocument,
     "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateRegistrarDocument,
     "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateServiceDocument,
@@ -127,6 +157,18 @@ export function graphql(source: "\n  mutation CreateClient($input: ClientInput!)
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation CreateDatacenter($input: DatacenterInput!) {\n    createDatacenter(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateDatacenter($input: DatacenterInput!) {\n    createDatacenter(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateDbInstance($input: DbInstanceInput!) {\n    createDbInstance(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateDbInstance($input: DbInstanceInput!) {\n    createDbInstance(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -143,11 +185,43 @@ export function graphql(source: "\n  mutation CreateSubdomain($input: SubdomainI
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: { field: NAME, direction: ASC }) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: { field: NAME, direction: ASC }) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Datacenters($search: String, $sort: DatacenterSort, $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        createdAt\n      }\n    }\n  }\n"): (typeof documents)["\n  query Datacenters($search: String, $sort: DatacenterSort, $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        createdAt\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DbInstance($id: ID!) {\n    dbInstance(id: $id) {\n      id\n      engine\n      name\n      version\n      topology\n      replicaSetName\n      environment\n      tls\n      srvHost\n      params\n      notes\n      createdAt\n      updatedAt\n      nodes {\n        id\n        idDatacenter\n        datacenterName\n        host\n        port\n        nodeRole\n      }\n      accounts {\n        id\n        idDbInstance\n        username\n        authDatabase\n        hostPattern\n        roles\n        hasPassword\n        secretId\n        knownRoles\n        unknownRoles\n        notes\n        createdAt\n        updatedAt\n      }\n    }\n  }\n"): (typeof documents)["\n  query DbInstance($id: ID!) {\n    dbInstance(id: $id) {\n      id\n      engine\n      name\n      version\n      topology\n      replicaSetName\n      environment\n      tls\n      srvHost\n      params\n      notes\n      createdAt\n      updatedAt\n      nodes {\n        id\n        idDatacenter\n        datacenterName\n        host\n        port\n        nodeRole\n      }\n      accounts {\n        id\n        idDbInstance\n        username\n        authDatabase\n        hostPattern\n        roles\n        hasPassword\n        secretId\n        knownRoles\n        unknownRoles\n        notes\n        createdAt\n        updatedAt\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DbInstances(\n    $search: String\n    $sort: DbInstanceSort\n    $limit: Int\n    $offset: Int\n    $engine: DbEngine\n    $environment: Environment\n    $idDatacenter: ID\n  ) {\n    dbInstances(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      engine: $engine\n      environment: $environment\n      idDatacenter: $idDatacenter\n    ) {\n      total\n      items {\n        id\n        engine\n        name\n        version\n        topology\n        environment\n        nodes {\n          id\n        }\n        createdAt\n      }\n    }\n  }\n"): (typeof documents)["\n  query DbInstances(\n    $search: String\n    $sort: DbInstanceSort\n    $limit: Int\n    $offset: Int\n    $engine: DbEngine\n    $environment: Environment\n    $idDatacenter: ID\n  ) {\n    dbInstances(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      engine: $engine\n      environment: $environment\n      idDatacenter: $idDatacenter\n    ) {\n      total\n      items {\n        id\n        engine\n        name\n        version\n        topology\n        environment\n        nodes {\n          id\n        }\n        createdAt\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteDbAccount($id: ID!) {\n    deleteDbAccount(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteDbAccount($id: ID!) {\n    deleteDbAccount(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteDbInstance($id: ID!) {\n    deleteDbInstance(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteDbInstance($id: ID!) {\n    deleteDbInstance(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -195,6 +269,10 @@ export function graphql(source: "\n  mutation RequestEmailChange($newEmail: Stri
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation RevealSecret($id: ID!) {\n    revealSecret(id: $id)\n  }\n"): (typeof documents)["\n  mutation RevealSecret($id: ID!) {\n    revealSecret(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  query Session {\n    session {\n      expiresAt\n    }\n  }\n"): (typeof documents)["\n  query Session {\n    session {\n      expiresAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -208,6 +286,18 @@ export function graphql(source: "\n  mutation UpdateClient($id: ID!, $input: Cli
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateDbAccount($id: ID!, $input: DbAccountUpdateInput!) {\n    updateDbAccount(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateDbAccount($id: ID!, $input: DbAccountUpdateInput!) {\n    updateDbAccount(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateDbInstance($id: ID!, $input: DbInstanceUpdateInput!) {\n    updateDbInstance(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateDbInstance($id: ID!, $input: DbInstanceUpdateInput!) {\n    updateDbInstance(id: $id, input: $input) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

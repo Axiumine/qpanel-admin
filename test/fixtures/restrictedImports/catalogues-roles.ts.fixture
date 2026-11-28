@@ -1,0 +1,3 @@
+import { ROLE_CATALOGUES } from '@thedoctorweb_agency/qpanel-common/catalogues/roles'
+
+export const engines = Object.keys(ROLE_CATALOGUES)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { FQDN_MAX, normalizeDomainName, normalizeSubdomainLabel } from '@/domains/dns'
+import { FQDN_MAX, normalizeDomainName, normalizeHost, normalizeSubdomainLabel } from '@/domains/dns'
 
 /** A name of exactly `length` characters in labels of at most 63, ending in `.test`. */
 const nameOfLength = (length: number): string => {
@@ -145,5 +145,70 @@ describe('normalizeSubdomainLabel', () => {
   it('takes the domain into account when it cuts the label back out', () => {
     expect(normalizeSubdomainLabel('www', 'xn--mller-kva.de')).toBe('www')
     expect(normalizeSubdomainLabel('müller.www', 'xn--mller-kva.de')).toBe('xn--mller-kva.www')
+  })
+})
+
+describe('normalizeHost', () => {
+  it.each([
+    ['a single label', 'db1', 'db1'],
+    ['a host name', 'db1.example.com', 'db1.example.com'],
+    ['upper case, written in lower case', 'DB1.Example.COM', 'db1.example.com'],
+    ['a hyphen inside a label', 'db-1.example.com', 'db-1.example.com'],
+    ['an all-digit label that is not the last', '1.2.example', '1.2.example'],
+    ['a final dot, dropped', 'example.com.', 'example.com'],
+    ['a label of 63 characters', `${'a'.repeat(63)}.test`, `${'a'.repeat(63)}.test`],
+    ['an IPv4 address', '10.0.0.1', '10.0.0.1'],
+    ['the lowest IPv4 address', '0.0.0.0', '0.0.0.0'],
+    ['single-digit octets', '9.9.9.9', '9.9.9.9'],
+    ['two-digit octets', '99.99.99.99', '99.99.99.99'],
+    ['octets in the 100s', '199.199.199.199', '199.199.199.199'],
+    ['octets in the 200s', '249.249.249.249', '249.249.249.249'],
+    ['the highest IPv4 address', '255.255.255.255', '255.255.255.255'],
+    ['an IPv4 address of a private network', '192.168.100.20', '192.168.100.20'],
+    ['the IPv6 loopback', '::1', '::1'],
+    ['an IPv6 address', '2001:db8::1', '2001:db8::1'],
+    ['an IPv6 address in upper case, written in lower case', 'FE80::1', 'fe80::1'],
+    ['an IPv6 address with an embedded IPv4 address', '::ffff:192.0.2.1', '::ffff:192.0.2.1']
+  ])('accepts %s', (_label, raw, expected) => {
+    expect(normalizeHost(raw)).toBe(expected)
+  })
+
+  it.each([
+    ['nothing', ''],
+    ['a lone dot', '.'],
+    ['an empty label', 'a..b'],
+    ['a leading dot', '.example.com'],
+    ['a leading hyphen', '-db1'],
+    ['a trailing hyphen', 'db1-'],
+    ['a space', 'db 1'],
+    ['a scheme', 'http://db1'],
+    ['a path', 'db1/x'],
+    ['a port', 'db1:5432'],
+    ['a port that reads as IPv6 text', 'a:80'],
+    ['a user', 'me@db1'],
+    ['an underscore', 'db_1'],
+    ['a name that is not ASCII', 'müller.de'],
+    ['a label of 64 characters', `${'a'.repeat(64)}.test`],
+    ['an IPv6 literal in brackets', '[::1]'],
+    ['an IPv6 zone id', 'fe80::1%eth0'],
+    ['text that is not an IPv6 address', '1:2'],
+    ['hexadecimal and a colon that make no address', 'abc:'],
+    ['an IPv6 address that closes the bracket and goes on', '::1]/x['],
+    ['an IPv6 address that follows text which closes the bracket', '::1]/x[::1'],
+    ['a name that ends in a number', 'example.123'],
+    ['one label of digits', '123'],
+    ['three octets', '1.2.3'],
+    ['an octet over 255', '256.1.1.1'],
+    ['an octet with a leading zero', '01.2.3.4'],
+    ['five octets', '1.2.3.4.5'],
+    ['text before an IPv4 address', 'x1.2.3.4'],
+    ['a dot after an IPv4 address, which is a fifth empty label', '1.2.3.4..']
+  ])('refuses %s', (_label, raw) => {
+    expect(normalizeHost(raw)).toBeNull()
+  })
+
+  it('accepts a name of exactly 253 characters and refuses one of 254', () => {
+    expect(normalizeHost(nameOfLength(FQDN_MAX))).toBe(nameOfLength(FQDN_MAX))
+    expect(normalizeHost(nameOfLength(FQDN_MAX + 1))).toBeNull()
   })
 })

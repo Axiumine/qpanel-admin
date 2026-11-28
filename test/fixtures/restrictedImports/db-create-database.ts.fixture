@@ -1,0 +1,3 @@
+import { createDatabase } from '@thedoctorweb_agency/qpanel-common/db/createDatabase'
+
+export const database = createDatabase
