@@ -6,6 +6,7 @@ import { createGraphQLClient } from '@/api/client'
 import { CTX_ADMIN_AUTHORIZATION, CTX_ADMIN_RESOURCE, CTX_LOGOUT, CTX_PUBLIC_AUTHORIZATION, ENDPOINT } from '@/api/endpoints'
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
 import { AppDatabaseUserConnectionDocument } from '@/api/operations/adminResource/appDatabaseUserConnection'
+import { ClientStatisticsDocument } from '@/api/operations/adminResource/clientStatistics'
 import { CreateAppDatabaseDocument } from '@/api/operations/adminResource/createAppDatabase'
 import { CreateAppDatabaseUserDocument } from '@/api/operations/adminResource/createAppDatabaseUser'
 import { CreateDatacenterDocument } from '@/api/operations/adminResource/createDatacenter'
@@ -23,6 +24,8 @@ import { DeleteAppDatabaseUserDocument } from '@/api/operations/adminResource/de
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
 import { DeleteDbAccountDocument } from '@/api/operations/adminResource/deleteDbAccount'
 import { DeleteDbInstanceDocument } from '@/api/operations/adminResource/deleteDbInstance'
+import { EngineStatsDocument } from '@/api/operations/adminResource/engineStats'
+import { GlobalStatsDocument } from '@/api/operations/adminResource/globalStats'
 import { InstanceDatabasesDocument } from '@/api/operations/adminResource/instanceDatabases'
 import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
@@ -147,7 +150,14 @@ describe('the operations the SPA sends', () => {
       AppDatabaseUserConnection: AppDatabaseUserConnectionDocument
     } as const
 
-    const DOCUMENTS = { ...PHASE_8, ...PHASE_9 } as const
+    // Phase 10: the statistics count the passwords and name whose they are. They select numbers only.
+    const PHASE_10 = {
+      GlobalStats: GlobalStatsDocument,
+      ClientStatistics: ClientStatisticsDocument,
+      EngineStats: EngineStatsDocument
+    } as const
+
+    const DOCUMENTS = { ...PHASE_8, ...PHASE_9, ...PHASE_10 } as const
 
     /** The fields a document selects, by name, at any depth. */
     const fieldsOf = (document: DocumentNode): string[] => {

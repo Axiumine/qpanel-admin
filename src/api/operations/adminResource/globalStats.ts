@@ -3,6 +3,7 @@ import { graphql } from '@gql/adminResource'
 /**
  * The dashboard's figures: what the agency keeps, counted by the service on every call. Money is whole euro cents. `appDatabases`
  * has a row for each engine and each environment, `environment` null for the databases of instances shared by every environment.
+ * `staleCredentials` counts the passwords unchanged for more than 12 months: numbers only, nothing of any password.
  */
 export const GlobalStatsDocument = graphql(`
   query GlobalStats {
@@ -31,6 +32,13 @@ export const GlobalStatsDocument = graphql(`
         within30Days
         within60Days
         within90Days
+      }
+      staleCredentials {
+        total
+        byPurpose {
+          purpose
+          count
+        }
       }
       revenue {
         yearlyCents

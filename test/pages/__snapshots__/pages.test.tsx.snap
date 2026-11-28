@@ -246,6 +246,92 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
       </p>
     </section>
     <section
+      aria-label="Passwords older than 12 months"
+      class="flex flex-col gap-3 rounded-box border border-line bg-surface p-6"
+    >
+      <h2
+        class="text-lg font-semibold"
+      >
+        Passwords older than 12 months
+      </h2>
+      <div
+        class="overflow-x-auto"
+      >
+        <table
+          aria-label="Old passwords by owner"
+          class="w-full text-left text-sm"
+        >
+          <thead>
+            <tr
+              class="border-b border-line"
+            >
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Belongs to
+              </th>
+              <th
+                class="px-3 py-2 font-semibold"
+                scope="col"
+              >
+                Passwords
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                Management accounts
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                7
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                Application database users
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                2
+              </td>
+            </tr>
+            <tr
+              class="border-b border-line last:border-b-0"
+            >
+              <td
+                class="px-3 py-2"
+              >
+                Total
+              </td>
+              <td
+                class="px-3 py-2"
+              >
+                9
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p
+        class="text-xs text-ink-muted"
+      >
+        Stored passwords that have not changed for more than 12 months (UTC). Replacing the master key does not change a password.
+      </p>
+    </section>
+    <section
       aria-label="Revenue"
       class="flex flex-col gap-3 rounded-box border border-line bg-surface p-6"
     >

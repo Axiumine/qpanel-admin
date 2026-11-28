@@ -115,6 +115,20 @@ describe('the dashboard', () => {
     ])
   })
 
+  it('counts the passwords unchanged for more than 12 months, by whose they are and in all, and says what counts', async () => {
+    await open()
+
+    expect(rowsOf('Old passwords by owner')).toEqual([
+      ['Belongs to', 'Passwords'],
+      ['Management accounts', '7'],
+      ['Application database users', '2'],
+      ['Total', '9']
+    ])
+    expect(region('Passwords older than 12 months')).toHaveTextContent(
+      'Stored passwords that have not changed for more than 12 months (UTC). Replacing the master key does not change a password.'
+    )
+  })
+
   describe('the revenue', () => {
     it('shows the yearly and the one-off money, in euro', async () => {
       await open()

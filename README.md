@@ -10,7 +10,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 
 | Path | Page | Guard |
 |---|---|---|
-| `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
+| `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
 | `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address | the same guard as `/` |
@@ -283,7 +283,8 @@ Three pages read the resource service's `stats` module and write nothing, every 
 each call. Money is whole euro cents, shown in euro.
 
 - **The dashboard** (`/`): the headline counts; the domains expired and expiring within 30, 60 and 90 days (counted from today, UTC; each window
-  includes the shorter ones and none includes an expired domain); yearly recurring and one-off revenue, per registrar (domains only) and for the
+  includes the shorter ones and none includes an expired domain); the passwords unchanged for more than 12 months, of management accounts, of
+  application database users and in all (counts only); yearly recurring and one-off revenue, per registrar (domains only) and for the
   top clients; the instances and nodes of each engine, which links to that engine's page; the application databases and users of each engine in each
   environment, "Shared" being the instances that serve them all.
 - **A client's statistics** (`/clients/$id/statistics`, a tab beside "Details"): its counts and revenue, the domain that expires next, and the
@@ -297,7 +298,7 @@ Errors are one fixed sentence each (`src/stats/messages.ts`).
 
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 20813d9); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 839798a); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

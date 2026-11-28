@@ -33,6 +33,13 @@ export const globalStats = (overrides: Record<string, unknown> = {}) => ({
       ],
       appDatabases: allAppDatabaseRows(),
       expiry: { expired: 1, within30Days: 2, within60Days: 5, within90Days: 8 },
+      staleCredentials: {
+        total: 9,
+        byPurpose: [
+          { purpose: 'DB_ACCOUNT_PASSWORD', count: 7 },
+          { purpose: 'APP_DATABASE_USER_PASSWORD', count: 2 }
+        ]
+      },
       revenue: {
         yearlyCents: 1234500,
         oneOffCents: 99,

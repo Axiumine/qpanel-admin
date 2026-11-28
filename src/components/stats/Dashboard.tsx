@@ -1,4 +1,4 @@
-import type { GlobalStatsQuery } from '@gql/adminResource/graphql'
+import type { GlobalStatsQuery, SecretPurpose } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 
 import { AppDatabaseGrid } from '@/components/stats/AppDatabaseGrid'
@@ -11,6 +11,15 @@ import { ENGINE_KEY, ENGINE_LABEL, ENGINES } from '@/instances/engines'
 import { countOf } from '@/lib/format'
 
 type Stats = GlobalStatsQuery['globalStats']
+
+/** Whose password it is, in the admin's words. */
+const PASSWORD_OWNER: Record<SecretPurpose, string> = {
+  DB_ACCOUNT_PASSWORD: 'Management accounts',
+  APP_DATABASE_USER_PASSWORD: 'Application database users'
+}
+
+/** The name of the last line of the old passwords, the sum of the others. */
+const TOTAL = 'Total'
 
 const Expiry = ({ expiry }: { expiry: Stats['expiry'] }) => (
   <Panel title="Domain expiry">
@@ -25,6 +34,22 @@ const Expiry = ({ expiry }: { expiry: Stats['expiry'] }) => (
     />
     <p className="text-xs text-ink-muted">
       Counted from today (UTC). Each window includes the shorter ones, and a domain that has expired is in none of them.
+    </p>
+  </Panel>
+)
+
+const OldPasswords = ({ old }: { old: Stats['staleCredentials'] }) => (
+  <Panel title="Passwords older than 12 months">
+    <FigureTable
+      label="Old passwords by owner"
+      headers={['Belongs to', 'Passwords']}
+      rows={[
+        ...old.byPurpose.map((row) => ({ key: row.purpose, cells: [PASSWORD_OWNER[row.purpose], row.count] })),
+        { key: TOTAL, cells: [TOTAL, old.total] }
+      ]}
+    />
+    <p className="text-xs text-ink-muted">
+      Stored passwords that have not changed for more than 12 months (UTC). Replacing the master key does not change a password.
     </p>
   </Panel>
 )
@@ -86,6 +111,7 @@ export const Dashboard = ({ stats }: { stats: Stats }) => (
     </StatCards>
 
     <Expiry expiry={stats.expiry} />
+    <OldPasswords old={stats.staleCredentials} />
     <Revenue revenue={stats.revenue} />
 
     <Panel title="Database instances">

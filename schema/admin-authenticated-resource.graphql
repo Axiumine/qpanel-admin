@@ -1,7 +1,7 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 20813d9) and pasted below the header.
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 839798a) and pasted below the header.
 # Today the service has fourteen modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
@@ -357,6 +357,14 @@ enum InvoiceFrequency {
   SEMIANNUAL
   ANNUAL
   ONE_OFF
+}
+
+"""
+What a stored secret is: the password of a management account, or of a user of an application database.
+"""
+enum SecretPurpose {
+  DB_ACCOUNT_PASSWORD
+  APP_DATABASE_USER_PASSWORD
 }
 
 """
@@ -1728,6 +1736,25 @@ type RevenueStats {
 }
 
 """
+How many old passwords there are of one purpose.
+"""
+type StaleCredentialPurposeStats {
+  purpose: SecretPurpose!
+  count: Int!
+}
+
+"""
+The passwords that have not changed for more than 12 months: those whose value was last written before the same instant a year
+ago (UTC; from a 29 February, the 28 February of the year before). One changed exactly a year ago is not among them. A change of
+the master key re-wraps the key of every secret but changes no password, so it makes none of them younger. byPurpose has one
+entry for each purpose, 0 where there is none, and total is their sum.
+"""
+type StaleCredentialStats {
+  total: Int!
+  byPurpose: [StaleCredentialPurposeStats!]!
+}
+
+"""
 The dashboard: everything the agency keeps, counted. instances has one entry for each of the four engines, appDatabases one for
 each engine and each environment (and shared), 0 where there is none.
 """
@@ -1741,6 +1768,7 @@ type GlobalStats {
   appDatabases: [AppDatabaseStats!]!
   expiry: ExpiryStats!
   revenue: RevenueStats!
+  staleCredentials: StaleCredentialStats!
 }
 
 """
