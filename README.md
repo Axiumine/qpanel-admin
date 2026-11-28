@@ -183,6 +183,20 @@ search, sort or filter starts again from the first page.
   loads `/login` as a full page (`src/auth/leaveSession.ts`), which also drops the urql cache.
 - **Method.** POST only (`preferGetMethod: false`): every service runs Apollo `csrfPrevention`.
 
+## Error reports
+
+Off unless the build has `VITE_SENTRY_DSN`; without it nothing is started and nothing is sent (parent `docs/adr/`, ADR-028).
+
+- **What is heard** (`src/reporting/startReporting.ts`): uncaught errors, unhandled rejections and what a React error boundary catches
+  (printed to the console too). No default Sentry integration runs: no breadcrumbs, no page address, no console, request or storage
+  capture, no tracing, no replay.
+- **What leaves** (`src/reporting/withholdText.ts`): the class of each error (its causes too), how it was caught, and the stack frames
+  in files of the app's own origin, without query or fragment. No message or other text: the event is rebuilt from that list of fields.
+  A frame whose file a message names is dropped, so a line of a message can never pass as a frame. To learn why something failed,
+  reproduce it and read the console.
+- **Where it goes**: `POST /sentry-tunnel` on the app's own origin, with no cookie and no referrer. nginx forwards it to the Sentry
+  address it is given (parent `nginx/README.md`) and to nothing until then. `yarn dev` forwards nothing.
+
 ## Environment
 
 Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: `grep -oE '^[A-Za-z_0-9]+' .env`.
@@ -192,7 +206,8 @@ Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: 
 | `PORT` | Vite dev server | 3141 |
 | `VITE_GRAPHQL_ENDPOINT_*` | bundle | the four endpoint paths, optional: the defaults match the services |
 | `DEV_PROXY_TARGET_*` | Vite dev server only | where `yarn dev` forwards each endpoint; required for `yarn dev` |
-| `VITE_SENTRY_*` | nothing yet | reserved |
+| `VITE_SENTRY_DSN` | bundle | optional: turns error reporting on ("Error reports") |
+| `VITE_SENTRY_ENVIRONMENT` | bundle | the environment a report is filed under, `development` when empty |
 | `QODANA_TOKEN` | Qodana gate | this repo's own Qodana project |
 
 Every `VITE_` value is compiled into the public bundle: never put a secret in one (Semgrep refuses the obvious names).

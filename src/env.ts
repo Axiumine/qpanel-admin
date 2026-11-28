@@ -15,6 +15,10 @@ export interface AppEnv {
   readonly adminAuthorization: string
   readonly adminResource: string
   readonly logout: string
+  /** Where Sentry's reports belong (a DSN is public by design). Empty leaves error reporting off. */
+  readonly sentryDsn: string
+  /** The environment a report is filed under. */
+  readonly sentryEnvironment: string
 }
 
 /** An empty string is treated as absent: dotenv writes `KEY=` for "unset", and so does the template. */
@@ -27,7 +31,9 @@ export const readEnv = (source: ImportMetaEnv): AppEnv => ({
     DEFAULT_ENDPOINTS.adminAuthorization
   ),
   adminResource: value(source.VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE, DEFAULT_ENDPOINTS.adminResource),
-  logout: value(source.VITE_GRAPHQL_ENDPOINT_LOGOUT, DEFAULT_ENDPOINTS.logout)
+  logout: value(source.VITE_GRAPHQL_ENDPOINT_LOGOUT, DEFAULT_ENDPOINTS.logout),
+  sentryDsn: value(source.VITE_SENTRY_DSN, ''),
+  sentryEnvironment: value(source.VITE_SENTRY_ENVIRONMENT, 'development')
 })
 
 export const env: AppEnv = readEnv(import.meta.env)

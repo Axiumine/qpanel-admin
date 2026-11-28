@@ -20,6 +20,7 @@ src/main.tsx             mounting only (router, client, providers): exempt from 
 src/router.tsx           the route tree, built in a factory (createAppRouteTree) so a mutant re-executes it
 src/env.ts               the VITE_ endpoint paths, read once
 src/api/                 client (exchanges), tokenStore, refreshBreaker, errors, endpoints, operations/<service>/
+src/reporting/           Sentry, off without a DSN: startReporting (the SDK's options), withholdText (the event that is sent)
 src/auth/                session (who is signed in, in memory), restoreSession (the guard's one refresh), leaveSession (full page load
                          to /login), useSignOut, useIdentity (`me`, once, after a restore), schemas (zod), signInMessages and
                          accountMessages (the words the forms say), confirmEmail (the words and the path of the confirm-email page),
@@ -36,6 +37,11 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 ⚠️ **The access token lives in a module variable (`src/api/tokenStore.ts`) and nowhere else.** Not `localStorage`, not `sessionStorage`, not
 a cookie, not the urql cache, not a URL. ESLint (`no-restricted-syntax`) and Semgrep (`qpanel-spa-no-web-storage`) both refuse web storage
 in `src/`. The refresh token is an httpOnly cookie that JavaScript never sees: `credentials: 'include'`, nothing else.
+
+⚠️ **An error report carries no text** (parent ADR-028). `withholdText` builds the event from lists of allowed fields: adding a field is
+adding something that leaves the instance, so it needs the ADR's argument and a test with made-up secret text in it. Never turn on a
+default integration, breadcrumbs, tracing or replay, never set a tag, user, context or extra, and never point the SDK at another host
+than `/sentry-tunnel` (the CSP is `connect-src 'self'`). Sentry is imported by `src/reporting/` only.
 
 ⚠️ **A revealed secret lives in component state only** and is dropped on unmount. It never goes to the urql cache, a log, an error, a URL or
 a test name. A mutation that returns plaintext must not be cached: use a query-less `useMutation` and keep the result local.

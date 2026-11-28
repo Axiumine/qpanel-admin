@@ -23,7 +23,9 @@ describe('readEnv', () => {
       publicAuthorization: '/public-authorization',
       adminAuthorization: '/admin-authenticated-authorization',
       adminResource: '/admin-authenticated-resource',
-      logout: '/logout'
+      logout: '/logout',
+      sentryDsn: '',
+      sentryEnvironment: 'development'
     })
   })
 
@@ -34,10 +36,19 @@ describe('readEnv', () => {
           VITE_GRAPHQL_ENDPOINT_PUBLIC_AUTHORIZATION: '/p-auth',
           VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_AUTHORIZATION: '/a-auth',
           VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE: '/a-res',
-          VITE_GRAPHQL_ENDPOINT_LOGOUT: '/bye'
+          VITE_GRAPHQL_ENDPOINT_LOGOUT: '/bye',
+          VITE_SENTRY_DSN: 'https://public@collector.example.test/1',
+          VITE_SENTRY_ENVIRONMENT: 'staging'
         })
       )
-    ).toEqual({ publicAuthorization: '/p-auth', adminAuthorization: '/a-auth', adminResource: '/a-res', logout: '/bye' })
+    ).toEqual({
+      publicAuthorization: '/p-auth',
+      adminAuthorization: '/a-auth',
+      adminResource: '/a-res',
+      logout: '/bye',
+      sentryDsn: 'https://public@collector.example.test/1',
+      sentryEnvironment: 'staging'
+    })
   })
 
   // dotenv writes `KEY=` for "unset" and Vite hands that through as an empty string. Treating it as a present value
@@ -49,7 +60,9 @@ describe('readEnv', () => {
           VITE_GRAPHQL_ENDPOINT_PUBLIC_AUTHORIZATION: '',
           VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_AUTHORIZATION: '',
           VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE: '',
-          VITE_GRAPHQL_ENDPOINT_LOGOUT: ''
+          VITE_GRAPHQL_ENDPOINT_LOGOUT: '',
+          VITE_SENTRY_DSN: '',
+          VITE_SENTRY_ENVIRONMENT: ''
         })
       )
     ).toEqual(readEnv(source()))

@@ -8,6 +8,8 @@ import { Provider as UrqlProvider } from 'urql'
 import { createGraphQLClient, createRefreshClient } from '@/api/client'
 import { leaveSession } from '@/auth/leaveSession'
 import { createSessionRestorer } from '@/auth/restoreSession'
+import { env } from '@/env'
+import { startReporting } from '@/reporting/startReporting'
 import { createAppRouter } from '@/router'
 
 /**
@@ -19,7 +21,11 @@ import { createAppRouter } from '@/router'
  * `onSessionLost` lives here because it is the one place that legitimately knows about both layers: the API client
  * raises it when a refresh cannot mint a token, and the answer is a trip back to the login page. The client itself
  * stays free of any router import.
+ *
+ * Error reporting starts first, so that what fails while the app is put together is heard too (nothing starts without a DSN).
  */
+const rootOptions = startReporting(env)
+
 const router = createAppRouter({ restoreSession: createSessionRestorer(createRefreshClient()) })
 
 const client = createGraphQLClient({ onSessionLost: leaveSession })
@@ -28,7 +34,7 @@ const container = document.getElementById('root')
 
 if (container === null) throw new Error('#root element not found: index.html is not the expected one.')
 
-createRoot(container).render(
+createRoot(container, rootOptions).render(
   <StrictMode>
     <UrqlProvider value={client}>
       <RouterProvider router={router} />
