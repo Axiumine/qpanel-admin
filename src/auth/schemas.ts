@@ -38,7 +38,7 @@ export const setupSchema = z.object({
   email: normalisedEmail
     .max(EMAIL_MAX_LENGTH, 'Enter a valid email address.')
     .regex(EMAIL_SHAPE, 'Enter a valid email address.'),
-  // `abort: true` on every rule: the first one that fails is the only one said, in the order a person fixes them in.
+  // `abort: true` on every rule but the last: the first one that fails is the only one said, in the order a person fixes them in.
   password: z
     .string()
     .refine((password) => [...password].length >= PASSWORD_MIN_LENGTH, {
@@ -52,8 +52,7 @@ export const setupSchema = z.object({
     .refine(
       (password) => PASSWORD_CLASSES.filter((passwordClass) => passwordClass.test(password)).length >= PASSWORD_MIN_CLASSES,
       {
-        error: 'The password must mix at least three of: lower-case letters, upper-case letters, digits and symbols.',
-        abort: true
+        error: 'The password must mix at least three of: lower-case letters, upper-case letters, digits and symbols.'
       }
     ),
   setupToken: z.string().trim().min(1, 'Enter the setup token.')

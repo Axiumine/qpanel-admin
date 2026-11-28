@@ -156,6 +156,13 @@ describe('setupSchema', () => {
       expect(message('abc')).toEqual(['password: The password must be at least 12 characters long.'])
     })
 
+    it('tells the length ceiling before the classes', () => {
+      // Too long AND one class: the bytes are said, the classes wait.
+      expect(message('x'.repeat(80))).toEqual([
+        'password: The password must be at most 72 bytes long (about 72 letters and digits).'
+      ])
+    })
+
     it('does not take an empty password', () => {
       expect(message('')).toEqual(['password: The password must be at least 12 characters long.'])
     })
