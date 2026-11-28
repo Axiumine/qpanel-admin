@@ -27,24 +27,25 @@ const SOURCES = ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}']
 const CONFIG_ROOT = ['*.{ts,js,mjs}', 'scripts/*.mjs']
 
 /**
- * qpanel-common is a Node library, and only two of its folders are written for a browser (ADR-010): `catalogues/*` and `connection/*`.
- * Every other subpath imports Node code (`pg`, `kysely`, `node:crypto`) that must never reach the bundle, and the bare package name
- * has no export at all, so `paths` names it. The patterns are gitignore-style: the two lines that start with `!` take the browser-safe
- * folders back out, and everything under them with them (a pattern for a folder's files could not, because a file cannot be
- * re-included once its folder is excluded; and the bare package name cannot be a pattern, because it would exclude everything below it).
+ * qpanel-common is a Node library, and only three of its folders are written for a browser (ADR-010): `auth/*`, `catalogues/*` and
+ * `connection/*`. Every other subpath imports Node code (`pg`, `kysely`, `node:crypto`) that must never reach the bundle, and the
+ * bare package name has no export at all, so `paths` names it. The patterns are gitignore-style: the lines that start with `!` take
+ * the browser-safe folders back out, and everything under them with them (a pattern for a folder's files could not, because a file
+ * cannot be re-included once its folder is excluded; and the bare package name cannot be a pattern, because it would exclude
+ * everything below it).
  *
  * `no-restricted-imports` does not read a dynamic `import()`, so the same rule is a selector of `no-restricted-syntax` below.
  */
 const QPANEL_COMMON = '@thedoctorweb_agency/qpanel-common'
 
 const QPANEL_COMMON_MESSAGE =
-  'The SPA may import only the browser-safe parts of qpanel-common: catalogues/* and connection/* (ADR-010). Every other subpath is for the services.'
+  'The SPA may import only the browser-safe parts of qpanel-common: auth/*, catalogues/* and connection/* (ADR-010). Every other subpath is for the services.'
 
 const BROWSER_SAFE_IMPORTS_ONLY = {
   paths: [{ name: QPANEL_COMMON, message: QPANEL_COMMON_MESSAGE }],
   patterns: [
     {
-      group: [`${QPANEL_COMMON}/*`, `!${QPANEL_COMMON}/catalogues`, `!${QPANEL_COMMON}/connection`],
+      group: [`${QPANEL_COMMON}/*`, `!${QPANEL_COMMON}/auth`, `!${QPANEL_COMMON}/catalogues`, `!${QPANEL_COMMON}/connection`],
       message: QPANEL_COMMON_MESSAGE
     }
   ]
@@ -61,7 +62,7 @@ const EVERYWHERE = [
   { selector: "MemberExpression[property.name='NODE_TLS_REJECT_UNAUTHORIZED']", message: CERTIFICATE_MESSAGE },
   { selector: "Literal[value='NODE_TLS_REJECT_UNAUTHORIZED']", message: CERTIFICATE_MESSAGE },
   {
-    selector: `ImportExpression[source.value=/^${QPANEL_COMMON.replaceAll('/', '\\/')}(?!\\/(catalogues|connection)\\/)/]`,
+    selector: `ImportExpression[source.value=/^${QPANEL_COMMON.replaceAll('/', '\\/')}(?!\\/(auth|catalogues|connection)\\/)/]`,
     message: QPANEL_COMMON_MESSAGE
   },
   {

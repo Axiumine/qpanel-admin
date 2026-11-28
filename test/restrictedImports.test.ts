@@ -5,9 +5,9 @@ import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 
 /*
- * The `no-restricted-imports` block of `eslint.config.js`: the SPA may import `@thedoctorweb_agency/qpanel-common` only from its two
- * browser-safe folders, `catalogues/*` and `connection/*` (ADR-010). Every other subpath imports Node code (`pg`, `kysely`,
- * `node:crypto`), and the bare package name has no export.
+ * The `no-restricted-imports` block of `eslint.config.js`: the SPA may import `@thedoctorweb_agency/qpanel-common` only from its three
+ * browser-safe folders, `auth/*`, `catalogues/*` and `connection/*` (ADR-010). Every other subpath imports Node code (`pg`,
+ * `kysely`, `node:crypto`), and the bare package name has no export.
  *
  * A static import is the `no-restricted-imports` rule's and a dynamic `import()` is a `no-restricted-syntax` selector's, which the rule
  * cannot read; both are asked here, because either way the bundle would carry Node code.
@@ -31,9 +31,12 @@ const lintFixture = async (name: string, filePath = 'src/restrictedImportsFixtur
 }
 
 describe('the browser-safe folders of qpanel-common are importable', () => {
-  it.each(['catalogues-roles', 'connection-outputs', 'dynamic-import-connection'])('reports nothing for %s', async (fixture) => {
-    expect(await lintFixture(fixture)).toStrictEqual([])
-  })
+  it.each(['auth-credentials', 'catalogues-roles', 'connection-outputs', 'dynamic-import-auth', 'dynamic-import-connection'])(
+    'reports nothing for %s',
+    async (fixture) => {
+      expect(await lintFixture(fixture)).toStrictEqual([])
+    }
+  )
 })
 
 describe('every other way into qpanel-common is refused', () => {

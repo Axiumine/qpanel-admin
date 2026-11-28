@@ -62,7 +62,7 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 - **Settings** (`/settings`, `src/pages/SettingsPage.tsx`). Two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
-    to the services' policy before anything is sent (`src/auth/passwordPolicy.ts`, the same sentences, the name-part-of-the-email rule too once
+    to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once
     `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy." The answer says how many other
     sessions ended ("Password changed. Your other 2 sessions have ended."); when `signedOut` is true the service ended this one too and the
     admin leaves as for any sign-out, with a full page load to `/login`.
@@ -239,7 +239,7 @@ with it; an application database that still uses it is `CONFLICT`.
   (never `useMutation`, and a mutation is never cached), keeps the value in component state, shows it with Copy and Hide, and drops it after 30 seconds, on
   Hide and when the component goes. `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other failure have a fixed
   sentence of their own. The value is never in a log, a URL, an error or storage; tests use an obviously fake value.
-- **qpanel-common** is a dependency, and the SPA may import only its browser-safe folders, `catalogues/*` and `connection/*` (ADR-010): ESLint's
+- **qpanel-common** is a dependency, and the SPA may import only its browser-safe folders, `auth/*`, `catalogues/*` and `connection/*` (ADR-010): ESLint's
   `no-restricted-imports` (`eslint.config.js`) and a selector for dynamic `import()` refuse every other subpath and the bare package name, proved by
   `test/restrictedImports.test.ts`.
 - **Errors** are one fixed sentence per code (`src/datacenters/messages.ts`, `src/instances/messages.ts`, `src/accounts/messages.ts`), never the service's text.

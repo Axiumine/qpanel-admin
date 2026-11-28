@@ -1,6 +1,10 @@
+import {
+  PASSWORD_MAX_BYTES,
+  PASSWORD_MIN_CLASSES,
+  PASSWORD_MIN_LENGTH
+} from '@thedoctorweb_agency/qpanel-common/auth/credentials'
 import { describe, expect, it } from 'vitest'
 
-import { PASSWORD_MAX_BYTES, PASSWORD_MIN_CLASSES, PASSWORD_MIN_LENGTH } from '@/auth/passwordPolicy'
 import { changeEmailSchema, createChangePasswordSchema, loginSchema, setupSchema } from '@/auth/schemas'
 
 const messagesOf = (result: { success: boolean; error?: { issues: readonly { message: string; path: PropertyKey[] }[] } }) =>

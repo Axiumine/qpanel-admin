@@ -1,6 +1,5 @@
+import { checkPassword } from '@thedoctorweb_agency/qpanel-common/auth/credentials'
 import { z } from 'zod'
-
-import { checkPassword } from '@/auth/passwordPolicy'
 
 /**
  * The shape of an email address as the service keeps it: trimmed, lower-case, one `@`, a dot in the domain, no
@@ -34,12 +33,14 @@ const emailAddress = normalisedEmail
   .regex(EMAIL_SHAPE, 'Enter a valid email address.')
 
 /**
- * The password policy (`passwordPolicy.ts`) as a field. One issue at most: the first rule broken, in the order a person fixes
- * them in. `email` is the admin's, when it is known and the form is about the account that has one.
+ * The password policy of the admin account (qpanel-common's `checkPassword`, the one the services enforce) as a field. One issue at
+ * most: the first rule broken, in the order a person fixes them in. `email` is the admin's, as the service keeps it, when it is known
+ * and the form is about the account that has one; without it (`String()`, an empty address) the library reads no name in it, and the
+ * name rule is left to the service, which answers `WEAK_PASSWORD`.
  */
 const policyPassword = (email: string | null) =>
   z.string().superRefine((password, context) => {
-    const message = checkPassword(password, email)
+    const message = checkPassword(password, email ?? String())
 
     if (message !== null) context.addIssue(message)
   })

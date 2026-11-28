@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { PASSWORD_MIN_LENGTH } from '@thedoctorweb_agency/qpanel-common/auth/credentials'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -9,7 +10,6 @@ import { ChangePasswordDocument } from '@/api/operations/adminResource/changePas
 import { RequestEmailChangeDocument } from '@/api/operations/adminResource/requestEmailChange'
 import { changePasswordFailure, emailChangeFailure, emailChangeRequested, passwordChanged } from '@/auth/accountMessages'
 import { leaveSession } from '@/auth/leaveSession'
-import { PASSWORD_MIN_LENGTH } from '@/auth/passwordPolicy'
 import type {
   ChangeEmailFormInput,
   ChangeEmailFormValues,
