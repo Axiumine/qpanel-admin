@@ -1,11 +1,11 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
 
-import { graphQLError, refusedBy, setupStatus, stubGraphQL } from './helpers/graphql'
+import { graphQLError, meOk, refusedBy, setupStatus, stubGraphQL } from './helpers/graphql'
 import { renderRoute } from './helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -31,13 +31,16 @@ describe('route guard', () => {
 
   describe('on a page load that holds no session', () => {
     it('restores the session from the refresh cookie before it decides, and shows the page', async () => {
-      const stub = stubGraphQL({ Refresh: minted('tok-9') })
+      const stub = stubGraphQL({ Refresh: minted('tok-9'), Me: meOk('admin@example.test') })
       const { router } = await renderRoute('/', SIGNED_OUT)
 
       expect(router.state.location.pathname).toBe('/')
       expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
       expect(getAccessToken()).toBe('tok-9')
-      expect(getSession()).toEqual({ email: null })
+      // The refresh answers a token and no email: `me` is what says who it is, once the page is up.
+      await waitFor(() => {
+        expect(getSession()).toEqual({ email: 'admin@example.test' })
+      })
       expect(stub.calls).toEqual([
         {
           operationName: 'Refresh',
@@ -46,16 +49,25 @@ describe('route guard', () => {
           method: 'POST',
           authorization: null,
           credentials: 'include'
+        },
+        {
+          operationName: 'Me',
+          variables: {},
+          url: ENDPOINT.adminResource,
+          method: 'POST',
+          authorization: 'Bearer access:tok-9',
+          credentials: 'include'
         }
       ])
     })
 
-    it('shows the shell without an identity, which a restore does not know', async () => {
-      stubGraphQL({ Refresh: minted('tok-9') })
+    it('shows the shell, and who is signed in once `me` has answered', async () => {
+      stubGraphQL({ Refresh: minted('tok-9'), Me: meOk('admin@example.test') })
       await renderRoute('/', SIGNED_OUT)
 
-      expect(screen.getByRole('banner')).toHaveTextContent('Admin panel')
-      expect(screen.getByRole('banner')).not.toHaveTextContent('@')
+      await waitFor(() => {
+        expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
+      })
       expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
     })
 
@@ -119,6 +131,15 @@ describe('route guard', () => {
 
       expect(stub.calls.map((call) => call.operationName)).toEqual(['Refresh', 'SetupStatus'])
     })
+  })
+
+  it('guards the settings page like the dashboard, and remembers it', async () => {
+    stubGraphQL({ Refresh: refusedBy(401, 'Unauthorized'), SetupStatus: setupStatus(true) })
+    const { router } = await renderRoute('/settings', SIGNED_OUT)
+    await screen.findByLabelText('Email')
+
+    expect(router.state.location.pathname).toBe('/login')
+    expect(router.state.location.search).toEqual({ redirect: '/settings' })
   })
 
   // The setup and login pages sit outside the guarded frame: they are reachable with no session, ask no refresh, and

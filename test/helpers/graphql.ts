@@ -23,6 +23,8 @@ export interface GraphQLReply {
   status?: number
   /** Never settles, pinning the operation at `fetching: true`. */
   pending?: boolean
+  /** Answers only once this promise has settled: a test that must act while the request is in flight holds it open. */
+  gate?: Promise<unknown>
   /** Rejects the request the way an offline browser does: no response, no status. */
   networkError?: string
 }
@@ -100,6 +102,7 @@ export const stubGraphQL = (replies: GraphQLReplies): GraphQLStub => {
 
     if (reply.pending === true) return NEVER
     if (reply.networkError !== undefined) return Promise.reject(new Error(reply.networkError))
+    if (reply.gate !== undefined) return reply.gate.then(() => jsonResponse(reply))
 
     return Promise.resolve(jsonResponse(reply))
   })
@@ -138,3 +141,9 @@ export const refusedBy = (status: number, title: string, description?: string) =
   errors: [graphQLError(title, description, status)],
   status
 })
+
+/** The answer of `me`: who the session belongs to. */
+export const meOk = (email: string) => ({ data: { me: { email } } })
+
+/** What the resource service answers when an account operation refuses: the code and its fixed message, in a 200. */
+export const refusedWithCode = (code: string, message: string) => ({ errors: [codedError(code, message)] })

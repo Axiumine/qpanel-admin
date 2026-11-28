@@ -1,20 +1,42 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-27 and pasted below the header.
-# Today the service has one module, `session`; every domain module (Phase 6 on) extends `Query` and `Mutation` here when it lands.
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 17f8dfd) and pasted below the header.
+# Today the service has two modules, `session` and `account` (me, changePassword, requestEmailChange); every domain module (Phase 6 on)
+# extends `Query` and `Mutation` here when it lands.
 #
 # ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
 # again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
 #
 # Errors on this endpoint carry `extensions.code` and a fixed message, nothing else (the service's README, "Errors"). `498`
-# `UNAUTHENTICATED` is the one the SPA refreshes on.
+# `UNAUTHENTICATED` is the one the SPA refreshes on. The account operations add INVALID_PASSWORD, WEAK_PASSWORD, MAIL_UNAVAILABLE,
+# MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session.
 
 type Query {
   """
   The current session. Read from the session data in Redis: no database read.
   """
   session: Session!
+
+  """
+  The admin behind this session. Read from the session data in Redis: no database read.
+  """
+  me: Me!
+}
+
+type Mutation {
+  """
+  Changes the admin's password. Every other session of the admin ends; this one stays signed in. Errors: INVALID_PASSWORD (the
+  current password is wrong), WEAK_PASSWORD (the new one breaks the policy), RATE_LIMITED.
+  """
+  changePassword(currentPassword: String!, newPassword: String!): PasswordChange!
+
+  """
+  Starts an email change: a notice goes to the current address and a confirmation link, valid for 24 hours, to the new one. The
+  address changes only when the link is opened, and every session then ends. Answers true. Errors: BAD_USER_INPUT (not an address, or
+  the current one), INVALID_PASSWORD, RATE_LIMITED, MAIL_UNAVAILABLE (this server cannot send mail), MAIL_FAILED.
+  """
+  requestEmailChange(newEmail: String!, currentPassword: String!): Boolean!
 }
 
 """
@@ -25,4 +47,30 @@ type Session {
   When the access token stops working, as an ISO 8601 UTC timestamp. The SPA schedules its refresh before it.
   """
   expiresAt: String!
+}
+
+"""
+The admin account, as far as the signed-in admin may see it.
+"""
+type Me {
+  """
+  The address the admin signs in with.
+  """
+  email: String!
+}
+
+"""
+What changePassword did besides changing the password.
+"""
+type PasswordChange {
+  """
+  How many other sessions the change ended.
+  """
+  endedSessions: Int!
+
+  """
+  True when the caller's own session ended too (an access token minted before the session carried its login family cannot be
+  spared). The SPA then leaves the session, as for any sign-out.
+  """
+  signedOut: Boolean!
 }

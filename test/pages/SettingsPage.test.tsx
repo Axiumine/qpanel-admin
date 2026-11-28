@@ -1,0 +1,541 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import { getAccessToken } from '@/api/tokenStore'
+import { getSession } from '@/auth/session'
+
+import type { GraphQLCall, GraphQLReply } from '../helpers/graphql'
+import { codedError, refusedBy, refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { stubLocationAssign } from '../helpers/location'
+import { renderRoute } from '../helpers/render'
+
+/** Made-up passwords: obvious sentences, not the shape of any vendor's key. */
+const OLD_PASSWORD = 'the made-up old password'
+const NEW_PASSWORD = 'A made-up new password 1!'
+
+const passwordForm = () => within(screen.getByRole('region', { name: 'Change password' }))
+const emailForm = () => within(screen.getByRole('region', { name: 'Change email address' }))
+
+type Form = ReturnType<typeof passwordForm>
+
+const type = (form: Form, label: string, value: string) => {
+  fireEvent.change(form.getByLabelText(label), { target: { value } })
+}
+
+const press = (form: Form, name: string) => {
+  fireEvent.click(form.getByRole('button', { name }))
+}
+
+const fillPassword = (
+  overrides: Partial<Record<'Current password' | 'New password' | 'Repeat the new password', string>> = {}
+) => {
+  type(passwordForm(), 'Current password', overrides['Current password'] ?? OLD_PASSWORD)
+  type(passwordForm(), 'New password', overrides['New password'] ?? NEW_PASSWORD)
+  type(passwordForm(), 'Repeat the new password', overrides['Repeat the new password'] ?? NEW_PASSWORD)
+}
+
+const fillEmail = (newEmail = 'new@example.test', currentPassword = OLD_PASSWORD) => {
+  type(emailForm(), 'New email address', newEmail)
+  type(emailForm(), 'Current password', currentPassword)
+}
+
+const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
+
+const changed = (endedSessions: number, signedOut = false) => ({ data: { changePassword: { endedSessions, signedOut } } })
+const requested = { data: { requestEmailChange: true } }
+
+const expectPasswordFieldsEmpty = (form: Form, labels: readonly string[]) => {
+  for (const label of labels) expect(form.getByLabelText(label)).toHaveValue('')
+}
+
+const PASSWORD_LABELS = ['Current password', 'New password', 'Repeat the new password'] as const
+
+describe('the settings page', () => {
+  it('shows the two forms, inside the shell', async () => {
+    const stub = stubGraphQL({})
+    const { container } = await renderRoute('/settings')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Change password' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Change email address' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
+    expect(stub.calls).toEqual([])
+    expect(container).toMatchSnapshot()
+  })
+
+  it('is one click away from the sidebar', async () => {
+    stubGraphQL({})
+    const { router } = await renderRoute('/')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+
+    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    expect(router.state.location.pathname).toBe('/settings')
+  })
+
+  describe('changing the password', () => {
+    describe('before anything is sent', () => {
+      it('asks for the fields that are empty, and sends nothing', async () => {
+        const stub = stubGraphQL({})
+        await renderRoute('/settings')
+
+        press(passwordForm(), 'Change password')
+
+        await waitFor(() => {
+          expect(passwordForm().getAllByRole('alert')).toHaveLength(3)
+        })
+        expect(passwordForm().getByText('Enter your current password.')).toBeInTheDocument()
+        expect(passwordForm().getByText('The password must be at least 12 characters long.')).toBeInTheDocument()
+        expect(passwordForm().getByText('Repeat the new password.')).toBeInTheDocument()
+        expect(stub.calls).toEqual([])
+      })
+
+      it('says when the two new passwords differ, and sends nothing', async () => {
+        const stub = stubGraphQL({})
+        await renderRoute('/settings')
+
+        fillPassword({ 'Repeat the new password': `${NEW_PASSWORD}2` })
+        press(passwordForm(), 'Change password')
+
+        expect(await passwordForm().findByText('The two new passwords are not the same.')).toBeInTheDocument()
+        expect(stub.calls).toEqual([])
+      })
+
+      it('holds the new password to the policy, in the words of the services', async () => {
+        const stub = stubGraphQL({})
+        await renderRoute('/settings')
+
+        fillPassword({ 'New password': 'short', 'Repeat the new password': 'short' })
+        press(passwordForm(), 'Change password')
+
+        expect(await passwordForm().findByText('The password must be at least 12 characters long.')).toBeInTheDocument()
+        expect(stub.calls).toEqual([])
+      })
+
+      it('holds it to the name part of the email too, when the email is known', async () => {
+        const stub = stubGraphQL({})
+        await renderRoute('/settings')
+
+        fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
+        press(passwordForm(), 'Change password')
+
+        expect(
+          await passwordForm().findByText('The password must not contain the name part of your email address.')
+        ).toBeInTheDocument()
+        expect(stub.calls).toEqual([])
+      })
+
+      // The service enforces the name rule either way, and answers WEAK_PASSWORD.
+      it('leaves the name part to the service while the email is not known', async () => {
+        const stub = stubGraphQL({ Me: { pending: true }, ChangePassword: changed(0) })
+        await renderRoute('/settings', { session: { email: null } })
+
+        fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
+        press(passwordForm(), 'Change password')
+
+        await passwordForm().findByRole('status')
+        expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
+      })
+
+      // A visitor the guard let through whose identity was never learned (`me` is out of reach, or the session came from a
+      // restorer that did not set one): the form works, and leaves the name rule to the service.
+      it('works with no identity at all', async () => {
+        const stub = stubGraphQL({ ChangePassword: changed(1) })
+        await renderRoute('/settings', { session: null }, () => Promise.resolve(true))
+
+        fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
+        press(passwordForm(), 'Change password')
+
+        expect(await passwordForm().findByRole('status')).toHaveTextContent('Password changed. Your other session has ended.')
+        expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
+      })
+
+      it('says what the form wants of the new password, before anything is typed', async () => {
+        stubGraphQL({})
+        await renderRoute('/settings')
+
+        expect(
+          passwordForm().getByText(
+            'At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.'
+          )
+        ).toBeInTheDocument()
+        expect(passwordForm().getByLabelText('Current password')).toHaveAttribute('autocomplete', 'current-password')
+        expect(passwordForm().getByLabelText('New password')).toHaveAttribute('autocomplete', 'new-password')
+        expect(passwordForm().getByLabelText('Repeat the new password')).toHaveAttribute('autocomplete', 'new-password')
+      })
+    })
+
+    describe('when it works', () => {
+      it('sends both passwords to the resource service, signed in, and nothing else', async () => {
+        const stub = stubGraphQL({ ChangePassword: changed(2) })
+        await renderRoute('/settings')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+        await passwordForm().findByRole('status')
+
+        expect(stub.calls).toEqual([
+          {
+            operationName: 'ChangePassword',
+            variables: { currentPassword: OLD_PASSWORD, newPassword: NEW_PASSWORD },
+            url: ENDPOINT.adminResource,
+            method: 'POST',
+            authorization: 'Bearer access:tok-1',
+            credentials: 'include'
+          }
+        ])
+      })
+
+      it('shows the answer under its heading, in the form it is read in', async () => {
+        stubGraphQL({ ChangePassword: changed(2) })
+        await renderRoute('/settings')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+        await passwordForm().findByRole('status')
+
+        expect(screen.getByRole('region', { name: 'Change password' })).toMatchSnapshot()
+      })
+
+      it.each([
+        [0, 'Password changed. You had no other sessions.'],
+        [1, 'Password changed. Your other session has ended.'],
+        [3, 'Password changed. Your other 3 sessions have ended.']
+      ])('says how many other sessions ended (%i), and keeps this one', async (ended, sentence) => {
+        const assign = stubLocationAssign()
+        stubGraphQL({ ChangePassword: changed(ended) })
+        await renderRoute('/settings')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+
+        expect(await passwordForm().findByRole('status')).toHaveTextContent(sentence)
+        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(assign).not.toHaveBeenCalled()
+        expect(getAccessToken()).toBe('tok-1')
+        expect(getSession()).toEqual({ email: 'admin@example.test' })
+      })
+
+      it('empties all three fields, and keeps no password in the page', async () => {
+        stubGraphQL({ ChangePassword: changed(0) })
+        await renderRoute('/settings')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+        await passwordForm().findByRole('status')
+
+        expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
+        expect(document.body.innerHTML).not.toContain(NEW_PASSWORD)
+        expect(document.body.innerHTML).not.toContain(OLD_PASSWORD)
+        expect(window.localStorage).toHaveLength(0)
+        expect(window.sessionStorage).toHaveLength(0)
+      })
+
+      it('leaves for the login page, as for any sign-out, when the service ended this session too', async () => {
+        const assign = stubLocationAssign()
+        stubGraphQL({ ChangePassword: changed(4, true) })
+        await renderRoute('/settings')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+
+        await waitFor(() => {
+          expect(assign).toHaveBeenCalledWith('/login')
+        })
+        expect(assign).toHaveBeenCalledTimes(1)
+        expect(getAccessToken()).toBeNull()
+        expect(getSession()).toBeNull()
+        expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
+        expect(passwordForm().queryByRole('status')).not.toBeInTheDocument()
+        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+      })
+    })
+
+    describe('when the service refuses', () => {
+      it.each([
+        [
+          'the current password is wrong',
+          refusedWithCode('INVALID_PASSWORD', 'Invalid password'),
+          'The current password is not correct.'
+        ],
+        [
+          'the policy is broken',
+          refusedWithCode('WEAK_PASSWORD', 'Password does not meet the policy'),
+          'The new password does not meet the password policy.'
+        ],
+        [
+          'the rate limit answers with its code',
+          refusedWithCode('RATE_LIMITED', 'Too many requests'),
+          'Too many attempts. Try again later.'
+        ],
+        ['the rate limit answers with its status', refusedBy(429, 'Too Many Requests'), 'Too many attempts. Try again later.'],
+        [
+          'the service fails',
+          refusedWithCode('INTERNAL_SERVER_ERROR', 'Internal server error'),
+          'Could not change the password. Try again in a moment.'
+        ],
+        ['a server error', refusedBy(500, 'Internal Server Error'), 'Could not change the password. Try again in a moment.'],
+        ['the service cannot be reached', { networkError: 'offline' }, 'Could not change the password. Try again in a moment.']
+      ] satisfies [string, GraphQLReply, string][])(
+        'says its own sentence when %s, empties the fields, and keeps the session',
+        async (_label, reply, sentence) => {
+          const assign = stubLocationAssign()
+          stubGraphQL({ ChangePassword: reply })
+          await renderRoute('/settings')
+
+          fillPassword()
+          press(passwordForm(), 'Change password')
+
+          expect(await passwordForm().findByRole('alert')).toHaveTextContent(sentence)
+          expect(passwordForm().queryByRole('status')).not.toBeInTheDocument()
+          expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
+          expect(assign).not.toHaveBeenCalled()
+          expect(getAccessToken()).toBe('tok-1')
+          expect(getSession()).toEqual({ email: 'admin@example.test' })
+        }
+      )
+
+      it('does not repeat what the service says', async () => {
+        stubGraphQL({ ChangePassword: { errors: [codedError('INVALID_PASSWORD', 'Wrong password for admin@example.test')] } })
+        await renderRoute('/settings')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+
+        expect(await passwordForm().findByRole('alert')).not.toHaveTextContent('admin@example.test')
+      })
+
+      it('forgets the last answer when the admin tries again', async () => {
+        stubGraphQL({ ChangePassword: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), changed(0)] })
+        await renderRoute('/settings')
+        fillPassword()
+        press(passwordForm(), 'Change password')
+        await passwordForm().findByRole('alert')
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+
+        expect(await passwordForm().findByRole('status')).toBeInTheDocument()
+        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+      })
+
+      it('does not touch the other form', async () => {
+        stubGraphQL({ ChangePassword: refusedWithCode('INVALID_PASSWORD', 'Invalid password') })
+        await renderRoute('/settings')
+        fillEmail()
+
+        fillPassword()
+        press(passwordForm(), 'Change password')
+        await passwordForm().findByRole('alert')
+
+        expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(emailForm().getByLabelText('New email address')).toHaveValue('new@example.test')
+        expect(emailForm().getByLabelText('Current password')).toHaveValue(OLD_PASSWORD)
+      })
+    })
+
+    it('turns the button off while the call is out, and sends one request however often it is pressed', async () => {
+      const stub = stubGraphQL({ ChangePassword: { pending: true } })
+      await renderRoute('/settings')
+      fillPassword()
+
+      press(passwordForm(), 'Change password')
+      await waitFor(() => {
+        expect(passwordForm().getByRole('button', { name: 'Change password' })).toBeDisabled()
+      })
+      fireEvent.click(passwordForm().getByRole('button', { name: 'Change password' }))
+
+      expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
+    })
+  })
+
+  describe('changing the email address', () => {
+    describe('before anything is sent', () => {
+      it('asks for the fields that are empty or wrong, and sends nothing', async () => {
+        const stub = stubGraphQL({})
+        await renderRoute('/settings')
+
+        fillEmail('not an address', '')
+        press(emailForm(), 'Send the confirmation link')
+
+        expect(await emailForm().findByText('Enter a valid email address.')).toBeInTheDocument()
+        expect(emailForm().getByText('Enter your current password.')).toBeInTheDocument()
+        expect(stub.calls).toEqual([])
+      })
+
+      it('has the fields a password manager and a mail client expect', async () => {
+        stubGraphQL({})
+        await renderRoute('/settings')
+
+        expect(emailForm().getByLabelText('New email address')).toHaveAttribute('type', 'email')
+        expect(emailForm().getByLabelText('New email address')).toHaveAttribute('autocomplete', 'email')
+        expect(emailForm().getByLabelText('Current password')).toHaveAttribute('type', 'password')
+        expect(emailForm().getByLabelText('Current password')).toHaveAttribute('autocomplete', 'current-password')
+      })
+    })
+
+    describe('when it works', () => {
+      it('sends the address in the form the service keeps, and the password, to the resource service', async () => {
+        const stub = stubGraphQL({ RequestEmailChange: requested })
+        await renderRoute('/settings')
+
+        fillEmail('  New@Example.TEST ')
+        press(emailForm(), 'Send the confirmation link')
+        await emailForm().findByRole('status')
+
+        expect(stub.calls).toEqual([
+          {
+            operationName: 'RequestEmailChange',
+            variables: { newEmail: 'new@example.test', currentPassword: OLD_PASSWORD },
+            url: ENDPOINT.adminResource,
+            method: 'POST',
+            authorization: 'Bearer access:tok-1',
+            credentials: 'include'
+          }
+        ])
+      })
+
+      it('says where to look, and that nothing has changed yet', async () => {
+        const assign = stubLocationAssign()
+        stubGraphQL({ RequestEmailChange: requested })
+        await renderRoute('/settings')
+
+        fillEmail()
+        press(emailForm(), 'Send the confirmation link')
+
+        expect(await emailForm().findByRole('status')).toHaveTextContent(
+          'Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.'
+        )
+        expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+        // The address changes when the link is opened, not before: this session, and the address in the header, stay.
+        expect(assign).not.toHaveBeenCalled()
+        expect(getAccessToken()).toBe('tok-1')
+        expect(getSession()).toEqual({ email: 'admin@example.test' })
+        expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
+      })
+
+      it('shows the answer under its heading, in the form it is read in', async () => {
+        stubGraphQL({ RequestEmailChange: requested })
+        await renderRoute('/settings')
+
+        fillEmail()
+        press(emailForm(), 'Send the confirmation link')
+        await emailForm().findByRole('status')
+
+        expect(screen.getByRole('region', { name: 'Change email address' })).toMatchSnapshot()
+      })
+
+      it('empties the whole form, and keeps no password in the page', async () => {
+        stubGraphQL({ RequestEmailChange: requested })
+        await renderRoute('/settings')
+
+        fillEmail()
+        press(emailForm(), 'Send the confirmation link')
+        await emailForm().findByRole('status')
+
+        expectPasswordFieldsEmpty(emailForm(), ['New email address', 'Current password'])
+        expect(document.body.innerHTML).not.toContain(OLD_PASSWORD)
+        expect(window.localStorage).toHaveLength(0)
+        expect(window.sessionStorage).toHaveLength(0)
+      })
+    })
+
+    describe('when the service refuses', () => {
+      it.each([
+        [
+          'the password is wrong',
+          refusedWithCode('INVALID_PASSWORD', 'Invalid password'),
+          'The current password is not correct.'
+        ],
+        [
+          'the address is not one, or is the current one',
+          refusedWithCode('BAD_USER_INPUT', 'Invalid input'),
+          'Enter a valid email address that is not your current one.'
+        ],
+        [
+          'the server cannot send mail',
+          refusedWithCode('MAIL_UNAVAILABLE', 'Email is not available'),
+          'Email is not configured on this server.'
+        ],
+        [
+          'the mail was refused',
+          refusedWithCode('MAIL_FAILED', 'The email could not be sent'),
+          'The confirmation email could not be sent. Try again later.'
+        ],
+        [
+          'the rate limit answers with its code',
+          refusedWithCode('RATE_LIMITED', 'Too many requests'),
+          'Too many attempts. Try again later.'
+        ],
+        ['the rate limit answers with its status', refusedBy(429, 'Too Many Requests'), 'Too many attempts. Try again later.'],
+        ['a server error', refusedBy(500, 'Internal Server Error'), 'Could not start the email change. Try again in a moment.'],
+        [
+          'the service cannot be reached',
+          { networkError: 'offline' },
+          'Could not start the email change. Try again in a moment.'
+        ]
+      ] satisfies [string, GraphQLReply, string][])(
+        'says its own sentence when %s, empties the password, keeps the address, and keeps the session',
+        async (_label, reply, sentence) => {
+          const assign = stubLocationAssign()
+          stubGraphQL({ RequestEmailChange: reply })
+          await renderRoute('/settings')
+
+          fillEmail()
+          press(emailForm(), 'Send the confirmation link')
+
+          expect(await emailForm().findByRole('alert')).toHaveTextContent(sentence)
+          expect(emailForm().queryByRole('status')).not.toBeInTheDocument()
+          expect(emailForm().getByLabelText('Current password')).toHaveValue('')
+          expect(emailForm().getByLabelText('New email address')).toHaveValue('new@example.test')
+          expect(assign).not.toHaveBeenCalled()
+          expect(getAccessToken()).toBe('tok-1')
+          expect(getSession()).toEqual({ email: 'admin@example.test' })
+        }
+      )
+
+      it('forgets the last answer when the admin tries again', async () => {
+        stubGraphQL({ RequestEmailChange: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), requested] })
+        await renderRoute('/settings')
+        fillEmail()
+        press(emailForm(), 'Send the confirmation link')
+        await emailForm().findByRole('alert')
+
+        fillEmail()
+        press(emailForm(), 'Send the confirmation link')
+
+        expect(await emailForm().findByRole('status')).toBeInTheDocument()
+        expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+      })
+
+      it('does not touch the other form', async () => {
+        stubGraphQL({ RequestEmailChange: refusedWithCode('INVALID_PASSWORD', 'Invalid password') })
+        await renderRoute('/settings')
+        fillPassword()
+
+        fillEmail()
+        press(emailForm(), 'Send the confirmation link')
+        await emailForm().findByRole('alert')
+
+        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(passwordForm().getByLabelText('New password')).toHaveValue(NEW_PASSWORD)
+      })
+    })
+
+    it('turns the button off while the call is out, and sends one request however often it is pressed', async () => {
+      const stub = stubGraphQL({ RequestEmailChange: { pending: true } })
+      await renderRoute('/settings')
+      fillEmail()
+
+      press(emailForm(), 'Send the confirmation link')
+      await waitFor(() => {
+        expect(emailForm().getByRole('button', { name: 'Send the confirmation link' })).toBeDisabled()
+      })
+      fireEvent.click(emailForm().getByRole('button', { name: 'Send the confirmation link' }))
+
+      expect(callsOf(stub.calls, 'RequestEmailChange')).toHaveLength(1)
+    })
+  })
+})

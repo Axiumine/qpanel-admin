@@ -13,6 +13,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main) | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
+| `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -25,7 +26,9 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 - **Session restore.** The access token lives in memory, so a page load starts with none. The guard of every authenticated page waits for
   one `refresh` (`src/auth/restoreSession.ts`, asked once per page load) before it decides: a new access token means signed in, anything
   else (no cookie, a refusal, the rate limit, an unreachable service) sends the visitor to the login page. `refresh` answers an access
-  token and nothing else, so after a restore the admin is signed in without the header knowing the email.
+  token and nothing else, so after a restore the admin is signed in without knowing who as; once the page is up the shell asks the
+  resource service's `me` once (`src/auth/useIdentity.ts`) and the answer fills the session, so the header shows the email. If `me` fails
+  the header shows no identity (never a placeholder) and nothing asks again.
 - **Setup** (`setupAdmin(email, password, setupToken)`). Zod checks the email shape, the password policy (12 characters, at most 72
   bytes, three of four classes) and that the token is filled in, so a typo does not spend one of the setup endpoint's few attempts. The
   service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
@@ -37,6 +40,18 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 - **Sign out.** "Log out" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
   refreshed and the call is sent again). Either way the token store is cleared and the page is loaded afresh at `/login`, **even when
   the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen.
+- **Settings** (`/settings`, `src/pages/SettingsPage.tsx`). Two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
+  password fields after every answer.
+  - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
+    to the services' policy before anything is sent (`src/auth/passwordPolicy.ts`, the same sentences, the name-part-of-the-email rule too once
+    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy." The answer says how many other
+    sessions ended ("Password changed. Your other 2 sessions have ended."); when `signedOut` is true the service ended this one too and the
+    admin leaves as for any sign-out, with a full page load to `/login`.
+  - *Change email address* (`requestEmailChange(newEmail, currentPassword)`): a notice goes to the current address and a link to the new one.
+    The page says "Check <address> for a confirmation link. It expires in 24 hours. Your current address stays until you confirm." and
+    changes nothing else: the address changes when the link is opened (`/confirm-email`).
+  - Errors arrive as `extensions.code` in a 200 and end no session. Each has a sentence of the SPA's own (`src/auth/accountMessages.ts`):
+    `INVALID_PASSWORD`, `WEAK_PASSWORD`, `BAD_USER_INPUT`, `MAIL_UNAVAILABLE`, `MAIL_FAILED`, `RATE_LIMITED`, and "could not, try again" for the rest.
 - **Confirm email change** (`confirmEmailChange(token)`, `src/pages/ConfirmEmailPage.tsx`). The link mailed to the new address opens
   `/confirm-email?token=…`. The page reads the token into component state and takes it out of the address bar at once (the history entry is
   replaced, so it is not in the back stack either); it confirms nothing on load, because mail scanners and link previews open links nobody
@@ -98,7 +113,7 @@ Every `VITE_` value is compiled into the public bundle: never put a secret in on
 
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

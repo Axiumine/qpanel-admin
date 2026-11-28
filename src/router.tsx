@@ -8,6 +8,7 @@ import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SettingsPage } from '@/pages/SettingsPage'
 import { SetupPage } from '@/pages/SetupPage'
 
 /**
@@ -105,8 +106,9 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   })
 
   const homeRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: HomePage })
+  const settingsRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings', component: SettingsPage })
 
-  return rootRoute.addChildren([setupRoute, loginRoute, confirmEmailRoute, appRoute.addChildren([homeRoute])])
+  return rootRoute.addChildren([setupRoute, loginRoute, confirmEmailRoute, appRoute.addChildren([homeRoute, settingsRoute])])
 }
 
 export interface AppRouterOptions {

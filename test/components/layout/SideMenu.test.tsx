@@ -42,10 +42,21 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('lists the settings below the dashboard, and lights them on their own path only', async () => {
+    const { container } = await renderInRouter(<SideMenu pathname="/settings" />)
+
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Settings'])
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('font-semibold')
+    expect(container).toMatchSnapshot()
+  })
+
   it('lights nothing when the path belongs to no section', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/elsewhere" />)
 
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Settings' })).not.toHaveClass('font-semibold')
     expect(container).toMatchSnapshot()
   })
 })

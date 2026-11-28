@@ -27,6 +27,14 @@ exports[`AppShell > frames the page with the sidebar, the header and the main ar
             Dashboard
           </a>
         </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/settings"
+          >
+            Settings
+          </a>
+        </li>
       </ul>
     </nav>
     <div

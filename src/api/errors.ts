@@ -38,7 +38,16 @@ export const ERROR_CODE = {
   unauthenticated: 'UNAUTHENTICATED',
   forbidden: 'FORBIDDEN',
   rateLimited: 'RATE_LIMITED',
-  refreshRaceRetry: 'REFRESH_RACE_RETRY'
+  refreshRaceRetry: 'REFRESH_RACE_RETRY',
+  /**
+   * The account operations' own (`changePassword`, `requestEmailChange`). They arrive in the `errors` of a 200 and none of them ends
+   * the session: the forms branch on them and say a sentence of their own (`src/auth/accountMessages.ts`).
+   */
+  invalidPassword: 'INVALID_PASSWORD',
+  weakPassword: 'WEAK_PASSWORD',
+  mailUnavailable: 'MAIL_UNAVAILABLE',
+  mailFailed: 'MAIL_FAILED',
+  badUserInput: 'BAD_USER_INPUT'
 } as const
 
 /**

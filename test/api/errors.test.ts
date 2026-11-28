@@ -63,7 +63,12 @@ describe('ERROR_CODE', () => {
       unauthenticated: 'UNAUTHENTICATED',
       forbidden: 'FORBIDDEN',
       rateLimited: 'RATE_LIMITED',
-      refreshRaceRetry: 'REFRESH_RACE_RETRY'
+      refreshRaceRetry: 'REFRESH_RACE_RETRY',
+      invalidPassword: 'INVALID_PASSWORD',
+      weakPassword: 'WEAK_PASSWORD',
+      mailUnavailable: 'MAIL_UNAVAILABLE',
+      mailFailed: 'MAIL_FAILED',
+      badUserInput: 'BAD_USER_INPUT'
     })
   })
 })

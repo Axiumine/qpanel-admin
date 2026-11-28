@@ -1,5 +1,6 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
 
+import { useIdentity } from '@/auth/useIdentity'
 import { useSignOut } from '@/auth/useSignOut'
 import { Header } from '@/components/layout/Header'
 import { SideMenu } from '@/components/layout/SideMenu'
@@ -11,6 +12,7 @@ import { SideMenu } from '@/components/layout/SideMenu'
 export const AppShell = () => {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { pending, signOut, signOutEverywhere } = useSignOut()
+  useIdentity()
 
   return (
     <div className="flex h-full">

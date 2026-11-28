@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { loginSchema, PASSWORD_MAX_BYTES, PASSWORD_MIN_CLASSES, PASSWORD_MIN_LENGTH, setupSchema } from '@/auth/schemas'
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN_CLASSES, PASSWORD_MIN_LENGTH } from '@/auth/passwordPolicy'
+import { changeEmailSchema, createChangePasswordSchema, loginSchema, setupSchema } from '@/auth/schemas'
 
 const messagesOf = (result: { success: boolean; error?: { issues: readonly { message: string; path: PropertyKey[] }[] } }) =>
   (result.error?.issues ?? []).map((issue) => `${issue.path.join('.')}: ${issue.message}`)
@@ -179,6 +180,94 @@ describe('setupSchema', () => {
       'email: Enter a valid email address.',
       'password: The password must be at least 12 characters long.',
       'setupToken: Enter the setup token.'
+    ])
+  })
+})
+
+describe('createChangePasswordSchema', () => {
+  const valid = { currentPassword: 'the old one', newPassword: 'Correct-Horse-9', confirmPassword: 'Correct-Horse-9' }
+  const schema = createChangePasswordSchema('administrator@example.test')
+
+  it('accepts a filled-in form, and hands the passwords over untouched', () => {
+    const padded = { currentPassword: ' the old one ', newPassword: ' Correct-Horse-9 ', confirmPassword: ' Correct-Horse-9 ' }
+
+    expect(schema.safeParse(valid).success).toBe(true)
+    expect(schema.parse(padded)).toEqual(padded)
+  })
+
+  it('asks for each field that is empty', () => {
+    expect(messagesOf(schema.safeParse({ currentPassword: '', newPassword: '', confirmPassword: '' }))).toEqual([
+      'currentPassword: Enter your current password.',
+      'newPassword: The password must be at least 12 characters long.',
+      'confirmPassword: Repeat the new password.'
+    ])
+  })
+
+  it('holds the new password to the policy, and says the first rule it breaks', () => {
+    const result = schema.safeParse({ ...valid, newPassword: 'short', confirmPassword: 'short' })
+
+    expect(messagesOf(result)).toEqual(['newPassword: The password must be at least 12 characters long.'])
+  })
+
+  it('holds the new password to the name part of the email when the email is known', () => {
+    const password = 'My-administrator-9'
+
+    expect(messagesOf(schema.safeParse({ ...valid, newPassword: password, confirmPassword: password }))).toEqual([
+      'newPassword: The password must not contain the name part of your email address.'
+    ])
+  })
+
+  it('leaves the name part to the service when the email is not known', () => {
+    const password = 'My-administrator-9'
+
+    expect(
+      createChangePasswordSchema(null).safeParse({ ...valid, newPassword: password, confirmPassword: password }).success
+    ).toBe(true)
+  })
+
+  it('says when the two new passwords differ, on the repeat', () => {
+    expect(messagesOf(schema.safeParse({ ...valid, confirmPassword: 'Correct-Horse-8' }))).toEqual([
+      'confirmPassword: The two new passwords are not the same.'
+    ])
+  })
+
+  it('does not take a repeat that differs only by a space', () => {
+    expect(messagesOf(schema.safeParse({ ...valid, confirmPassword: 'Correct-Horse-9 ' }))).toEqual([
+      'confirmPassword: The two new passwords are not the same.'
+    ])
+  })
+})
+
+describe('changeEmailSchema', () => {
+  const valid = { newEmail: 'new@example.test', currentPassword: 'the old one' }
+
+  it('accepts a filled-in form', () => {
+    expect(changeEmailSchema.safeParse(valid).success).toBe(true)
+  })
+
+  it('hands over the address trimmed and lower-case, the form the service keeps it in, and the password untouched', () => {
+    expect(changeEmailSchema.parse({ newEmail: '  New@Example.TEST ', currentPassword: ' the old one ' })).toEqual({
+      newEmail: 'new@example.test',
+      currentPassword: ' the old one '
+    })
+  })
+
+  it.each(['', 'new', 'new@', '@example.test', 'new@example', 'ne w@example.test'])('refuses the address %j', (newEmail) => {
+    expect(messagesOf(changeEmailSchema.safeParse({ ...valid, newEmail }))).toEqual(['newEmail: Enter a valid email address.'])
+  })
+
+  it('refuses an address longer than 254 characters, and takes one of exactly 254', () => {
+    const address = (length: number) => `${'a'.repeat(length - '@b.cd'.length)}@b.cd`
+
+    expect(changeEmailSchema.safeParse({ ...valid, newEmail: address(254) }).success).toBe(true)
+    expect(messagesOf(changeEmailSchema.safeParse({ ...valid, newEmail: address(255) }))).toEqual([
+      'newEmail: Enter a valid email address.'
+    ])
+  })
+
+  it('asks for the password when it is empty', () => {
+    expect(messagesOf(changeEmailSchema.safeParse({ ...valid, currentPassword: '' }))).toEqual([
+      'currentPassword: Enter your current password.'
     ])
   })
 })

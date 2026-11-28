@@ -1,0 +1,392 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the settings page > changing the email address > when it works > shows the answer under its heading, in the form it is read in 1`] = `
+<section
+  aria-labelledby=":id-0:"
+  class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+>
+  <h2
+    class="text-lg font-semibold"
+    id=":id-0:"
+  >
+    Change email address
+  </h2>
+  <form
+    class="flex flex-col gap-4"
+    novalidate=""
+  >
+    <p
+      class="text-sm"
+      role="status"
+    >
+      Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.
+    </p>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-1:"
+      >
+        New email address
+      </label>
+      <input
+        aria-invalid="false"
+        autocomplete="email"
+        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-1:"
+        name="newEmail"
+        type="email"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-2:"
+      >
+        Current password
+      </label>
+      <input
+        aria-invalid="false"
+        autocomplete="current-password"
+        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-2:"
+        name="currentPassword"
+        type="password"
+      />
+    </div>
+    <button
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      type="submit"
+    >
+      Send the confirmation link
+    </button>
+  </form>
+</section>
+`;
+
+exports[`the settings page > changing the password > when it works > shows the answer under its heading, in the form it is read in 1`] = `
+<section
+  aria-labelledby=":id-0:"
+  class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+>
+  <h2
+    class="text-lg font-semibold"
+    id=":id-0:"
+  >
+    Change password
+  </h2>
+  <form
+    class="flex flex-col gap-4"
+    novalidate=""
+  >
+    <p
+      class="text-sm"
+      role="status"
+    >
+      Password changed. Your other 2 sessions have ended.
+    </p>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-1:"
+      >
+        Current password
+      </label>
+      <input
+        aria-invalid="false"
+        autocomplete="current-password"
+        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-1:"
+        name="currentPassword"
+        type="password"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-2:"
+      >
+        New password
+      </label>
+      <input
+        aria-describedby=":id-2:-message"
+        aria-invalid="false"
+        autocomplete="new-password"
+        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-2:"
+        name="newPassword"
+        type="password"
+      />
+      <p
+        class="text-xs text-ink-muted"
+        id=":id-2:-message"
+      >
+        At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+      </p>
+    </div>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-3:"
+      >
+        Repeat the new password
+      </label>
+      <input
+        aria-invalid="false"
+        autocomplete="new-password"
+        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-3:"
+        name="confirmPassword"
+        type="password"
+      />
+    </div>
+    <button
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      type="submit"
+    >
+      Change password
+    </button>
+  </form>
+</section>
+`;
+
+exports[`the settings page > shows the two forms, inside the shell 1`] = `
+<div>
+  <div
+    class="flex h-full"
+  >
+    <nav
+      aria-label="Main menu"
+      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+    >
+      <p
+        class="mb-6 text-lg font-bold tracking-tight text-white"
+      >
+        qPanel
+      </p>
+      <ul
+        class="flex flex-col gap-1"
+      >
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/"
+          >
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+            data-status="active"
+            href="/settings"
+          >
+            Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div
+      class="flex min-w-0 flex-1 flex-col"
+    >
+      <header
+        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+      >
+        <p
+          class="text-sm font-medium text-ink-muted"
+        >
+          Admin panel
+        </p>
+        <div
+          class="flex items-center gap-4"
+        >
+          <p
+            class="text-sm text-ink-muted"
+          >
+            admin@example.test
+          </p>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            Sign out everywhere
+          </button>
+          <button
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            type="button"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      <main
+        class="flex-1 overflow-auto p-6"
+      >
+        <div
+          class="flex max-w-xl flex-col gap-6"
+        >
+          <h1
+            class="text-2xl font-semibold"
+          >
+            Settings
+          </h1>
+          <section
+            aria-labelledby=":id-0:"
+            class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="text-lg font-semibold"
+              id=":id-0:"
+            >
+              Change password
+            </h2>
+            <form
+              class="flex flex-col gap-4"
+              novalidate=""
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-1:"
+                >
+                  Current password
+                </label>
+                <input
+                  aria-invalid="false"
+                  autocomplete="current-password"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-1:"
+                  name="currentPassword"
+                  type="password"
+                />
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-2:"
+                >
+                  New password
+                </label>
+                <input
+                  aria-describedby=":id-2:-message"
+                  aria-invalid="false"
+                  autocomplete="new-password"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-2:"
+                  name="newPassword"
+                  type="password"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-2:-message"
+                >
+                  At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-3:"
+                >
+                  Repeat the new password
+                </label>
+                <input
+                  aria-invalid="false"
+                  autocomplete="new-password"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-3:"
+                  name="confirmPassword"
+                  type="password"
+                />
+              </div>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                Change password
+              </button>
+            </form>
+          </section>
+          <section
+            aria-labelledby=":id-4:"
+            class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="text-lg font-semibold"
+              id=":id-4:"
+            >
+              Change email address
+            </h2>
+            <form
+              class="flex flex-col gap-4"
+              novalidate=""
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-5:"
+                >
+                  New email address
+                </label>
+                <input
+                  aria-invalid="false"
+                  autocomplete="email"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-5:"
+                  name="newEmail"
+                  type="email"
+                />
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-6:"
+                >
+                  Current password
+                </label>
+                <input
+                  aria-invalid="false"
+                  autocomplete="current-password"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-6:"
+                  name="currentPassword"
+                  type="password"
+                />
+              </div>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                Send the confirmation link
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+`;

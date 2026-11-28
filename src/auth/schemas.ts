@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { checkPassword } from '@/auth/passwordPolicy'
+
 /**
  * The shape of an email address as the service keeps it: trimmed, lower-case, one `@`, a dot in the domain, no
  * whitespace, at most 254 characters (RFC 5321). The same expression the service uses, so the form refuses nothing the
@@ -7,16 +9,6 @@ import { z } from 'zod'
  */
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const EMAIL_MAX_LENGTH = 254
-
-/**
- * The admin password policy of `qpanel-public-authorization` (`src/lib/auth/credentials.mts`), checked here so a typo
- * does not spend one of the setup endpoint's few attempts per address. ⚠️ A copy: the service stays the authority and
- * answers its own sentence for anything this misses (the name part of the email must not appear in the password).
- */
-export const PASSWORD_MIN_LENGTH = 12
-export const PASSWORD_MAX_BYTES = 72
-export const PASSWORD_MIN_CLASSES = 3
-const PASSWORD_CLASSES = [/\p{Ll}/u, /\p{Lu}/u, /\p{Nd}/u, /[^\p{L}\p{Nd}]/u]
 
 /** What the sign-in forms ask for the email: the address, in the form the service normalises it to. */
 const normalisedEmail = z.string().trim().toLowerCase()
@@ -34,29 +26,60 @@ export const loginSchema = z.object({
 export type LoginFormInput = z.input<typeof loginSchema>
 export type LoginFormValues = z.output<typeof loginSchema>
 
+/**
+ * An address the admin types as a new one, in the form the service keeps it. Shared by the setup form and the change-email form.
+ */
+const emailAddress = normalisedEmail
+  .max(EMAIL_MAX_LENGTH, 'Enter a valid email address.')
+  .regex(EMAIL_SHAPE, 'Enter a valid email address.')
+
+/**
+ * The password policy (`passwordPolicy.ts`) as a field. One issue at most: the first rule broken, in the order a person fixes
+ * them in. `email` is the admin's, when it is known and the form is about the account that has one.
+ */
+const policyPassword = (email: string | null) =>
+  z.string().superRefine((password, context) => {
+    const message = checkPassword(password, email)
+
+    if (message !== null) context.addIssue(message)
+  })
+
+const currentPasswordField = z.string().min(1, 'Enter your current password.')
+
+/**
+ * The setup form checks the policy before it sends, so a typo does not spend one of the setup endpoint's few attempts per
+ * address. The email is not passed on: the name rule is the one thing left to the service, which answers its own sentence for it.
+ */
 export const setupSchema = z.object({
-  email: normalisedEmail
-    .max(EMAIL_MAX_LENGTH, 'Enter a valid email address.')
-    .regex(EMAIL_SHAPE, 'Enter a valid email address.'),
-  // `abort: true` on every rule but the last: the first one that fails is the only one said, in the order a person fixes them in.
-  password: z
-    .string()
-    .refine((password) => [...password].length >= PASSWORD_MIN_LENGTH, {
-      error: `The password must be at least ${String(PASSWORD_MIN_LENGTH)} characters long.`,
-      abort: true
-    })
-    .refine((password) => new TextEncoder().encode(password).length <= PASSWORD_MAX_BYTES, {
-      error: `The password must be at most ${String(PASSWORD_MAX_BYTES)} bytes long (about ${String(PASSWORD_MAX_BYTES)} letters and digits).`,
-      abort: true
-    })
-    .refine(
-      (password) => PASSWORD_CLASSES.filter((passwordClass) => passwordClass.test(password)).length >= PASSWORD_MIN_CLASSES,
-      {
-        error: 'The password must mix at least three of: lower-case letters, upper-case letters, digits and symbols.'
-      }
-    ),
+  email: emailAddress,
+  password: policyPassword(null),
   setupToken: z.string().trim().min(1, 'Enter the setup token.')
 })
 
 export type SetupFormInput = z.input<typeof setupSchema>
 export type SetupFormValues = z.output<typeof setupSchema>
+
+/**
+ * The change-password form. `email` is the admin's address when the session knows it, so that the name rule is checked here too;
+ * the service enforces it either way. The confirmation is a typing check, not a credential: it is compared and dropped.
+ */
+export const createChangePasswordSchema = (email: string | null) =>
+  z
+    .object({
+      currentPassword: currentPasswordField,
+      newPassword: policyPassword(email),
+      confirmPassword: z.string().min(1, 'Repeat the new password.')
+    })
+    .refine((values) => values.newPassword === values.confirmPassword, {
+      error: 'The two new passwords are not the same.',
+      path: ['confirmPassword']
+    })
+
+export type ChangePasswordFormInput = z.input<ReturnType<typeof createChangePasswordSchema>>
+export type ChangePasswordFormValues = z.output<ReturnType<typeof createChangePasswordSchema>>
+
+/** The change-email form: the address to move to, and the password that proves it is the admin asking. */
+export const changeEmailSchema = z.object({ newEmail: emailAddress, currentPassword: currentPasswordField })
+
+export type ChangeEmailFormInput = z.input<typeof changeEmailSchema>
+export type ChangeEmailFormValues = z.output<typeof changeEmailSchema>

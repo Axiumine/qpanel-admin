@@ -3,13 +3,15 @@ import { Link } from '@tanstack/react-router'
 /**
  * The sections of the admin app.
  *
- * Today there is one; the table is how the next ones arrive. Each carries the path prefixes that light it up, so a
- * section whose pages live under several prefixes (a list at `/clients`, a detail at `/client/<id>`) stays
- * highlighted on all of them. The prefixes live in this one table, so adding a page cannot leave the sidebar pointing
- * at the wrong section: anything that makes each page announce its own highlight goes stale the first time a page
- * forgets.
+ * The table is how the next ones arrive. Each carries the path prefixes that light it up, so a section whose pages live under
+ * several prefixes (a list at `/clients`, a detail at `/client/<id>`) stays highlighted on all of them. The prefixes live in this
+ * one table, so adding a page cannot leave the sidebar pointing at the wrong section: anything that makes each page announce its
+ * own highlight goes stale the first time a page forgets.
  */
-const SECTIONS = [{ to: '/', label: 'Dashboard', prefixes: ['/'] }] as const
+const SECTIONS = [
+  { to: '/', label: 'Dashboard', prefixes: ['/'] },
+  { to: '/settings', label: 'Settings', prefixes: ['/settings'] }
+] as const
 
 export const isSectionActive = (pathname: string, prefixes: readonly string[]): boolean =>
   prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))

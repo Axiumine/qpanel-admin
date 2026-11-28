@@ -19,9 +19,8 @@ import { getSession, setSession } from '@/auth/session'
  * - **Any answer but a new token is "no session".** A refusal, the service's rate limit, an unreachable service: the
  *   caller sends the admin to the login form, where the next request finds out which of them it was. Nothing was lost,
  *   because there was no session in this page load to lose.
- * - **The identity is not known after a restore.** `refresh` answers an access token and nothing else, and no other
- *   operation of the services returns the admin's email, so the session is `{ email: null }` until a sign-in in this
- *   page load says otherwise.
+ * - **The identity is not known after a restore.** `refresh` answers an access token and nothing else, so the session is
+ *   `{ email: null }` until a sign-in in this page load says otherwise, or `useIdentity` has asked `me` once the page is up.
  *
  * `client` is `createRefreshClient()`'s: see the note there on why this does not go through the app's own.
  */
