@@ -12,10 +12,11 @@ import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/SelectField'
-import { EMPTY_DATABASE } from '@/databases/form'
 import { databaseCreateFailure, userCreateFailure } from '@/databases/messages'
 import { useInstanceDatabases } from '@/instances/options'
 
+/** What the database picker answers before a database is chosen. */
+const NO_DATABASE = ''
 /** What the database picker answers for "make a new one": not an id, so no database can be mistaken for it. */
 const NEW_DATABASE = 'new'
 
@@ -33,12 +34,12 @@ interface CreateUserFormProps {
 export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => {
   const client = useClient()
   const [idInstance, setIdInstance] = useState('')
-  const [choice, setChoice] = useState('')
+  const [choice, setChoice] = useState(NO_DATABASE)
   const { instance, failed, reload } = useInstanceDatabases(idInstance)
 
   const chooseInstance = (id: string) => {
     setIdInstance(id)
-    setChoice('')
+    setChoice(NO_DATABASE)
   }
 
   const createDatabase = async (name: string): Promise<string | null> => {
@@ -89,7 +90,7 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
               setChoice(event.target.value)
             }}
           >
-            <option value="">Choose a database</option>
+            <option value={NO_DATABASE}>Choose a database</option>
             {instance.appDatabases.map((database) => (
               <option key={database.id} value={database.id}>
                 {database.name}
@@ -97,17 +98,16 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
             ))}
             <option value={NEW_DATABASE}>New database</option>
           </SelectField>
-          {choice === '' ? cancel : null}
+          {choice === NO_DATABASE ? cancel : null}
           {choice === NEW_DATABASE ? (
             <DatabaseNameForm
               engine={instance.engine}
-              initial={EMPTY_DATABASE}
               submitLabel="Create database"
               onSave={createDatabase}
               onCancel={onCancel}
             />
           ) : null}
-          {choice !== '' && choice !== NEW_DATABASE ? (
+          {choice !== NO_DATABASE && choice !== NEW_DATABASE ? (
             <AccountForm
               key={choice}
               variant="user"

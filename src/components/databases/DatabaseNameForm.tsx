@@ -12,8 +12,8 @@ import type { EngineName } from '@/instances/engines'
 interface DatabaseNameFormProps {
   /** The engine of the database's instance: it decides what a name is (a PostgreSQL identifier, a Redis index...). */
   engine: EngineName
-  /** What the form starts with: the database being renamed, or an empty one. */
-  initial: DatabaseNameFormInput
+  /** What the form starts with: the database being renamed. None for a database that does not exist yet: the field starts empty. */
+  initial?: DatabaseNameFormInput
   submitLabel: string
   /** Saves the name and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (name: string) => Promise<string | null>
@@ -30,7 +30,7 @@ export const DatabaseNameForm = ({ engine, initial, submitLabel, onSave, onCance
     formState: { errors, isSubmitting }
   } = useForm<DatabaseNameFormInput, unknown, DatabaseNameFormValues>({
     resolver: zodResolver(databaseNameSchema(engine)),
-    defaultValues: initial
+    defaultValues: initial ?? {}
   })
 
   const submit = handleSubmit(async ({ name }) => {

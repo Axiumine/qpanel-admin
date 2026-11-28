@@ -122,6 +122,21 @@ describe('ConnectionDisclosure', () => {
         `mongodb://root:${MASK}@db1.example.test:27017/?authSource=admin`
       )
     })
+
+    it('asks the service for the account again each time it is opened', async () => {
+      const stub = stubGraphQL({ DbAccountConnection: accountConnectionReply({ authDatabase: 'admin' }, MONGODB) })
+      mount('account', 'acc-3', 'root')
+      toggle('Show connection of root')
+      await screen.findByRole('region', { name: 'Connection strings' })
+      toggle('Hide connection of root')
+
+      toggle('Show connection of root')
+      await screen.findByRole('region', { name: 'Connection strings' })
+
+      await waitFor(() => {
+        expect(stub.calls.filter((call) => call.operationName === 'DbAccountConnection')).toHaveLength(2)
+      })
+    })
   })
 
   it('says it is loading until the service has answered', async () => {

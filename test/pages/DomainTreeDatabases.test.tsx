@@ -264,8 +264,20 @@ describe('the database users of a subdomain', () => {
       ).toEqual(['Choose an instance', 'Main PostgreSQL (PostgreSQL)', 'Cache (Redis)', 'Documents (MongoDB)', 'Legacy (MySQL)'])
       expect(screen.getByLabelText('Instance')).toHaveValue('')
       expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+      expect(screen.queryByText('Loading the databases…')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
       expect(callsOf(stub.calls, 'InstanceDatabases')).toHaveLength(0)
+    })
+
+    it('asks the service for the instances again each time it is opened', async () => {
+      const { stub } = await openLink()
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      press('Cancel')
+
+      fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      await waitForCalls(stub.calls, 'DbInstanceOptions', 2)
     })
 
     it('says only the first instances are listed when there are more', async () => {
@@ -495,6 +507,7 @@ describe('the database users of a subdomain', () => {
 
       expect(screen.getByLabelText('Instance')).toHaveValue('')
       expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
+      expect(screen.queryByText('Loading the databases…')).not.toBeInTheDocument()
       expect(within(group()).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
     })
 
@@ -575,6 +588,13 @@ describe('the database users of a subdomain', () => {
         await openUser({}, instanceDatabases(4, 'MYSQL', [SHOP]), 'ins-4')
 
         expect(screen.getByLabelText('Host part')).toHaveValue('')
+      })
+
+      it('offers no removal of a password, for a user that does not have one yet', async () => {
+        await openUser()
+
+        expect(screen.getByText('Optional. It is stored encrypted and can be revealed later.')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
       })
 
       it('offers the catalogue of the engine of the instance that was chosen', async () => {

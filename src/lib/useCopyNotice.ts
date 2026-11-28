@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 
 import { COPIED, COPY_UNAVAILABLE } from '@/accounts/messages'
 
@@ -23,10 +23,10 @@ export const useCopyNotice = (): CopyNotice => {
     }
   }
 
-  // Stable, because the hide timer of `useSecretReveal` depends on it: a new function each render would restart the 30 seconds.
-  const clear = useCallback(() => {
+  // Made once, because the hide timer of `useSecretReveal` depends on it: a new function each render would restart the 30 seconds.
+  const [clear] = useState(() => () => {
     setNotice(null)
-  }, [])
+  })
 
   return { notice, copy, clear }
 }

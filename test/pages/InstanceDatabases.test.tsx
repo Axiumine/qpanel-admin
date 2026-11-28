@@ -446,6 +446,13 @@ describe('the application databases of an instance', () => {
       expect(screen.getByLabelText('Host part')).toHaveValue('')
     })
 
+    it('offers no removal of a password, for a user that does not have one yet', async () => {
+      await openAdd()
+
+      expect(screen.getByText('Optional. It is stored encrypted and can be revealed later.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+    })
+
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 

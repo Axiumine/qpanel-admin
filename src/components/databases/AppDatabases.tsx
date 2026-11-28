@@ -17,7 +17,6 @@ import { CredentialCard } from '@/components/instances/CredentialCard'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
-import { EMPTY_DATABASE } from '@/databases/form'
 import {
   databaseCreateFailure,
   databaseDeleteFailure,
@@ -159,13 +158,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
 
       {editor?.kind === 'addDatabase' ? (
         <div className="rounded-box border border-line bg-surface p-4">
-          <DatabaseNameForm
-            engine={instance.engine}
-            initial={EMPTY_DATABASE}
-            submitLabel="Create database"
-            onSave={createDatabase}
-            onCancel={close}
-          />
+          <DatabaseNameForm engine={instance.engine} submitLabel="Create database" onSave={createDatabase} onCancel={close} />
         </div>
       ) : null}
 
