@@ -240,6 +240,15 @@ describe('the audit log page', () => {
   })
 
   describe('filtering', () => {
+    // A form the browser sends itself loads the page afresh, and with it goes the access token and everything typed.
+    it('keeps the browser from sending the form itself', async () => {
+      await open()
+
+      const sentByTheBrowser = fireEvent.submit(screen.getByRole('form', { name: 'Filter the audit log' }))
+
+      expect(sentByTheBrowser).toBe(false)
+    })
+
     it('asks nothing until the form is sent', async () => {
       const { stub } = await open()
 
