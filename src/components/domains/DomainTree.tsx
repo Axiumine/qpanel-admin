@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import { useClient } from 'urql'
 
@@ -9,6 +10,7 @@ import { DeleteSubdomainDocument } from '@/api/operations/adminResource/deleteSu
 import { UpdateServiceDocument } from '@/api/operations/adminResource/updateService'
 import { UpdateSubdomainDocument } from '@/api/operations/adminResource/updateSubdomain'
 import { ServiceForm } from '@/components/domains/ServiceForm'
+import { SubdomainDatabases } from '@/components/domains/SubdomainDatabases'
 import { SubdomainForm } from '@/components/domains/SubdomainForm'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -48,6 +50,7 @@ interface TreeSubdomain {
   readonly environment?: EnvironmentName | null
   readonly notes?: string | null
   readonly services: readonly TreeService[]
+  readonly databaseUsers: ComponentProps<typeof SubdomainDatabases>['users']
 }
 
 export interface DomainTreeProps {
@@ -292,6 +295,8 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                   })}
                 </ul>
               )}
+
+              <SubdomainDatabases subdomain={subdomain} users={subdomain.databaseUsers} onChanged={onChanged} />
 
               {editor?.kind === 'addService' && editor.idSubdomain === subdomain.id ? (
                 <ServiceForm

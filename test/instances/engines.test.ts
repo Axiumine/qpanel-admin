@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  ENGINE_KEY,
   ENGINE_LABEL,
   ENGINE_TOPOLOGIES,
   engineOf,
@@ -8,6 +9,7 @@ import {
   hasReplicaSetName,
   hasTopology,
   TOPOLOGIES,
+  TOPOLOGY_KEY,
   TOPOLOGY_LABEL
 } from '@/instances/engines'
 
@@ -32,6 +34,26 @@ describe('the engines and their topologies', () => {
       POSTGRES: ['STANDALONE', 'REPLICA_SET', 'CLUSTER'],
       MYSQL: ['STANDALONE', 'REPLICA_SET', 'CLUSTER']
     })
+  })
+})
+
+describe('the names the connection builders know', () => {
+  it('spell each engine and each topology in the lower case qpanel-common uses', () => {
+    expect(ENGINE_KEY).toEqual({ MONGODB: 'mongodb', REDIS: 'redis', POSTGRES: 'postgres', MYSQL: 'mysql' })
+    expect(TOPOLOGY_KEY).toEqual({
+      STANDALONE: 'standalone',
+      REPLICA_SET: 'replica_set',
+      SHARDED: 'sharded',
+      CLUSTER: 'cluster',
+      SENTINEL: 'sentinel'
+    })
+  })
+
+  it('name every engine and every topology there is, and each once', () => {
+    expect(Object.keys(ENGINE_KEY).sort()).toEqual([...ENGINES].sort())
+    expect(Object.keys(TOPOLOGY_KEY).sort()).toEqual([...TOPOLOGIES].sort())
+    expect(new Set(Object.values(ENGINE_KEY)).size).toBe(ENGINES.length)
+    expect(new Set(Object.values(TOPOLOGY_KEY)).size).toBe(TOPOLOGIES.length)
   })
 })
 

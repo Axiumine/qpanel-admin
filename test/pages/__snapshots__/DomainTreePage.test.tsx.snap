@@ -434,6 +434,43 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     </div>
                   </li>
                 </ul>
+                <section
+                  aria-label="Databases of label1.müller.de"
+                  class="flex flex-col gap-2 border-l border-line pl-4"
+                >
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <p
+                      class="text-sm font-medium"
+                    >
+                      Databases
+                    </p>
+                    <div
+                      class="flex gap-2"
+                    >
+                      <button
+                        aria-label="Link existing user to label1.müller.de"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        type="button"
+                      >
+                        Link existing user
+                      </button>
+                      <button
+                        aria-label="New database user for label1.müller.de"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        type="button"
+                      >
+                        New database user
+                      </button>
+                    </div>
+                  </div>
+                  <p
+                    class="text-sm text-ink-muted"
+                  >
+                    No database users.
+                  </p>
+                </section>
                 <div>
                   <button
                     aria-label="Add service to label1.müller.de"
@@ -487,6 +524,43 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                 >
                   No services.
                 </p>
+                <section
+                  aria-label="Databases of münchen.müller.de"
+                  class="flex flex-col gap-2 border-l border-line pl-4"
+                >
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <p
+                      class="text-sm font-medium"
+                    >
+                      Databases
+                    </p>
+                    <div
+                      class="flex gap-2"
+                    >
+                      <button
+                        aria-label="Link existing user to münchen.müller.de"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        type="button"
+                      >
+                        Link existing user
+                      </button>
+                      <button
+                        aria-label="New database user for münchen.müller.de"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        type="button"
+                      >
+                        New database user
+                      </button>
+                    </div>
+                  </div>
+                  <p
+                    class="text-sm text-ink-muted"
+                  >
+                    No database users.
+                  </p>
+                </section>
                 <div>
                   <button
                     aria-label="Add service to münchen.müller.de"

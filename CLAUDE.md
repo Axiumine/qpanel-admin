@@ -112,12 +112,36 @@ credential. Installs go through the owner's own `~/.yarnrc.yml`. Never read or p
 code (`pg`, `kysely`, `node:crypto`). `no-restricted-imports` and a `no-restricted-syntax` selector for `import()` refuse the other subpaths and the bare
 package; `test/restrictedImports.test.ts` proves both.
 
+⚠️ **A connection panel masks the password until "Reveal", and the plaintext lives in `useSecretReveal` and nowhere else** (`src/accounts/useSecretReveal.ts`,
+shared by `RevealPassword` and `ConnectionPanel`): `client.mutation(...).toPromise()`, never `useMutation`; the value is shown until Hide, 30 seconds
+(`REVEAL_VISIBLE_MS`) or unmount, and the outputs are rebuilt from it on every render and kept nowhere. `ConnectionDisclosure` unmounts the panel when it
+closes, which is what drops the value. `useCopyNotice`'s `clear` is a `useCallback` on purpose: an unstable one restarts the hide timer on every
+re-render (a copy re-renders), and a test ("keeps counting the 30 seconds when the component draws again") guards it. The panel's data is `network-only`.
+
+⚠️ **`AccountForm` takes a required `variant`** (`'account'` or `'user'`), not an optional flag: only an account has the authentication database, and a
+`user` form sends no `authDatabase` key at all, even for MongoDB. `CredentialCard` (`kind`) is the one card of both.
+
+⚠️ **`useInstanceDatabases(id)` answers only for that `id`** (`data?.dbInstance.id === id`): urql keeps the data of the previous request while a new one is
+on its way, and a form must not offer another instance's databases. The `LinkUserForm` and `CreateUserForm` tests that switch instances guard it.
+`reload()` runs the query again under its own `network-only` policy (a bare `reexecute()`: giving it the policy again is an equivalent mutant).
+
+⚠️ **A user made and not linked is never made twice** (`SubdomainDatabases.created`): when the link is refused the form closes and `CREATED_NOT_LINKED` says
+where the user is. A database made in `CreateUserForm` stays there and chosen when the user is refused.
+
+⚠️ **A sentence kept by id in state (`problem`) is cleared on success**, and its test must leave the item on the page (the next read returns the same
+list): otherwise the sentence is invisible because its item is gone, and removing the `setProblem(null)` is a mutant nothing kills.
+
 ⚠️ **A database account's password is write-only, and `revealSecret` is the only plaintext** (`RevealPassword`). Reveal with `client.mutation(...).toPromise()`,
 never `useMutation`; keep the value in component state, hide it after 30 s, on Hide and on unmount; never log it, put it in an error, a URL or storage. A
 password field is emptied after every attempt, empty means "no change" (send no `password` key), and "Remove password" sends `null`. Tests use `FAKE_PASSWORD`.
 
 ## Traps
 
+- **Mutants Phase 8's push found, and what kills them**: `FormError` draws an alert even for a `null` message, so a test says "no alert" on every form that
+  guards it with `failure === null ?`; a loading line and an "empty" line each get a test that the loaded page shows neither; a `network-only` picker
+  (`useDatacenterOptions`) is killed by counting its calls over a leave-and-come-back; every `code: 'custom'` of `instanceSchema` is asserted in
+  `test/instances/schemas.test.ts`; a field array's `move(index, index + 1)` needs a move from the middle; a `useEffect` that calls `setValue` needs a
+  test of what is **sent**, not of what the DOM shows (jsdom and browsers snap a `select` to its first option without telling react-hook-form).
 - **The route tree is built in a function** (`createAppRouteTree` in `src/router.tsx`), not at module load: Stryker re-runs tests against a
   mutated module, and a tree built at import time is built once per worker, before the mutant exists, so mutants in it survive.
 - **A form with no `defaultValues`** is deliberate: every field is an uncontrolled input that starts empty, and react-hook-form reads the DOM

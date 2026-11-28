@@ -1,0 +1,907 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import {
+  CREATED_NOT_LINKED,
+  DATABASE_NAME_TAKEN,
+  DATABASE_REFUSED,
+  DATABASE_SAVE_UNAVAILABLE,
+  DATABASES_LOAD_UNAVAILABLE,
+  LINK_GONE,
+  LINK_UNAVAILABLE,
+  UNLINK_UNAVAILABLE,
+  USER_NAME_TAKEN,
+  USER_SAVE_UNAVAILABLE
+} from '@/databases/messages'
+import { DATABASE_NAME_HINT, REDIS_INDEX_MESSAGE } from '@/databases/schemas'
+import { INSTANCE_GONE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
+
+import { MONGODB, userConnectionReply } from '../helpers/connection'
+import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
+import { fill, press } from '../helpers/forms'
+import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
+import { renderRoute } from '../helpers/render'
+
+const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
+
+const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count = 1) => {
+  await waitFor(() => {
+    expect(callsOf(calls, name)).toHaveLength(count)
+  })
+}
+
+const choose = (label: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+/** The page of `dom-1` with these subdomains, the first answer being the first read and the second the read after a change. */
+const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}, after?: readonly unknown[]) => {
+  const stub = stubGraphQL({
+    Domain:
+      after === undefined ? domainReply({ subdomains }) : [domainReply({ subdomains }), domainReply({ subdomains: after })],
+    ...replies
+  })
+  const rendered = await renderRoute('/domains/dom-1')
+  await screen.findByRole('heading', { level: 1, name: 'müller.de' })
+
+  return { stub, ...rendered }
+}
+
+const FQDN = 'label1.müller.de'
+const databases = () => within(screen.getByRole('region', { name: `Databases of ${FQDN}` }))
+
+const withUsers = (...users: readonly unknown[]) => [subdomainRow(1, [], { databaseUsers: users })]
+
+const PICKERS = {
+  DbInstanceOptions: instanceOptions([
+    ['Main PostgreSQL', 'POSTGRES'],
+    ['Cache', 'REDIS'],
+    ['Documents', 'MONGODB'],
+    ['Legacy', 'MYSQL']
+  ])
+}
+
+const SHOP = { id: 'db-1', name: 'shop', users: [['usr-1', 'app'] as const, ['usr-2', 'reports'] as const] }
+const POSTGRES = instanceDatabases(1, 'POSTGRES', [SHOP, { id: 'db-2', name: 'empty', users: [] }])
+
+describe('the database users of a subdomain', () => {
+  describe('what they show', () => {
+    it('says there are none, and offers to link one and to make one', async () => {
+      await open([
+        subdomainRow(1),
+        subdomainRow(2, [], {
+          label: 'xn--mnchen-3ya',
+          fqdn: 'xn--mnchen-3ya.xn--mller-kva.de',
+          unicodeFqdn: 'münchen.müller.de'
+        })
+      ])
+
+      expect(databases().getByText('No database users.')).toBeInTheDocument()
+      expect(databases().queryByRole('list')).not.toBeInTheDocument()
+      expect(databases().getByRole('button', { name: `Link existing user to ${FQDN}` })).toHaveTextContent('Link existing user')
+      expect(databases().getByRole('button', { name: `New database user for ${FQDN}` })).toHaveTextContent('New database user')
+      expect(screen.getAllByRole('region', { name: /^Databases of / })).toHaveLength(2)
+      expect(screen.queryByRole('group')).not.toBeInTheDocument()
+    })
+
+    it('asks for the users in the same request as the tree', async () => {
+      const { stub } = await open(withUsers(linkedUser(1)))
+
+      expect(stub.calls).toHaveLength(1)
+      expect(stub.calls[0]).toMatchObject({ operationName: 'Domain', variables: { id: 'dom-1' } })
+    })
+
+    it('lists each user with its engine, its database and its instance, which links to the instance', async () => {
+      await open(
+        withUsers(
+          linkedUser(1),
+          linkedUser(2, {
+            databaseName: '3',
+            idDbInstance: 'ins-2',
+            instanceName: 'Cache',
+            engine: 'REDIS',
+            username: 'sessions'
+          })
+        )
+      )
+      const list = databases().getByRole('list', { name: `Database users of ${FQDN}` })
+      const items = within(list).getAllByRole('listitem')
+
+      expect(items).toHaveLength(2)
+      expect(within(items[0] as HTMLElement).getByText('app1')).toBeInTheDocument()
+      expect(within(items[0] as HTMLElement).getByText('PostgreSQL')).toBeInTheDocument()
+      expect(items[0]).toHaveTextContent('Database shop on Main PostgreSQL')
+      expect(within(items[0] as HTMLElement).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute(
+        'href',
+        '/instances/ins-1'
+      )
+      expect(within(items[1] as HTMLElement).getByText('Redis')).toBeInTheDocument()
+      expect(items[1]).toHaveTextContent('Database 3 on Cache')
+      expect(within(items[1] as HTMLElement).getByRole('link', { name: 'Cache' })).toHaveAttribute('href', '/instances/ins-2')
+    })
+
+    it('says "No password" for a user with none stored, and nothing for one that has', async () => {
+      await open(withUsers(linkedUser(1), linkedUser(2, { hasPassword: false })))
+      const [first, second] = within(databases().getByRole('list')).getAllByRole('listitem')
+
+      expect(within(first as HTMLElement).queryByText('No password')).not.toBeInTheDocument()
+      expect(within(second as HTMLElement).getByText('No password')).toBeInTheDocument()
+    })
+
+    it('has a Connection button for each user, named after the user and its database', async () => {
+      await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders' })))
+
+      expect(screen.getByRole('button', { name: 'Show connection of app1 of shop' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Show connection of app2 of orders' })).toBeInTheDocument()
+    })
+
+    it('opens the connection panel of that user, masked, asking the service for the user by id', async () => {
+      const { stub } = await open(withUsers(linkedUser(1), linkedUser(2)), {
+        AppDatabaseUserConnection: userConnectionReply({ id: 'usr-2', username: 'app2' }, MONGODB)
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show connection of app2 of shop' }))
+
+      const panel = await screen.findByRole('region', { name: 'Connection of app2 of shop' })
+      expect(await within(panel).findByRole('region', { name: 'Create script' })).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'AppDatabaseUserConnection')[0]).toMatchObject({ variables: { id: 'usr-2' } })
+      expect(panel.textContent).toContain('********')
+    })
+
+    it('lists the users of each subdomain under that subdomain only', async () => {
+      await open([
+        subdomainRow(1, [], { databaseUsers: [linkedUser(1)] }),
+        subdomainRow(2, [], { label: 'api', fqdn: 'api.xn--mller-kva.de', unicodeFqdn: 'api.müller.de', databaseUsers: [] })
+      ])
+
+      expect(databases().getByText('app1')).toBeInTheDocument()
+      expect(
+        within(screen.getByRole('region', { name: 'Databases of api.müller.de' })).getByText('No database users.')
+      ).toBeInTheDocument()
+    })
+  })
+
+  describe('unlinking', () => {
+    const openUnlink = (replies: GraphQLReplies = {}, after?: readonly unknown[]) =>
+      open(withUsers(linkedUser(1), linkedUser(2)), replies, after)
+    const unlinkButton = (username: string) => screen.getByRole('button', { name: `Unlink ${username} of shop from ${FQDN}` })
+
+    it('sends the subdomain and the user, then shows the subdomain as it is now', async () => {
+      const { stub } = await openUnlink(
+        { UnlinkSubdomainDatabaseUser: { data: { unlinkSubdomainDatabaseUser: true } } },
+        withUsers(linkedUser(2))
+      )
+
+      fireEvent.click(unlinkButton('app1'))
+
+      await waitForCalls(stub.calls, 'UnlinkSubdomainDatabaseUser')
+      expect(callsOf(stub.calls, 'UnlinkSubdomainDatabaseUser')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { idSubdomain: 'sub-1', idAppDatabaseUser: 'usr-1' }
+      })
+      await waitFor(() => {
+        expect(screen.queryByText('app1')).not.toBeInTheDocument()
+      })
+      expect(screen.getByText('app2')).toBeInTheDocument()
+    })
+
+    it('asks nothing of the admin first: unlinking deletes neither the user nor its password', async () => {
+      await openUnlink({ UnlinkSubdomainDatabaseUser: { data: { unlinkSubdomainDatabaseUser: true } } })
+
+      fireEvent.click(unlinkButton('app1'))
+
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+
+    it('shows the subdomain as it is now when the link was already gone', async () => {
+      const { stub } = await openUnlink({ UnlinkSubdomainDatabaseUser: { data: { unlinkSubdomainDatabaseUser: false } } })
+
+      fireEvent.click(unlinkButton('app1'))
+
+      await waitForCalls(stub.calls, 'Domain', 2)
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['an id the service cannot read', 'NOT_FOUND', LINK_GONE],
+      ['any other refusal', 'INTERNAL', UNLINK_UNAVAILABLE]
+    ])('says its own sentence for %s, under that user only', async (_label, code, sentence) => {
+      await openUnlink({ UnlinkSubdomainDatabaseUser: refusedWithCode(code, 'a message of the service') })
+
+      fireEvent.click(unlinkButton('app1'))
+
+      const [first, second] = within(databases().getByRole('list')).getAllByRole('listitem')
+      expect(await within(first as HTMLElement).findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(within(second as HTMLElement).queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('drops the sentence when the admin opens a form', async () => {
+      await openUnlink({ UnlinkSubdomainDatabaseUser: refusedWithCode('INTERNAL', 'x') }, undefined)
+      fireEvent.click(unlinkButton('app1'))
+      expect(await screen.findByText(UNLINK_UNAVAILABLE)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+
+      expect(screen.queryByText(UNLINK_UNAVAILABLE)).not.toBeInTheDocument()
+    })
+
+    it('drops the sentence when a later unlink works, though the page still lists the user', async () => {
+      const { stub } = await openUnlink({
+        UnlinkSubdomainDatabaseUser: [refusedWithCode('INTERNAL', 'x'), { data: { unlinkSubdomainDatabaseUser: true } }]
+      })
+      fireEvent.click(unlinkButton('app1'))
+      await screen.findByRole('alert')
+
+      fireEvent.click(unlinkButton('app1'))
+
+      await waitForCalls(stub.calls, 'UnlinkSubdomainDatabaseUser', 2)
+      await waitForCalls(stub.calls, 'Domain', 2)
+      expect(screen.getByText('app1')).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('linking an existing user', () => {
+    const openLink = async (replies: GraphQLReplies = {}, after?: readonly unknown[]) => {
+      const rendered = await open(withUsers(linkedUser(9)), { ...PICKERS, ...replies }, after)
+      fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+
+      return rendered
+    }
+    const group = () => screen.getByRole('group', { name: 'Link a database user' })
+
+    it('opens a form with the instances to choose from, and nothing about their users yet', async () => {
+      const { stub } = await openLink()
+
+      expect(await within(group()).findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })).toBeInTheDocument()
+      expect(
+        Array.from((screen.getByLabelText('Instance') as HTMLSelectElement).options).map((option) => option.textContent)
+      ).toEqual(['Choose an instance', 'Main PostgreSQL (PostgreSQL)', 'Cache (Redis)', 'Documents (MongoDB)', 'Legacy (MySQL)'])
+      expect(screen.getByLabelText('Instance')).toHaveValue('')
+      expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+      expect(callsOf(stub.calls, 'InstanceDatabases')).toHaveLength(0)
+    })
+
+    it('says only the first instances are listed when there are more', async () => {
+      await openLink({ DbInstanceOptions: instanceOptions([['Main PostgreSQL', 'POSTGRES']], 150) })
+
+      expect(await screen.findByText('Only the first 1 of 150 are listed.')).toBeInTheDocument()
+    })
+
+    it('says its own sentence when the instances cannot be listed, and offers no choice', async () => {
+      await openLink({ DbInstanceOptions: refusedWithCode('INTERNAL', 'a message of the service') })
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(INSTANCES_LOAD_UNAVAILABLE)
+      expect(screen.queryByLabelText('Instance')).not.toBeInTheDocument()
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+    })
+
+    it('asks for the databases of the instance that is chosen, and lists their users under their database', async () => {
+      const { stub } = await openLink({ InstanceDatabases: POSTGRES })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      choose('Instance', 'ins-1')
+
+      const user = await screen.findByLabelText('User')
+      expect(callsOf(stub.calls, 'InstanceDatabases')[0]).toMatchObject({ variables: { id: 'ins-1' } })
+      expect(
+        within(user)
+          .getAllByRole('group')
+          .map((optgroup) => optgroup.getAttribute('label'))
+      ).toEqual(['shop'])
+      expect(Array.from((user as HTMLSelectElement).options).map((option) => option.textContent)).toEqual([
+        'Choose a user',
+        'app',
+        'reports'
+      ])
+      expect(user).toHaveValue('')
+      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+    })
+
+    it('says it is loading until the databases are there', async () => {
+      await openLink({ InstanceDatabases: { pending: true } })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      choose('Instance', 'ins-1')
+
+      expect(await screen.findByRole('status')).toHaveTextContent('Loading the databases…')
+      expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+    })
+
+    it('says its own sentence when the databases cannot be read', async () => {
+      await openLink({ InstanceDatabases: refusedWithCode('INTERNAL', 'a message of the service') })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      choose('Instance', 'ins-1')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(DATABASES_LOAD_UNAVAILABLE)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+    })
+
+    it('says an instance has no database users yet, also when it has databases without any', async () => {
+      await openLink({ InstanceDatabases: instanceDatabases(1, 'POSTGRES', [{ id: 'db-2', name: 'empty', users: [] }]) })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      choose('Instance', 'ins-1')
+
+      expect(await screen.findByText('This instance has no database users yet.')).toBeInTheDocument()
+      expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+    })
+
+    it('leaves out the databases that have no users, and keeps the ones that have', async () => {
+      await openLink({ InstanceDatabases: POSTGRES })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      choose('Instance', 'ins-1')
+
+      const user = await screen.findByLabelText('User')
+      expect(within(user).queryByRole('group', { name: 'empty' })).not.toBeInTheDocument()
+      expect(within(user).getByRole('group', { name: 'shop' })).toBeInTheDocument()
+    })
+
+    it('drops the user and the databases of the first instance when another is chosen, and shows nothing of the first while the second is on its way', async () => {
+      await openLink({
+        InstanceDatabases: [POSTGRES, { pending: true }]
+      })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      choose('Instance', 'ins-1')
+      await screen.findByLabelText('User')
+      choose('User', 'usr-2')
+      expect(screen.getByRole('button', { name: 'Link user' })).toBeEnabled()
+
+      choose('Instance', 'ins-2')
+
+      expect(await screen.findByRole('status')).toHaveTextContent('Loading the databases…')
+      expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+    })
+
+    it('forgets the chosen user when the instance is chosen again', async () => {
+      await openLink({ InstanceDatabases: POSTGRES })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      choose('Instance', 'ins-1')
+      await screen.findByLabelText('User')
+      choose('User', 'usr-2')
+
+      choose('Instance', '')
+      expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
+      choose('Instance', 'ins-1')
+
+      expect(await screen.findByLabelText('User')).toHaveValue('')
+      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+    })
+
+    it('closes on Cancel, and sends nothing', async () => {
+      const { stub } = await openLink()
+
+      press('Cancel')
+
+      expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')).toHaveLength(0)
+    })
+
+    it('links the chosen user to the subdomain, then shows the subdomain as it is now with the form closed', async () => {
+      const { stub } = await openLink(
+        { InstanceDatabases: POSTGRES, LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } } },
+        withUsers(linkedUser(9), linkedUser(2))
+      )
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      choose('Instance', 'ins-1')
+      await screen.findByLabelText('User')
+      choose('User', 'usr-2')
+
+      press('Link user')
+
+      await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
+      expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { idSubdomain: 'sub-1', idAppDatabaseUser: 'usr-2' }
+      })
+      expect(await databases().findByText('app2')).toBeInTheDocument()
+      expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
+    })
+
+    it('keeps the button off while the request is in flight', async () => {
+      let release: () => void = () => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      await openLink({
+        InstanceDatabases: POSTGRES,
+        LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true }, gate }
+      })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      choose('Instance', 'ins-1')
+      await screen.findByLabelText('User')
+      choose('User', 'usr-1')
+
+      press('Link user')
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+      })
+      release()
+      await waitFor(() => {
+        expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
+      })
+    })
+
+    it.each([
+      ['a subdomain or a user that is gone', 'NOT_FOUND', LINK_GONE],
+      ['any other refusal', 'INTERNAL', LINK_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form with its choice', async (_label, code, sentence) => {
+      await openLink({
+        InstanceDatabases: POSTGRES,
+        LinkSubdomainDatabaseUser: refusedWithCode(code, 'a message of the service')
+      })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      choose('Instance', 'ins-1')
+      await screen.findByLabelText('User')
+      choose('User', 'usr-1')
+
+      press('Link user')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('User')).toHaveValue('usr-1')
+      expect(screen.getByRole('button', { name: 'Link user' })).toBeEnabled()
+    })
+
+    it('drops the sentence when the next try works', async () => {
+      await openLink({
+        InstanceDatabases: POSTGRES,
+        LinkSubdomainDatabaseUser: [{ networkError: 'offline' }, { data: { linkSubdomainDatabaseUser: true } }]
+      })
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      choose('Instance', 'ins-1')
+      await screen.findByLabelText('User')
+      choose('User', 'usr-1')
+
+      press('Link user')
+      expect(await screen.findByRole('alert')).toHaveTextContent(LINK_UNAVAILABLE)
+      press('Link user')
+
+      await waitFor(() => {
+        expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
+      })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('making a database and a user in place', () => {
+    const openCreate = async (replies: GraphQLReplies = {}, after?: readonly unknown[]) => {
+      const rendered = await open(withUsers(linkedUser(9)), { ...PICKERS, ...replies }, after)
+      fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+
+      return rendered
+    }
+    const group = () => screen.getByRole('group', { name: 'New database user' })
+    const chooseInstance = async (id: string) => {
+      choose('Instance', id)
+      await screen.findByLabelText('Database')
+    }
+
+    it('opens a form with the instances to choose from, and a way out', async () => {
+      await openCreate()
+
+      expect(screen.getByLabelText('Instance')).toHaveValue('')
+      expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
+      expect(within(group()).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+    })
+
+    it('offers the databases of the instance and a new one, and asks for nothing more until one is chosen', async () => {
+      await openCreate({ InstanceDatabases: POSTGRES })
+
+      await chooseInstance('ins-1')
+
+      expect(
+        Array.from((screen.getByLabelText('Database') as HTMLSelectElement).options).map((option) => option.textContent)
+      ).toEqual(['Choose a database', 'shop', 'empty', 'New database'])
+      expect(screen.getByLabelText('Database')).toHaveValue('')
+      expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
+      expect(within(group()).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+    })
+
+    it('says it is loading, and says why when the databases cannot be read', async () => {
+      await openCreate({ InstanceDatabases: [{ pending: true }] })
+      choose('Instance', 'ins-1')
+      expect(await screen.findByRole('status')).toHaveTextContent('Loading the databases…')
+    })
+
+    it('says its own sentence when the databases cannot be read', async () => {
+      await openCreate({ InstanceDatabases: refusedWithCode('INTERNAL', 'a message of the service') })
+
+      choose('Instance', 'ins-1')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(DATABASES_LOAD_UNAVAILABLE)
+      expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
+    })
+
+    it('closes on Cancel, wherever the admin is, and sends nothing', async () => {
+      const { stub } = await openCreate({ InstanceDatabases: POSTGRES })
+      press('Cancel')
+      expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      await chooseInstance('ins-1')
+      choose('Database', 'db-1')
+      press('Cancel')
+      expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+      await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      await chooseInstance('ins-1')
+      choose('Database', 'new')
+      press('Cancel')
+      expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(0)
+      expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(0)
+    })
+
+    describe('in a database that exists', () => {
+      const openUser = async (replies: GraphQLReplies = {}, instance = POSTGRES, id = 'ins-1', after?: readonly unknown[]) => {
+        const rendered = await openCreate({ InstanceDatabases: instance, ...replies }, after)
+        await chooseInstance(id)
+        choose('Database', 'db-1')
+
+        return rendered
+      }
+
+      it('asks for a username, roles, a password and notes, with no authentication database', async () => {
+        await openUser({}, instanceDatabases(3, 'MONGODB', [SHOP]), 'ins-3')
+
+        expect(screen.getByLabelText('Username')).toHaveValue('')
+        expect(screen.getByLabelText('Password')).toHaveValue('')
+        expect(screen.getByLabelText('Notes')).toHaveValue('')
+        expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
+        expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Create user' })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+        expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+      })
+
+      it('asks for the host part of a MySQL instance', async () => {
+        await openUser({}, instanceDatabases(4, 'MYSQL', [SHOP]), 'ins-4')
+
+        expect(screen.getByLabelText('Host part')).toHaveValue('')
+      })
+
+      it('offers the catalogue of the engine of the instance that was chosen', async () => {
+        await openUser({}, instanceDatabases(4, 'MYSQL', [SHOP]), 'ins-4')
+
+        const options = within(screen.getByLabelText('Add a role from the catalogue'))
+          .getAllByRole('option')
+          .map((option) => option.textContent)
+        expect(options).toContain('SELECT')
+        expect(options).not.toContain('readWrite')
+      })
+
+      it('asks for a username, and sends nothing', async () => {
+        const { stub } = await openUser()
+
+        press('Create user')
+
+        expect(await screen.findByText('Enter the username.')).toBeInTheDocument()
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(0)
+      })
+
+      it('makes the user in that database, links it to the subdomain, and shows the subdomain as it is now', async () => {
+        const { stub } = await openUser(
+          {
+            CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-7' } } },
+            LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } }
+          },
+          POSTGRES,
+          'ins-1',
+          withUsers(linkedUser(9), linkedUser(7, { username: 'fresh' }))
+        )
+        fill('Username', ' fresh ')
+        fill('Password', FAKE_PASSWORD)
+
+        press('Create user')
+
+        await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]).toMatchObject({
+          url: ENDPOINT.adminResource,
+          authorization: 'Bearer access:tok-1',
+          variables: {
+            input: {
+              idAppDatabase: 'db-1',
+              username: 'fresh',
+              hostPattern: null,
+              notes: null,
+              roles: [],
+              password: FAKE_PASSWORD
+            }
+          }
+        })
+        expect(Object.keys(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables.input as object)).not.toContain(
+          'authDatabase'
+        )
+        expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')[0]?.variables).toEqual({
+          idSubdomain: 'sub-1',
+          idAppDatabaseUser: 'usr-7'
+        })
+        expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(0)
+        expect(await databases().findByText('fresh')).toBeInTheDocument()
+        expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
+        expect(screen.queryByText(CREATED_NOT_LINKED)).not.toBeInTheDocument()
+      })
+
+      it('sends the host part of a MySQL user', async () => {
+        const { stub } = await openUser(
+          {
+            CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-7' } } },
+            LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } }
+          },
+          instanceDatabases(4, 'MYSQL', [SHOP]),
+          'ins-4'
+        )
+        fill('Username', 'fresh')
+        fill('Host part', ' 10.0.% ')
+
+        press('Create user')
+
+        await waitForCalls(stub.calls, 'CreateAppDatabaseUser')
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables).toMatchObject({ input: { hostPattern: '10.0.%' } })
+      })
+
+      it.each([
+        ['a field the service refused', 'BAD_USER_INPUT', 'The user was refused: check the fields.'],
+        ['a username the database has', 'CONFLICT', USER_NAME_TAKEN],
+        ['a database that is gone', 'NOT_FOUND', 'This database no longer exists.'],
+        ['any other refusal', 'INTERNAL', USER_SAVE_UNAVAILABLE]
+      ])(
+        'says its own sentence for %s, keeps the form, empties the password and links nothing',
+        async (_label, code, sentence) => {
+          const { stub } = await openUser({ CreateAppDatabaseUser: refusedWithCode(code, 'a message of the service') })
+          fill('Username', 'fresh')
+          fill('Password', FAKE_PASSWORD)
+
+          press('Create user')
+
+          expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+          expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+          expect(screen.getByLabelText('Username')).toHaveValue('fresh')
+          expect(screen.getByLabelText('Password')).toHaveValue('')
+          expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')).toHaveLength(0)
+        }
+      )
+
+      it('closes the form and says where the user is when it was made but could not be linked, and makes it no second time', async () => {
+        const { stub } = await openUser(
+          {
+            CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-7' } } },
+            LinkSubdomainDatabaseUser: refusedWithCode('INTERNAL', 'a message of the service')
+          },
+          POSTGRES,
+          'ins-1',
+          withUsers(linkedUser(9))
+        )
+        fill('Username', 'fresh')
+
+        press('Create user')
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(CREATED_NOT_LINKED)
+        expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+        expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(1)
+        await waitForCalls(stub.calls, 'Domain', 2)
+        expect(screen.getByText(CREATED_NOT_LINKED)).toBeInTheDocument()
+      })
+
+      it('drops that sentence when another form is opened', async () => {
+        await openUser(
+          {
+            CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-7' } } },
+            LinkSubdomainDatabaseUser: refusedWithCode('INTERNAL', 'x')
+          },
+          POSTGRES,
+          'ins-1',
+          withUsers(linkedUser(9))
+        )
+        fill('Username', 'fresh')
+        press('Create user')
+        await screen.findByText(CREATED_NOT_LINKED)
+
+        fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+
+        expect(screen.queryByText(CREATED_NOT_LINKED)).not.toBeInTheDocument()
+      })
+    })
+
+    describe('in a new database', () => {
+      const openName = async (replies: GraphQLReplies = {}, instance = POSTGRES, id = 'ins-1') => {
+        const rendered = await openCreate({ InstanceDatabases: instance, ...replies })
+        await chooseInstance(id)
+        choose('Database', 'new')
+
+        return rendered
+      }
+
+      it('asks for the name first, with the hint of the engine, and no user yet', async () => {
+        await openName()
+
+        expect(screen.getByLabelText('Database name')).toHaveValue('')
+        expect(screen.getByText(DATABASE_NAME_HINT.POSTGRES)).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Create database' })).toBeInTheDocument()
+        expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+        expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+      })
+
+      it.each([
+        ['MONGODB', 'ins-3'],
+        ['REDIS', 'ins-2']
+      ] as const)('holds the name to the rule of the engine, %s, before the service is asked', async (engine, id) => {
+        const { stub } = await openName({}, instanceDatabases(Number(id.slice(-1)), engine, []), id)
+        fill('Database name', engine === 'REDIS' ? '16' : 'my.shop')
+
+        press('Create database')
+
+        expect(
+          await screen.findByText(
+            engine === 'REDIS' ? REDIS_INDEX_MESSAGE : 'Do not use spaces or any of / \\ . " $ * < > : | ?'
+          )
+        ).toBeInTheDocument()
+        expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(0)
+      })
+
+      it('makes the database on the chosen instance, chooses it, and asks for the user', async () => {
+        const { stub } = await openName({
+          CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } },
+          InstanceDatabases: [
+            POSTGRES,
+            instanceDatabases(1, 'POSTGRES', [
+              SHOP,
+              { id: 'db-2', name: 'empty', users: [] },
+              { id: 'db-9', name: 'orders', users: [] }
+            ])
+          ]
+        })
+        fill('Database name', '  orders  ')
+
+        press('Create database')
+
+        await waitForCalls(stub.calls, 'CreateAppDatabase')
+        expect(callsOf(stub.calls, 'CreateAppDatabase')[0]).toMatchObject({
+          url: ENDPOINT.adminResource,
+          authorization: 'Bearer access:tok-1',
+          variables: { input: { idDbInstance: 'ins-1', name: 'orders' } }
+        })
+        expect(await screen.findByLabelText('Username')).toBeInTheDocument()
+        await waitForCalls(stub.calls, 'InstanceDatabases', 2)
+        expect(screen.getByLabelText('Database')).toHaveValue('db-9')
+        expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
+        await waitFor(() => {
+          expect(within(screen.getByLabelText('Database')).getByRole('option', { name: 'orders' })).toBeInTheDocument()
+        })
+      })
+
+      it('says the databases cannot be read, and offers only a way out, when the read after the new database fails', async () => {
+        await openName({
+          CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } },
+          InstanceDatabases: [POSTGRES, refusedWithCode('INTERNAL', 'a message of the service')]
+        })
+        fill('Database name', 'orders')
+
+        press('Create database')
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(DATABASES_LOAD_UNAVAILABLE)
+        expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
+        expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
+        expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+        expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+      })
+
+      it('makes the user in the database it just made, and links it', async () => {
+        const { stub } = await openName({
+          CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } },
+          CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-7' } } },
+          LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } }
+        })
+        fill('Database name', 'orders')
+        press('Create database')
+        await screen.findByLabelText('Username')
+        fill('Username', 'fresh')
+
+        press('Create user')
+
+        await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables).toMatchObject({
+          input: { idAppDatabase: 'db-9', username: 'fresh' }
+        })
+        expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')[0]?.variables).toEqual({
+          idSubdomain: 'sub-1',
+          idAppDatabaseUser: 'usr-7'
+        })
+      })
+
+      it('keeps the database there and chosen when the user is refused, so that it is not made twice', async () => {
+        const { stub } = await openName({
+          CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } },
+          CreateAppDatabaseUser: [refusedWithCode('BAD_USER_INPUT', 'x'), { data: { createAppDatabaseUser: { id: 'usr-7' } } }],
+          LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } }
+        })
+        fill('Database name', 'orders')
+        press('Create database')
+        await screen.findByLabelText('Username')
+        fill('Username', 'fresh')
+
+        press('Create user')
+        expect(await screen.findByRole('alert')).toHaveTextContent('The user was refused: check the fields.')
+        press('Create user')
+
+        await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
+        expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(1)
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(2)
+        expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[1]?.variables).toMatchObject({ input: { idAppDatabase: 'db-9' } })
+      })
+
+      it.each([
+        ['a name the engine refuses', 'BAD_USER_INPUT', DATABASE_REFUSED],
+        ['a name the instance has', 'CONFLICT', DATABASE_NAME_TAKEN],
+        ['an instance that is gone', 'NOT_FOUND', INSTANCE_GONE],
+        ['any other refusal', 'INTERNAL', DATABASE_SAVE_UNAVAILABLE]
+      ])('says its own sentence for %s, and keeps the name', async (_label, code, sentence) => {
+        await openName({ CreateAppDatabase: refusedWithCode(code, 'a message of the service') })
+        fill('Database name', 'orders')
+
+        press('Create database')
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+        expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+        expect(screen.getByLabelText('Database name')).toHaveValue('orders')
+        expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+      })
+
+      it('starts again from an empty name when the instance is chosen again', async () => {
+        await openName({ InstanceDatabases: [POSTGRES, instanceDatabases(1, 'POSTGRES', [])] })
+        fill('Database name', 'half')
+
+        choose('Instance', '')
+        choose('Instance', 'ins-1')
+        await screen.findByLabelText('Database')
+
+        expect(screen.getByLabelText('Database')).toHaveValue('')
+        expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  it('has one of the two forms open at a time', async () => {
+    await open(withUsers(linkedUser(9)), PICKERS)
+
+    fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+    expect(screen.getAllByRole('group')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+
+    expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'New database user' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+    expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Link a database user' })).toBeInTheDocument()
+  })
+
+  it('names the engine of the MongoDB instance in the form of a new database', async () => {
+    await open(withUsers(linkedUser(9)), { ...PICKERS, InstanceDatabases: instanceDatabases(3, 'MONGODB', []) })
+    fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+    await screen.findByRole('option', { name: 'Documents (MongoDB)' })
+
+    choose('Instance', 'ins-3')
+    await screen.findByLabelText('Database')
+    choose('Database', 'new')
+
+    expect(screen.getByText(DATABASE_NAME_HINT.MONGODB)).toBeInTheDocument()
+  })
+})

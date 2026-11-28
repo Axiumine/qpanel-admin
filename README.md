@@ -23,14 +23,14 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/$id/edit` | Edit a client | the same guard as `/` |
 | `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
-| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place) | the same guard as `/` |
+| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place), with the database users of each subdomain (link, unlink, make in place, connection panel) | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging), edit and delete per row | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider, region, notes | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
 | `/instances/new` | New instance: engine, topology, environment, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
-| `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, and its management accounts (add, edit, delete in place, reveal a password) | the same guard as `/` |
+| `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
@@ -156,6 +156,12 @@ search, sort or filter starts again from the first page.
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
   exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
+- **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, each with its
+  engine, its database, a link to the instance, "No password" when none is stored, "Unlink" and a "Connection" button. "Link existing user" chooses an
+  instance, then one of its users (listed under their database); "New database user" chooses an instance, then a database of it or "New database", which
+  is made as soon as its name is saved and then chosen, then makes the user and links it. A user made and not linked (the link was refused) closes the
+  form and says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed
+  by a new read of the domain. Sentences: `src/databases/messages.ts`.
 
 ## How the client talks to the services
 
@@ -237,9 +243,31 @@ with it; an application database that still uses it is `CONFLICT`.
   `test/restrictedImports.test.ts`.
 - **Errors** are one fixed sentence per code (`src/datacenters/messages.ts`, `src/instances/messages.ts`, `src/accounts/messages.ts`), never the service's text.
 
+## Application databases, their users and connection panels
+
+The resource service's `appDatabase` module. `AppDatabases` (on `/instances/$id`, under the management accounts) lists the instance's databases, each with
+its users: add, rename and delete a database, add, edit and delete a user, one form open at a time, each change followed by a new read of the instance.
+Deleting a database says its users, their passwords and their subdomain links go with it.
+
+- **A database's name** is checked against its engine before the service is asked (`src/databases/schemas.ts`, the service's rules): PostgreSQL up to 63
+  bytes, MySQL up to 64 characters, MongoDB up to 63 bytes with no space and none of `/ \ . " $ * < > : | ?`, Redis an index `0` to `15`; a NUL is refused
+  everywhere. A name the instance already has is `CONFLICT` ("A database with this name already exists on the instance.").
+- **A user** is a management account without the authentication database (`AccountForm variant="user"`: the key is not even sent): username, roles,
+  host part (MySQL), write-only password, notes. `CredentialCard` is the one card of an account and of a user.
+- **The connection panel** (`ConnectionDisclosure`, a "Connection" button on every account and user, on the instance page and in a subdomain's list)
+  asks the service for the credential's connection data (`dbAccount(id)` or `appDatabaseUser(id)`: engine, topology, nodes in order, TLS, SRV host,
+  parameters, never a password), maps it one to one (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
+  qpanel-common's `buildConnectionOutputs`. Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
+  script), each with a "Copy" button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
+  plain reveal does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
+  component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.
+- **Where the plaintext is**: in `useSecretReveal`'s state (`client.mutation(...).toPromise()`, never `useMutation`) and in the outputs built from it on
+  each render, which nothing keeps. It never reaches the urql cache, a log, an error, a URL or storage. Tests use `FAKE_PASSWORD`.
+- **Errors** are one fixed sentence per code (`src/databases/messages.ts`), never the service's text.
+
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service f371fc9); codegen reads them instead
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service ee080ee); codegen reads them instead
 of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

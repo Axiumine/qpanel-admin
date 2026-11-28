@@ -1,9 +1,9 @@
 import { graphql } from '@gql/adminResource'
 
 /**
- * One database instance with every field, its nodes and its management accounts: the detail page's query and the edit form's.
- * The accounts carry `hasPassword` and `secretId` and never a password: the one place a stored password is ever answered is
- * `revealSecret`.
+ * One database instance with every field, its nodes, its management accounts and its application databases with their users: the
+ * detail page's query and the edit form's. The accounts and the users carry `hasPassword` and `secretId` and never a password: the one
+ * place a stored password is ever answered is `revealSecret`.
  */
 export const DbInstanceDocument = graphql(`
   query DbInstance($id: ID!) {
@@ -43,6 +43,23 @@ export const DbInstanceDocument = graphql(`
         notes
         createdAt
         updatedAt
+      }
+      appDatabases {
+        id
+        idDbInstance
+        name
+        users {
+          id
+          idAppDatabase
+          username
+          hostPattern
+          roles
+          hasPassword
+          secretId
+          knownRoles
+          unknownRoles
+          notes
+        }
       }
     }
   }

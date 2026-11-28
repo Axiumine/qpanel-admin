@@ -3,9 +3,10 @@ import { Provider as UrqlProvider } from 'urql'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { COPY_UNAVAILABLE, REVEAL_GONE, REVEAL_RATE_LIMITED, REVEAL_UNAVAILABLE } from '@/accounts/messages'
+import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
-import { REVEAL_VISIBLE_MS, RevealPassword } from '@/components/instances/RevealPassword'
+import { RevealPassword } from '@/components/instances/RevealPassword'
 
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
 import { FAKE_PASSWORD } from '../../helpers/instances'
@@ -192,6 +193,23 @@ describe('RevealPassword', () => {
       expect(screen.getByText(FAKE_PASSWORD)).toBeInTheDocument()
 
       wait(REVEAL_VISIBLE_MS)
+      expect(screen.queryByText(FAKE_PASSWORD)).not.toBeInTheDocument()
+    })
+
+    it('keeps counting the 30 seconds when the component draws again, such as after a copy', async () => {
+      stubGraphQL({ RevealSecret: revealed() })
+      stubClipboard(() => Promise.resolve())
+      mount()
+      reveal()
+      await screen.findByText(FAKE_PASSWORD)
+      await settle()
+      wait(REVEAL_VISIBLE_MS - 10_000)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
+      await screen.findByText('Copied.')
+      await settle()
+      wait(REVEAL_VISIBLE_MS - 10_000)
+
       expect(screen.queryByText(FAKE_PASSWORD)).not.toBeInTheDocument()
     })
 

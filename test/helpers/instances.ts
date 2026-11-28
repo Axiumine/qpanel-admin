@@ -52,7 +52,7 @@ export const instancesPage = (items: readonly unknown[], total = items.length) =
 export const instanceRows = (first: number, count: number) =>
   Array.from({ length: count }, (_, index) => instance(first + index))
 
-/** The answer of `dbInstance`: one instance with every field, one node and no account. */
+/** The answer of `dbInstance`: one instance with every field, one node, no account and no application database. */
 export const instanceDetail = (number: number, overrides: Record<string, unknown> = {}) => ({
   data: {
     dbInstance: {
@@ -71,7 +71,61 @@ export const instanceDetail = (number: number, overrides: Record<string, unknown
       updatedAt: '2026-11-29T10:00:00.000Z',
       nodes: [node(1)],
       accounts: [],
+      appDatabases: [],
       ...overrides
+    }
+  }
+})
+
+/** An application database user as `dbInstance` answers it: a password is stored, under the secret `usec-<n>`. */
+export const appUser = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `usr-${String(number)}`,
+  idAppDatabase: 'db-1',
+  username: `app${String(number)}`,
+  hostPattern: null,
+  roles: [],
+  hasPassword: true,
+  secretId: `usec-${String(number)}`,
+  knownRoles: [],
+  unknownRoles: [],
+  notes: null,
+  ...overrides
+})
+
+/** An application database as `dbInstance` answers it, with the users it is given. */
+export const appDatabase = (number: number, users: readonly unknown[] = [], overrides: Record<string, unknown> = {}) => ({
+  id: `db-${String(number)}`,
+  idDbInstance: 'ins-1',
+  name: `shop${String(number)}`,
+  users,
+  ...overrides
+})
+
+/** The answer of `dbInstances` for a picker: the id, the name and the engine of each, `ins-1`, `ins-2`... */
+export const instanceOptions = (instances: readonly (readonly [string, string])[], total = instances.length) => ({
+  data: {
+    dbInstances: {
+      total,
+      items: instances.map(([name, engine], index) => ({ id: `ins-${String(index + 1)}`, name, engine }))
+    }
+  }
+})
+
+/** The answer of `dbInstance` for the forms of a subdomain's database users: its engine and its databases with their users. */
+export const instanceDatabases = (
+  number: number,
+  engine: string,
+  databases: readonly { readonly id: string; readonly name: string; readonly users: readonly (readonly [string, string])[] }[]
+) => ({
+  data: {
+    dbInstance: {
+      id: `ins-${String(number)}`,
+      engine,
+      appDatabases: databases.map((database) => ({
+        id: database.id,
+        name: database.name,
+        users: database.users.map(([id, username]) => ({ id, username }))
+      }))
     }
   }
 })

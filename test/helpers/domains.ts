@@ -94,5 +94,19 @@ export const subdomainRow = (number: number, services: readonly unknown[] = [], 
   environment: null,
   notes: null,
   services,
+  databaseUsers: [],
+  ...overrides
+})
+
+/** An application database user a subdomain uses, as `domain(id)` answers it inside the subdomain. */
+export const linkedUser = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `usr-${String(number)}`,
+  idAppDatabase: 'db-1',
+  databaseName: 'shop',
+  idDbInstance: 'ins-1',
+  instanceName: 'Main PostgreSQL',
+  engine: 'POSTGRES',
+  username: `app${String(number)}`,
+  hasPassword: true,
   ...overrides
 })

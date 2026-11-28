@@ -1,0 +1,195 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { COPIED, COPY_UNAVAILABLE } from '@/accounts/messages'
+import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
+import { describeConnection } from '@/connection/describe'
+import { CONNECTION_UNWRITABLE } from '@/databases/messages'
+
+import { connectionInstance, connectionSource, MONGODB } from '../../helpers/connection'
+import { FAKE_PASSWORD } from '../../helpers/instances'
+
+const mount = (source = connectionSource(), password: string | null = null) =>
+  render(<ConnectionOutputs description={describeConnection(source)} password={password} />)
+
+const mongo = () => connectionSource({ instance: connectionInstance(MONGODB) })
+
+const stubClipboard = (writeText: (text: string) => Promise<void>) => {
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(navigator, 'clipboard')
+})
+
+describe('ConnectionOutputs', () => {
+  it('groups the outputs by kind, in a fixed order, each group with its title', () => {
+    mount(mongo())
+
+    const groups = screen.getAllByRole('region')
+
+    expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Connection strings',
+      'Commands',
+      'Environment variables',
+      'Code',
+      'Create script'
+    ])
+    expect(groups.map((group) => group.querySelector('p')?.textContent)).toEqual([
+      'Connection strings',
+      'Commands',
+      'Environment variables',
+      'Code',
+      'Create script'
+    ])
+  })
+
+  it('puts each output under the group of its kind, with its label, its text and a Copy button named after it', () => {
+    mount(mongo())
+
+    const uris = within(screen.getByRole('region', { name: 'Connection strings' }))
+    expect(uris.getByText('Connection string')).toBeInTheDocument()
+    expect(uris.getByText('MongoDB Compass connection string')).toBeInTheDocument()
+    expect(uris.getByRole('button', { name: 'Copy Connection string' })).toHaveTextContent('Copy')
+    expect(uris.getAllByRole('button')).toHaveLength(2)
+
+    const commands = within(screen.getByRole('region', { name: 'Commands' }))
+    expect(commands.getByText('mongosh, with the connection string')).toBeInTheDocument()
+    expect(commands.getByText('mongosh, asking for the password')).toBeInTheDocument()
+
+    expect(within(screen.getByRole('region', { name: 'Code' })).getAllByRole('button')).toHaveLength(2)
+    expect(within(screen.getByRole('region', { name: 'Environment variables' })).getAllByRole('button')).toHaveLength(2)
+    expect(within(screen.getByRole('region', { name: 'Create script' })).getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('shows each text in a block of its own', () => {
+    const { container } = mount()
+
+    const blocks = [...container.querySelectorAll('pre > code')]
+
+    expect(blocks).toHaveLength(8)
+    expect(blocks[0]?.textContent).toBe(`postgresql://app:${MASK}@db1.example.test:5432/shop?sslmode=disable`)
+  })
+
+  it('leaves out a group the engine has no output of', () => {
+    mount(
+      connectionSource({
+        instance: connectionInstance({ engine: 'REDIS', nodes: [{ host: 'r1.example.test', port: 6379, position: 0 }] }),
+        database: '3'
+      })
+    )
+
+    expect(screen.getAllByRole('region').map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Connection strings',
+      'Commands',
+      'Code',
+      'Create script'
+    ])
+    expect(screen.queryByRole('region', { name: 'Environment variables' })).not.toBeInTheDocument()
+  })
+
+  it('writes the mask where the password goes while there is none, and never a part of one', () => {
+    const { container } = mount()
+
+    expect(container.textContent).toContain(MASK)
+    expect(container.textContent).not.toContain(FAKE_PASSWORD)
+  })
+
+  it('writes the password where it goes once it is given, and the mask nowhere it is in', () => {
+    const { container } = mount(connectionSource(), FAKE_PASSWORD)
+
+    expect(container.querySelector('pre > code')?.textContent).toBe(
+      `postgresql://app:${FAKE_PASSWORD}@db1.example.test:5432/shop?sslmode=disable`
+    )
+    expect(container.textContent).toContain(FAKE_PASSWORD)
+    expect(container.textContent).not.toContain(MASK)
+  })
+
+  it('builds the outputs again when the password goes, and keeps nothing of it', () => {
+    const { container, rerender } = mount(connectionSource(), FAKE_PASSWORD)
+
+    rerender(<ConnectionOutputs description={describeConnection(connectionSource())} password={null} />)
+
+    expect(container.textContent).not.toContain(FAKE_PASSWORD)
+    expect(container.textContent).toContain(MASK)
+  })
+
+  it('says one fixed sentence and shows no output when the library cannot write them, and names nothing', () => {
+    const { container } = mount(
+      connectionSource({
+        instance: connectionInstance({ nodes: [] }),
+        user: { username: 'app-user-name', hostPattern: null, authDatabase: null, roles: [] }
+      })
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent(CONNECTION_UNWRITABLE)
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(container.textContent).not.toContain('app-user-name')
+    expect(container.textContent).not.toContain('no nodes')
+  })
+
+  describe('copying', () => {
+    it('puts the text of that output on the clipboard, as it is shown, and says so', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      mount(connectionSource(), FAKE_PASSWORD)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
+
+      expect(await screen.findByRole('status')).toHaveTextContent(COPIED)
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(
+        `postgresql://app:${FAKE_PASSWORD}@db1.example.test:5432/shop?sslmode=disable`
+      )
+    })
+
+    it('copies the output that was pressed, not the first', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      mount()
+      const command = within(screen.getByRole('region', { name: 'Commands' })).getByText(/^PGPASSWORD=/).textContent
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy psql' }))
+
+      await screen.findByRole('status')
+      expect(command).toContain('psql')
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(command)
+    })
+
+    it('copies the mask along with the rest while the password is hidden', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      mount()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
+
+      await screen.findByRole('status')
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining(MASK))
+    })
+
+    it('says a fixed sentence when the clipboard refuses, and names nothing of what it was given', async () => {
+      stubClipboard(() => Promise.reject(new Error(`refused for ${FAKE_PASSWORD}`)))
+      mount(connectionSource(), FAKE_PASSWORD)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
+
+      expect(await screen.findByRole('status')).toHaveTextContent(COPY_UNAVAILABLE)
+      expect(screen.getByRole('status').textContent).not.toContain('refused')
+    })
+
+    it('says the same sentence when the browser has no clipboard', async () => {
+      mount()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
+
+      expect(await screen.findByRole('status')).toHaveTextContent(COPY_UNAVAILABLE)
+    })
+
+    it('says nothing before the first copy', () => {
+      mount()
+
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    })
+  })
+})

@@ -5,19 +5,31 @@ import { describe, expect, it } from 'vitest'
 import { createGraphQLClient } from '@/api/client'
 import { CTX_ADMIN_AUTHORIZATION, CTX_ADMIN_RESOURCE, CTX_LOGOUT, CTX_PUBLIC_AUTHORIZATION, ENDPOINT } from '@/api/endpoints'
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
+import { AppDatabaseUserConnectionDocument } from '@/api/operations/adminResource/appDatabaseUserConnection'
+import { CreateAppDatabaseDocument } from '@/api/operations/adminResource/createAppDatabase'
+import { CreateAppDatabaseUserDocument } from '@/api/operations/adminResource/createAppDatabaseUser'
 import { CreateDatacenterDocument } from '@/api/operations/adminResource/createDatacenter'
 import { CreateDbAccountDocument } from '@/api/operations/adminResource/createDbAccount'
 import { CreateDbInstanceDocument } from '@/api/operations/adminResource/createDbInstance'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { DatacenterOptionsDocument } from '@/api/operations/adminResource/datacenterOptions'
 import { DatacentersDocument } from '@/api/operations/adminResource/datacenters'
+import { DbAccountConnectionDocument } from '@/api/operations/adminResource/dbAccountConnection'
 import { DbInstanceDocument } from '@/api/operations/adminResource/dbInstance'
+import { DbInstanceOptionsDocument } from '@/api/operations/adminResource/dbInstanceOptions'
 import { DbInstancesDocument } from '@/api/operations/adminResource/dbInstances'
+import { DeleteAppDatabaseDocument } from '@/api/operations/adminResource/deleteAppDatabase'
+import { DeleteAppDatabaseUserDocument } from '@/api/operations/adminResource/deleteAppDatabaseUser'
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
 import { DeleteDbAccountDocument } from '@/api/operations/adminResource/deleteDbAccount'
 import { DeleteDbInstanceDocument } from '@/api/operations/adminResource/deleteDbInstance'
+import { InstanceDatabasesDocument } from '@/api/operations/adminResource/instanceDatabases'
+import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
 import { SessionDocument } from '@/api/operations/adminResource/session'
+import { UnlinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/unlinkSubdomainDatabaseUser'
+import { UpdateAppDatabaseDocument } from '@/api/operations/adminResource/updateAppDatabase'
+import { UpdateAppDatabaseUserDocument } from '@/api/operations/adminResource/updateAppDatabaseUser'
 import { UpdateDatacenterDocument } from '@/api/operations/adminResource/updateDatacenter'
 import { UpdateDbAccountDocument } from '@/api/operations/adminResource/updateDbAccount'
 import { UpdateDbInstanceDocument } from '@/api/operations/adminResource/updateDbInstance'
@@ -118,6 +130,25 @@ describe('the operations the SPA sends', () => {
       RevealSecret: RevealSecretDocument
     } as const
 
+    // Phase 9: the application databases and their users keep theirs the same way, and the connection panel asks for the pointer to
+    // the secret and for what a connection string is made of, never for the secret.
+    const PHASE_9 = {
+      DbInstanceOptions: DbInstanceOptionsDocument,
+      InstanceDatabases: InstanceDatabasesDocument,
+      CreateAppDatabase: CreateAppDatabaseDocument,
+      UpdateAppDatabase: UpdateAppDatabaseDocument,
+      DeleteAppDatabase: DeleteAppDatabaseDocument,
+      CreateAppDatabaseUser: CreateAppDatabaseUserDocument,
+      UpdateAppDatabaseUser: UpdateAppDatabaseUserDocument,
+      DeleteAppDatabaseUser: DeleteAppDatabaseUserDocument,
+      LinkSubdomainDatabaseUser: LinkSubdomainDatabaseUserDocument,
+      UnlinkSubdomainDatabaseUser: UnlinkSubdomainDatabaseUserDocument,
+      DbAccountConnection: DbAccountConnectionDocument,
+      AppDatabaseUserConnection: AppDatabaseUserConnectionDocument
+    } as const
+
+    const DOCUMENTS = { ...PHASE_8, ...PHASE_9 } as const
+
     /** The fields a document selects, by name, at any depth. */
     const fieldsOf = (document: DocumentNode): string[] => {
       const names: string[] = []
@@ -132,13 +163,13 @@ describe('the operations the SPA sends', () => {
     }
 
     it('names each operation as its constant says, so that a test can find it on the wire', () => {
-      for (const [name, document] of Object.entries(PHASE_8)) {
+      for (const [name, document] of Object.entries(DOCUMENTS)) {
         expect(textOf(document)).toMatch(new RegExp(`^(query|mutation) ${name}\\b`))
       }
     })
 
     it('selects a plaintext in no document but revealSecret', () => {
-      for (const [name, document] of Object.entries(PHASE_8)) {
+      for (const [name, document] of Object.entries(DOCUMENTS)) {
         if (name === 'RevealSecret') continue
 
         const fields = fieldsOf(document)
@@ -157,6 +188,22 @@ describe('the operations the SPA sends', () => {
       expect(fields).toContain('secretId')
     })
 
+    it('asks the users of an application database for the same pointer, and the connection panel for no more than a connection is made of', () => {
+      const instanceFields = fieldsOf(DbInstanceDocument)
+
+      expect(instanceFields.filter((field) => field === 'hasPassword')).toHaveLength(2)
+      expect(instanceFields.filter((field) => field === 'secretId')).toHaveLength(2)
+
+      for (const document of [DbAccountConnectionDocument, AppDatabaseUserConnectionDocument]) {
+        const fields = fieldsOf(document)
+
+        expect(fields).toContain('secretId')
+        expect(fields).toContain('nodes')
+        expect(fields).not.toContain('hasPassword')
+        expect(fields).not.toContain('createdAt')
+      }
+    })
+
     it('reveals through a mutation that selects nothing else', () => {
       expect(textOf(RevealSecretDocument)).toMatch(/^mutation RevealSecret\(\$id: ID!\) \{/)
       expect(fieldsOf(RevealSecretDocument)).toEqual(['revealSecret'])
@@ -164,12 +211,12 @@ describe('the operations the SPA sends', () => {
 
     it('reaches the resource service with the access token, for every document', async () => {
       const stub = stubGraphQL(
-        Object.fromEntries(Object.keys(PHASE_8).map((name) => [name, { data: null }])) as Record<string, { data: null }>
+        Object.fromEntries(Object.keys(DOCUMENTS).map((name) => [name, { data: null }])) as Record<string, { data: null }>
       )
       setAccessToken('tok-1')
       const c = client()
 
-      for (const [name, document] of Object.entries(PHASE_8)) {
+      for (const [name, document] of Object.entries(DOCUMENTS)) {
         const variables = { id: 'x', input: {} }
         if (textOf(document).startsWith('query')) await c.query(document, variables, CTX_ADMIN_RESOURCE).toPromise()
         else await c.mutation(document, variables, CTX_ADMIN_RESOURCE).toPromise()
@@ -177,7 +224,7 @@ describe('the operations the SPA sends', () => {
       }
 
       expect(stub.calls.map((call) => [call.url, call.authorization])).toEqual(
-        Object.keys(PHASE_8).map(() => [ENDPOINT.adminResource, 'Bearer access:tok-1'])
+        Object.keys(DOCUMENTS).map(() => [ENDPOINT.adminResource, 'Bearer access:tok-1'])
       )
     })
   })

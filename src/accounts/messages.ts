@@ -15,7 +15,8 @@ export const ACCOUNT_DELETE_UNAVAILABLE = 'Could not delete the account. Try aga
 export const REVEAL_RATE_LIMITED = 'Too many reveals. Wait a minute.'
 export const REVEAL_GONE = 'This password is no longer stored.'
 export const REVEAL_UNAVAILABLE = 'Could not reveal the password. Try again in a moment.'
-export const COPY_UNAVAILABLE = 'Could not copy the password.'
+export const COPIED = 'Copied.'
+export const COPY_UNAVAILABLE = 'Could not copy.'
 
 /** Why `createDbAccount` refused: a `NOT_FOUND` there is the instance it goes on. */
 export const accountCreateFailure = (error: CombinedError | undefined): string => {

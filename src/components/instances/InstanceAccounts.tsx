@@ -9,31 +9,17 @@ import { DeleteDbAccountDocument } from '@/api/operations/adminResource/deleteDb
 import { UpdateDbAccountDocument } from '@/api/operations/adminResource/updateDbAccount'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
-import { RevealPassword } from '@/components/instances/RevealPassword'
-import { RoleChips } from '@/components/instances/RoleChips'
-import { Badge } from '@/components/ui/Badge'
+import type { Credential } from '@/components/instances/CredentialCard'
+import { CredentialCard } from '@/components/instances/CredentialCard'
 import { Button } from '@/components/ui/Button'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import type { EngineName } from '@/instances/engines'
-
-interface Account {
-  readonly id: string
-  readonly username: string
-  readonly authDatabase?: string | null
-  readonly hostPattern?: string | null
-  readonly roles: readonly string[]
-  readonly hasPassword: boolean
-  readonly secretId?: string | null
-  readonly unknownRoles: readonly string[]
-  readonly notes?: string | null
-}
 
 export interface InstanceAccountsProps {
   /** The instance the accounts belong to: its id, and its engine, which decides what an account has. */
   instance: { readonly id: string; readonly engine: EngineName }
   /** The instance's management accounts, as the service answers them: never a password. */
-  accounts: readonly Account[]
+  accounts: readonly Credential[]
   /** Called after anything was added, rewritten or deleted: the page asks the service for the instance again. */
   onChanged: () => void
 }
@@ -51,8 +37,8 @@ interface Problem {
  * An instance's management accounts: the credentials the agency itself uses to administer it. Add, edit and delete work in place, one form
  * at a time, and each is followed by a new read of the instance (`onChanged`).
  *
- * An account with a stored password has a "Reveal" button (`RevealPassword`); opening it for editing swaps that component for the form,
- * which drops a revealed value with it.
+ * An account is shown by `CredentialCard`: a stored password has a "Reveal" button and every account a "Connection" button; opening it for
+ * editing swaps the card for the form, which drops a revealed value with it.
  */
 export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAccountsProps) => {
   const client = useClient()
@@ -121,6 +107,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
       {editor?.kind === 'add' ? (
         <div className="rounded-box border border-line bg-surface p-4">
           <AccountForm
+            variant="account"
             engine={instance.engine}
             initial={EMPTY_ACCOUNT}
             initialRoles={[]}
@@ -140,6 +127,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
             <li key={account.id} className="flex flex-col gap-3 rounded-box border border-line bg-surface p-4">
               {editor?.kind === 'edit' && editor.id === account.id ? (
                 <AccountForm
+                  variant="account"
                   engine={instance.engine}
                   initial={accountToFormInput(account)}
                   initialRoles={account.roles}
@@ -149,45 +137,14 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
                   onCancel={close}
                 />
               ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold">{account.username}</h3>
-                      <Badge tone="neutral">{account.hasPassword ? 'Password stored' : 'No password'}</Badge>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="ghost"
-                        aria-label={`Edit ${account.username}`}
-                        onClick={() => {
-                          open({ kind: 'edit', id: account.id })
-                        }}
-                      >
-                        Edit
-                      </Button>
-                      <ConfirmDialog
-                        trigger={
-                          <Button variant="ghost" aria-label={`Delete ${account.username}`}>
-                            Delete
-                          </Button>
-                        }
-                        title="Delete this account?"
-                        description="The account and its stored password will be deleted. This cannot be undone."
-                        confirmLabel="Delete"
-                        onConfirm={() => void remove(account.id)}
-                      />
-                    </div>
-                  </div>
-                  {account.authDatabase ? (
-                    <p className="text-sm text-ink-muted">Authentication database: {account.authDatabase}</p>
-                  ) : null}
-                  {account.hostPattern ? <p className="text-sm text-ink-muted">Host part: {account.hostPattern}</p> : null}
-                  {account.roles.length === 0 ? null : (
-                    <RoleChips label={`Roles of ${account.username}`} roles={account.roles} unknown={account.unknownRoles} />
-                  )}
-                  {account.notes ? <p className="text-sm whitespace-pre-wrap">{account.notes}</p> : null}
-                  {account.secretId ? <RevealPassword secretId={account.secretId} username={account.username} /> : null}
-                </>
+                <CredentialCard
+                  kind="account"
+                  credential={account}
+                  onEdit={() => {
+                    open({ kind: 'edit', id: account.id })
+                  }}
+                  onDelete={() => void remove(account.id)}
+                />
               )}
 
               {problem?.id === account.id ? <FormError message={problem.message} /> : null}

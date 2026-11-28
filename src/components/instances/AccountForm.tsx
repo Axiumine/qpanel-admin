@@ -11,14 +11,23 @@ import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { EngineName } from '@/instances/engines'
 
-/** What the form hands over to save: the account's fields, its roles, and a `password` only when it is to change. */
-export type AccountSaveValues = Omit<AccountFormValues, 'password'> & {
+/**
+ * What the form hands over to save: the credential's fields, its roles, and a `password` only when it is to change. The authentication
+ * database is a management account's: the form of an application database user hands over no `authDatabase` key at all.
+ */
+export type AccountSaveValues = Omit<AccountFormValues, 'password' | 'authDatabase'> & {
+  readonly authDatabase?: string | null
   readonly roles: string[]
   readonly password?: string | null
 }
 
 interface AccountFormProps {
-  /** The engine of the account's instance: it decides which of the authentication database and the host part the form has. */
+  /**
+   * Whose form it is: a management account of an instance (`account`) or an application database user (`user`). They are the same
+   * credential but for MongoDB's authentication database, which only an account has.
+   */
+  variant: 'account' | 'user'
+  /** The engine of the instance: it decides which of the authentication database and the host part the form has. */
   engine: EngineName
   /** What the form starts with: the account being edited, or an empty one. Never a password. */
   initial: AccountFormInput
@@ -32,14 +41,23 @@ interface AccountFormProps {
 }
 
 /**
- * The form of a management account, for a new one and for an existing one.
+ * The form of a management account or an application database user, for a new one and for an existing one.
  *
  * ⚠️ **The password is write-only.** The field starts empty and is never filled from the service (no operation answers a password):
  * empty means "no change", a typed password replaces the stored one, and "Remove password" removes it (the field is hidden meanwhile, so
  * that what is on the screen is what is sent). After each attempt the field is emptied, so that a refused password does not sit in the form
  * (an account that was saved closes its form). The password is a form value and a mutation variable, never cached.
  */
-export const AccountForm = ({ engine, initial, initialRoles, hasPassword, submitLabel, onSave, onCancel }: AccountFormProps) => {
+export const AccountForm = ({
+  variant,
+  engine,
+  initial,
+  initialRoles,
+  hasPassword,
+  submitLabel,
+  onSave,
+  onCancel
+}: AccountFormProps) => {
   const [failure, setFailure] = useState<string | null>(null)
   const [roles, setRoles] = useState(initialRoles)
   const [removing, setRemoving] = useState(false)
@@ -54,8 +72,13 @@ export const AccountForm = ({ engine, initial, initialRoles, hasPassword, submit
     defaultValues: initial
   })
 
-  const submit = handleSubmit(async ({ password, ...values }) => {
-    const refusal = await onSave({ ...values, roles: [...roles], ...passwordVariables(password, removing) })
+  const submit = handleSubmit(async ({ password, authDatabase, ...values }) => {
+    const refusal = await onSave({
+      ...values,
+      ...(variant === 'account' ? { authDatabase } : {}),
+      roles: [...roles],
+      ...passwordVariables(password, removing)
+    })
 
     resetField('password')
     setFailure(refusal)
@@ -65,7 +88,7 @@ export const AccountForm = ({ engine, initial, initialRoles, hasPassword, submit
     <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
       {failure === null ? null : <FormError message={failure} />}
       <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
-      {engine === 'MONGODB' ? (
+      {variant === 'account' && engine === 'MONGODB' ? (
         <TextField
           label="Authentication database"
           autoComplete="off"

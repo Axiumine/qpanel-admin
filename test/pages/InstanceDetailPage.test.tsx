@@ -5,6 +5,7 @@ import { ACCOUNT_DELETE_UNAVAILABLE, ACCOUNT_GONE, ACCOUNT_REFUSED, ACCOUNT_SAVE
 import { ENDPOINT } from '@/api/endpoints'
 import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
 
+import { accountConnectionReply } from '../helpers/connection'
 import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
@@ -69,10 +70,10 @@ describe('the instance page', () => {
     expect(detail('Environment')).toBe('Shared by every environment')
     expect(detail('TLS')).toBe('No')
     expect(within(screen.getByRole('region', { name: 'Details' })).queryByText('Replica set name')).not.toBeInTheDocument()
-  })
     expect(
       Array.from(screen.getByRole('region', { name: 'Details' }).querySelectorAll('dt')).map((term) => term.textContent)
     ).toEqual(['Engine', 'Version', 'Topology', 'Environment', 'TLS', 'SRV host', 'Notes'])
+  })
 
   it('lists the nodes in their order, with the datacenter, host, port and role', async () => {
     await open({ nodes: [node(1, { nodeRole: 'primary', port: 27_017 }), node(2, { nodeRole: null })] })
@@ -272,6 +273,23 @@ describe('the management accounts of an instance', () => {
     expect(await screen.findByText(FAKE_PASSWORD)).toBeInTheDocument()
     expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'RevealSecret'])
     expect(stub.calls[1]?.variables).toStrictEqual({ id: 'sec-1' })
+  })
+
+  it('has a Connection button for each account, which opens the panel of that account, masked', async () => {
+    const { stub } = await open(
+      { accounts: [account(1), account(2)] },
+      { DbAccountConnection: accountConnectionReply({ id: 'acc-2', username: 'user2' }) }
+    )
+    expect(screen.getAllByRole('button', { name: /^Show connection of/ })).toHaveLength(2)
+
+    fireEvent.click(within(accountCard('user2')).getByRole('button', { name: 'Show connection of user2' }))
+
+    const panel = await screen.findByRole('region', { name: 'Connection of user2' })
+    expect(await within(panel).findByRole('region', { name: 'Connection strings' })).toBeInTheDocument()
+    expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'DbAccountConnection'])
+    expect(stub.calls[1]?.variables).toStrictEqual({ id: 'acc-2' })
+    expect(panel.textContent).toContain('********')
+    expect(panel.textContent).not.toContain(FAKE_PASSWORD)
   })
 
   describe('adding an account', () => {
@@ -898,8 +916,8 @@ describe('the management accounts of an instance', () => {
       await waitFor(() => {
         expect(stub.calls.filter((call) => call.operationName === 'DbInstance')).toHaveLength(2)
       })
+      expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 })
-      expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()

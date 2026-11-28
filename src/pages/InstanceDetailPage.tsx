@@ -5,6 +5,7 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DbInstanceDocument } from '@/api/operations/adminResource/dbInstance'
 import { DeleteDbInstanceDocument } from '@/api/operations/adminResource/deleteDbInstance'
+import { AppDatabases } from '@/components/databases/AppDatabases'
 import { InstanceAccounts } from '@/components/instances/InstanceAccounts'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -20,13 +21,13 @@ import { dayOf, EMPTY_CELL } from '@/lib/format'
 const route = getRouteApi('/app/instances/$id')
 
 /**
- * `/instances/$id`: one database instance with every field, its nodes, its parameters and its management accounts, and what can be done
- * to it: edit, delete. Always asked of the service (`network-only`).
+ * `/instances/$id`: one database instance with every field, its nodes, its parameters, its management accounts and its application
+ * databases, and what can be done to it: edit, delete. Always asked of the service (`network-only`).
  *
  * The delete is asked first, and says what goes with the instance: its nodes and its accounts, passwords included. An application database
- * that still uses the instance refuses it (`CONFLICT`). Below the details hang the accounts (`InstanceAccounts`), added, rewritten and
- * deleted in place; every change is followed by a new read of the instance. No password is ever read here: `hasPassword` and the account's
- * "Reveal" button are all there is.
+ * that still uses the instance refuses it (`CONFLICT`). Below the details hang the accounts (`InstanceAccounts`) and the databases with
+ * their users (`AppDatabases`), added, rewritten and deleted in place; every change is followed by a new read of the instance. No password
+ * is ever read here: `hasPassword`, the "Reveal" button and the "Connection" panel of each account and user are all there is.
  */
 export const InstanceDetailPage = () => {
   const { id } = route.useParams()
@@ -168,6 +169,8 @@ export const InstanceDetailPage = () => {
       )}
 
       <InstanceAccounts instance={{ id: saved.id, engine: saved.engine }} accounts={saved.accounts} onChanged={refresh} />
+
+      <AppDatabases instance={{ id: saved.id, engine: saved.engine }} databases={saved.appDatabases} onChanged={refresh} />
 
       <p className="text-xs text-ink-muted">
         Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.
