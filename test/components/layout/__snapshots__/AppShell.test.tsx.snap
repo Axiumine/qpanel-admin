@@ -49,7 +49,10 @@ exports[`AppShell > frames the page with the sidebar, the header and the main ar
             admin@example.test
           </p>
           <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
             class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
             type="button"
           >
             Sign out everywhere

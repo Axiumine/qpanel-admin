@@ -1,0 +1,98 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ConfirmDialog > asks, naming what it is about, and puts focus on the safe answer 1`] = `
+<body
+  data-scroll-locked="1"
+  style="pointer-events: none;"
+>
+  <span
+    aria-hidden="true"
+    data-aria-hidden="true"
+    data-radix-focus-guard=""
+    style="outline: medium; opacity: 0; position: fixed; pointer-events: none;"
+    tabindex="0"
+  />
+  <div
+    aria-hidden="true"
+    data-aria-hidden="true"
+  >
+    <button
+      aria-controls="radix-:id-0:"
+      aria-expanded="true"
+      aria-haspopup="dialog"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      data-state="open"
+      type="button"
+    >
+      Delete
+    </button>
+  </div>
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 bg-ink/40"
+    data-aria-hidden="true"
+    data-state="open"
+    style="pointer-events: auto;"
+  />
+  <div
+    aria-describedby="radix-:id-2:"
+    aria-labelledby="radix-:id-1:"
+    class="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-box border border-line bg-surface p-6 shadow-lg"
+    data-state="open"
+    id="radix-:id-0:"
+    role="alertdialog"
+    style="pointer-events: auto;"
+    tabindex="-1"
+  >
+    <h2
+      class="text-lg font-semibold"
+      id="radix-:id-1:"
+    >
+      Delete the thing?
+    </h2>
+    <p
+      class="mt-2 text-sm text-ink-muted"
+      id="radix-:id-2:"
+    >
+      It cannot be brought back.
+    </p>
+    <div
+      class="mt-6 flex justify-end gap-3"
+    >
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        type="button"
+      >
+        Cancel
+      </button>
+      <button
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        type="button"
+      >
+        Delete it
+      </button>
+    </div>
+  </div>
+  <span
+    aria-hidden="true"
+    data-aria-hidden="true"
+    data-radix-focus-guard=""
+    style="outline: medium; opacity: 0; position: fixed; pointer-events: none;"
+    tabindex="0"
+  />
+</body>
+`;
+
+exports[`ConfirmDialog > shows only its trigger until the trigger is pressed 1`] = `
+<div>
+  <button
+    aria-expanded="false"
+    aria-haspopup="dialog"
+    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+    data-state="closed"
+    type="button"
+  >
+    Delete
+  </button>
+</div>
+`;

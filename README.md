@@ -13,9 +13,12 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main) | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
+| `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
-The shell's header shows the signed-in email (when it is known) and two buttons: "Log out" and "Sign out everywhere".
+The shell's header shows the signed-in email (when it is known) and two buttons: "Log out" and "Sign out everywhere". The second one asks first
+(an alert dialog: "Sign out everywhere?", "Every session of this account ends, this one included.", "Cancel" focused) and only the confirm button calls
+`logoutAll`.
 
 ## Sign-in flows
 
@@ -34,7 +37,15 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 - **Sign out.** "Log out" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
   refreshed and the call is sent again). Either way the token store is cleared and the page is loaded afresh at `/login`, **even when
   the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen.
-- **Secrets.** The password and the setup token are form values and mutation variables, never cached by urql; the access token in an
+- **Confirm email change** (`confirmEmailChange(token)`, `src/pages/ConfirmEmailPage.tsx`). The link mailed to the new address opens
+  `/confirm-email?token=…`. The page reads the token into component state and takes it out of the address bar at once (the history entry is
+  replaced, so it is not in the back stack either); it confirms nothing on load, because mail scanners and link previews open links nobody
+  clicked, and sends the token only when the visitor presses "Confirm new email address". The service then makes the new address the
+  admin's and ends every session, so the page drops the token store and the session, says "Your email address has changed. Sign in with the
+  new address." and offers a plain link to `/login` (a full page load). A 400, whatever the reason, is the page's own "This link is invalid or has
+  expired." with no second try; a 429 and a transport failure say to try again and keep the button, because the service deletes the token last.
+  A page opened without a token, or reloaded after the address was cleaned, says the link is invalid.
+- **Secrets.** The password, the setup token and the email-change token are form values and mutation variables, never cached by urql; the access token in an
   answer goes to the token store and nowhere else (the forms call `client.mutation(...).toPromise()` instead of `useMutation`, whose
   result would sit in component state). A refused password or token is emptied from its field.
 

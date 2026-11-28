@@ -1,13 +1,15 @@
 # Endpoint: /public-authorization (BEs/qpanel-public-authorization, port 4141)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema())` of src/graphQLPublic/schema.mts, printed on 2026-11-27 and pasted below the header.
+# this is `printSchema(buildSchema())` of src/graphQLPublic/schema.mts, printed on 2026-11-27 and pasted below the header;
+# `confirmEmailChange` was added from the service's `test/unit/schema.test.mts` (public-authorization e2351ea, 2026-11-28).
 #
 # ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
 # again; never trust this file over the service. `src/gql/` is generated from it: never edit that, run `yarn codegen`.
 #
 # `loginAdmin` and `setupAdmin` answer the access token in the body; the refresh token travels in a signed httpOnly cookie
 # the browser sends back on its own (`credentials: 'include'`), so no operation here ever selects it.
+# `confirmEmailChange` answers `true` and ends every session; the token it takes is the one in the mailed link.
 
 type Query {
   """
@@ -49,6 +51,16 @@ type Mutation {
     """
     rememberMe: Boolean = false
   ): LoginPayload!
+
+  """
+  Confirms a pending email change with the token of the mailed link: the admin address becomes the new one and every session ends. Answers true.
+  """
+  confirmEmailChange(
+    """
+    The token of the link mailed to the new address.
+    """
+    token: String!
+  ): Boolean!
 }
 
 type LoginPayload {

@@ -1,0 +1,77 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the confirm-email page > at its link > asks for a press, and asks the service nothing before it 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Confirm email change
+    </h1>
+    <p
+      class="text-sm text-ink-muted"
+    >
+      Confirming makes the address you asked for the address of this admin account, and signs the account out everywhere.
+    </p>
+    <button
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      type="button"
+    >
+      Confirm new email address
+    </button>
+  </main>
+</div>
+`;
+
+exports[`the confirm-email page > when the email address has changed > says so, offers the login page and nothing to confirm again 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Confirm email change
+    </h1>
+    <p
+      role="status"
+    >
+      Your email address has changed. Sign in with the new address.
+    </p>
+    <a
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      href="/login"
+    >
+      Go to the login page
+    </a>
+  </main>
+</div>
+`;
+
+exports[`the confirm-email page > when the service refuses the token > says the link is invalid, offers the login page, and offers no second try 1`] = `
+<div>
+  <main
+    class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
+  >
+    <h1
+      class="text-2xl font-semibold"
+    >
+      Confirm email change
+    </h1>
+    <p
+      class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
+      role="alert"
+    >
+      This link is invalid or has expired.
+    </p>
+    <a
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      href="/login"
+    >
+      Go to the login page
+    </a>
+  </main>
+</div>
+`;

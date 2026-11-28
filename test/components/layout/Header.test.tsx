@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { setSession } from '@/auth/session'
@@ -26,9 +26,36 @@ describe('Header', () => {
     expect(onLogout).toHaveBeenCalledTimes(1)
     expect(onLogoutAll).not.toHaveBeenCalled()
 
+    // "Sign out everywhere" asks first: the press opens a dialog, and the handler runs when that is confirmed.
     fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }))
+    expect(onLogoutAll).not.toHaveBeenCalled()
+
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Sign out everywhere' }))
     expect(onLogoutAll).toHaveBeenCalledTimes(1)
     expect(onLogout).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks before it signs out everywhere, and says what that does', () => {
+    const onLogoutAll = vi.fn()
+    render(<Header onLogoutAll={onLogoutAll} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }))
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Sign out everywhere?' })
+    expect(dialog).toHaveAccessibleDescription('Every session of this account ends, this one included.')
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeEnabled()
+    expect(onLogoutAll).not.toHaveBeenCalled()
+  })
+
+  it('signs out nowhere when the dialog is cancelled', () => {
+    const onLogoutAll = vi.fn()
+    render(<Header onLogoutAll={onLogoutAll} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }))
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(onLogoutAll).not.toHaveBeenCalled()
   })
 
   it('enables one button without the other', () => {

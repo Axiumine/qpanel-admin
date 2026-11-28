@@ -2,7 +2,9 @@ import type { RouterHistory, SearchSchemaInput } from '@tanstack/react-router'
 import { createBrowserHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { CONFIRM_EMAIL_PATH } from '@/auth/confirmEmail'
 import { AppShell } from '@/components/layout/AppShell'
+import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -50,6 +52,20 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   const validateLoginSearch = (search: Record<string, unknown> & SearchSchemaInput): z.infer<typeof loginSearchSchema> =>
     loginSearchSchema.parse(search)
 
+  /**
+   * The token of the mailed link. A candidate like `redirect` above: every way it can be wrong (absent, empty, not a
+   * string) `.catch()`es to "no token", which the page answers with its dead-link sentence.
+   *
+   * ⚠️ TanStack Router reads each search value as JSON when it can, so a token that happens to be a JSON number would
+   * arrive as a number and be refused here. The tokens are 43 characters of base64url, so that needs every one of them
+   * to be a digit, which is about 1 in 10^34, and the failure is a link that says it is invalid, never a wrong token.
+   */
+  const confirmEmailSearchSchema = z.object({ token: z.string().min(1).optional().catch(undefined) })
+
+  const validateConfirmEmailSearch = (
+    search: Record<string, unknown> & SearchSchemaInput
+  ): z.infer<typeof confirmEmailSearchSchema> => confirmEmailSearchSchema.parse(search)
+
   // No `component`: a route without one renders an `<Outlet/>`, which is all the root has to do.
   const rootRoute = createRootRoute()
 
@@ -60,6 +76,14 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     path: '/login',
     validateSearch: validateLoginSearch,
     component: LoginPage
+  })
+
+  /** Public, like the two above: the link is opened from a mail, by a visitor who may or may not be signed in. */
+  const confirmEmailRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: CONFIRM_EMAIL_PATH,
+    validateSearch: validateConfirmEmailSearch,
+    component: ConfirmEmailPage
   })
 
   /**
@@ -82,7 +106,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
 
   const homeRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: HomePage })
 
-  return rootRoute.addChildren([setupRoute, loginRoute, appRoute.addChildren([homeRoute])])
+  return rootRoute.addChildren([setupRoute, loginRoute, confirmEmailRoute, appRoute.addChildren([homeRoute])])
 }
 
 export interface AppRouterOptions {

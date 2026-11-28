@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -13,6 +13,15 @@ import { renderRoute } from '../helpers/render'
 const expired = { errors: [graphQLError('Invalid token', undefined, 498)], status: 498 }
 
 const minted = (accessToken: string) => ({ data: { refresh: { status: true, accessToken } } })
+
+/**
+ * "Sign out everywhere" asks first. The trigger in the header opens the dialog; while it is open the page behind it is
+ * hidden from the accessibility tree, so the dialog's own confirm button is looked up inside it.
+ */
+const signOutEverywhere = (): void => {
+  press('Sign out everywhere')
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Sign out everywhere' }))
+}
 
 const callsOf = (calls: readonly { operationName: string }[], ...names: string[]) =>
   calls.filter((call) => names.includes(call.operationName))
@@ -141,7 +150,7 @@ describe('signing out from the header', () => {
       const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
       await renderRoute('/')
 
-      press('Sign out everywhere')
+      signOutEverywhere()
       await waitFor(() => {
         expect(assign).toHaveBeenCalledWith('/login')
       })
@@ -167,7 +176,7 @@ describe('signing out from the header', () => {
       const stub = stubGraphQL({ LogoutAll: [expired, { data: { logoutAll: true } }], Refresh: minted('tok-2') })
       await renderRoute('/')
 
-      press('Sign out everywhere')
+      signOutEverywhere()
       await waitFor(() => {
         expect(assign).toHaveBeenCalledWith('/login')
       })
@@ -187,7 +196,7 @@ describe('signing out from the header', () => {
       stubGraphQL({ LogoutAll: reply })
       await renderRoute('/')
 
-      press('Sign out everywhere')
+      signOutEverywhere()
       await waitFor(() => {
         expect(assign).toHaveBeenCalledWith('/login')
       })
@@ -196,12 +205,59 @@ describe('signing out from the header', () => {
       expect(getSession()).toBeNull()
     })
 
+    it('asks first, and sends nothing while the dialog is open', async () => {
+      const assign = stubLocationAssign()
+      const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
+      await renderRoute('/')
+
+      press('Sign out everywhere')
+
+      expect(screen.getByRole('alertdialog', { name: 'Sign out everywhere?' })).toHaveAccessibleDescription(
+        'Every session of this account ends, this one included.'
+      )
+      expect(stub.calls).toEqual([])
+      expect(assign).not.toHaveBeenCalled()
+      expect(getAccessToken()).toBe('tok-1')
+    })
+
+    it.each([
+      ['"Cancel"', (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))],
+      ['Escape', (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: 'Escape' })]
+    ])('stays signed in when the dialog is dismissed with %s', async (_label, dismiss) => {
+      const assign = stubLocationAssign()
+      const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
+      await renderRoute('/')
+      press('Sign out everywhere')
+
+      dismiss(screen.getByRole('alertdialog'))
+
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled()
+      expect(stub.calls).toEqual([])
+      expect(assign).not.toHaveBeenCalled()
+      expect(getAccessToken()).toBe('tok-1')
+      expect(getSession()).toEqual({ email: 'admin@example.test' })
+    })
+
+    it('turns both buttons off while it runs', async () => {
+      stubLocationAssign()
+      stubGraphQL({ LogoutAll: { pending: true } })
+      await renderRoute('/')
+
+      signOutEverywhere()
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeDisabled()
+      })
+      expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+    })
+
     it('does not touch the single-session logout', async () => {
       stubLocationAssign()
       const stub = stubGraphQL({ LogoutAll: { data: { logoutAll: true } } })
       await renderRoute('/')
 
-      press('Sign out everywhere')
+      signOutEverywhere()
       await waitFor(() => {
         expect(callsOf(stub.calls, 'LogoutAll')).toHaveLength(1)
       })

@@ -1,4 +1,4 @@
-import type { AnyRouter } from '@tanstack/react-router'
+import type { AnyRouter, RouterHistory } from '@tanstack/react-router'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import type { RenderResult } from '@testing-library/react'
 import { render, waitFor } from '@testing-library/react'
@@ -26,6 +26,11 @@ export interface RenderOptions {
    * that does that either stubs the `Refresh` it sends or passes its own restorer as the third argument of `renderRoute`.
    */
   session?: AdminIdentity | null
+  /**
+   * A history of the test's own, for a test that has to spy on it before the first render (`vi.spyOn(history, 'replace')`).
+   * It replaces the memory history `renderRoute` would build from `path`, so it must start at `path`.
+   */
+  history?: RouterHistory
 }
 
 const DEFAULTS = { token: 'tok-1', session: ADMIN } satisfies RenderOptions
@@ -60,7 +65,7 @@ export const renderRoute = async (
   options: RenderOptions = {},
   restoreSession: () => Promise<boolean> = createSessionRestorer(createRefreshClient())
 ): Promise<RouterRenderResult> => {
-  const { token, session } = { ...DEFAULTS, ...options }
+  const { token, session, history } = { ...DEFAULTS, ...options }
   if (token !== null) setAccessToken(token)
   if (session !== null) setSession(session)
 
@@ -69,7 +74,7 @@ export const renderRoute = async (
   // `createRouter({ routeTree: createAppRouteTree() })` would test everything except the one function `main.tsx`
   // calls. The tree is rebuilt per render, not shared: `createAppRouteTree` is a factory precisely so the route
   // definitions are evaluated inside the test rather than at import time (see the note on it in src/router.tsx).
-  const router = createAppRouter({ history: createMemoryHistory({ initialEntries: [path] }), restoreSession })
+  const router = createAppRouter({ history: history ?? createMemoryHistory({ initialEntries: [path] }), restoreSession })
 
   const result = render(
     <UrqlProvider value={client}>
