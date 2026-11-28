@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
+
+import { warmedLinter } from './helpers/eslint'
 
 /*
  * The `no-restricted-syntax` blocks in `eslint.config.js`, proved one selector at a time.
@@ -24,13 +25,15 @@ import { describe, expect, it } from 'vitest'
 // transformed module and `readFile` refuses it. Every script here runs vitest from the repo root.
 const FIXTURES = join(process.cwd(), 'test/fixtures/restrictedSyntax')
 
+const eslint = warmedLinter()
+
 const TLS_MESSAGE = 'Certificate verification stays on.'
 const RANDOM_MESSAGE = 'Never use Math.random'
 const STORAGE_MESSAGE = 'No web storage in the shipped code'
 
 const lintFixture = async (name: string, filePath = 'src/restrictedSyntaxFixture.ts') => {
   const code = await readFile(join(FIXTURES, `${name}.ts.fixture`), 'utf8')
-  const [result] = await new ESLint().lintText(code, { filePath })
+  const [result] = await eslint.lintText(code, { filePath })
 
   return (result?.messages ?? []).filter((message) => message.ruleId === 'no-restricted-syntax')
 }

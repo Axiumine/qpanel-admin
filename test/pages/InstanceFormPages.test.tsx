@@ -353,15 +353,6 @@ describe('the new instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Move node 2 up' }))
       expect(hosts()).toEqual(['one.example.test', 'two.example.test', 'three.example.test'])
     })
-
-    it('adds at most 50 nodes', async () => {
-      await openNew()
-
-      for (let count = 1; count < 50; count += 1) fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
-
-      expect(screen.getByRole('group', { name: 'Node 50' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Add node' })).toBeDisabled()
-    })
   })
 
   describe('the parameters', () => {
@@ -641,6 +632,18 @@ describe('the edit instance page', () => {
 
     return { stub, ...rendered }
   }
+
+  // Forty-nine nodes come with the instance: adding them one at a time redraws the growing form each time.
+  it('adds at most 50 nodes', async () => {
+    await openEdit({ DbInstance: saved({ nodes: Array.from({ length: 49 }, (_, index) => node(index + 1)) }) })
+    const add = screen.getByRole('button', { name: 'Add node' })
+    expect(add).toBeEnabled()
+
+    fireEvent.click(add)
+
+    expect(screen.getByRole('group', { name: 'Node 50' })).toBeInTheDocument()
+    expect(add).toBeDisabled()
+  })
 
   it('reads the instance named in the address and fills the form with it', async () => {
     const { stub } = await openEdit()

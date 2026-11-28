@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
+
+import { warmedLinter } from './helpers/eslint'
 
 /*
  * The `no-restricted-imports` block of `eslint.config.js`: the SPA may import `@thedoctorweb_agency/qpanel-common` only from its three
@@ -19,11 +20,13 @@ import { describe, expect, it } from 'vitest'
 
 const FIXTURES = join(process.cwd(), 'test/fixtures/restrictedImports')
 
+const eslint = warmedLinter()
+
 const MESSAGE = 'The SPA may import only the browser-safe parts of qpanel-common'
 
 const lintFixture = async (name: string, filePath = 'src/restrictedImportsFixture.ts') => {
   const code = await readFile(join(FIXTURES, `${name}.ts.fixture`), 'utf8')
-  const [result] = await new ESLint().lintText(code, { filePath })
+  const [result] = await eslint.lintText(code, { filePath })
 
   return (result?.messages ?? []).filter(
     (message) => message.ruleId === 'no-restricted-imports' || message.ruleId === 'no-restricted-syntax'

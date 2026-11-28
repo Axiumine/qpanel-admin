@@ -576,12 +576,15 @@ describe('the management accounts of an instance', () => {
         expect(screen.queryByText('Enter a role.')).not.toBeInTheDocument()
       })
 
+      // Ninety-nine roles come with the account: typing them in one at a time redraws the growing list each time.
       it('refuses the hundred and first role', async () => {
-        await openAdd({ engine: 'MONGODB' })
-        for (let index = 0; index < 100; index += 1) {
-          fill('Add another role', `role${String(index)}`)
-          press('Add role')
-        }
+        const roles = Array.from({ length: 99 }, (_, index) => `role${String(index)}`)
+        await open({ engine: 'MONGODB', accounts: [account(1, { roles })] })
+        fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+        await screen.findByLabelText('Username')
+        fill('Add another role', 'the-hundredth')
+        press('Add role')
+        expect(screen.queryByText('An account has at most 100 roles.')).not.toBeInTheDocument()
 
         fill('Add another role', 'one-more')
         press('Add role')
