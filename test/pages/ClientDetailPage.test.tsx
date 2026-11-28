@@ -1,0 +1,608 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import {
+  CLIENT_ARCHIVE_UNAVAILABLE,
+  CLIENT_DELETE_UNAVAILABLE,
+  CLIENT_GONE,
+  CLIENT_HOLDS_DOMAINS,
+  CLIENT_LOAD_UNAVAILABLE,
+  CLIENT_UNARCHIVE_UNAVAILABLE,
+  NOTE_DELETE_UNAVAILABLE,
+  NOTE_GONE,
+  NOTE_REFUSED,
+  NOTE_SAVE_UNAVAILABLE
+} from '@/clients/messages'
+
+import { clientReply, clientsPage, EMPTY_FIELDS, note } from '../helpers/clients'
+import { fill, press } from '../helpers/forms'
+import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { renderRoute } from '../helpers/render'
+
+const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
+
+const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
+
+const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count: number) => {
+  await waitFor(() => {
+    expect(callsOf(calls, name)).toHaveLength(count)
+  })
+}
+
+const open = async (replies: GraphQLReplies = {}) => {
+  const stub = stubGraphQL({ Client: clientReply(), ...replies })
+  const rendered = await renderRoute('/clients/cli-1')
+  await screen.findByRole('heading', { level: 1, name: 'Acme S.r.l.' })
+
+  return { stub, ...rendered }
+}
+
+const confirm = async (name: string) => {
+  fireEvent.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name: 'Delete' }))
+}
+
+describe('the client page', () => {
+  it('shows the client with every field in its group, inside the shell', async () => {
+    const stub = stubGraphQL({ Client: clientReply({ notes: [note(1), note(2)] }) })
+    const { container } = await renderRoute('/clients/cli-1')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme S.r.l.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Clients' })).toHaveClass('font-semibold')
+    expect(stub.calls).toHaveLength(1)
+    expect(stub.calls[0]).toMatchObject({
+      operationName: 'Client',
+      url: ENDPOINT.adminResource,
+      authorization: 'Bearer access:tok-1',
+      variables: { id: 'cli-1' }
+    })
+    expect(container).toMatchSnapshot()
+  })
+
+  it('lists the lines of each group under its heading', async () => {
+    await open()
+
+    const lines = (group: string) =>
+      within(screen.getByRole('region', { name: group }))
+        .getAllByRole('term')
+        .map((term) => [term.textContent, term.nextElementSibling?.textContent])
+
+    expect(lines('Identity')).toEqual([
+      ['Legal name', 'Acme S.r.l.'],
+      ['Trading name', 'Acme'],
+      ['VAT number', 'IT01234567890'],
+      ['Tax code', 'RSSMRA80A01H501U']
+    ])
+    expect(lines('Address')).toEqual([
+      ['Address', 'Via Roma 1'],
+      ['Postal code', '00100'],
+      ['City', 'Roma'],
+      ['Province', 'RM'],
+      ['Country code', 'IT']
+    ])
+    expect(lines('Contacts')).toEqual([
+      ['Email', 'info@acme.example.test'],
+      ['Phone', '+39 06 1234567'],
+      ['Certified email (PEC)', 'acme@pec.example.test'],
+      ['Contact name', 'Mario Rossi'],
+      ['Contact phone', '+39 333 1234567'],
+      ['Contact email', 'mario@acme.example.test']
+    ])
+    expect(lines('Billing')).toEqual([
+      ['Billing email', 'billing@acme.example.test'],
+      ['SDI code', 'ABC1234'],
+      ['IBAN', 'IT60X0542811101000000123456'],
+      ['Billing address', 'Via Milano 2'],
+      ['Billing postal code', '20100'],
+      ['Billing city', 'Milano'],
+      ['Billing province', 'MI'],
+      ['Billing country code', 'IT']
+    ])
+    expect(screen.getByText('Created 2026-11-28. Last changed 2026-11-29.')).toBeInTheDocument()
+  })
+
+  it('shows a dash for every field the client has no value for', async () => {
+    stubGraphQL({ Client: clientReply({ ...EMPTY_FIELDS, legalName: 'Acme S.r.l.' }) })
+    await renderRoute('/clients/cli-1')
+
+    await screen.findByRole('region', { name: 'Billing' })
+    const values = screen.getAllByRole('definition').map((definition) => definition.textContent)
+    expect(values).toHaveLength(23)
+    expect(values.filter((value) => value === '—')).toHaveLength(22)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Acme S.r.l.')
+  })
+
+  it('says it is loading until the client is read', async () => {
+    stubGraphQL({ Client: { pending: true } })
+    await renderRoute('/clients/cli-1')
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading the client…')
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['a client that is gone', 'NOT_FOUND', CLIENT_GONE],
+    ['any other refusal', 'INTERNAL', CLIENT_LOAD_UNAVAILABLE]
+  ])('says its own sentence for %s, and shows nothing else', async (_label, code, sentence) => {
+    stubGraphQL({ Client: refusedWithCode(code, 'a message of the service') })
+    await renderRoute('/clients/cli-1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Loading the client…')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Identity' })).not.toBeInTheDocument()
+  })
+
+  it('links to the edit form', async () => {
+    await open()
+
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/clients/cli-1/edit')
+  })
+
+  it('asks the service again each time it is opened', async () => {
+    const { stub, router } = await open({ Clients: clientsPage([]) })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Clients' }))
+    await screen.findByRole('table', { name: 'Clients' })
+    await router.navigate({ to: '/clients/$id', params: { id: 'cli-1' } })
+    await screen.findByRole('heading', { level: 1, name: 'Acme S.r.l.' })
+
+    expect(callsOf(stub.calls, 'Client')).toHaveLength(2)
+  })
+
+  describe('archiving', () => {
+    it('archives the client, and shows it archived with the way back', async () => {
+      const { stub } = await open({
+        Client: [clientReply(), clientReply({ archivedAt: ARCHIVED_AT })],
+        ArchiveClient: { data: { archiveClient: { id: 'cli-1', archivedAt: ARCHIVED_AT } } }
+      })
+      expect(screen.queryByText(/Archived on/)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Unarchive client' })).not.toBeInTheDocument()
+
+      press('Archive client')
+
+      expect(await screen.findByText('Archived on 2026-11-30.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Unarchive client' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive client' })).not.toBeInTheDocument()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'ArchiveClient', 'Client'])
+      expect(stub.calls[1]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { id: 'cli-1' }
+      })
+    })
+
+    it('unarchives an archived client', async () => {
+      const { stub } = await open({
+        Client: [clientReply({ archivedAt: ARCHIVED_AT }), clientReply()],
+        UnarchiveClient: { data: { unarchiveClient: { id: 'cli-1', archivedAt: null } } }
+      })
+      expect(screen.getByText('Archived on 2026-11-30.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive client' })).not.toBeInTheDocument()
+
+      press('Unarchive client')
+
+      expect(await screen.findByRole('button', { name: 'Archive client' })).toBeInTheDocument()
+      expect(screen.queryByText(/Archived on/)).not.toBeInTheDocument()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'UnarchiveClient', 'Client'])
+      expect(stub.calls[1]?.variables).toEqual({ id: 'cli-1' })
+    })
+
+    it.each([
+      ['a client that is gone', refusedWithCode('NOT_FOUND', 'x'), CLIENT_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), CLIENT_ARCHIVE_UNAVAILABLE],
+      ['a service that cannot be reached', { networkError: 'offline' }, CLIENT_ARCHIVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and does not read the client again', async (_label, reply, sentence) => {
+      const { stub } = await open({ ArchiveClient: reply })
+
+      press('Archive client')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
+      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['a client that is gone', refusedWithCode('NOT_FOUND', 'x'), CLIENT_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), CLIENT_UNARCHIVE_UNAVAILABLE]
+    ])('says its own sentence when unarchiving meets %s', async (_label, reply, sentence) => {
+      const { stub } = await open({ Client: clientReply({ archivedAt: ARCHIVED_AT }), UnarchiveClient: reply })
+
+      press('Unarchive client')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
+    })
+
+    it('drops the sentence of a refusal when the next try works', async () => {
+      await open({
+        Client: [clientReply(), clientReply({ archivedAt: ARCHIVED_AT })],
+        ArchiveClient: [refusedWithCode('INTERNAL', 'x'), { data: { archiveClient: { id: 'cli-1', archivedAt: ARCHIVED_AT } } }]
+      })
+
+      press('Archive client')
+      await screen.findByRole('alert')
+      press('Archive client')
+
+      await screen.findByText('Archived on 2026-11-30.')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('deleting', () => {
+    it('asks first, names the client and its notes, and sends nothing when the admin cancels', async () => {
+      const { stub } = await open()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete client' }))
+      const dialog = await screen.findByRole('alertdialog', { name: 'Delete this client?' })
+      expect(dialog).toHaveTextContent('Acme S.r.l. and its notes will be deleted. This cannot be undone.')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
+    })
+
+    it('deletes on confirmation and goes back to the list', async () => {
+      const { stub, router } = await open({ DeleteClient: { data: { deleteClient: true } }, Clients: clientsPage([]) })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete client' }))
+      await confirm('Delete this client?')
+
+      await screen.findByRole('table', { name: 'Clients' })
+      expect(router.state.location.pathname).toBe('/clients')
+      expect(stub.calls[1]).toMatchObject({
+        operationName: 'DeleteClient',
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { id: 'cli-1' }
+      })
+    })
+
+    it('says a client that holds domains cannot be deleted, and offers to archive it right there', async () => {
+      const { stub } = await open({
+        Client: [clientReply(), clientReply({ archivedAt: ARCHIVED_AT })],
+        DeleteClient: refusedWithCode('CONFLICT', 'a message of the service'),
+        ArchiveClient: { data: { archiveClient: { id: 'cli-1', archivedAt: ARCHIVED_AT } } }
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete client' }))
+      await confirm('Delete this client?')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(CLIENT_HOLDS_DOMAINS)
+      expect(screen.getByRole('alert')).toHaveTextContent('This client holds domains: archive it instead.')
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
+
+      press('Archive')
+
+      await screen.findByText('Archived on 2026-11-30.')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'ArchiveClient')).toHaveLength(1)
+    })
+
+    it('offers no archive button for a client that is archived already', async () => {
+      await open({ Client: clientReply({ archivedAt: ARCHIVED_AT }), DeleteClient: refusedWithCode('CONFLICT', 'x') })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete client' }))
+      await confirm('Delete this client?')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(CLIENT_HOLDS_DOMAINS)
+      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['a client that is gone', refusedWithCode('NOT_FOUND', 'x'), CLIENT_GONE],
+      ['any other refusal', refusedWithCode('INTERNAL', 'x'), CLIENT_DELETE_UNAVAILABLE],
+      ['a service that cannot be reached', { networkError: 'offline' }, CLIENT_DELETE_UNAVAILABLE],
+      ['an answer that is not true', { data: { deleteClient: false } }, CLIENT_DELETE_UNAVAILABLE]
+    ])('says its own sentence for %s, and offers no archive button', async (_label, reply, sentence) => {
+      const { router } = await open({ DeleteClient: reply })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete client' }))
+      await confirm('Delete this client?')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/clients/cli-1')
+    })
+  })
+
+  describe('the notes', () => {
+    it('says there are none, and offers the form', async () => {
+      await open()
+
+      const notes = within(screen.getByRole('region', { name: 'Notes' }))
+      expect(notes.getByRole('heading', { level: 2, name: 'Notes' })).toBeInTheDocument()
+      expect(notes.getByText('No notes yet.')).toBeInTheDocument()
+      expect(notes.queryByRole('list')).not.toBeInTheDocument()
+      expect(notes.getByLabelText('New note')).toHaveValue('')
+    })
+
+    it('lists them in the order the service answers, newest first, each with its day', async () => {
+      await open({
+        Client: clientReply({
+          notes: [note(2, { body: 'Second\nline', createdAt: '2026-11-29T10:00:00.000Z' }), note(1)]
+        })
+      })
+
+      const items = within(screen.getByRole('list', { name: 'Client notes' })).getAllByRole('listitem')
+      expect(items.map((item) => item.querySelector('p')?.textContent)).toEqual(['Second\nline', 'Note 1'])
+      expect(items.map((item) => item.querySelectorAll('p')[1]?.textContent)).toEqual(['2026-11-29', '2026-11-28'])
+      expect(screen.queryByText('No notes yet.')).not.toBeInTheDocument()
+    })
+
+    describe('adding one', () => {
+      it('sends the trimmed body to this client, empties the form and shows the note', async () => {
+        const { stub } = await open({
+          Client: [clientReply(), clientReply({ notes: [note(1, { body: 'Called back' })] })],
+          AddClientNote: { data: { addClientNote: { id: 'note-1' } } }
+        })
+
+        fill('New note', '  Called back  ')
+        press('Add note')
+
+        expect(await screen.findByText('Called back')).toBeInTheDocument()
+        expect(screen.getByLabelText('New note')).toHaveValue('')
+        expect(screen.queryByText('No notes yet.')).not.toBeInTheDocument()
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'AddClientNote', 'Client'])
+        expect(stub.calls[1]).toMatchObject({
+          url: ENDPOINT.adminResource,
+          authorization: 'Bearer access:tok-1',
+          variables: { idClient: 'cli-1', body: 'Called back' }
+        })
+      })
+
+      it('asks for something to be written, and sends nothing', async () => {
+        const { stub } = await open()
+
+        fill('New note', '   ')
+        press('Add note')
+
+        expect(await screen.findByText('Write something first.')).toBeInTheDocument()
+        expect(screen.getByLabelText('New note')).toBeInvalid()
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
+      })
+
+      it('holds the body to 10000 characters, and sends nothing past them', async () => {
+        const { stub } = await open()
+
+        fill('New note', 'n'.repeat(10_001))
+        press('Add note')
+
+        expect(await screen.findByText('A note is at most 10000 characters.')).toBeInTheDocument()
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
+      })
+
+      it.each([
+        ['a body the service refused', 'BAD_USER_INPUT', NOTE_REFUSED],
+        ['a client that is gone', 'NOT_FOUND', NOTE_GONE],
+        ['any other refusal', 'INTERNAL', NOTE_SAVE_UNAVAILABLE]
+      ])('says its own sentence for %s, keeps what was typed and reads nothing again', async (_label, code, sentence) => {
+        const { stub } = await open({ AddClientNote: refusedWithCode(code, 'a message of the service') })
+
+        fill('New note', 'Called back')
+        press('Add note')
+
+        const form = within(screen.getByRole('region', { name: 'Notes' }))
+        expect(await form.findByRole('alert')).toHaveTextContent(sentence)
+        expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+        expect(screen.getByLabelText('New note')).toHaveValue('Called back')
+        expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
+      })
+
+      it('drops the sentence of a refusal when the next try works', async () => {
+        await open({
+          Client: [clientReply(), clientReply({ notes: [note(1)] })],
+          AddClientNote: [refusedWithCode('INTERNAL', 'x'), { data: { addClientNote: { id: 'note-1' } } }]
+        })
+
+        fill('New note', 'Called back')
+        press('Add note')
+        await screen.findByRole('alert')
+        press('Add note')
+
+        await screen.findByText('Note 1')
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      })
+
+      it('keeps the button off while the request is in flight', async () => {
+        let release: () => void = () => undefined
+        const gate = new Promise<void>((resolve) => {
+          release = resolve
+        })
+        await open({ AddClientNote: { data: { addClientNote: { id: 'note-1' } }, gate } })
+
+        fill('New note', 'Called back')
+        press('Add note')
+
+        await waitFor(() => {
+          expect(screen.getByRole('button', { name: 'Add note' })).toBeDisabled()
+        })
+        release()
+        await waitFor(() => {
+          expect(screen.getByRole('button', { name: 'Add note' })).toBeEnabled()
+        })
+      })
+    })
+
+    describe('editing one', () => {
+      const withNotes = (...notes: unknown[]) => ({ Client: clientReply({ notes }) })
+      const item = (index: number) =>
+        within(within(screen.getByRole('list', { name: 'Client notes' })).getAllByRole('listitem')[index] as HTMLElement)
+
+      it('turns the text into a form, and back when the admin cancels, with what they typed dropped', async () => {
+        const { stub } = await open(withNotes(note(2), note(1)))
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        expect(item(0).getByLabelText('Note')).toHaveValue('Note 2')
+        expect(item(0).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+        expect(item(1).queryByLabelText('Note')).not.toBeInTheDocument()
+
+        fill('Note', 'Something else')
+        fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
+        expect(item(0).getByText('Note 2')).toBeInTheDocument()
+        expect(item(0).queryByLabelText('Note')).not.toBeInTheDocument()
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        expect(item(0).getByLabelText('Note')).toHaveValue('Note 2')
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
+      })
+
+      it('sends the trimmed body, closes the form and shows the note as it is now', async () => {
+        const { stub } = await open({
+          Client: [clientReply({ notes: [note(1)] }), clientReply({ notes: [note(1, { body: 'Rewritten' })] })],
+          UpdateClientNote: { data: { updateClientNote: { id: 'note-1' } } }
+        })
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fill('Note', '  Rewritten  ')
+        fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
+
+        expect(await screen.findByText('Rewritten')).toBeInTheDocument()
+        expect(screen.queryByLabelText('Note')).not.toBeInTheDocument()
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'UpdateClientNote', 'Client'])
+        expect(stub.calls[1]).toMatchObject({
+          url: ENDPOINT.adminResource,
+          authorization: 'Bearer access:tok-1',
+          variables: { id: 'note-1', body: 'Rewritten' }
+        })
+      })
+
+      it('asks for something to be written, and sends nothing', async () => {
+        const { stub } = await open(withNotes(note(1)))
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fill('Note', ' ')
+        fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
+
+        expect(await item(0).findByText('Write something first.')).toBeInTheDocument()
+        expect(callsOf(stub.calls, 'UpdateClientNote')).toHaveLength(0)
+      })
+
+      it.each([
+        ['a body the service refused', 'BAD_USER_INPUT', NOTE_REFUSED],
+        ['a note that is gone', 'NOT_FOUND', NOTE_GONE],
+        ['any other refusal', 'INTERNAL', NOTE_SAVE_UNAVAILABLE]
+      ])('says its own sentence for %s, under that note, and keeps the form open', async (_label, code, sentence) => {
+        await open({ ...withNotes(note(2), note(1)), UpdateClientNote: refusedWithCode(code, 'a message of the service') })
+
+        fireEvent.click(item(1).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(1).getByRole('button', { name: 'Save note' }))
+
+        expect(await item(1).findByRole('alert')).toHaveTextContent(sentence)
+        expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+        expect(item(1).getByLabelText('Note')).toHaveValue('Note 1')
+        expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
+      })
+
+      it('forgets the sentence of a refusal when the admin cancels', async () => {
+        await open({ ...withNotes(note(1)), UpdateClientNote: refusedWithCode('INTERNAL', 'x') })
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
+        await item(0).findByRole('alert')
+        fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
+
+        expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
+      })
+
+      it('forgets the sentence of a refusal when the next try works', async () => {
+        await open({
+          Client: [clientReply({ notes: [note(1)] }), clientReply({ notes: [note(1, { body: 'Rewritten' })] })],
+          UpdateClientNote: [refusedWithCode('INTERNAL', 'x'), { data: { updateClientNote: { id: 'note-1' } } }]
+        })
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
+        await item(0).findByRole('alert')
+        fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
+
+        await screen.findByText('Rewritten')
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      })
+    })
+
+    describe('deleting one', () => {
+      const item = (index: number) =>
+        within(within(screen.getByRole('list', { name: 'Client notes' })).getAllByRole('listitem')[index] as HTMLElement)
+
+      it('asks first, and sends nothing when the admin cancels', async () => {
+        const { stub } = await open({ Client: clientReply({ notes: [note(1)] }) })
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Delete' }))
+        const dialog = await screen.findByRole('alertdialog', { name: 'Delete this note?' })
+        expect(dialog).toHaveTextContent('The note will be deleted. This cannot be undone.')
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+        await waitFor(() => {
+          expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+        })
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
+      })
+
+      it('deletes on confirmation and shows the notes that are left', async () => {
+        const { stub } = await open({
+          Client: [clientReply({ notes: [note(2), note(1)] }), clientReply({ notes: [note(1)] })],
+          DeleteClientNote: { data: { deleteClientNote: true } }
+        })
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Delete' }))
+        await confirm('Delete this note?')
+
+        await waitFor(() => {
+          expect(screen.queryByText('Note 2')).not.toBeInTheDocument()
+        })
+        expect(screen.getByText('Note 1')).toBeInTheDocument()
+        expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'DeleteClientNote', 'Client'])
+        expect(stub.calls[1]).toMatchObject({
+          url: ENDPOINT.adminResource,
+          authorization: 'Bearer access:tok-1',
+          variables: { id: 'note-2' }
+        })
+      })
+
+      it('says there are none left when the last one goes', async () => {
+        await open({
+          Client: [clientReply({ notes: [note(1)] }), clientReply()],
+          DeleteClientNote: { data: { deleteClientNote: true } }
+        })
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Delete' }))
+        await confirm('Delete this note?')
+
+        expect(await screen.findByText('No notes yet.')).toBeInTheDocument()
+      })
+
+      it.each([
+        ['a note that is gone', refusedWithCode('NOT_FOUND', 'x'), NOTE_GONE],
+        ['any other refusal', refusedWithCode('INTERNAL', 'x'), NOTE_DELETE_UNAVAILABLE],
+        ['an answer that is not true', { data: { deleteClientNote: false } }, NOTE_DELETE_UNAVAILABLE]
+      ])('says its own sentence for %s, under that note, and reads nothing again', async (_label, reply, sentence) => {
+        const { stub } = await open({ Client: clientReply({ notes: [note(2), note(1)] }), DeleteClientNote: reply })
+
+        fireEvent.click(item(1).getByRole('button', { name: 'Delete' }))
+        await confirm('Delete this note?')
+
+        expect(await item(1).findByRole('alert')).toHaveTextContent(sentence)
+        expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
+        expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
+      })
+    })
+  })
+
+  it('waits for the second reading of the client before it shows the change', async () => {
+    const { stub } = await open({
+      Client: [clientReply(), clientReply({ archivedAt: ARCHIVED_AT })],
+      ArchiveClient: { data: { archiveClient: { id: 'cli-1', archivedAt: ARCHIVED_AT } } }
+    })
+
+    press('Archive client')
+    await waitForCalls(stub.calls, 'Client', 2)
+
+    expect(await screen.findByText('Archived on 2026-11-30.')).toBeInTheDocument()
+  })
+})

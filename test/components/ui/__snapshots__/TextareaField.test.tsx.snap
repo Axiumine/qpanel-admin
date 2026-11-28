@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TextareaField > is a text area with a real label 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-1"
+  >
+    <label
+      class="text-sm font-medium"
+      for=":id-0:"
+    >
+      Note
+    </label>
+    <textarea
+      aria-invalid="false"
+      class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+      id=":id-0:"
+    >
+      Hello
+    </textarea>
+  </div>
+</div>
+`;

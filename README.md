@@ -17,6 +17,10 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
+| `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
+| `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
+| `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
+| `/clients/$id/edit` | Edit a client | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -86,6 +90,29 @@ The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and
   (`src/registrars/iconChange.ts`). Icons are drawn as `<img src="data:...">`, so the edge's Content-Security-Policy needs `img-src 'self' data:` (the nginx phase).
 - **Errors** are one fixed sentence per code (`src/registrars/messages.ts`): `BAD_USER_INPUT`, `CONFLICT` (the name is taken, or a domain names the
   registrar), `NOT_FOUND` (deleted from another tab). Never the service's text.
+
+## Clients and their notes
+
+The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient`, `unarchiveClient`, `deleteClient` and the three note operations
+(the resource service, `src/modules/client/`). The list works as the registrars' does (`DataTable`, `SearchBox`, `Pagination`, `network-only`), with a
+"Show archived" toggle: archived clients are left out unless it is on, and turning it on or off starts again from the first page.
+
+- **The form** is rendered from one list, `src/clients/fields.ts`: 23 fields in four groups (identity, address, contacts, billing). The detail page
+  renders its lines from the same list, and a test keeps the list and the `Client` query's selection in step. Every input has `autoComplete="off"`: this is
+  a back office, and the browser's idea of "email" is the admin's own. The Italian terms keep an English label and carry the Italian name in the hint:
+  `pec` is "Certified email (PEC)", `sdiCode` "SDI code (e-invoicing)", `taxCode` "Tax code (codice fiscale)", `vatNumber` "VAT number (partita IVA)".
+- **Validation** (`src/clients/schemas.ts`) is the service's, rule for rule, so that the form says what is wrong beside the field instead of one sentence
+  for the whole form: every text trimmed, a blank one becomes `null`, the length caps of the service's columns, an email in the admin table's shape and in
+  lower case, a country code of two letters in upper case, an IBAN without spaces in upper case once its ISO 7064 mod-97 check passes
+  (`src/clients/iban.ts`, the service's function). The Italian codes are free text with a cap: foreign clients have none, so no checksum is asked. The
+  service checks everything again.
+- **Every field is sent, always.** `updateClient` reads an absent field as "leave it" and a `null` as "clear it", and the form is the whole truth about the
+  client, so an emptied field is sent as `null`.
+- **Archive** keeps the client, its domains and its notes, and leaves it out of the list. **Delete** asks first; a client that holds domains answers
+  `CONFLICT`, and the page says "This client holds domains: archive it instead." with an Archive button right there (not for a client that is archived).
+- **Notes** (newest first, as the service answers them): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
+  A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
+- **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
 
 ## How the client talks to the services
 

@@ -1,0 +1,175 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useClient } from 'urql'
+
+import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { AddClientNoteDocument } from '@/api/operations/adminResource/addClientNote'
+import { DeleteClientNoteDocument } from '@/api/operations/adminResource/deleteClientNote'
+import { UpdateClientNoteDocument } from '@/api/operations/adminResource/updateClientNote'
+import { noteDeleteFailure, noteSaveFailure } from '@/clients/messages'
+import type { NoteFormInput, NoteFormValues } from '@/clients/schemas'
+import { noteSchema } from '@/clients/schemas'
+import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { FormError } from '@/components/ui/FormError'
+import { TextareaField } from '@/components/ui/TextareaField'
+import { dayOf } from '@/lib/format'
+
+export interface ClientNote {
+  readonly id: string
+  readonly body: string
+  readonly createdAt: string
+}
+
+interface ClientNotesProps {
+  clientId: string
+  /** The client's notes, newest first, as the service answers them. */
+  notes: readonly ClientNote[]
+  /** Called after a note was added, rewritten or deleted: the page asks the service for the client again. */
+  onChanged: () => void
+}
+
+/** The form that adds a note. The body is emptied once the note is saved, and kept when the service refuses it. */
+const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' | 'onChanged'>) => {
+  const client = useClient()
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<NoteFormInput, unknown, NoteFormValues>({ resolver: zodResolver(noteSchema), defaultValues: { body: '' } })
+
+  const submit = handleSubmit(async ({ body }) => {
+    const result = await client.mutation(AddClientNoteDocument, { idClient: clientId, body }, CTX_ADMIN_RESOURCE).toPromise()
+
+    if (result.data?.addClientNote === undefined) {
+      setFailure(noteSaveFailure(result.error))
+      return
+    }
+
+    setFailure(null)
+    // ⚠️ With values, never a bare `reset()`: see the note on `EMPTY_PASSWORDS` in `SettingsPage.tsx`.
+    reset({ body: '' })
+    onChanged()
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      {failure === null ? null : <FormError message={failure} />}
+      <TextareaField label="New note" error={errors.body?.message} {...register('body')} />
+      <div>
+        <Button type="submit" disabled={isSubmitting}>
+          Add note
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/**
+ * One note: its text, the day it was written, and what can be done to it. "Edit" turns the text into a form in place; "Delete" asks
+ * first. A refusal is said under the note it was about.
+ */
+const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void }) => {
+  const client = useClient()
+  const [editing, setEditing] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm<NoteFormInput, unknown, NoteFormValues>({ resolver: zodResolver(noteSchema), defaultValues: { body: note.body } })
+
+  const save = handleSubmit(async ({ body }) => {
+    const result = await client.mutation(UpdateClientNoteDocument, { id: note.id, body }, CTX_ADMIN_RESOURCE).toPromise()
+
+    if (result.data?.updateClientNote === undefined) {
+      setFailure(noteSaveFailure(result.error))
+      return
+    }
+
+    setFailure(null)
+    setEditing(false)
+    onChanged()
+  })
+
+  const cancel = () => {
+    reset({ body: note.body })
+    setFailure(null)
+    setEditing(false)
+  }
+
+  const remove = async () => {
+    const result = await client.mutation(DeleteClientNoteDocument, { id: note.id }, CTX_ADMIN_RESOURCE).toPromise()
+
+    if (result.data?.deleteClientNote !== true) {
+      setFailure(noteDeleteFailure(result.error))
+      return
+    }
+
+    onChanged()
+  }
+
+  return (
+    <li className="flex flex-col gap-2 rounded-box border border-line bg-surface p-4">
+      {failure === null ? null : <FormError message={failure} />}
+      {editing ? (
+        <form onSubmit={save} noValidate className="flex flex-col gap-3">
+          <TextareaField label="Note" error={errors.body?.message} {...register('body')} />
+          <div className="flex gap-2">
+            <Button type="submit" disabled={isSubmitting}>
+              Save note
+            </Button>
+            <Button variant="ghost" onClick={cancel}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <p className="text-sm whitespace-pre-wrap">{note.body}</p>
+          <p className="text-xs text-ink-muted">{dayOf(note.createdAt)}</p>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setEditing(true)
+              }}
+            >
+              Edit
+            </Button>
+            <ConfirmDialog
+              trigger={<Button variant="ghost">Delete</Button>}
+              title="Delete this note?"
+              description="The note will be deleted. This cannot be undone."
+              confirmLabel="Delete"
+              onConfirm={() => void remove()}
+            />
+          </div>
+        </>
+      )}
+    </li>
+  )
+}
+
+/** A client's notes, newest first as the service answers them, with the form that adds one above them. */
+export const ClientNotes = ({ clientId, notes, onChanged }: ClientNotesProps) => (
+  <section aria-label="Notes" className="flex flex-col gap-4">
+    <h2 className="text-lg font-semibold">Notes</h2>
+    <AddNoteForm clientId={clientId} onChanged={onChanged} />
+    {notes.length === 0 ? (
+      <p className="text-sm text-ink-muted">No notes yet.</p>
+    ) : (
+      <ul aria-label="Client notes" className="flex flex-col gap-3">
+        {notes.map((note) => (
+          <NoteItem key={note.id} note={note} onChanged={onChanged} />
+        ))}
+      </ul>
+    )}
+  </section>
+)

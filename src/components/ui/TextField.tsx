@@ -4,7 +4,7 @@ import { useId } from 'react'
 export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   label: string
   /** Help under the field. An `error` replaces it, which is the same sentence's job: say what the field wants. */
-  hint?: string
+  hint?: string | undefined
   /** The reason the field was refused, in words. Announced to a screen reader the moment it appears. */
   error?: string | undefined
 }

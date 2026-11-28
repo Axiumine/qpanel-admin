@@ -7,8 +7,8 @@ import { checkPassword } from '@/auth/passwordPolicy'
  * whitespace, at most 254 characters (RFC 5321). The same expression the service uses, so the form refuses nothing the
  * service would take and takes nothing it would refuse.
  */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const EMAIL_MAX_LENGTH = 254
+export const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_MAX_LENGTH = 254
 
 /** What the sign-in forms ask for the email: the address, in the form the service normalises it to. */
 const normalisedEmail = z.string().trim().toLowerCase()

@@ -4,6 +4,10 @@ import { z } from 'zod'
 
 import { CONFIRM_EMAIL_PATH } from '@/auth/confirmEmail'
 import { AppShell } from '@/components/layout/AppShell'
+import { ClientCreatePage } from '@/pages/ClientCreatePage'
+import { ClientDetailPage } from '@/pages/ClientDetailPage'
+import { ClientEditPage } from '@/pages/ClientEditPage'
+import { ClientsPage } from '@/pages/ClientsPage'
 import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -123,11 +127,26 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     component: RegistrarEditPage
   })
 
+  const clientsRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients', component: ClientsPage })
+  const clientCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/new', component: ClientCreatePage })
+  const clientDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/$id', component: ClientDetailPage })
+  const clientEditRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/$id/edit', component: ClientEditPage })
+
   return rootRoute.addChildren([
     setupRoute,
     loginRoute,
     confirmEmailRoute,
-    appRoute.addChildren([homeRoute, settingsRoute, registrarsRoute, registrarCreateRoute, registrarEditRoute])
+    appRoute.addChildren([
+      homeRoute,
+      settingsRoute,
+      registrarsRoute,
+      registrarCreateRoute,
+      registrarEditRoute,
+      clientsRoute,
+      clientCreateRoute,
+      clientDetailRoute,
+      clientEditRoute
+    ])
   ])
 }
 

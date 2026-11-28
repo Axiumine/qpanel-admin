@@ -38,6 +38,14 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/clients"
+          >
+            Clients
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/settings"
           >
             Settings

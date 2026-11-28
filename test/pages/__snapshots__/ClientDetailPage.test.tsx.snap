@@ -1,0 +1,592 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the client page > shows the client with every field in its group, inside the shell 1`] = `
+<div>
+  <div
+    class="flex h-full"
+  >
+    <nav
+      aria-label="Main menu"
+      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+    >
+      <p
+        class="mb-6 text-lg font-bold tracking-tight text-white"
+      >
+        qPanel
+      </p>
+      <ul
+        class="flex flex-col gap-1"
+      >
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/"
+          >
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/registrars"
+          >
+            Registrars
+          </a>
+        </li>
+        <li>
+          <a
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+            data-status="active"
+            href="/clients"
+          >
+            Clients
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/settings"
+          >
+            Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div
+      class="flex min-w-0 flex-1 flex-col"
+    >
+      <header
+        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+      >
+        <p
+          class="text-sm font-medium text-ink-muted"
+        >
+          Admin panel
+        </p>
+        <div
+          class="flex items-center gap-4"
+        >
+          <p
+            class="text-sm text-ink-muted"
+          >
+            admin@example.test
+          </p>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            Sign out everywhere
+          </button>
+          <button
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            type="button"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      <main
+        class="flex-1 overflow-auto p-6"
+      >
+        <div
+          class="flex flex-col gap-6"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-4"
+          >
+            <div
+              class="flex flex-col gap-1"
+            >
+              <h1
+                class="text-2xl font-semibold"
+              >
+                Acme S.r.l.
+              </h1>
+            </div>
+            <div
+              class="flex gap-2"
+            >
+              <a
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                href="/clients/cli-1/edit"
+              >
+                Edit
+              </a>
+              <button
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                type="button"
+              >
+                Archive client
+              </button>
+              <button
+                aria-expanded="false"
+                aria-haspopup="dialog"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
+                type="button"
+              >
+                Delete client
+              </button>
+            </div>
+          </div>
+          <section
+            aria-label="Identity"
+            class="rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="mb-4 text-lg font-semibold"
+            >
+              Identity
+            </h2>
+            <dl
+              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+            >
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Legal name
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Acme S.r.l.
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Trading name
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Acme
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  VAT number
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  IT01234567890
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Tax code
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  RSSMRA80A01H501U
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section
+            aria-label="Address"
+            class="rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="mb-4 text-lg font-semibold"
+            >
+              Address
+            </h2>
+            <dl
+              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+            >
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Address
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Via Roma 1
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Postal code
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  00100
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  City
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Roma
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Province
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  RM
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Country code
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  IT
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section
+            aria-label="Contacts"
+            class="rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="mb-4 text-lg font-semibold"
+            >
+              Contacts
+            </h2>
+            <dl
+              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+            >
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Email
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  info@acme.example.test
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Phone
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  +39 06 1234567
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Certified email (PEC)
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  acme@pec.example.test
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Contact name
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Mario Rossi
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Contact phone
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  +39 333 1234567
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Contact email
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  mario@acme.example.test
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section
+            aria-label="Billing"
+            class="rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="mb-4 text-lg font-semibold"
+            >
+              Billing
+            </h2>
+            <dl
+              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+            >
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Billing email
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  billing@acme.example.test
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  SDI code
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  ABC1234
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  IBAN
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  IT60X0542811101000000123456
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Billing address
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Via Milano 2
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Billing postal code
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  20100
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Billing city
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  Milano
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Billing province
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  MI
+                </dd>
+              </div>
+              <div>
+                <dt
+                  class="text-xs text-ink-muted"
+                >
+                  Billing country code
+                </dt>
+                <dd
+                  class="text-sm break-words"
+                >
+                  IT
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <p
+            class="text-xs text-ink-muted"
+          >
+            Created 
+            2026-11-28
+            . Last changed 
+            2026-11-29
+            .
+          </p>
+          <section
+            aria-label="Notes"
+            class="flex flex-col gap-4"
+          >
+            <h2
+              class="text-lg font-semibold"
+            >
+              Notes
+            </h2>
+            <form
+              class="flex flex-col gap-3"
+              novalidate=""
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  New note
+                </label>
+                <textarea
+                  aria-invalid="false"
+                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-0:"
+                  name="body"
+                />
+              </div>
+              <div>
+                <button
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+                  type="submit"
+                >
+                  Add note
+                </button>
+              </div>
+            </form>
+            <ul
+              aria-label="Client notes"
+              class="flex flex-col gap-3"
+            >
+              <li
+                class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
+              >
+                <p
+                  class="text-sm whitespace-pre-wrap"
+                >
+                  Note 1
+                </p>
+                <p
+                  class="text-xs text-ink-muted"
+                >
+                  2026-11-28
+                </p>
+                <div
+                  class="flex gap-2"
+                >
+                  <button
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    aria-expanded="false"
+                    aria-haspopup="dialog"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    data-state="closed"
+                    type="button"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+              <li
+                class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
+              >
+                <p
+                  class="text-sm whitespace-pre-wrap"
+                >
+                  Note 2
+                </p>
+                <p
+                  class="text-xs text-ink-muted"
+                >
+                  2026-11-28
+                </p>
+                <div
+                  class="flex gap-2"
+                >
+                  <button
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    aria-expanded="false"
+                    aria-haspopup="dialog"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    data-state="closed"
+                    type="button"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+`;

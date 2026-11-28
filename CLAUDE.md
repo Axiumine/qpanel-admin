@@ -129,6 +129,14 @@ credential. Installs go through the owner's own `~/.yarnrc.yml`. Never read or p
   with them). Change the services' two copies and this one together, or not at all: the SPA's job is to say the services' sentences first.
 - **`semgrep` is native here**, and the trivy gate needs a writable cache: if `~/.cache/trivy/db` is owned by root, run it with
   `TRIVY_CACHE_DIR` pointing elsewhere.
+- **Lists ask the service every time.** The registrar and client lists, and the edit and detail pages, use `requestPolicy: 'network-only'`, and the
+  page asks again itself after a mutation that answers a bare `true` or leaves the page open. A test per page ("asks the service again each time it is
+  opened") is what kills the cache-first mutant; do not "optimise" it away. Search, sort, page and "Show archived" are component state, not the address.
+- **The `icon` of a registrar is absent or `null` on purpose** (`src/registrars/iconChange.ts`): absent leaves the saved icon, `null` removes it. A form
+  that has not touched the icon sends no `icon` key at all.
+- **`src/clients/fields.ts` is the one list of a client's fields.** The form, the detail page and the empty/loaded form values read it, a test checks it
+  against the schema and against the `Client` query's selection, and `src/clients/schemas.ts` mirrors the service's caps by hand (`CLIENT_FIELDS` in
+  the service's `src/modules/client/fields.mts`): a cap that changes there is a change here, with its boundary test.
 
 ## Version control
 
