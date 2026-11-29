@@ -130,6 +130,43 @@ describe('ConnectionOutputs', () => {
     expect(container.textContent).not.toContain('no nodes')
   })
 
+  // The panel passes what the service stores to the library as it is: these are what the admin gets back for it.
+  describe('what the library makes of the saved instance', () => {
+    const script = () => screen.getByRole('region', { name: 'Create script' }).textContent
+
+    const mysqlGrant = (params: Record<string, boolean>) =>
+      connectionSource({
+        instance: connectionInstance({
+          engine: 'MYSQL',
+          params,
+          nodes: [{ host: 'db1.example.test', port: 3306, position: 0 }]
+        }),
+        database: 'client_1',
+        user: { username: 'app', hostPattern: null, authDatabase: null, roles: ['SELECT'] }
+      })
+
+    it('writes the outputs of an IPv6 node, the address in brackets where a port follows it', () => {
+      mount(connectionSource({ instance: connectionInstance({ nodes: [{ host: '2001:db8::5', port: 5432, position: 0 }] }) }))
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Connection strings' }).textContent).toContain(
+        `postgresql://app:${MASK}@[2001:db8::5]:5432/shop?sslmode=disable`
+      )
+    })
+
+    it('grants on the one MySQL database named, whose underscore a GRANT would read as a wildcard', () => {
+      mount(mysqlGrant({}))
+
+      expect(script()).toContain('GRANT SELECT ON `client\\_1`.*')
+    })
+
+    it('writes the name as it is for a server whose parameters say that it runs with partial revokes', () => {
+      mount(mysqlGrant({ partialRevokes: true }))
+
+      expect(script()).toContain('GRANT SELECT ON `client_1`.*')
+    })
+  })
+
   describe('copying', () => {
     it('puts the text of that output on the clipboard, as it is shown, and says so', async () => {
       const writeText = vi.fn(() => Promise.resolve())
