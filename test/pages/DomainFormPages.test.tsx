@@ -409,6 +409,25 @@ describe('the edit domain page', () => {
     expect(stub.calls.filter((call) => call.operationName === 'Domain')).toHaveLength(2)
   })
 
+  // A renewal: only the date changes, on a domain whose readable name the form's own rule refuses.
+  it('saves a domain whose readable name has a middle dot, without the name being typed again', async () => {
+    const { stub } = await openEdit({
+      Domain: domainReply({ name: 'xn--parallel-koa.cat', unicodeName: 'paral·lel.cat' }),
+      UpdateDomain: updated
+    })
+    expect(screen.getByLabelText('Name')).toHaveValue('xn--parallel-koa.cat')
+
+    fill('Expires on', '2028-03-15')
+    press('Save domain')
+
+    await waitFor(() => {
+      expect(stub.calls.filter((call) => call.operationName === 'UpdateDomain')).toHaveLength(1)
+    })
+    expect(stub.calls.find((call) => call.operationName === 'UpdateDomain')?.variables).toMatchObject({
+      input: { name: 'xn--parallel-koa.cat', expiresOn: '2028-03-15' }
+    })
+  })
+
   it('sends every field, the ones that changed and the ones that did not, and opens the domain again', async () => {
     const { stub, router } = await openEdit({ UpdateDomain: updated })
 

@@ -145,7 +145,8 @@ search, sort or filter starts again from the first page.
 - **The form** takes the name as a U-label or an A-label (`müller.de` or `xn--mller-kva.de`) and sends the A-label, normalised as the service does
   (`src/domains/dns.ts`: trim, lower case, `URL.parse` for the IDNA conversion, at least two labels, 63 per label, 253 in all, a TLD that is not all
   digits). The price is typed in euro (`12`, `12.5`, `12,50`) and sent as `priceCents` with integer arithmetic (`src/domains/money.ts`: a float would
-  turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`.
+  turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`. The edit form is filled with the
+  readable name only when that rule reads it back as the stored one, else with the `xn--` form (a middle dot, an emoji).
 - **The two pickers** are `<select>`s fed by `registrars` and `clients` (100 rows, by name, archived clients left out). The form is drawn only once both
   have answered, so that the saved registrar and client are selected from the first frame, and a saved value the list does not hold (an archived holder,
   a registrar past the first 100) is added to the options. ⚠️ Only the first 100 of each are listed; the field says so when there are more.

@@ -8,6 +8,7 @@ import {
   serviceToFormInput,
   subdomainToFormInput
 } from '@/domains/form'
+import { domainSchema } from '@/domains/schemas'
 
 describe('EMPTY_DOMAIN', () => {
   it('starts on the service defaults: an annual invoice, 30 days to pay, no auto-renew', () => {
@@ -27,6 +28,7 @@ describe('EMPTY_DOMAIN', () => {
 
 describe('domainToFormInput', () => {
   const saved = {
+    name: 'xn--mller-kva.de',
     unicodeName: 'müller.de',
     idRegistrar: 'reg-1',
     idClient: 'cli-1',
@@ -50,6 +52,24 @@ describe('domainToFormInput', () => {
       autoRenew: true,
       notes: 'keep'
     })
+  })
+
+  // The service stores any of these, typed in the `xn--` form, but neither it nor the form reads the form a person sees.
+  // Filled with that form, the name would be refused and nothing else of the domain could be saved.
+  it.each([
+    ['a middle dot', 'xn--parallel-koa.cat', 'paral·lel.cat'],
+    ['an emoji', 'xn--ls8h.example', '💩.example'],
+    ['a symbol', 'xn--i-7iq.example', 'i❤.example']
+  ])('keeps the stored form of a name with %s, which saves as it is', (_label, name, unicodeName) => {
+    const filled = domainToFormInput({ ...saved, name, unicodeName })
+
+    expect(filled.name).toBe(name)
+    expect(domainSchema.parse(filled).name).toBe(name)
+  })
+
+  // Saving must never rename a domain: a readable form that the rule takes for another name is not used either.
+  it('keeps the stored form when the readable one reads back as another name', () => {
+    expect(domainToFormInput({ ...saved, name: 'xn--mller-kva.de', unicodeName: 'muller.de' }).name).toBe('xn--mller-kva.de')
   })
 
   it('writes an empty string for notes that are null or missing', () => {

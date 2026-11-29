@@ -1,3 +1,4 @@
+import { normalizeDomainName } from '@/domains/dns'
 import { centsToEuros } from '@/domains/money'
 import type { DomainFormInput, ServiceFormInput, SubdomainFormInput } from '@/domains/schemas'
 
@@ -14,8 +15,20 @@ export const EMPTY_DOMAIN: DomainFormInput = {
   notes: ''
 }
 
-/** What a saved domain puts in the form: the name as a person reads it, the price in euro, a blank where it has no notes. */
+/**
+ * The saved name as the form can take it back: the readable (Unicode) form when the form's own rule reads it as the saved name,
+ * the stored `xn--` form otherwise. A name can be saved by typing that form although the readable one is refused (a middle dot,
+ * an emoji), and filled with the readable one it could not be saved again, or could be saved as another name.
+ */
+const editableName = ({ name, unicodeName }: { readonly name: string; readonly unicodeName: string }): string =>
+  normalizeDomainName(unicodeName) === name ? unicodeName : name
+
+/**
+ * What a saved domain puts in the form: the name as a person reads it where that can be saved (`editableName`), the price in
+ * euro, a blank where it has no notes.
+ */
 export const domainToFormInput = (domain: {
+  readonly name: string
   readonly unicodeName: string
   readonly idRegistrar: string
   readonly idClient: string
@@ -26,7 +39,7 @@ export const domainToFormInput = (domain: {
   readonly autoRenew: boolean
   readonly notes?: string | null
 }): DomainFormInput => ({
-  name: domain.unicodeName,
+  name: editableName(domain),
   idRegistrar: domain.idRegistrar,
   idClient: domain.idClient,
   expiresOn: domain.expiresOn,
