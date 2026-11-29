@@ -486,6 +486,44 @@ describe('the client page', () => {
         expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
       })
 
+      // The note was rewritten somewhere else (a second tab) and the page has read it again: the form starts from that, and
+      // saving it unchanged cannot put the old text back.
+      it('starts from the text as it is now, when it changed since the page was first read', async () => {
+        const { stub } = await open({
+          Client: [
+            clientReply({ notes: [note(1, { body: 'First text' })] }),
+            clientReply({ notes: [note(2), note(1, { body: 'Rewritten elsewhere' })] })
+          ],
+          AddClientNote: { data: { addClientNote: { id: 'note-2' } } },
+          UpdateClientNote: { data: { updateClientNote: { id: 'note-1' } } }
+        })
+        fill('New note', 'Another')
+        press('Add note')
+        await screen.findByText('Rewritten elsewhere')
+
+        fireEvent.click(item(1).getByRole('button', { name: 'Edit' }))
+        expect(item(1).getByLabelText('Note')).toHaveValue('Rewritten elsewhere')
+        fireEvent.click(item(1).getByRole('button', { name: 'Save note' }))
+
+        await waitForCalls(stub.calls, 'UpdateClientNote', 1)
+        expect(callsOf(stub.calls, 'UpdateClientNote')[0]?.variables).toEqual({ id: 'note-1', body: 'Rewritten elsewhere' })
+      })
+
+      it('forgets what was missing when the admin cancels and edits again', async () => {
+        await open(withNotes(note(1)))
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fill('Note', ' ')
+        fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
+        await item(0).findByText('Write something first.')
+
+        fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
+        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+
+        expect(item(0).queryByText('Write something first.')).not.toBeInTheDocument()
+        expect(item(0).getByLabelText('Note')).toHaveValue('Note 1')
+        expect(item(0).getByLabelText('Note')).toBeValid()
+      })
+
       it('sends the trimmed body, closes the form and shows the note as it is now', async () => {
         const { stub } = await open({
           Client: [clientReply({ notes: [note(1)] }), clientReply({ notes: [note(1, { body: 'Rewritten' })] })],

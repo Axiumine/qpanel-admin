@@ -83,7 +83,7 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
-  } = useForm<NoteFormInput, unknown, NoteFormValues>({ resolver: zodResolver(noteSchema), defaultValues: { body: note.body } })
+  } = useForm<NoteFormInput, unknown, NoteFormValues>({ resolver: zodResolver(noteSchema) })
 
   const save = handleSubmit(async ({ body }) => {
     const result = await client.mutation(UpdateClientNoteDocument, { id: note.id, body }, CTX_ADMIN_RESOURCE).toPromise()
@@ -98,8 +98,15 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
     onChanged()
   })
 
-  const cancel = () => {
+  // ⚠️ The form is filled here, with the text as it is now, and not by `defaultValues`: those are read once, at mount, and
+  // the page may have read a newer body since (a change made in another tab), which saving the old one would undo. This
+  // also drops what a cancelled edit left behind.
+  const edit = () => {
     reset({ body: note.body })
+    setEditing(true)
+  }
+
+  const cancel = () => {
     setFailure(null)
     setEditing(false)
   }
@@ -135,12 +142,7 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
           <p className="text-sm whitespace-pre-wrap">{note.body}</p>
           <p className="text-xs text-ink-muted">{dayOf(note.createdAt)}</p>
           <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setEditing(true)
-              }}
-            >
+            <Button variant="ghost" onClick={edit}>
               Edit
             </Button>
             <ConfirmDialog
