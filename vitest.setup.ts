@@ -4,6 +4,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, expect } from 'vitest'
 
 import { clearAccessToken } from '@/api/tokenStore'
+import { setSignOutUnconfirmed } from '@/auth/leaveSession'
 import { clearSession } from '@/auth/session'
 
 /** React's `useId` output, in both the `_r_1_` and the `«r1»` spelling. */
@@ -64,10 +65,11 @@ window.scrollTo = () => {
 
 // The access token and the signed-in identity are module-scoped singletons: that is the point of them, and it means
 // one test's login leaks into the next file's first render. Resetting both before every test makes "signed out" the
-// default state a test has to opt out of.
+// default state a test has to opt out of. The same for a sign-out left unconfirmed, which a real page load forgets.
 beforeEach(() => {
   clearAccessToken()
   clearSession()
+  setSignOutUnconfirmed(false)
 })
 
 // Testing Library's auto-cleanup only fires when it detects a global `afterEach`, and it detects it through the test

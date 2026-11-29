@@ -108,7 +108,9 @@ Only its confirm button runs `useSignOut`'s `signOutEverywhere`. While it is ope
 button up inside `getByRole('alertdialog')`: both buttons carry the same name.
 
 ⚠️ **Sign-out leaves whatever the server says** (`useSignOut`): the token store and the session are cleared and `/login` is loaded afresh
-after the call, answered or not.
+after the call, answered or not. Only a `true` answer is a confirmation: until it arrives, every `leaveSession` loads
+`/login?signout=unconfirmed` (`setSignOutUnconfirmed`), and the login page says its fixed sentence. Do not drop the flag for a query
+parameter built at the call site: the session can end under the sign-out and leave first.
 
 ⚠️ **UI text, routes and identifiers are English**, with no exception (parent `CLAUDE.md`).
 

@@ -130,6 +130,39 @@ describe('the login page', () => {
     })
   })
 
+  describe('after a sign-out the server did not confirm', () => {
+    const NOTICE =
+      'The server did not confirm the sign-out, so a session may still be open. Log in and use "Sign out everywhere" to end every session.'
+
+    it('says so, in one fixed sentence, above the form', async () => {
+      stubGraphQL({ SetupStatus: setupStatus(true) })
+      await renderRoute('/login?signout=unconfirmed', SIGNED_OUT)
+      await screen.findByLabelText('Email')
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOTICE, { normalizeWhitespace: false })
+    })
+
+    // The address is input: nothing of it is ever shown, and any other value says nothing.
+    it('says nothing for any other value in the address', async () => {
+      stubGraphQL({ SetupStatus: setupStatus(true) })
+      await renderRoute('/login?signout=you-were-hacked', SIGNED_OUT)
+      await screen.findByLabelText('Email')
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('still signs the admin in, to the dashboard', async () => {
+      stubGraphQL({ SetupStatus: setupStatus(true), LoginAdmin: loginAdminOk('tok-9') })
+      await renderRoute('/login?signout=unconfirmed', SIGNED_OUT)
+      await screen.findByLabelText('Email')
+      fillIn()
+      press('Log in')
+
+      await screen.findByRole('heading', { name: 'Dashboard' })
+      expect(getAccessToken()).toBe('tok-9')
+    })
+  })
+
   describe('submitting', () => {
     it('logs in: the credentials go to the public service, the token to the store, the admin to the dashboard', async () => {
       const stub = stubGraphQL({ SetupStatus: setupStatus(true), LoginAdmin: loginAdminOk('tok-1') })

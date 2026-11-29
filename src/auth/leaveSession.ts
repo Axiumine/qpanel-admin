@@ -4,6 +4,20 @@ import { clearSession } from '@/auth/session'
 /** Where an admin without a session lands. */
 export const LOGIN_PATH = '/login'
 
+/** The login page, told that the server did not confirm the sign-out that led there. The page has its own sentence for it. */
+export const UNCONFIRMED_SIGN_OUT_PATH = `${LOGIN_PATH}?signout=unconfirmed`
+
+let signOutUnconfirmed = false
+
+/**
+ * Whether a sign-out has been asked for that the server has not confirmed. `useSignOut` sets it before it calls and clears
+ * it on a `true` answer. While it is set, every departure says so, whoever asks for it: a session can end under the
+ * sign-out itself (its refresh refused), and that departure must not load the login page without the notice.
+ */
+export const setSignOutUnconfirmed = (unconfirmed: boolean): void => {
+  signOutUnconfirmed = unconfirmed
+}
+
 /**
  * Drops everything the browser holds about the admin and returns to the login page.
  *
@@ -20,5 +34,5 @@ export const LOGIN_PATH = '/login'
 export const leaveSession = (): void => {
   clearAccessToken()
   clearSession()
-  window.location.assign(LOGIN_PATH)
+  window.location.assign(signOutUnconfirmed ? UNCONFIRMED_SIGN_OUT_PATH : LOGIN_PATH)
 }

@@ -50,7 +50,7 @@ describe('useSignOut', () => {
     fireEvent.click(screen.getByRole('button', { name: button }))
 
     await waitFor(() => {
-      expect(assign).toHaveBeenCalledWith('/login')
+      expect(assign).toHaveBeenCalledWith('/login?signout=unconfirmed')
     })
     expect(client.mutation).toHaveBeenCalledTimes(1)
     expect(screen.getByText('pending')).toBeInTheDocument()

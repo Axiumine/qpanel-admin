@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { getAccessToken, setAccessToken } from '@/api/tokenStore'
-import { leaveSession, LOGIN_PATH } from '@/auth/leaveSession'
+import { leaveSession, LOGIN_PATH, setSignOutUnconfirmed, UNCONFIRMED_SIGN_OUT_PATH } from '@/auth/leaveSession'
 import { getSession, setSession } from '@/auth/session'
 
 import { stubLocationAssign } from '../helpers/location'
@@ -24,6 +24,32 @@ describe('leaveSession', () => {
     expect(getAccessToken()).toBeNull()
     expect(getSession()).toBeNull()
     expect(assign).toHaveBeenCalledExactlyOnceWith('/login')
+  })
+
+  // A fresh page load has asked for no sign-out: what it leaves with is the plain login page.
+  it('starts with no sign-out to answer for', async () => {
+    const assign = stubLocationAssign()
+    vi.resetModules()
+    const fresh = await import('@/auth/leaveSession')
+
+    fresh.leaveSession()
+
+    expect(assign).toHaveBeenCalledExactlyOnceWith('/login')
+  })
+
+  // However the page is left while a sign-out is unconfirmed (the sign-out itself, or the session ending under it), the
+  // login page is told.
+  it('says on the login page that the sign-out was not confirmed, for as long as it is not', () => {
+    const assign = stubLocationAssign()
+    setSignOutUnconfirmed(true)
+
+    leaveSession()
+    leaveSession()
+    setSignOutUnconfirmed(false)
+    leaveSession()
+
+    expect(UNCONFIRMED_SIGN_OUT_PATH).toBe('/login?signout=unconfirmed')
+    expect(assign.mock.calls).toEqual([['/login?signout=unconfirmed'], ['/login?signout=unconfirmed'], ['/login']])
   })
 
   it('clears before it leaves, so nothing renders a signed-in app while the page unloads', () => {

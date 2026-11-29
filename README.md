@@ -60,7 +60,9 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
   path of this origin (`safeRedirect`) the admin goes back to where the guard turned them away.
 - **Sign out.** "Log out" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
   refreshed and the call is sent again). Either way the token store is cleared and the page is loaded afresh at `/login`, **even when
-  the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen.
+  the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen. Only a
+  `true` answer confirms it; otherwise the page is `/login?signout=unconfirmed`, which says "The server did not confirm the sign-out,
+  so a session may still be open. Log in and use "Sign out everywhere" to end every session."
 - **Settings** (`/settings`, `src/pages/SettingsPage.tsx`). Two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held

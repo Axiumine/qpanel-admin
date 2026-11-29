@@ -12,7 +12,7 @@ import { safeRedirect } from '@/auth/safeRedirect'
 import type { LoginFormInput, LoginFormValues } from '@/auth/schemas'
 import { loginSchema } from '@/auth/schemas'
 import { setSession } from '@/auth/session'
-import { loginFailureMessage } from '@/auth/signInMessages'
+import { loginFailureMessage, SIGN_OUT_UNCONFIRMED } from '@/auth/signInMessages'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
@@ -24,6 +24,8 @@ const LoginForm = () => {
   const router = useRouter()
   // The `?redirect=` the router already parsed and validated for this route (`validateLoginSearch`).
   const redirect = useRouterState({ select: (state) => state.location.search.redirect })
+  // And its `?signout=`, which is there when a sign-out that led here was not confirmed. Only its presence is read.
+  const signOut = useRouterState({ select: (state) => state.location.search.signout })
   const [failure, setFailure] = useState<string | null>(null)
 
   const {
@@ -57,6 +59,7 @@ const LoginForm = () => {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      {signOut === undefined ? null : <FormError message={SIGN_OUT_UNCONFIRMED} />}
       {failure === null ? null : <FormError message={failure} />}
       <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
       <TextField

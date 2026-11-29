@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
+import { leaveSession } from '@/auth/leaveSession'
 import { getSession } from '@/auth/session'
 
 import { press } from '../helpers/forms'
@@ -67,22 +68,43 @@ describe('signing out from the header', () => {
       expect(getAccessToken()).toBe('tok-1')
     })
 
+    // The admin leaves whatever happens, and is told when the server did not say that the session ended.
     it.each([
       ['a server error', refusedBy(500, 'Internal Server Error')],
+      ['a gateway error', refusedBy(502, 'Bad Gateway')],
       ['a service that cannot be reached', { networkError: 'offline' }],
-      ['a refusal of the token', refusedBy(401, 'Unauthorized')]
-    ])('leaves all the same after %s', async (_label, reply) => {
+      ['a refusal of the token', refusedBy(401, 'Unauthorized')],
+      ['an answer of false', { data: { logout: false } }],
+      ['an answer with nothing in it', {}]
+    ])('leaves all the same after %s, and says it was not confirmed', async (_label, reply) => {
       const assign = stubLocationAssign()
       stubGraphQL({ Logout: reply })
       await renderRoute('/settings')
 
       press('Log out')
       await waitFor(() => {
-        expect(assign).toHaveBeenCalledWith('/login')
+        expect(assign).toHaveBeenCalledWith('/login?signout=unconfirmed')
       })
 
+      expect(assign).toHaveBeenCalledTimes(1)
       expect(getAccessToken()).toBeNull()
       expect(getSession()).toBeNull()
+    })
+
+    // The session can end under the call (its refresh refused) and leave first: that departure must say it too, or the
+    // page loads without the notice before the sign-out has had its answer.
+    it('says it was not confirmed even when the session ends first', async () => {
+      const assign = stubLocationAssign()
+      stubGraphQL({ Logout: { pending: true } })
+      await renderRoute('/settings')
+      press('Log out')
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+      })
+
+      leaveSession()
+
+      expect(assign).toHaveBeenCalledExactlyOnceWith('/login?signout=unconfirmed')
     })
 
     it('refreshes first when the page was reloaded and holds no access token', async () => {
@@ -108,7 +130,7 @@ describe('signing out from the header', () => {
 
       press('Log out')
       await waitFor(() => {
-        expect(assign).toHaveBeenCalledWith('/login')
+        expect(assign).toHaveBeenCalledWith('/login?signout=unconfirmed')
       })
 
       expect(onSessionLost).toHaveBeenCalled()
@@ -190,19 +212,35 @@ describe('signing out from the header', () => {
 
     it.each([
       ['a server error', refusedBy(500, 'Internal Server Error')],
-      ['a service that cannot be reached', { networkError: 'offline' }]
-    ])('leaves all the same after %s', async (_label, reply) => {
+      ['a gateway error', refusedBy(502, 'Bad Gateway')],
+      ['a service that cannot be reached', { networkError: 'offline' }],
+      ['an answer of false', { data: { logoutAll: false } }]
+    ])('leaves all the same after %s, and says it was not confirmed', async (_label, reply) => {
       const assign = stubLocationAssign()
       stubGraphQL({ LogoutAll: reply })
       await renderRoute('/settings')
 
       signOutEverywhere()
       await waitFor(() => {
-        expect(assign).toHaveBeenCalledWith('/login')
+        expect(assign).toHaveBeenCalledWith('/login?signout=unconfirmed')
       })
 
+      expect(assign).toHaveBeenCalledTimes(1)
       expect(getAccessToken()).toBeNull()
       expect(getSession()).toBeNull()
+    })
+
+    // The finding's own case: the token has expired and the refresh is rate limited, so nothing was ended anywhere.
+    it('says it was not confirmed when the token has expired and the refresh is rate-limited', async () => {
+      const assign = stubLocationAssign()
+      stubGraphQL({ LogoutAll: expired, Refresh: refusedBy(429, 'Too Many Requests') })
+      await renderRoute('/settings')
+
+      signOutEverywhere()
+
+      await waitFor(() => {
+        expect(assign).toHaveBeenCalledExactlyOnceWith('/login?signout=unconfirmed')
+      })
     })
 
     it('asks first, and sends nothing while the dialog is open', async () => {

@@ -15,6 +15,9 @@ export const LOGIN_UNAVAILABLE = 'Could not log in. Try again in a moment.'
 export const SETUP_TOKEN_REFUSED = 'The setup token is not valid.'
 export const ADMIN_EXISTS = 'The admin account already exists.'
 export const SETUP_UNAVAILABLE = 'Could not create the account. Try again in a moment.'
+/** On the login page after a sign-out the server did not confirm (`useSignOut`). */
+export const SIGN_OUT_UNCONFIRMED =
+  'The server did not confirm the sign-out, so a session may still be open. Log in and use "Sign out everywhere" to end every session.'
 
 /**
  * ⚠️ **One sentence for every refused login.** The service answers 401 for an unknown email and for a wrong password

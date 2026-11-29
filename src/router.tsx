@@ -54,13 +54,17 @@ import { SetupPage } from '@/pages/SetupPage'
  */
 const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   /**
-   * Where to go once signed in. Every field `.catch()`es to a default, which is what makes a hand-edited URL land on
-   * a usable page instead of a validation crash.
+   * Where to go once signed in, and whether a sign-out that led here went unconfirmed (`UNCONFIRMED_SIGN_OUT_PATH`).
+   * Every field `.catch()`es to a default, which is what makes a hand-edited URL land on a usable page instead of a
+   * validation crash.
    *
-   * ⚠️ It is only a *candidate*: whoever reads it must check that it is a path of this app before navigating (an
+   * ⚠️ `redirect` is only a *candidate*: whoever reads it must check that it is a path of this app before navigating (an
    * absolute URL here would be an open redirect). The guard writes it, and the login page validates it at use.
    */
-  const loginSearchSchema = z.object({ redirect: z.string().optional().catch(undefined) })
+  const loginSearchSchema = z.object({
+    redirect: z.string().optional().catch(undefined),
+    signout: z.literal('unconfirmed').optional().catch(undefined)
+  })
 
   /**
    * `validateSearch` is given as a function taking `Record<string, unknown>`, not as the zod schema itself, and that

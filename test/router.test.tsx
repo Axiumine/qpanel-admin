@@ -190,6 +190,14 @@ describe('the login search params', () => {
   it('drops a redirect that is not text', async () => {
     expect(await searchOf('/login?redirect=1')).toEqual({})
   })
+
+  it('keeps the word of a sign-out the server did not confirm', async () => {
+    expect(await searchOf('/login?signout=unconfirmed')).toEqual({ signout: 'unconfirmed' })
+  })
+
+  it.each([['?signout=confirmed'], ['?signout=1'], ['?signout=']])('drops %s', async (search) => {
+    expect(await searchOf(`/login${search}`)).toEqual({})
+  })
 })
 
 describe('the not-found page', () => {
