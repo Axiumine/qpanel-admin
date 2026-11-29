@@ -5,9 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { REFRESH_RACE_BACKOFF_MS, refreshAccessToken } from '@/api/refreshAccessToken'
 import type { RefreshBreaker } from '@/api/refreshBreaker'
-import { getAccessToken, setAccessToken } from '@/api/tokenStore'
+import { createTabLink } from '@/api/tabLink'
+import { clearAccessToken, getAccessToken, setAccessToken } from '@/api/tokenStore'
 
 import { codedError, graphQLError } from '../helpers/graphql'
+import { fakeChannels, fakeLocks, sharedToken } from '../helpers/tabs'
 
 type Reply = Partial<Pick<OperationResult<RefreshMutation>, 'data' | 'error'>>
 
@@ -287,5 +289,173 @@ describe('refreshAccessToken', () => {
 
     expect(send).toHaveBeenCalledTimes(2)
     expect(b.recordFailure).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('refreshAccessToken among the tabs of a browser', () => {
+  /** This tab, with the end of the channel a sibling speaks through. */
+  const tab = () => {
+    const end = fakeChannels()()
+    return { end, tabs: createTabLink({ channel: end }) }
+  }
+
+  /** A lock a sibling holds until `release` is called. */
+  const busyLock = () => {
+    const { locks } = fakeLocks()
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    void locks.request('qpanel:refresh', () => held)
+    return { locks, release }
+  }
+
+  it('sends the refresh while it holds the lock', async () => {
+    const { locks, release } = busyLock()
+    const send = sends(minted('tok-2'))
+
+    const outcome = refreshAccessToken(send, breaker(), { tabs: createTabLink({ locks }) })
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(send).not.toHaveBeenCalled()
+
+    release()
+
+    await expect(outcome).resolves.toBe('refreshed')
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
+  it('tells the sibling tabs the token it minted', async () => {
+    const { end, tabs } = tab()
+
+    await refreshAccessToken(sends(minted('tok-2')), breaker(), { tabs })
+
+    expect(end.sent).toEqual([sharedToken('tok-2')])
+  })
+
+  it.each([
+    ['a refusal', refused(401, ['Unauthorized', undefined, 401])],
+    ['a transport failure', unreachable()],
+    ['a status false', minted('tok-9', false)]
+  ])('tells them nothing after %s', async (_label, reply) => {
+    const { end, tabs } = tab()
+
+    await refreshAccessToken(sends(reply), breaker(), { tabs })
+
+    expect(end.sent).toEqual([])
+  })
+
+  it('takes the token a sibling sent while it waited its turn, and sends nothing', async () => {
+    const { locks, release } = busyLock()
+    const end = fakeChannels()()
+    const send = sends(minted('tok-never'))
+    const b = breaker()
+
+    const outcome = refreshAccessToken(send, b, { tabs: createTabLink({ locks, channel: end }) })
+    end.deliver(sharedToken('tok-2'))
+    release()
+
+    await expect(outcome).resolves.toBe('refreshed')
+    expect(send).not.toHaveBeenCalled()
+    expect(getAccessToken()).toBe('tok-2')
+    expect(b.reset).toHaveBeenCalledTimes(1)
+  })
+
+  // A signed-in tab puts a sibling's token in its store as it arrives: nothing is left to rotate, and nothing to queue for.
+  it.each([
+    ['the breaker is closed', false],
+    ['the breaker is open', true]
+  ])('answers at once when the store holds another token than the refused one, and %s', async (_label, open) => {
+    const { locks } = busyLock()
+    setAccessToken('tok-2')
+    const send = sends(minted('tok-never'))
+
+    await expect(refreshAccessToken(send, breaker(open), { tabs: createTabLink({ locks }), refused: 'tok-1' })).resolves.toBe(
+      'refreshed'
+    )
+
+    expect(send).not.toHaveBeenCalled()
+    expect(getAccessToken()).toBe('tok-2')
+  })
+
+  it('rotates when the token in the store is the refused one', async () => {
+    setAccessToken('tok-1')
+
+    await refreshAccessToken(sends(minted('tok-2')), breaker(), { refused: 'tok-1' })
+
+    expect(getAccessToken()).toBe('tok-2')
+  })
+
+  it('rotates when the store holds nothing, whatever token was refused', async () => {
+    const send = sends(minted('tok-2'))
+
+    await expect(refreshAccessToken(send, breaker(), { refused: 'tok-1' })).resolves.toBe('refreshed')
+
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(getAccessToken()).toBe('tok-2')
+  })
+
+  it('rotates a held token when the caller names none', async () => {
+    setAccessToken('tok-1')
+    const send = sends(minted('tok-2'))
+
+    await refreshAccessToken(send, breaker())
+
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes a held token when the caller had none', async () => {
+    setAccessToken('tok-2')
+    const send = sends(minted('tok-never'))
+
+    await expect(refreshAccessToken(send, breaker(), { refused: null })).resolves.toBe('refreshed')
+
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('takes the token that arrives while it pauses after a lost race', async () => {
+    setAccessToken('tok-1')
+    const { end, tabs } = tab()
+    const wait = vi.fn(() => {
+      end.deliver(sharedToken('tok-2'))
+      return Promise.resolve()
+    })
+    const send = sends(raceLost, minted('tok-never'))
+
+    await expect(refreshAccessToken(send, breaker(), { tabs, wait })).resolves.toBe('refreshed')
+
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(getAccessToken()).toBe('tok-2')
+  })
+
+  it('sends nothing when the session ended while it waited its turn', async () => {
+    const { locks, release } = busyLock()
+    const end = fakeChannels()()
+    const send = sends(minted('tok-never'))
+
+    const outcome = refreshAccessToken(send, breaker(), { tabs: createTabLink({ locks, channel: end }) })
+    end.deliver(sharedToken('tok-late'))
+    clearAccessToken()
+    release()
+
+    await expect(outcome).resolves.toBe('deferred')
+    expect(send).not.toHaveBeenCalled()
+    expect(getAccessToken()).toBeNull()
+  })
+
+  it.each([
+    ['a new token', minted('tok-2')],
+    ['a refusal', refused(401, ['Unauthorized', undefined, 401])]
+  ])('drops %s that arrives after the session ended', async (_label, reply) => {
+    setAccessToken('tok-1')
+    const { end, tabs } = tab()
+    const b = breaker()
+    const send = vi.fn(() => {
+      clearAccessToken()
+      return Promise.resolve(reply)
+    })
+
+    await expect(refreshAccessToken(send, b, { tabs })).resolves.toBe('deferred')
+
+    expect(getAccessToken()).toBeNull()
+    expect(end.sent).toEqual([])
+    expect(b.reset).not.toHaveBeenCalled()
   })
 })

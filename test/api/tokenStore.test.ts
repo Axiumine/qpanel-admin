@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { clearAccessToken, getAccessToken, setAccessToken } from '@/api/tokenStore'
+import { clearAccessToken, getAccessToken, getTokenEpoch, setAccessToken } from '@/api/tokenStore'
 
 describe('tokenStore', () => {
   it('starts empty', () => {
@@ -22,6 +22,20 @@ describe('tokenStore', () => {
     setAccessToken('access-1')
     clearAccessToken()
     expect(getAccessToken()).toBeNull()
+  })
+
+  // What tells a refresh that was waiting, or a late message from another tab, that the session has ended meanwhile.
+  it('counts every time the token is dropped, and nothing else', () => {
+    const before = getTokenEpoch()
+
+    setAccessToken('access-1')
+    expect(getTokenEpoch()).toBe(before)
+
+    clearAccessToken()
+    expect(getTokenEpoch()).toBe(before + 1)
+
+    clearAccessToken()
+    expect(getTokenEpoch()).toBe(before + 2)
   })
 
   // The whole point of the module: nothing readable survives the tab. A regression here is an XSS

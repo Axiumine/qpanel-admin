@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { Provider as UrqlProvider } from 'urql'
 
 import { createGraphQLClient, createRefreshClient } from '@/api/client'
+import { browserTabApis, createTabLink } from '@/api/tabLink'
 import { leaveSession } from '@/auth/leaveSession'
 import { createSessionRestorer } from '@/auth/restoreSession'
 import { env } from '@/env'
@@ -14,7 +15,7 @@ import { createAppRouter } from '@/router'
 
 /**
  * The composition root, and the only file that wires the independent pieces together: the urql client, the router, the
- * session restorer (which has a client of its own, see `createRefreshClient`), and React. Everything that decides something lives in a module that is covered and mutated; this file
+ * session restorer (which has a client of its own, see `createRefreshClient`), the link to the other tabs, and React. Everything that decides something lives in a module that is covered and mutated; this file
  * only connects them (and is named, file by file, in `coverage-exempt.txt`, `vitest.config.ts` and
  * `stryker.config.mjs`).
  *
@@ -26,9 +27,12 @@ import { createAppRouter } from '@/router'
  */
 const rootOptions = startReporting(env)
 
-const router = createAppRouter({ restoreSession: createSessionRestorer(createRefreshClient()) })
+// One link for the page: the restore and the client refresh one tab at a time, and share what they mint.
+const tabs = createTabLink(browserTabApis(window))
 
-const client = createGraphQLClient({ onSessionLost: leaveSession })
+const router = createAppRouter({ restoreSession: createSessionRestorer(createRefreshClient(), { tabs }) })
+
+const client = createGraphQLClient({ onSessionLost: leaveSession, tabs })
 
 const container = document.getElementById('root')
 

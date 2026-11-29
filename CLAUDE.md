@@ -19,7 +19,7 @@ roles and user management (qPanel has one admin and no `role` field anywhere).
 src/main.tsx             mounting only (router, client, providers): exempt from coverage and mutation
 src/router.tsx           the route tree, built in a factory (createAppRouteTree) so a mutant re-executes it
 src/env.ts               the VITE_ endpoint paths, read once
-src/api/                 client (exchanges), tokenStore, refreshBreaker, errors, endpoints, operations/<service>/
+src/api/                 client (exchanges), tokenStore, tabLink, refreshBreaker, errors, endpoints, operations/<service>/
 src/reporting/           Sentry, off without a DSN: startReporting (the SDK's options), withholdText (the event that is sent)
 src/auth/                session (who is signed in, in memory), restoreSession (the guard's one refresh), leaveSession (full page load
                          to /login), useSignOut, useIdentity (`me`, once, after a restore), schemas (zod), signInMessages and
@@ -34,9 +34,18 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 ## Hard rules
 
-⚠️ **The access token lives in a module variable (`src/api/tokenStore.ts`) and nowhere else.** Not `localStorage`, not `sessionStorage`, not
-a cookie, not the urql cache, not a URL. ESLint (`no-restricted-syntax`) and Semgrep (`qpanel-spa-no-web-storage`) both refuse web storage
-in `src/`. The refresh token is an httpOnly cookie that JavaScript never sees: `credentials: 'include'`, nothing else.
+⚠️ **The access token lives in memory only: a module variable (`src/api/tokenStore.ts`), in each open tab.** Not `localStorage`, not
+`sessionStorage`, not a cookie, not the urql cache, not a URL, not a log, not an error report. ESLint (`no-restricted-syntax`) and Semgrep
+(`qpanel-spa-no-web-storage`) both refuse web storage in `src/`. The refresh token is an httpOnly cookie that JavaScript never sees:
+`credentials: 'include'`, nothing else.
+
+⚠️ **The one way it travels is between the open tabs of this origin, over the `BroadcastChannel` of `src/api/tabLink.ts`**, and only a token a
+tab has just refreshed: the channel keeps nothing. One tab refreshes at a time (Web Locks), because each rotation ends the previous access token;
+a tab that waited for the lock takes the shared token instead of rotating again. A received message is input: only the exact shape is taken.
+A tab that has dropped its token (`clearAccessToken`: sign-out, ended session) takes none until it holds one of its own, and a refresh answer
+that arrives after the session ended is dropped (`getTokenEpoch`). Do not add a second message, a storage fallback (`storage` events would put
+the token in `localStorage`) or a `SharedWorker`. Both browser APIs are injected (`createTabLink`, `browserTabApis`, wired in `main.tsx`), so a
+browser without them, and a test, gets a lone tab.
 
 ⚠️ **An error report carries no text** (parent ADR-028). `withholdText` builds the event from lists of allowed fields: adding a field is
 adding something that leaves the instance, so it needs the ADR's argument and a test with made-up secret text in it. Never turn on a

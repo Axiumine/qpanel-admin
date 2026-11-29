@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { createRefreshClient } from '@/api/client'
 import { ENDPOINT } from '@/api/endpoints'
+import { createTabLink } from '@/api/tabLink'
 import { getAccessToken, setAccessToken } from '@/api/tokenStore'
 import { createSessionRestorer } from '@/auth/restoreSession'
 import { getSession, setSession } from '@/auth/session'
 
 import { graphQLError, stubGraphQL } from '../helpers/graphql'
+import { fakeChannels, fakeLocks, sharedToken } from '../helpers/tabs'
 
 const minted = (accessToken: string) => ({ data: { refresh: { status: true, accessToken } } })
 
@@ -55,6 +57,35 @@ describe('the session restorer', () => {
 
       expect(stub.calls).toHaveLength(2)
       expect(getAccessToken()).toBe('tok-2')
+    })
+  })
+
+  describe('among the tabs of a browser', () => {
+    it('takes the token a sibling shares while this tab waits its turn, with no refresh of its own', async () => {
+      const stub = stubGraphQL({ Refresh: minted('tok-never') })
+      const { locks } = fakeLocks()
+      let release = () => {}
+      const held = new Promise<void>((resolve) => (release = resolve))
+      void locks.request('qpanel:refresh', () => held)
+      const end = fakeChannels()()
+
+      const restored = createSessionRestorer(createRefreshClient(), { tabs: createTabLink({ locks, channel: end }) })()
+      end.deliver(sharedToken('tok-2'))
+      release()
+
+      await expect(restored).resolves.toBe(true)
+      expect(stub.calls).toEqual([])
+      expect(getAccessToken()).toBe('tok-2')
+      expect(getSession()).toEqual({ email: null })
+    })
+
+    it('tells the sibling tabs the token it restored with', async () => {
+      stubGraphQL({ Refresh: minted('tok-1') })
+      const end = fakeChannels()()
+
+      await createSessionRestorer(createRefreshClient(), { tabs: createTabLink({ channel: end }) })()
+
+      expect(end.sent).toEqual([sharedToken('tok-1')])
     })
   })
 

@@ -8,9 +8,11 @@ import { LogoutDocument } from '@/api/operations/logout/logout'
 import { LoginAdminDocument } from '@/api/operations/publicAuthorization/loginAdmin'
 import { SetupAdminDocument } from '@/api/operations/publicAuthorization/setupAdmin'
 import { SetupStatusDocument } from '@/api/operations/publicAuthorization/setupStatus'
+import { createTabLink } from '@/api/tabLink'
 import { clearAccessToken, getAccessToken, setAccessToken } from '@/api/tokenStore'
 
 import { codedError, graphQLError, stubGraphQL } from '../helpers/graphql'
+import { fakeChannels, sharedToken } from '../helpers/tabs'
 
 const SESSION = { session: { expiresAt: '2026-11-27T12:00:00.000Z' } }
 
@@ -687,6 +689,66 @@ describe('createGraphQLClient', () => {
       expect(refreshCalls(stub.calls)).toHaveLength(3)
       expect(getAccessToken()).toBe('tok-3')
     })
+  })
+})
+
+describe('createGraphQLClient among the tabs of a browser', () => {
+  const tab = () => {
+    const controller = new AbortController()
+    afterEach(() => controller.abort())
+
+    const end = fakeChannels()()
+    const onSessionLost = vi.fn()
+    const client = createGraphQLClient({ onSessionLost, tabs: createTabLink({ channel: end }), signal: controller.signal })
+    return { client, end, onSessionLost }
+  }
+
+  it('tells the sibling tabs the token it refreshed', async () => {
+    stubGraphQL({ Session: [expired, { data: SESSION }], Refresh: refreshed('tok-2') })
+    setAccessToken('tok-1')
+    const { client, end } = tab()
+
+    await session(client)
+
+    expect(end.sent).toEqual([sharedToken('tok-2')])
+  })
+
+  // The request left with a token a sibling replaced while it was in flight: the refusal is about the old one.
+  it.each([
+    ['a 498', expired],
+    ['the code UNAUTHENTICATED', { errors: [codedError('UNAUTHENTICATED', 'Authentication required')] }]
+  ])('sends again with the sibling token, without refreshing, after %s', async (_label, refusal) => {
+    let answer = () => {}
+    const gate = new Promise<void>((resolve) => (answer = resolve))
+    const stub = stubGraphQL({ Session: [{ ...refusal, gate }, { data: SESSION }], Refresh: refreshed('tok-never') })
+    setAccessToken('tok-1')
+    const { client, end, onSessionLost } = tab()
+
+    const result = session(client)
+    await vi.waitFor(() => {
+      expect(stub.calls).toHaveLength(1)
+    })
+    end.deliver(sharedToken('tok-2'))
+    answer()
+
+    await expect(result).resolves.toMatchObject({ data: SESSION })
+    expect(stub.calls.map((call) => [call.operationName, call.authorization])).toEqual([
+      ['Session', 'Bearer access:tok-1'],
+      ['Session', 'Bearer access:tok-2']
+    ])
+    expect(onSessionLost).not.toHaveBeenCalled()
+  })
+
+  it('stays signed out when a sibling token arrives after the session ended', async () => {
+    stubGraphQL({ Session: { errors: [graphQLError('Unauthorized', undefined, 401)], status: 401 } })
+    setAccessToken('tok-1')
+    const { client, end, onSessionLost } = tab()
+
+    await session(client)
+    end.deliver(sharedToken('tok-2'))
+
+    expect(onSessionLost).toHaveBeenCalledTimes(1)
+    expect(getAccessToken()).toBeNull()
   })
 })
 

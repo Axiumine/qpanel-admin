@@ -1,4 +1,4 @@
-import { cacheExchange, Client, fetchExchange, mapExchange } from '@urql/core'
+import { cacheExchange, Client, fetchExchange, mapExchange, type Operation } from '@urql/core'
 import { authExchange } from '@urql/exchange-auth'
 
 import { CTX_ADMIN_AUTHORIZATION, ENDPOINT, requiresAuth } from '@/api/endpoints'
@@ -21,6 +21,9 @@ export interface CreateGraphQLClientOptions {
 
   /** The pause between two sends of a lost refresh race. Defaults to a timer; a test passes its own instead. */
   wait?: RefreshOptions['wait']
+
+  /** The link to the browser's other tabs (`createTabLink`). Without one the client refreshes on its own. */
+  tabs?: RefreshOptions['tabs']
 
   /**
    * Tears down the client's `online` listener when aborted. Production callers pass nothing: the client lives as
@@ -46,7 +49,18 @@ export interface CreateGraphQLClientOptions {
  * `fetchOptions.credentials: 'include'` is what carries the refresh cookie. It works because the app and the
  * services share one origin; see the comment in vite.config.ts.
  */
-export const createGraphQLClient = ({ onSessionLost, now = Date.now, wait, signal }: CreateGraphQLClientOptions): Client => {
+export const createGraphQLClient = ({
+  onSessionLost,
+  now = Date.now,
+  wait,
+  tabs,
+  signal
+}: CreateGraphQLClientOptions): Client => {
+  /** The token each request left with: a refusal is about that one, which may no longer be the one in the store. */
+  const sentWith = new WeakMap<Operation, string>()
+  /** The token of the request that made the exchange refresh, or `null` when it had none to send. */
+  let refused: string | null = null
+
   /*
    * One breaker per `Client`, not a module-level one: `authExchange`'s initializer runs once per client, so this
    * closure already gives every browser tab, and every urql client this repo ever constructs, its own cooldown:
@@ -91,7 +105,9 @@ export const createGraphQLClient = ({ onSessionLost, now = Date.now, wait, signa
 
           // `Bearer access:<token>`: the `access:` prefix is part of what the service validates the header against,
           // not decoration. Without it the service answers 498.
-          return utils.appendHeaders(operation, { Authorization: `Bearer access:${token}` })
+          const sent = utils.appendHeaders(operation, { Authorization: `Bearer access:${token}` })
+          sentWith.set(sent, token)
+          return sent
         },
 
         /**
@@ -105,8 +121,12 @@ export const createGraphQLClient = ({ onSessionLost, now = Date.now, wait, signa
         },
 
         /** 498 (or the resource service's `UNAUTHENTICATED`) is "access token expired or deleted". Nothing else is retryable. */
-        didAuthError(error) {
-          return isAuthExpired(error)
+        didAuthError(error, operation) {
+          if (!isAuthExpired(error)) return false
+
+          // Read by `refreshAuth`, which the exchange calls at once.
+          refused = sentWith.get(operation) ?? null
+          return true
         },
 
         /**
@@ -118,7 +138,7 @@ export const createGraphQLClient = ({ onSessionLost, now = Date.now, wait, signa
           const outcome = await refreshAccessToken(
             () => utils.mutate(RefreshDocument, {}, CTX_ADMIN_AUTHORIZATION),
             refreshBreaker,
-            { wait }
+            { wait, tabs, refused }
           )
           if (outcome !== 'refused') return
 
