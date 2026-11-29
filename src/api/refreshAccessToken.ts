@@ -1,7 +1,7 @@
 import type { RefreshMutation } from '@gql/adminAuthorization/graphql'
-import type { OperationResult } from '@urql/core'
+import type { CombinedError, OperationResult } from '@urql/core'
 
-import { isRateLimited, isRefreshRaceRetry, statusOf } from '@/api/errors'
+import { isRateLimited, isRefreshRaceRetry, isServerFault, statusOf } from '@/api/errors'
 import type { RefreshBreaker } from '@/api/refreshBreaker'
 import { setAccessToken } from '@/api/tokenStore'
 
@@ -16,10 +16,17 @@ export const REFRESH_RACE_RETRIES = 2
  *
  * - `refreshed`: a new access token is in the token store.
  * - `deferred`: nothing was learned about the session. The breaker was open, or the call never got an answer (offline,
- *   a dropped connection) or met the service's rate limit. The caller keeps whatever it had.
+ *   a dropped connection), met the service's rate limit or a server fault. The caller keeps whatever it had.
  * - `refused`: the service looked at the cookie and said no, or a lost race was lost again and again. There is no session.
  */
 export type RefreshOutcome = 'refreshed' | 'deferred' | 'refused'
+
+/**
+ * A failure that leaves the session undecided: the call never reached the server (no status at all), the service's rate
+ * limit, or a fault on the server's side. Only a refusal of the cookie (401, 412, 499, 498) is a verdict.
+ */
+const saysNothing = (error: CombinedError): boolean =>
+  statusOf(error) === undefined || isRateLimited(error) || isServerFault(error)
 
 /**
  * Mints a new access token from the refresh cookie, retrying the one failure that is not a failure.
@@ -37,10 +44,11 @@ export type RefreshOutcome = 'refreshed' | 'deferred' | 'refused'
  * that keeps answering the same code: two retries is a race lost twice in a row (three tabs restoring at once); a third
  * is not a race any more.
  *
- * ⚠️ Two answers say nothing about the session, so neither is a refusal. A bare transport failure never reached the
+ * ⚠️ Three answers say nothing about the session, so none is a refusal. A bare transport failure never reached the
  * server: `statusOf` answers `undefined` only when the error carries no response at all, never for a real refusal. A 429
- * is the service's rate limit on the refresh itself: it refused to look at the cookie. Either way the breaker opens a
- * cooldown, and a later attempt gets its own chance once the connection is back or the cooldown has elapsed.
+ * is the service's rate limit on the refresh itself: it refused to look at the cookie. A 500, 502, 503 or 504 is a
+ * service or a gateway that is not working: the cookie was never judged. Each way the breaker opens a cooldown, and a
+ * later attempt gets its own chance once the service is back or the cooldown has elapsed.
  */
 export const refreshAccessToken = async (
   send: () => Promise<OperationResult<RefreshMutation>>,
@@ -63,14 +71,17 @@ export const refreshAccessToken = async (
       return 'refreshed'
     }
 
-    if (result.error !== undefined && (statusOf(result.error) === undefined || isRateLimited(result.error))) {
+    // The code first: a proxy that rewrote the status beside it must not turn a lost race into anything else.
+    if (isRefreshRaceRetry(result.error)) continue
+
+    if (result.error !== undefined && saysNothing(result.error)) {
       breaker.recordFailure()
       return 'deferred'
     }
 
     // Every other failure is final: a second attempt would present the same cookie to a service that has already
     // refused it.
-    if (!isRefreshRaceRetry(result.error)) break
+    break
   }
 
   return 'refused'

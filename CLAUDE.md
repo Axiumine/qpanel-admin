@@ -58,8 +58,8 @@ module variable. Anything that "logs out" without it leaves the previous admin's
 
 ⚠️ **Which errors end the session.** 498 or `UNAUTHENTICATED` means the access token expired: refresh, retry once. 401, 412, 499 and
 `FORBIDDEN` end the session, but only for an endpoint that needs a session (`requiresAuth(url)`): a wrong password on the public endpoint is a
-401 and must reach the login form, not reload the page. 409 `REFRESH_RACE_RETRY` retries the refresh (twice), 429 and a transport failure on
-refresh keep the session and open the breaker (`src/api/refreshBreaker.ts`). The resource service answers with `extensions.code`, the other
+401 and must reach the login form, not reload the page. 409 `REFRESH_RACE_RETRY` retries the refresh (twice); 429, a transport failure and a
+500, 502, 503 or 504 on refresh keep the session and open the breaker (`src/api/refreshBreaker.ts`). The resource service answers with `extensions.code`, the other
 three with an HTTP status; `src/api/errors.ts` is the one place that reads both.
 
 ⚠️ **The access token goes only to endpoints that check it** (`requiresAuth`). The public endpoint never receives one.

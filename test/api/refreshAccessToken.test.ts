@@ -26,6 +26,10 @@ const refused = (status: number, ...errors: Parameters<typeof graphQLError>[]) =
 
 const raceLost = refused(409, ['Conflict', 'Refresh in progress, retry.', 409, 'REFRESH_RACE_RETRY'])
 
+/** What urql makes of a gateway's own error page: a response with a status, and a body that is no GraphQL answer. */
+const gatewayError = (status: number) =>
+  result({ error: new CombinedError({ networkError: new Error('Bad Gateway'), response: { status } }) })
+
 /** A transport failure: urql builds a `CombinedError` with no response and no GraphQL errors. */
 const unreachable = () => result({ error: new CombinedError({ networkError: new Error('offline') }) })
 
@@ -96,6 +100,26 @@ describe('refreshAccessToken', () => {
       expect(getAccessToken()).toBeNull()
     })
 
+    // A server or gateway fault (a deploy restarting the service, PostgreSQL or Redis down, nginx without an upstream)
+    // never judged the cookie, so the session stands.
+    it.each([
+      ['a 500', refused(500, ['Internal Server Error', undefined, 500])],
+      ['a 502 from the gateway', gatewayError(502)],
+      ['a 503 from the gateway', gatewayError(503)],
+      ['a 504 from the gateway', gatewayError(504)]
+    ])('defers on %s, sent once, and opens the cooldown', async (_label, reply) => {
+      setAccessToken('tok-old')
+      const b = breaker()
+      const send = sends(reply)
+
+      await expect(refreshAccessToken(send, b)).resolves.toBe('deferred')
+
+      expect(send).toHaveBeenCalledTimes(1)
+      expect(b.recordFailure).toHaveBeenCalledTimes(1)
+      expect(b.reset).not.toHaveBeenCalled()
+      expect(getAccessToken()).toBe('tok-old')
+    })
+
     it('defers on the refresh service rate limit', async () => {
       const b = breaker()
 
@@ -122,7 +146,7 @@ describe('refreshAccessToken', () => {
       ['a 401', refused(401, ['Unauthorized', undefined, 401])],
       ['a 498', refused(498, ['Invalid token', undefined, 498])],
       ['a 499', refused(499, ['Token required', undefined, 499])],
-      ['a 500', refused(500, ['Internal Server Error', undefined, 500])]
+      ['a 412', refused(412, ['Precondition Failed', undefined, 412])]
     ])('is final on %s, sent once, and opens no cooldown', async (_label, reply) => {
       const b = breaker()
       const send = sends(reply)

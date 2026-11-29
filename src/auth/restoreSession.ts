@@ -16,7 +16,7 @@ import { getSession, setSession } from '@/auth/session'
  *   and asking again from the next guard evaluation would spend the refresh rate limit and re-rotate a cookie for
  *   nothing. Signing in sets the session itself, and the `getSession()` check comes first, so a sign-in after a failed
  *   restore is not shadowed by it.
- * - **Any answer but a new token is "no session".** A refusal, the service's rate limit, an unreachable service: the
+ * - **Any answer but a new token is "no session".** A refusal, the service's rate limit, an unreachable or failing service: the
  *   caller sends the admin to the login form, where the next request finds out which of them it was. Nothing was lost,
  *   because there was no session in this page load to lose.
  * - **The identity is not known after a restore.** `refresh` answers an access token and nothing else, so the session is

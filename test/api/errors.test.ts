@@ -10,6 +10,7 @@ import {
   isAuthExpired,
   isRateLimited,
   isRefreshRaceRetry,
+  isServerFault,
   isSessionGone,
   messageOf,
   statusOf
@@ -236,6 +237,23 @@ describe('isRateLimited', () => {
     expect(isRateLimited(resourceError('CONFLICT'))).toBe(false)
     expect(isRateLimited(OFFLINE)).toBe(false)
     expect(isRateLimited(undefined)).toBe(false)
+  })
+})
+
+describe('isServerFault', () => {
+  it.each([500, 502, 503, 504])('is true for a %d', (status) => {
+    expect(isServerFault(backendError('Fault', { status }))).toBe(true)
+    expect(isServerFault(backendError('Fault', { response: { status } }))).toBe(true)
+  })
+
+  // 498 and 499 are the services' own verdicts on a token, just below the line.
+  it.each([200, 401, 429, 498, 499])('is false for a %d', (status) => {
+    expect(isServerFault(backendError('No fault', { response: { status } }))).toBe(false)
+  })
+
+  it('is false for a transport failure and for no error at all', () => {
+    expect(isServerFault(OFFLINE)).toBe(false)
+    expect(isServerFault(undefined)).toBe(false)
   })
 })
 

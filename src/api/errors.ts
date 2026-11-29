@@ -125,6 +125,12 @@ export const isRateLimited = (error: CombinedError | undefined): boolean =>
   statusOf(error) === HTTP.tooManyRequests || codeOf(error) === ERROR_CODE.rateLimited
 
 /**
+ * A fault on the server's side of the wire: 500 and above, a gateway's 502, 503 and 504 included (a service restarting
+ * during a deploy, a database that is down, nginx with no upstream). Nothing judged the session.
+ */
+export const isServerFault = (error: CombinedError | undefined): boolean => (statusOf(error) ?? 0) >= HTTP.internal
+
+/**
  * The refresh the service answered with "another request of yours just rotated this token, send it again": the
  * loser of a multi-tab race, which is ordinary use rather than a dead session.
  *

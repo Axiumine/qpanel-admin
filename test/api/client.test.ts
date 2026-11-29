@@ -437,6 +437,20 @@ describe('createGraphQLClient', () => {
     expect(result.error).toBeDefined()
   })
 
+  // A server fault behind the refresh (a deploy, a database that is down, a gateway with no upstream) says nothing
+  // about the cookie: the admin keeps the page and what was typed in it.
+  it.each([500, 502, 503, 504])('keeps the session when the refresh answers %d', async (status) => {
+    stubGraphQL({ Session: expired, Refresh: { errors: [graphQLError('Internal Server Error', undefined, status)], status } })
+    setAccessToken('tok-1')
+
+    const { client, onSessionLost } = setup()
+    const result = await session(client)
+
+    expect(onSessionLost).not.toHaveBeenCalled()
+    expect(getAccessToken()).toBe('tok-1')
+    expect(result.error).toBeDefined()
+  })
+
   // The refresh service rate-limits the refresh itself. A 429 is a refusal to look at the cookie, not a verdict on the
   // session, so it keeps the session and backs off like an outage does.
   it('keeps the session when the refresh is rate-limited, and does not ask again inside the cooldown', async () => {

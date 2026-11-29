@@ -46,7 +46,7 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 
 - **Session restore.** The access token lives in memory, so a page load starts with none. The guard of every authenticated page waits for
   one `refresh` (`src/auth/restoreSession.ts`, asked once per page load) before it decides: a new access token means signed in, anything
-  else (no cookie, a refusal, the rate limit, an unreachable service) sends the visitor to the login page. `refresh` answers an access
+  else (no cookie, a refusal, the rate limit, an unreachable or failing service) sends the visitor to the login page. `refresh` answers an access
   token and nothing else, so after a restore the admin is signed in without knowing who as; once the page is up the shell asks the
   resource service's `me` once (`src/auth/useIdentity.ts`) and the answer fills the session, so the header shows the email. If `me` fails
   the header shows no identity (never a placeholder) and nothing asks again.
@@ -177,8 +177,8 @@ search, sort or filter starts again from the first page.
 - **Refresh.** An operation answered with 498 or `UNAUTHENTICATED`, or sent with no token at all, runs the `refresh` mutation (cookie
   `refresh_token`) and is retried. A 409 `REFRESH_RACE_RETRY` retries the refresh, twice (`src/api/refreshAccessToken.ts`, shared with the
   session restore).
-- **Refresh breaker** (`src/api/refreshBreaker.ts`): one refresh in flight at a time. After a 429 or a transport failure the breaker
-  opens for 1 s, doubling to 30 s, and the session is kept; success, or the browser's `online` event, resets it.
+- **Refresh breaker** (`src/api/refreshBreaker.ts`): one refresh in flight at a time. After a 429, a transport failure or a 500, 502,
+  503 or 504 the breaker opens for 1 s, doubling to 30 s, and the session is kept; success, or the browser's `online` event, resets it.
 - **Session end.** 401, 412, 499 or `FORBIDDEN` from a service that needs a session, or a refresh the server refuses, clears the token and
   loads `/login` as a full page (`src/auth/leaveSession.ts`), which also drops the urql cache.
 - **Method.** POST only (`preferGetMethod: false`): every service runs Apollo `csrfPrevention`.
