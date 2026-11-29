@@ -335,5 +335,8 @@ The same gates run in the local hooks (`.githooks/`, armed by `yarn install`: it
 - `pre-commit`: secret guard, lint, type-check, coverage, Qodana.
 - `pre-push`: secret guard, Semgrep, trivy, lint, type-check, coverage (100 on all four metrics), mutation (score 100), Qodana.
 
+A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the slow gates: `pre-push` and CI run Semgrep,
+trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate.
+
 Never lower a threshold, never exclude a file from Stryker or coverage (`coverage-exempt.txt` takes exact paths with a reason), never skip
 a gate. The traps of this repo are in [`CLAUDE.md`](./CLAUDE.md).
