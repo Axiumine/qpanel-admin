@@ -30,13 +30,15 @@ const raceLost = {
 // Every client built here gets its own controller, aborted once the test ends: this suite constructs a `Client` per
 // test, and without this its `online` listeners would accumulate on the shared jsdom `window` for every test this file
 // runs.
+// The pauses of a lost refresh race are over at once here: how long each lasts is `refreshAccessToken`'s own test.
 const setup = (now?: () => number) => {
   const controller = new AbortController()
   afterEach(() => controller.abort())
 
   const onSessionLost = vi.fn()
-  const options = now === undefined ? { onSessionLost } : { onSessionLost, now }
-  return { client: createGraphQLClient({ ...options, signal: controller.signal }), onSessionLost }
+  const wait = vi.fn((_milliseconds: number) => Promise.resolve())
+  const options = now === undefined ? { onSessionLost, wait } : { onSessionLost, wait, now }
+  return { client: createGraphQLClient({ ...options, signal: controller.signal }), onSessionLost, wait }
 }
 
 const session = (client: ReturnType<typeof setup>['client']) => client.query(SessionDocument, {}, CTX_ADMIN_RESOURCE).toPromise()
@@ -326,17 +328,37 @@ describe('createGraphQLClient', () => {
   })
 
   // And it stops. A service answering the same code forever is not a race any more, and a client that keeps asking
-  // would hammer the refresh endpoint into its own rate limiter on every operation.
-  it('gives up after two retries and ends the session', async () => {
+  // would hammer the refresh endpoint into its own rate limiter on every operation. The session stays: nothing judged it.
+  it('gives up after three retries, keeps the session, and does not ask again inside the cooldown', async () => {
+    const time = 1_000_000
     const stub = stubGraphQL({ Session: expired, Refresh: raceLost })
     setAccessToken('tok-1')
 
-    const { client, onSessionLost } = setup()
-    await session(client)
+    const { client, onSessionLost, wait } = setup(() => time)
+    const result = await session(client)
 
-    expect(refreshCalls(stub.calls)).toHaveLength(3)
-    expect(onSessionLost).toHaveBeenCalled()
-    expect(getAccessToken()).toBeNull()
+    expect(refreshCalls(stub.calls)).toHaveLength(4)
+    expect(wait.mock.calls).toEqual([[250], [1_000], [3_000]])
+    expect(onSessionLost).not.toHaveBeenCalled()
+    expect(getAccessToken()).toBe('tok-1')
+    expect(result.error).toBeDefined()
+
+    await session(client)
+    expect(refreshCalls(stub.calls)).toHaveLength(4)
+  })
+
+  it('pauses on its own timer between two sends when it is given none', async () => {
+    const controller = new AbortController()
+    afterEach(() => controller.abort())
+    const stub = stubGraphQL({ Session: [expired, { data: SESSION }], Refresh: [raceLost, refreshed('tok-2')] })
+    setAccessToken('tok-1')
+    const started = performance.now()
+
+    const result = await session(createGraphQLClient({ onSessionLost: vi.fn(), signal: controller.signal }))
+
+    expect(performance.now() - started).toBeGreaterThanOrEqual(240)
+    expect(refreshCalls(stub.calls)).toHaveLength(2)
+    expect(result.data).toEqual(SESSION)
   })
 
   it.each([

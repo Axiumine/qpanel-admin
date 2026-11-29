@@ -175,10 +175,12 @@ search, sort or filter starts again from the first page.
   (`credentials: 'include'`) with no CORS. Each operation picks its service with a `CTX_*` constant from `src/api/endpoints.ts`.
 - **Access token.** `Bearer access:<token>`, held in a module variable (`src/api/tokenStore.ts`), sent only to endpoints that check it.
 - **Refresh.** An operation answered with 498 or `UNAUTHENTICATED`, or sent with no token at all, runs the `refresh` mutation (cookie
-  `refresh_token`) and is retried. A 409 `REFRESH_RACE_RETRY` retries the refresh, twice (`src/api/refreshAccessToken.ts`, shared with the
-  session restore).
-- **Refresh breaker** (`src/api/refreshBreaker.ts`): one refresh in flight at a time. After a 429, a transport failure or a 500, 502,
-  503 or 504 the breaker opens for 1 s, doubling to 30 s, and the session is kept; success, or the browser's `online` event, resets it.
+  `refresh_token`) and is retried. A 409 `REFRESH_RACE_RETRY` retries the refresh three times, after 250 ms, 1 s and 3 s, because the
+  answer can arrive before the winner's new cookie does; lost every time, the session is kept (`src/api/refreshAccessToken.ts`, shared
+  with the session restore).
+- **Refresh breaker** (`src/api/refreshBreaker.ts`): one refresh in flight at a time. After a 429, a transport failure, a 500, 502,
+  503 or 504, or a race lost to the end, the breaker opens for 1 s, doubling to 30 s, and the session is kept; success, or the browser's
+  `online` event, resets it.
 - **Session end.** 401, 412, 499 or `FORBIDDEN` from a service that needs a session, or a refresh the server refuses, clears the token and
   loads `/login` as a full page (`src/auth/leaveSession.ts`), which also drops the urql cache.
 - **Method.** POST only (`preferGetMethod: false`): every service runs Apollo `csrfPrevention`.

@@ -17,7 +17,8 @@ const raceLost = {
   status: 409
 }
 
-const restorer = () => createSessionRestorer(createRefreshClient())
+/** The pauses of a lost refresh race are over at once here. */
+const restorer = () => createSessionRestorer(createRefreshClient(), { wait: () => Promise.resolve() })
 
 describe('the session restorer', () => {
   describe('with a good refresh cookie', () => {
@@ -82,12 +83,12 @@ describe('the session restorer', () => {
       expect(getSession()).toBeNull()
     })
 
-    it('answers false after three lost races in a row', async () => {
+    it('answers false after four lost races in a row', async () => {
       const stub = stubGraphQL({ Refresh: raceLost })
 
       await expect(restorer()()).resolves.toBe(false)
 
-      expect(stub.calls).toHaveLength(3)
+      expect(stub.calls).toHaveLength(4)
     })
 
     it('answers false for a refresh that reports failure', async () => {

@@ -4,7 +4,7 @@ import { authExchange } from '@urql/exchange-auth'
 import { CTX_ADMIN_AUTHORIZATION, ENDPOINT, requiresAuth } from '@/api/endpoints'
 import { isAuthExpired, isSessionGone } from '@/api/errors'
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
-import { refreshAccessToken } from '@/api/refreshAccessToken'
+import { refreshAccessToken, type RefreshOptions } from '@/api/refreshAccessToken'
 import { createRefreshBreaker } from '@/api/refreshBreaker'
 import { clearAccessToken, getAccessToken } from '@/api/tokenStore'
 
@@ -18,6 +18,9 @@ export interface CreateGraphQLClientOptions {
 
   /** The refresh breaker's clock. Defaults to `Date.now`; a test passes its own instead. */
   now?: () => number
+
+  /** The pause between two sends of a lost refresh race. Defaults to a timer; a test passes its own instead. */
+  wait?: RefreshOptions['wait']
 
   /**
    * Tears down the client's `online` listener when aborted. Production callers pass nothing: the client lives as
@@ -43,7 +46,7 @@ export interface CreateGraphQLClientOptions {
  * `fetchOptions.credentials: 'include'` is what carries the refresh cookie. It works because the app and the
  * services share one origin; see the comment in vite.config.ts.
  */
-export const createGraphQLClient = ({ onSessionLost, now = Date.now, signal }: CreateGraphQLClientOptions): Client => {
+export const createGraphQLClient = ({ onSessionLost, now = Date.now, wait, signal }: CreateGraphQLClientOptions): Client => {
   /*
    * One breaker per `Client`, not a module-level one: `authExchange`'s initializer runs once per client, so this
    * closure already gives every browser tab, and every urql client this repo ever constructs, its own cooldown:
@@ -114,7 +117,8 @@ export const createGraphQLClient = ({ onSessionLost, now = Date.now, signal }: C
         async refreshAuth() {
           const outcome = await refreshAccessToken(
             () => utils.mutate(RefreshDocument, {}, CTX_ADMIN_AUTHORIZATION),
-            refreshBreaker
+            refreshBreaker,
+            { wait }
           )
           if (outcome !== 'refused') return
 

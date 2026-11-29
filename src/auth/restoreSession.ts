@@ -1,7 +1,7 @@
 import type { Client } from '@urql/core'
 
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
-import { refreshAccessToken } from '@/api/refreshAccessToken'
+import { refreshAccessToken, type RefreshOptions } from '@/api/refreshAccessToken'
 import { createRefreshBreaker } from '@/api/refreshBreaker'
 import { getSession, setSession } from '@/auth/session'
 
@@ -24,11 +24,15 @@ import { getSession, setSession } from '@/auth/session'
  *
  * `client` is `createRefreshClient()`'s: see the note there on why this does not go through the app's own.
  */
-export const createSessionRestorer = (client: Client): (() => Promise<boolean>) => {
+export const createSessionRestorer = (client: Client, options: RefreshOptions = {}): (() => Promise<boolean>) => {
   let pending: Promise<boolean> | undefined
 
   const restore = async (): Promise<boolean> => {
-    const outcome = await refreshAccessToken(() => client.mutation(RefreshDocument, {}).toPromise(), createRefreshBreaker())
+    const outcome = await refreshAccessToken(
+      () => client.mutation(RefreshDocument, {}).toPromise(),
+      createRefreshBreaker(),
+      options
+    )
     if (outcome !== 'refreshed') return false
 
     setSession({ email: null })

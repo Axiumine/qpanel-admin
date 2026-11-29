@@ -3,7 +3,7 @@ import type { OperationResult } from '@urql/core'
 import { CombinedError } from '@urql/core'
 import { describe, expect, it, vi } from 'vitest'
 
-import { REFRESH_RACE_RETRIES, refreshAccessToken } from '@/api/refreshAccessToken'
+import { REFRESH_RACE_BACKOFF_MS, refreshAccessToken } from '@/api/refreshAccessToken'
 import type { RefreshBreaker } from '@/api/refreshBreaker'
 import { getAccessToken, setAccessToken } from '@/api/tokenStore'
 
@@ -43,14 +43,19 @@ const sends = (...replies: OperationResult<RefreshMutation>[]) => {
   )
 }
 
+/** A pause that is over at once, and remembers how long each one was asked to be. */
+const noWait = () => vi.fn((_milliseconds: number) => Promise.resolve())
+
 const breaker = (open = false) => {
   const spy = { isOpen: vi.fn(() => open), recordFailure: vi.fn(), reset: vi.fn() } satisfies RefreshBreaker
   return spy
 }
 
 describe('refreshAccessToken', () => {
-  it('allows two retries after the first send', () => {
-    expect(REFRESH_RACE_RETRIES).toBe(2)
+  // The three pauses together stay well inside the service's ten second grace window: past it, a retry that still held
+  // the consumed cookie would be taken for a replay and end the login.
+  it('pauses a quarter of a second, one second and three seconds between the sends of a lost race', () => {
+    expect(REFRESH_RACE_BACKOFF_MS).toEqual([250, 1_000, 3_000])
   })
 
   describe('when the service mints a token', () => {
@@ -180,35 +185,78 @@ describe('refreshAccessToken', () => {
   })
 
   describe('when the race is lost', () => {
-    it('sends again and mints the token the second time', async () => {
+    it('pauses, sends again and mints the token the second time', async () => {
       const b = breaker()
+      const wait = noWait()
       const send = sends(raceLost, minted('tok-2'))
 
-      await expect(refreshAccessToken(send, b)).resolves.toBe('refreshed')
+      await expect(refreshAccessToken(send, b, { wait })).resolves.toBe('refreshed')
 
       expect(send).toHaveBeenCalledTimes(2)
+      expect(wait.mock.calls).toEqual([[250]])
       expect(getAccessToken()).toBe('tok-2')
       expect(b.recordFailure).not.toHaveBeenCalled()
     })
 
-    it('sends a third time after losing twice', async () => {
-      const send = sends(raceLost, raceLost, minted('tok-3'))
+    // The winner has not answered yet when the loser is told to retry: a retry sent at once presents the same cookie.
+    it('does not send again before the pause is over', async () => {
+      let endPause = () => {}
+      const wait = vi.fn(() => new Promise<void>((resolve) => (endPause = resolve)))
+      const send = sends(raceLost, minted('tok-2'))
 
-      await expect(refreshAccessToken(send, breaker())).resolves.toBe('refreshed')
+      const outcome = refreshAccessToken(send, breaker(), { wait })
+      await vi.waitFor(() => {
+        expect(wait).toHaveBeenCalledTimes(1)
+      })
+      expect(send).toHaveBeenCalledTimes(1)
 
-      expect(send).toHaveBeenCalledTimes(3)
-      expect(getAccessToken()).toBe('tok-3')
+      endPause()
+
+      await expect(outcome).resolves.toBe('refreshed')
+      expect(send).toHaveBeenCalledTimes(2)
     })
 
-    it('stops after the third loss: three sends, and the refusal is final', async () => {
+    it('waits longer each time it loses again', async () => {
+      const wait = noWait()
+      const send = sends(raceLost, raceLost, raceLost, minted('tok-4'))
+
+      await expect(refreshAccessToken(send, breaker(), { wait })).resolves.toBe('refreshed')
+
+      expect(send).toHaveBeenCalledTimes(4)
+      expect(wait.mock.calls).toEqual([[250], [1_000], [3_000]])
+      expect(getAccessToken()).toBe('tok-4')
+    })
+
+    // A race lost for good says nothing about the session: a rotation that never completed leaves the claim held, and the
+    // cookie is still the live one once the claim expires.
+    it('stops after the fourth loss: four sends, the session is kept and the cooldown opens', async () => {
+      setAccessToken('tok-old')
       const b = breaker()
+      const wait = noWait()
       const send = sends(raceLost)
 
-      await expect(refreshAccessToken(send, b)).resolves.toBe('refused')
+      await expect(refreshAccessToken(send, b, { wait })).resolves.toBe('deferred')
 
-      expect(send).toHaveBeenCalledTimes(3)
-      expect(b.recordFailure).not.toHaveBeenCalled()
-      expect(getAccessToken()).toBeNull()
+      expect(send).toHaveBeenCalledTimes(4)
+      expect(wait).toHaveBeenCalledTimes(3)
+      expect(b.recordFailure).toHaveBeenCalledTimes(1)
+      expect(b.reset).not.toHaveBeenCalled()
+      expect(getAccessToken()).toBe('tok-old')
+    })
+
+    it('pauses with a real timer when it is given none', async () => {
+      vi.useFakeTimers()
+      const send = sends(raceLost, minted('tok-2'))
+
+      const outcome = refreshAccessToken(send, breaker())
+      await vi.advanceTimersByTimeAsync(249)
+      expect(send).toHaveBeenCalledTimes(1)
+
+      await vi.advanceTimersByTimeAsync(1)
+
+      await expect(outcome).resolves.toBe('refreshed')
+      expect(send).toHaveBeenCalledTimes(2)
+      vi.useRealTimers()
     })
 
     it('retries on the code alone, even when a proxy rewrote the status beside it', async () => {
@@ -217,7 +265,15 @@ describe('refreshAccessToken', () => {
       const rewritten = refused(502, ['Conflict', 'Refresh in progress, retry.', 502, 'REFRESH_RACE_RETRY'])
       const send = sends(rewritten, minted('tok-2'))
 
-      await expect(refreshAccessToken(send, breaker())).resolves.toBe('refreshed')
+      await expect(refreshAccessToken(send, breaker(), { wait: noWait() })).resolves.toBe('refreshed')
+
+      expect(send).toHaveBeenCalledTimes(2)
+    })
+
+    it('ends the session on a refusal that follows a lost race', async () => {
+      const send = sends(raceLost, refused(498, ['Invalid token', undefined, 498]))
+
+      await expect(refreshAccessToken(send, breaker(), { wait: noWait() })).resolves.toBe('refused')
 
       expect(send).toHaveBeenCalledTimes(2)
     })
@@ -227,7 +283,7 @@ describe('refreshAccessToken', () => {
     const b = breaker()
     const send = sends(raceLost, unreachable())
 
-    await expect(refreshAccessToken(send, b)).resolves.toBe('deferred')
+    await expect(refreshAccessToken(send, b, { wait: noWait() })).resolves.toBe('deferred')
 
     expect(send).toHaveBeenCalledTimes(2)
     expect(b.recordFailure).toHaveBeenCalledTimes(1)
