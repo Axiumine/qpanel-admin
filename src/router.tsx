@@ -234,9 +234,21 @@ export interface AppRouterOptions {
   restoreSession: () => Promise<boolean>
 }
 
-/** The application router. Called once by `main.tsx`, and once per render by the test helper. */
+/**
+ * The application router. Called once by `main.tsx`, and once per render by the test helper.
+ *
+ * ⚠️ **A page is mounted anew when its path params change** (`defaultRemountDeps`). Left to itself the router keeps the
+ * component, and urql keeps the previous answer while the new one is read: a form would keep one row's values (they are
+ * read once, at mount) and save them under another row's id, and a detail page would name the old row in its heading and
+ * its delete dialog. A change of the search params alone keeps the page.
+ */
 export const createAppRouter = ({ history = createBrowserHistory(), restoreSession }: AppRouterOptions) =>
-  createRouter({ routeTree: createAppRouteTree(restoreSession), history, defaultNotFoundComponent: NotFoundPage })
+  createRouter({
+    routeTree: createAppRouteTree(restoreSession),
+    history,
+    defaultNotFoundComponent: NotFoundPage,
+    defaultRemountDeps: ({ params }) => params
+  })
 
 declare module '@tanstack/react-router' {
   interface Register {

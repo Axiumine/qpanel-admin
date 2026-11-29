@@ -79,11 +79,11 @@ const ClientStatistics = ({ id }: { id: string }) => {
 }
 
 /**
- * `/clients/$id/statistics`: the figures of one client. Keyed by the id, so that the figures of one client are never shown under
- * the address of another while the second is on its way.
+ * `/clients/$id/statistics`: the figures of one client. The router mounts the page anew for another id (`createAppRouter`), so the
+ * figures of one client are never shown under the address of another while the second is on its way.
  */
 export const ClientStatisticsPage = () => {
   const { id } = route.useParams()
 
-  return <ClientStatistics key={id} id={id} />
+  return <ClientStatistics id={id} />
 }

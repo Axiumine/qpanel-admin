@@ -71,7 +71,8 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
 
 /**
  * `/engines/$engine`: the figures of one database engine, named in the address in lower case (`/engines/postgres`). An address that
- * names none says so and asks nothing. Keyed by the engine, so that the figures of one are never shown under the name of another.
+ * names none says so and asks nothing. The router mounts the page anew for another engine (`createAppRouter`), so the figures of one
+ * are never shown under the name of another.
  */
 export const EnginePage = () => {
   const { engine: slug } = route.useParams()
@@ -89,5 +90,5 @@ export const EnginePage = () => {
     )
   }
 
-  return <EngineStatistics key={engine} engine={engine} />
+  return <EngineStatistics engine={engine} />
 }

@@ -192,6 +192,9 @@ password field is emptied after every attempt, empty means "no change" (send no 
 - **`src/clients/fields.ts` is the one list of a client's fields.** The form, the detail page and the empty/loaded form values read it, a test checks it
   against the schema and against the `Client` query's selection, and `src/clients/schemas.ts` mirrors the service's caps by hand (`CLIENT_FIELDS` in
   the service's `src/modules/client/fields.mts`): a cap that changes there is a change here, with its boundary test.
+- **A page is mounted anew when its path params change** (`defaultRemountDeps` in `createAppRouter`): urql keeps the previous answer while
+  new variables load and react-hook-form reads `defaultValues` once, so a reused page saved one row's values under another's id. A page needs
+  no `key={id}` of its own; do not remove the router option.
 - **Pages read their params through `getRouteApi('<route id>').useParams()`**, not `useParams({ from })`: without `from` the router answers the
   nearest match, so the `from` object is an equivalent mutant (`{}`) that no test can kill. A link or `navigate` to a page with the same id is
   the same: the router merges the open route's params, so its `params` object is one more equivalent mutant, kept in a `const` with one
