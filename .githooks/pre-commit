@@ -29,6 +29,11 @@
 # content: `main` is not a branch to commit onto.
 set -uo pipefail
 
+# Where this working tree's env file is: its own, or, for a linked worktree without one, the main working tree's
+# (ADR-029). A path is all that is asked for.
+# shellcheck source=env-file.sh
+. "$(dirname "${BASH_SOURCE[0]}")/env-file.sh" || exit 1
+
 # ---------------------------------------------------------------------------
 # The branch, before anything else.
 #
@@ -142,6 +147,14 @@ env_shape_ok() {
 
 env_shape_fail=0
 for envfile in .env .env.* env.example env.shared.example; do
+	[ -f "$envfile" ] || continue
+	env_shape_ok "$envfile" || env_shape_fail=1
+done
+# A linked worktree without a file of its own is checked on the main working tree's, which is the one its gates
+# read (ADR-029). Anywhere else the path asked for is the missing one, and nothing happens.
+for envname in .env .env.shared; do
+	[ -f "$envname" ] && continue
+	envfile="$(qpanel_env_file "$envname")"
 	[ -f "$envfile" ] || continue
 	env_shape_ok "$envfile" || env_shape_fail=1
 done
@@ -348,6 +361,8 @@ if [ -z "$STAGED" ] || ! grep -Eq "$RELEVANT_PATHS" <<< "$STAGED"; then
 fi
 
 ROOT="$(git rev-parse --show-toplevel)"
+# This tree's env file, or the main working tree's for a linked worktree without one (ADR-029): a path, never a value.
+ENV_FILE="$(qpanel_env_file .env "$ROOT")"
 
 # $1 = what is wrong, $2… = the command(s) that fix it.
 #
@@ -527,11 +542,11 @@ fi
 # Metadata check only — no value is ever read here. qodana.sh loads the token into
 # the process env without printing it, and accepts one that is already exported,
 # which is why an exported token satisfies this check with no .env present.
-if [ -z "${QODANA_TOKEN:-}" ] && { [ ! -f "$ROOT/.env" ] || ! grep -q '^[[:space:]]*QODANA_TOKEN=' "$ROOT/.env"; }; then
-	gate_block 'no QODANA_TOKEN, in the environment or in .env — Qodana 2023.2+ refuses to start without one.' \
+if [ -z "${QODANA_TOKEN:-}" ] && { [ ! -f "$ENV_FILE" ] || ! grep -q '^[[:space:]]*QODANA_TOKEN=' "$ENV_FILE"; }; then
+	gate_block "no QODANA_TOKEN, in the environment or in $ENV_FILE — Qodana 2023.2+ refuses to start without one." \
 		'# create this repo'"'"'s own project on https://qodana.cloud (never reuse a' \
 		'# backend service token — reports would land in that project), then:' \
-		"echo 'QODANA_TOKEN=<token>' >> .env"
+		"echo 'QODANA_TOKEN=<token>' >> $ENV_FILE"
 fi
 
 echo "pre-commit: running Qodana ($LINTER)…"

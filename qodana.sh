@@ -21,9 +21,14 @@ cd "$(dirname "$0")"
 # already-exported token is accepted first, which is also what makes the script usable
 # where the token arrives as a masked variable and no file exists.
 if [[ -z "${QODANA_TOKEN:-}" ]]; then
-	if [[ ! -f .env ]]; then
+	# This tree's env file; a linked worktree without one reads the main working tree's (ADR-029).
+	# shellcheck source=.githooks/env-file.sh
+	. .githooks/env-file.sh
+	ENV_FILE="$(qpanel_env_file .env "$PWD")"
+
+	if [[ ! -f $ENV_FILE ]]; then
 		cat >&2 << 'EOF'
-qodana.sh: no QODANA_TOKEN in the environment and no .env next to this script.
+qodana.sh: no QODANA_TOKEN in the environment, and no .env next to this script or in the main working tree.
 
 Qodana 2023.2+ refuses to start without a project token, and the token is what
 unlocks the Ultimate tier this scan set depends on (SAST, SCA, license audit).
@@ -41,10 +46,10 @@ EOF
 
 	# Read QODANA_TOKEN only. Take everything after the first '=', strip one optional
 	# layer of surrounding single/double quotes. Never echo the value.
-	QODANA_TOKEN="$(grep -E '^[[:space:]]*QODANA_TOKEN[[:space:]]*=' .env | tail -n1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//")"
+	QODANA_TOKEN="$(grep -E '^[[:space:]]*QODANA_TOKEN[[:space:]]*=' "$ENV_FILE" | tail -n1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//")"
 
 	if [[ -z "${QODANA_TOKEN:-}" ]]; then
-		echo "qodana.sh: QODANA_TOKEN missing or empty in .env" >&2
+		echo "qodana.sh: QODANA_TOKEN missing or empty in $ENV_FILE" >&2
 		exit 1
 	fi
 fi

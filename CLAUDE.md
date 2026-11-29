@@ -163,6 +163,9 @@ password field is emptied after every attempt, empty means "no change" (send no 
   key material is an obvious made-up sentence.
 - **The Qodana gate needs `QODANA_TOKEN` in this repo's `.env`** (see `env.example`). Without it `pre-commit` and `pre-push` block;
   `SKIP_QODANA=1` skips that gate only. `qodana.yaml` allows `AGPL-3.0-or-later` for the licences of the workspace's packages.
+- **A linked worktree needs no env file of its own** (parent ADR-029): when it has no `.env`, the hooks and `qodana.sh` read the one of
+  this repo's main working tree (`.githooks/env-file.sh`; the tests read none). Nothing is copied, and a file in the worktree wins. `yarn dev`
+  and `yarn build` are not covered: Vite reads only the files of the worktree.
 - **The password policy is qpanel-common's** (`auth/credentials`, `checkPassword`): never copy it here. The SPA's job is to say the services'
   sentences first; a rule changes with a release of the library.
 - **`semgrep` is native here**, and the trivy gate needs a writable cache: if `~/.cache/trivy/db` is owned by root, run it with
