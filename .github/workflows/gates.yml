@@ -50,12 +50,13 @@ jobs:
   gates:
     name: gates
     runs-on: [self-hosted, Linux, X64]
-    # ⚠️ 120: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
+    # ⚠️ 240: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
     # reads like somebody pressed a button rather than like a budget running out. Mutation is the
     # slow gate, and a runner can be several times slower at Stryker than the workstation the
-    # local pre-push figures come from. This stays a cap and not a removal: a hung job still
-    # dies, it does not run for six hours.
-    timeout-minutes: 120
+    # local pre-push figures come from: at 120 the slowest runner was cut with a quarter of the
+    # mutants still to run. This stays a cap and not a removal: a hung job still dies, it does
+    # not run for six hours.
+    timeout-minutes: 240
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
