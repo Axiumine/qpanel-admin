@@ -1,10 +1,13 @@
-import type { OutputKind } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import type { ConnectionOutput, OutputKind } from '@thedoctorweb_agency/qpanel-common/connection/types'
 
+import { COPIED_WITHOUT_PASSWORD, nothingCopied } from '@/accounts/messages'
+import type { SecretAnswer } from '@/accounts/useSecretReveal'
 import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
 import type { ConnectionDescription } from '@/connection/describe'
 import { connectionOutputs } from '@/connection/outputs'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
+import type { CopyText } from '@/lib/useCopyNotice'
 import { useCopyNotice } from '@/lib/useCopyNotice'
 
 /** The groups the outputs are shown in, in this order, each with its title: the library's `kind` of an output. */
@@ -22,16 +25,45 @@ interface ConnectionOutputsProps {
   description: ConnectionDescription
   /** The revealed password, or `null`: then every output carries the library's fixed mask where the password goes. */
   password: string | null
+  /** Asks for the stored password, to copy an output while it is not revealed; `null` when none is stored. */
+  readPassword: (() => Promise<SecretAnswer>) | null
 }
 
 /**
  * The connection strings, commands, environment blocks, driver snippets and create script of one credential (`connectionOutputs`),
- * grouped by kind, each with a Copy button. When the library can write none, one fixed sentence says so, which quotes nothing. ⚠️ With a `password` the texts hold it: they are built on every render and kept nowhere (no state, no cache, no log),
- * so they go the moment the caller stops passing the password.
+ * grouped by kind, each with a Copy button. When the library can write none, one fixed sentence says so, which quotes nothing.
+ *
+ * What is copied is what can be used: an output that carries the password is copied with it, revealed or not. While it is not, Copy asks
+ * for the password, puts it in that one output on its way to the clipboard and keeps it nowhere; the screen stays masked, and when the
+ * password cannot be had nothing is copied. With no password stored the mask is copied, and the notice says to replace it.
+ *
+ * ⚠️ With a `password` the texts hold it: they are built on every render and kept nowhere (no state, no cache, no log), so they go the
+ * moment the caller stops passing the password.
  */
-export const ConnectionOutputs = ({ description, password }: ConnectionOutputsProps) => {
-  const { notice, copy } = useCopyNotice()
+export const ConnectionOutputs = ({ description, password, readPassword }: ConnectionOutputsProps) => {
+  const { notice, copy, copyWhenReady } = useCopyNotice()
   const outputs = connectionOutputs(description, password)
+
+  /** The text of the output with this id, with the stored password in it. */
+  const withPassword = async (id: string, read: () => Promise<SecretAnswer>): Promise<CopyText> => {
+    const answer = await read()
+
+    if ('problem' in answer) return { problem: nothingCopied(answer.problem) }
+
+    const rebuilt = connectionOutputs(description, answer.value)
+
+    if (rebuilt === null) return { problem: nothingCopied(CONNECTION_UNWRITABLE) }
+
+    // The same ids come back with a password as without one (the library's promise).
+    return { text: rebuilt.find((output) => output.id === id)!.text }
+  }
+
+  const copyOutput = ({ id, text, secret }: ConnectionOutput) => {
+    if (!secret || password !== null) return copy(text)
+    if (readPassword === null) return copy(text, COPIED_WITHOUT_PASSWORD)
+
+    return copyWhenReady(() => withPassword(id, readPassword))
+  }
 
   if (outputs === null) return <FormError message={CONNECTION_UNWRITABLE} />
 
@@ -47,7 +79,7 @@ export const ConnectionOutputs = ({ description, password }: ConnectionOutputsPr
               <div key={output.id} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs text-ink-muted">{output.label}</span>
-                  <Button variant="ghost" aria-label={`Copy ${output.label}`} onClick={() => void copy(output.text)}>
+                  <Button variant="ghost" aria-label={`Copy ${output.label}`} onClick={() => void copyOutput(output)}>
                     Copy
                   </Button>
                 </div>

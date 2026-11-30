@@ -3,14 +3,26 @@ import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { Provider as UrqlProvider } from 'urql'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { REVEAL_GONE, REVEAL_RATE_LIMITED, REVEAL_UNAVAILABLE } from '@/accounts/messages'
+import {
+  COPIED,
+  COPIED_WITHOUT_PASSWORD,
+  COPYING,
+  nothingCopied,
+  REVEAL_GONE,
+  REVEAL_RATE_LIMITED,
+  REVEAL_UNAVAILABLE
+} from '@/accounts/messages'
 import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import { ConnectionPanel, MASKED_NOTE, NO_PASSWORD_NOTE, REVEALED_NOTE } from '@/components/connection/ConnectionPanel'
 import type { ConnectionSource } from '@/connection/describe'
+import { describeConnection } from '@/connection/describe'
+import { connectionOutputs } from '@/connection/outputs'
+import { ENGINE_TOPOLOGIES, ENGINES } from '@/instances/engines'
 
-import { connectionInstance, connectionSource, SRV_MONGODB } from '../../helpers/connection'
+import { stubClipboard } from '../../helpers/clipboard'
+import { connectionInstance, connectionNode, connectionSource, SRV_MONGODB } from '../../helpers/connection'
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
@@ -256,6 +268,224 @@ describe('ConnectionPanel', () => {
       mount(connectionSource({ user: { username: 'reports', hostPattern: null, authDatabase: null, roles: [] } }))
 
       expect(screen.getByRole('button', { name: 'Reveal password in the connection of reports' })).toBeInTheDocument()
+    })
+  })
+
+  describe('copying', () => {
+    const copyButton = (label: string) => screen.getByRole('button', { name: `Copy ${label}` })
+    const notice = () => screen.queryByRole('status')?.textContent
+
+    /** What the library writes for this source with the password, which is what a Copy button has to put on the clipboard. */
+    const usable = (source: ConnectionSource) => connectionOutputs(describeConnection(source), FAKE_PASSWORD) ?? []
+
+    const everySource = [
+      ...ENGINES.flatMap((engine) =>
+        ENGINE_TOPOLOGIES[engine].map((topology) =>
+          connectionSource({
+            instance: connectionInstance({ engine, topology, replicaSetName: 'rs0', nodes: [connectionNode()] }),
+            database: engine === 'REDIS' ? '0' : 'shop'
+          })
+        )
+      ),
+      connectionSource({ instance: connectionInstance(SRV_MONGODB) }),
+      connectionSource({ instance: connectionInstance(SRV_MONGODB), database: null })
+    ].map((source) => [`${source.instance.engine} ${source.instance.topology} ${String(source.database)}`, source] as const)
+
+    it.each(everySource)(
+      'puts the real password on the clipboard with every output that carries it, without showing it: %s',
+      async (_label, source) => {
+        const outputs = usable(source)
+        const secrets = outputs.filter((output) => output.secret)
+        const stub = stubGraphQL({ RevealSecret: secrets.map(() => revealed()) })
+        const clipboard = stubClipboard()
+        const { container } = mount(source)
+        expect(secrets.length).toBeGreaterThan(0)
+
+        for (const [index, output] of secrets.entries()) {
+          fireEvent.click(copyButton(output.label))
+
+          await waitFor(() => {
+            expect(clipboard.written).toHaveLength(index + 1)
+          })
+          expect(clipboard.written[index]).toBe(output.text)
+          expect(clipboard.written[index]).toContain(FAKE_PASSWORD)
+          expect(clipboard.written[index]).not.toContain(MASK)
+        }
+
+        expect(stub.calls).toHaveLength(secrets.length)
+        expect(container.innerHTML).not.toContain(FAKE_PASSWORD)
+        expect(container.textContent).toContain(MASK)
+        expect(screen.getByRole('button', { name: REVEAL })).toBeInTheDocument()
+      }
+    )
+
+    it.each(everySource)('has the password in no output that says it carries none: %s', (_label, source) => {
+      const masked = connectionOutputs(describeConnection(source), null) ?? []
+      const plain = usable(source)
+
+      for (const [index, output] of masked.entries()) {
+        expect(plain[index]?.id).toBe(output.id)
+        if (!output.secret) expect(plain[index]?.text).toBe(output.text)
+        if (output.text.includes(MASK)) expect(output.secret).toBe(true)
+      }
+    })
+
+    it.each([
+      ['with ClipboardItem', true],
+      ['without ClipboardItem', false]
+    ])('asks once for the secret of the credential and says that it copied, %s', async (_label, items) => {
+      let release: () => void = () => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const stub = stubGraphQL({ RevealSecret: { ...revealed(), gate } })
+      const clipboard = stubClipboard({ items })
+      mount()
+
+      fireEvent.click(copyButton('Connection string'))
+
+      // The write is asked of the browser inside the click, where it is allowed.
+      expect(clipboard.write).toHaveBeenCalledTimes(items ? 1 : 0)
+      expect(notice()).toBe(COPYING)
+      expect(clipboard.written).toEqual([])
+
+      release()
+      await waitFor(() => {
+        expect(notice()).toBe(COPIED)
+      })
+      expect(clipboard.written).toEqual([URI])
+      expect(stub.calls).toHaveLength(1)
+      expect(stub.calls[0]).toMatchObject({
+        operationName: 'RevealSecret',
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { id: 'sec-1' }
+      })
+      expect(uri()).toBe(MASKED_URI)
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('copies what is shown once the password is revealed, and asks for nothing more', async () => {
+      const stub = stubGraphQL({ RevealSecret: revealed() })
+      const clipboard = stubClipboard()
+      mount()
+      reveal()
+      await waitFor(() => {
+        expect(uri()).toBe(URI)
+      })
+
+      fireEvent.click(copyButton('Connection string'))
+
+      await waitFor(() => {
+        expect(notice()).toBe(COPIED)
+      })
+      expect(clipboard.writeText).toHaveBeenCalledExactlyOnceWith(URI)
+      expect(clipboard.write).not.toHaveBeenCalled()
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    describe.each([
+      ['with ClipboardItem', true],
+      ['without ClipboardItem', false]
+    ])('when the password cannot be had, %s', (_browser, items) => {
+      it.each([
+        ['the rate limit of the service', refusedWithCode('RATE_LIMITED', 'a message of the service'), REVEAL_RATE_LIMITED],
+        ['a 429 of the edge', refusedBy(429, 'Too Many Requests'), REVEAL_RATE_LIMITED],
+        ['a secret that is gone', refusedWithCode('NOT_FOUND', 'a message of the service'), REVEAL_GONE],
+        ['any other refusal', refusedWithCode('INTERNAL', 'a message of the service'), REVEAL_UNAVAILABLE],
+        ['a service that cannot be reached', { networkError: 'offline' }, REVEAL_UNAVAILABLE]
+      ])('copies nothing, not the masked text either, and says so for %s', async (_label, reply, sentence) => {
+        stubGraphQL({ RevealSecret: reply })
+        const clipboard = stubClipboard({ items })
+        mount()
+
+        fireEvent.click(copyButton('Connection string'))
+
+        await waitFor(() => {
+          expect(notice()).toBe(nothingCopied(sentence))
+        })
+        expect(clipboard.written).toEqual([])
+        expect(clipboard.writeText).not.toHaveBeenCalled()
+        expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+        expect(uri()).toBe(MASKED_URI)
+      })
+    })
+
+    it('copies the output pressed last, and nothing late of the one pressed before it', async () => {
+      let release: () => void = () => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const stub = stubGraphQL({ RevealSecret: [{ ...revealed(), gate }, revealed()] })
+      const clipboard = stubClipboard()
+      mount()
+
+      fireEvent.click(copyButton('Connection string'))
+      await waitFor(() => {
+        expect(stub.calls).toHaveLength(1)
+      })
+      fireEvent.click(copyButton('psql'))
+      await waitFor(() => {
+        expect(notice()).toBe(COPIED)
+      })
+      release()
+      await act(() => vi.advanceTimersByTimeAsync(100))
+
+      expect(clipboard.written).toHaveLength(1)
+      expect(clipboard.written[0]).toContain('psql')
+      expect(clipboard.written[0]).toContain(FAKE_PASSWORD)
+      expect(notice()).toBe(COPIED)
+    })
+
+    it('writes nothing once the panel is gone', async () => {
+      let release: () => void = () => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const stub = stubGraphQL({ RevealSecret: { ...revealed(), gate } })
+      const clipboard = stubClipboard()
+      const { unmount } = mount()
+      fireEvent.click(copyButton('Connection string'))
+      await waitFor(() => {
+        expect(stub.calls).toHaveLength(1)
+      })
+
+      unmount()
+      release()
+      await act(() => vi.advanceTimersByTimeAsync(100))
+
+      expect(clipboard.written).toEqual([])
+    })
+
+    it('leaves no trace of the password it copied: not on the page, in a log, the address or the browser storage', async () => {
+      const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) => vi.spyOn(console, method))
+      stubGraphQL({ RevealSecret: revealed() })
+      stubClipboard()
+      mount()
+
+      fireEvent.click(copyButton('Connection string'))
+      await waitFor(() => {
+        expect(notice()).toBe(COPIED)
+      })
+
+      for (const log of logs) expect(JSON.stringify(log.mock.calls)).not.toContain(FAKE_PASSWORD)
+      expect(window.location.href).not.toContain(FAKE_PASSWORD)
+      expect(JSON.stringify({ ...window.localStorage, ...window.sessionStorage })).not.toContain(FAKE_PASSWORD)
+      expect(document.body.innerHTML).not.toContain(FAKE_PASSWORD)
+    })
+
+    it('copies the mask of a credential with no stored password, says to replace it, and asks for nothing', async () => {
+      const stub = stubGraphQL({})
+      const clipboard = stubClipboard()
+      mount(connectionSource({ secretId: null }))
+
+      fireEvent.click(copyButton('Connection string'))
+
+      await waitFor(() => {
+        expect(notice()).toBe(COPIED_WITHOUT_PASSWORD)
+      })
+      expect(clipboard.written).toEqual([MASKED_URI])
+      expect(stub.calls).toEqual([])
     })
   })
 

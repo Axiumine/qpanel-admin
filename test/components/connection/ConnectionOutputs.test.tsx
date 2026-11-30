@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { COPIED, COPY_UNAVAILABLE } from '@/accounts/messages'
+import { COPIED, COPIED_WITHOUT_PASSWORD, COPY_UNAVAILABLE, nothingCopied } from '@/accounts/messages'
+import type { SecretAnswer } from '@/accounts/useSecretReveal'
 import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
 import { describeConnection } from '@/connection/describe'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
@@ -10,8 +11,11 @@ import { CONNECTION_UNWRITABLE } from '@/databases/messages'
 import { connectionInstance, connectionNode, connectionSource, MONGODB, SRV_MONGODB } from '../../helpers/connection'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 
-const mount = (source = connectionSource(), password: string | null = null) =>
-  render(<ConnectionOutputs description={describeConnection(source)} password={password} />)
+const mount = (
+  source = connectionSource(),
+  password: string | null = null,
+  readPassword: (() => Promise<SecretAnswer>) | null = null
+) => render(<ConnectionOutputs description={describeConnection(source)} password={password} readPassword={readPassword} />)
 
 const mongo = () => connectionSource({ instance: connectionInstance(MONGODB) })
 
@@ -109,7 +113,7 @@ describe('ConnectionOutputs', () => {
   it('builds the outputs again when the password goes, and keeps nothing of it', () => {
     const { container, rerender } = mount(connectionSource(), FAKE_PASSWORD)
 
-    rerender(<ConnectionOutputs description={describeConnection(connectionSource())} password={null} />)
+    rerender(<ConnectionOutputs description={describeConnection(connectionSource())} password={null} readPassword={null} />)
 
     expect(container.textContent).not.toContain(FAKE_PASSWORD)
     expect(container.textContent).toContain(MASK)
@@ -239,15 +243,64 @@ describe('ConnectionOutputs', () => {
       expect(writeText).toHaveBeenCalledExactlyOnceWith(command)
     })
 
-    it('copies the mask along with the rest while the password is hidden', async () => {
+    it('copies the mask where no password is saved, and says to replace it', async () => {
       const writeText = vi.fn(() => Promise.resolve())
       stubClipboard(writeText)
       mount()
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      await screen.findByRole('status')
-      expect(writeText).toHaveBeenCalledWith(expect.stringContaining(MASK))
+      expect(await screen.findByRole('status')).toHaveTextContent(COPIED_WITHOUT_PASSWORD)
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(`postgresql://app:${MASK}@db1.example.test:5432/shop?sslmode=disable`)
+    })
+
+    it('says only that it copied an output no password goes in, where none is saved', async () => {
+      stubClipboard(() => Promise.resolve())
+      mount(mongo())
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy mongosh, asking for the password' }))
+
+      expect((await screen.findByRole('status')).textContent).toBe(COPIED)
+    })
+
+    it('copies what is shown while the password is revealed, and asks for nothing', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      const read = vi.fn<() => Promise<SecretAnswer>>()
+      mount(connectionSource(), FAKE_PASSWORD, read)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
+
+      expect((await screen.findByRole('status')).textContent).toBe(COPIED)
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(
+        `postgresql://app:${FAKE_PASSWORD}@db1.example.test:5432/shop?sslmode=disable`
+      )
+      expect(read).not.toHaveBeenCalled()
+    })
+
+    it('asks for nothing to copy an output no password goes in', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      const read = vi.fn<() => Promise<SecretAnswer>>()
+      mount(mongo(), null, read)
+      const flags = screen.getByText(/^mongosh --host/).textContent
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy mongosh, asking for the password' }))
+
+      expect((await screen.findByRole('status')).textContent).toBe(COPIED)
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(flags)
+      expect(read).not.toHaveBeenCalled()
+    })
+
+    it('copies nothing, and says so, when the library cannot write the password it was given', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      mount(connectionSource(), null, () => Promise.resolve({ value: 'a\u0000b' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
+
+      expect(await screen.findByText(nothingCopied(CONNECTION_UNWRITABLE))).toBeInTheDocument()
+      expect(writeText).not.toHaveBeenCalled()
     })
 
     it('says a fixed sentence when the clipboard refuses, and names nothing of what it was given', async () => {

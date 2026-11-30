@@ -1,3 +1,4 @@
+import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import type { CombinedError } from '@urql/core'
 
 import { codeOf, ERROR_CODE, isRateLimited } from '@/api/errors'
@@ -17,6 +18,11 @@ export const REVEAL_GONE = 'This password is no longer stored.'
 export const REVEAL_UNAVAILABLE = 'Could not reveal the password. Try again in a moment.'
 export const COPIED = 'Copied.'
 export const COPY_UNAVAILABLE = 'Could not copy.'
+export const COPYING = 'Copying…'
+export const COPIED_WITHOUT_PASSWORD = `Copied. No password is saved: replace ${MASK} with it.`
+
+/** A copy that needed the password and could not have it, with why. The masked text is not copied in its place. */
+export const nothingCopied = (why: string): string => `Nothing was copied. ${why}`
 
 /** Why `createDbAccount` refused: a `NOT_FOUND` there is the instance it goes on. */
 export const accountCreateFailure = (error: CombinedError | undefined): string => {

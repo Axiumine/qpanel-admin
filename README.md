@@ -340,8 +340,17 @@ Deleting a database says its users, their passwords and their subdomain links go
   script), each with a "Copy" button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
   plain reveal does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
   component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.
-- **Where the plaintext is**: in `useSecretReveal`'s state (`client.mutation(...).toPromise()`, never `useMutation`) and in the outputs built from it on
-  each render, which nothing keeps. It never reaches the urql cache, a log, an error, a URL or storage. Tests use `FAKE_PASSWORD`.
+- **Copy gives what works, revealed or not.** An output that carries the password (the library's `secret` flag) is copied with it. While the panel is
+  masked, Copy calls `revealSecret` (each press is one reveal: audited, and counted against the rate limit), puts the value in that one output and
+  writes it to the clipboard; the screen stays masked. When the password is shown, Copy takes what is shown and asks for nothing. When it cannot be had,
+  **nothing is copied**, never the masked text, and the panel says "Nothing was copied." with why. A credential with no stored password copies the mask and
+  says to replace it. An output without a password is copied as it is. The browser takes a clipboard write only from inside a click, so the write starts at
+  once and is handed the text as a promise (`ClipboardItem`, `src/lib/clipboard.ts`; a browser without it gets `writeText` when the text is ready). The
+  last Copy pressed is the one that counts: an earlier one that ends late, or one still waiting when the panel closes, writes nothing
+  (`src/lib/useCopyNotice.ts`).
+- **Where the plaintext is**: in `useSecretReveal`'s state (`client.mutation(...).toPromise()`, never `useMutation`), in the outputs built from it on
+  each render, which nothing keeps, and, for a Copy of a masked output, in that call alone (`read`) on its way to the clipboard. It never reaches the
+  urql cache, a log, an error, a URL or storage. Tests use `FAKE_PASSWORD`.
 - **Errors** are one fixed sentence per code (`src/databases/messages.ts`), never the service's text.
 
 ## Audit log

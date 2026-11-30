@@ -18,7 +18,7 @@ interface RevealableProps {
 
 /** The outputs of a credential with a stored password: masked until "Reveal", rebuilt with the password while it is shown. */
 const RevealableConnection = ({ secretId, username, description }: RevealableProps) => {
-  const { revealed, pending, problem, reveal, hide } = useSecretReveal(secretId)
+  const { revealed, pending, problem, reveal, read, hide } = useSecretReveal(secretId)
 
   return (
     <div className="flex flex-col gap-3">
@@ -40,7 +40,7 @@ const RevealableConnection = ({ secretId, username, description }: RevealablePro
         <span className="text-xs text-ink-muted">{revealed === null ? MASKED_NOTE : REVEALED_NOTE}</span>
       </div>
       {problem === null ? null : <FormError message={problem} />}
-      <ConnectionOutputs description={description} password={revealed} />
+      <ConnectionOutputs description={description} password={revealed} readPassword={read} />
     </div>
   )
 }
@@ -49,6 +49,7 @@ const RevealableConnection = ({ secretId, username, description }: RevealablePro
  * The connection panel of one credential (a management account or an application database user): every output of
  * `buildConnectionOutputs`, masked by default. ⚠️ The password is `useSecretReveal`'s: component state only, rebuilt into the outputs
  * while it shows, gone after 30 seconds, on "Hide" and when the panel is closed, and never in the urql cache, a log, an error or a URL.
+ * Copying an output that carries it while it is not shown asks for it once more, for the clipboard alone (`ConnectionOutputs`).
  */
 export const ConnectionPanel = ({ source }: { source: ConnectionSource }) => {
   const description = describeConnection(source)
@@ -57,7 +58,7 @@ export const ConnectionPanel = ({ source }: { source: ConnectionSource }) => {
     return (
       <div className="flex flex-col gap-3">
         <p className="text-xs text-ink-muted">{NO_PASSWORD_NOTE}</p>
-        <ConnectionOutputs description={description} password={null} />
+        <ConnectionOutputs description={description} password={null} readPassword={null} />
       </div>
     )
   }

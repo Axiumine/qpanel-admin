@@ -11,7 +11,10 @@ import {
   accountDeleteFailure,
   accountUpdateFailure,
   COPIED,
+  COPIED_WITHOUT_PASSWORD,
   COPY_UNAVAILABLE,
+  COPYING,
+  nothingCopied,
   REVEAL_GONE,
   REVEAL_RATE_LIMITED,
   REVEAL_UNAVAILABLE,
@@ -35,6 +38,9 @@ describe('the account sentences', () => {
     expect(REVEAL_UNAVAILABLE).toBe('Could not reveal the password. Try again in a moment.')
     expect(COPIED).toBe('Copied.')
     expect(COPY_UNAVAILABLE).toBe('Could not copy.')
+    expect(COPYING).toBe('Copying…')
+    expect(COPIED_WITHOUT_PASSWORD).toBe('Copied. No password is saved: replace ******** with it.')
+    expect(nothingCopied(REVEAL_RATE_LIMITED)).toBe('Nothing was copied. Too many reveals. Wait a minute.')
   })
 })
 
