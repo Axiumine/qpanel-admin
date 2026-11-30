@@ -120,7 +120,9 @@ describe('StoredPassword', () => {
 
       expect(written()).toBe(MASK)
       expect(container.querySelector('input, textarea')).toBeNull()
-      expect(screen.getByText(MASK)).toHaveClass('font-mono', 'break-all')
+      // One line, scrolled when the password is longer than its room.
+      expect(screen.getByText(MASK)).toHaveClass('font-mono', 'whitespace-nowrap', 'overflow-x-auto')
+      expect(screen.getByText(MASK)).not.toHaveAttribute('title')
       expect(screen.getByText(MASK)).toHaveAttribute('translate', 'no')
       expect(line()).not.toHaveAccessibleDescription()
       expect(line()).not.toHaveAttribute('aria-describedby')
@@ -153,6 +155,9 @@ describe('StoredPassword', () => {
       expectIconButton(button('Hide password of app'), 'Hide password', IconEyeOff, 'bare')
       expect(screen.queryByRole('button', { name: 'Show password of app' })).not.toBeInTheDocument()
       expect(line()).toHaveAccessibleDescription('Hidden again after 30 seconds.')
+      // Said without a line of its own: to a screen reader, and by the tooltip of the text.
+      expect(screen.getByText('Hidden again after 30 seconds.')).toHaveClass('sr-only')
+      expect(screen.getByText(FAKE_PASSWORD)).toHaveAttribute('title', 'Hidden again after 30 seconds.')
       expect(container).toMatchSnapshot()
     })
 
@@ -427,7 +432,7 @@ describe('StoredPassword', () => {
 
       expect(written()).toBe('No password stored')
       expect(container.querySelector('input, textarea')).toBeNull()
-      expect(screen.getByText('No password stored', { selector: 'span' })).toHaveClass('text-ink-muted')
+      expect(screen.getByText('No password stored', { selector: 'span' })).toHaveClass('text-ink-muted', 'whitespace-nowrap')
       expect(line()).not.toHaveAttribute('aria-describedby')
       expectIconButton(button('Show password of app'), 'No password stored', IconEye, 'bare')
       expectIconButton(button('Copy password of app'), 'No password stored', IconCopy, 'bare')

@@ -298,3 +298,12 @@ export const IconMonitorX = () => (
     <path d="m9.5 12.5 5-5" />
   </svg>
 )
+
+/** Something is worth a second look: a warning sign. */
+export const IconWarning = () => (
+  <svg {...ICON_PROPS}>
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </svg>
+)

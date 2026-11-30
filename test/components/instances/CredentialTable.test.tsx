@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { Provider as UrqlProvider } from 'urql'
 import { describe, expect, it } from 'vitest'
 
@@ -48,8 +48,8 @@ describe('CredentialTable', () => {
     const { container } = mount()
     const table = screen.getByRole('table', { name: 'Credentials' })
 
-    expect(columnsOf(table)).toEqual(['User', 'Place', 'Roles', 'Password', 'Notes', 'Actions'])
-    expect(cellsOf(credentialRow('app1'))).toEqual(['app1', 'place 1', 'ac', '********', 'First.', 'Act on app1'])
+    expect(columnsOf(table)).toEqual(['User', 'Roles', 'Password', 'Place', 'Notes', 'Actions'])
+    expect(cellsOf(credentialRow('app1'))).toEqual(['app1', 'ac', '********', 'place 1', 'First.', 'Act on app1'])
     expect(within(credentialRow('app1')).getByRole('group', { name: 'Password of app1 there' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Show connection of app1 there' })).toBeInTheDocument()
     expect(screen.queryByRole('rowheader', { name: 'app2' })).not.toBeInTheDocument()
@@ -66,10 +66,47 @@ describe('CredentialTable', () => {
 
     expect(columnsOf(screen.getByRole('table', { name: 'Credentials' }))).toEqual([
       'User',
-      'Place',
       'Roles',
       'Password',
+      'Place',
       'Actions'
     ])
+  })
+
+  it('keeps each line one line: no cell wraps, and a long username or note is cut, whole in its tooltip', () => {
+    mount([row(1, { username: 'a-rather-long-username', notes: 'A note\nof two lines.' })])
+    const [user, , , , notes] = [...credentialRow('a-rather-long-username').children]
+
+    for (const cell of credentialRow('a-rather-long-username').children) expect(cell).toHaveClass('whitespace-nowrap')
+    expect(user?.firstElementChild).toHaveClass('truncate', 'max-w-24')
+    expect(user?.firstElementChild).toHaveAttribute('title', 'a-rather-long-username')
+    expect(notes?.firstElementChild).toHaveClass('truncate', 'italic', 'max-w-40')
+    expect(notes?.firstElementChild).toHaveAttribute('title', 'A note\nof two lines.')
+  })
+
+  it('keeps the buttons at the right edge of what is seen of the table, which scrolls sideways', () => {
+    mount()
+    const table = screen.getByRole('table', { name: 'Credentials' })
+    const edge = ['sticky', 'right-0', 'bg-surface']
+
+    expect(table.parentElement).toHaveClass('@container', 'overflow-x-auto')
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass(...edge)
+    expect(credentialRow('app1').lastElementChild).toHaveClass(...edge)
+    expect(credentialRow('app1').firstElementChild).not.toHaveClass('sticky')
+  })
+
+  it('keeps what stands across the table as wide as what is seen of it: an editor, a refusal and a connection panel', () => {
+    mount()
+    const seen = ['sticky', 'left-3', 'w-[calc(100cqw-1.5rem)]']
+    const across = (element: HTMLElement) => {
+      expect(element.parentElement).toHaveClass(...seen)
+      expect(element.parentElement?.parentElement).toHaveAttribute('colspan', '6')
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show connection of app1 there' }))
+
+    across(screen.getByText('The editor'))
+    across(screen.getByRole('alert'))
+    across(screen.getByRole('region', { name: 'Connection of app1 there' }))
   })
 })

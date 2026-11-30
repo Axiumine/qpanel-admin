@@ -149,12 +149,12 @@ describe('the application databases of an instance', () => {
         ]
       })
 
-      expect(columnsOf(usersOf('shop1'))).toEqual(['User', 'Host part', 'Roles', 'Password', 'Notes', 'Actions'])
+      expect(columnsOf(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password', 'Host part', 'Notes', 'Actions'])
       expect(cellsOf(userRow('app1'))).toEqual([
         'app1',
-        '10.0.%',
         'SELECTmy own grantNot in the catalogue',
         MASK,
+        '10.0.%',
         'The shop.',
         ''
       ])

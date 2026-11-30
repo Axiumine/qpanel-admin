@@ -28,7 +28,7 @@ const Line = ({ owner, describedBy, children }: LineProps) => (
 /** The line of a credential with no password: it says so, and its two buttons are off. */
 const NoPassword = ({ owner }: { owner: string }) => (
   <Line owner={owner}>
-    <span className="mr-1 text-ink-muted">{NO_PASSWORD_STORED}</span>
+    <span className="mr-1 text-xs whitespace-nowrap text-ink-muted">{NO_PASSWORD_STORED}</span>
     <IconButton variant="bare" label={`Show password of ${owner}`} tooltip={NO_PASSWORD_STORED} disabled>
       <IconEye />
     </IconButton>
@@ -44,6 +44,7 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
   const { copy, copyWhenReady } = useCopyNotice()
   const hidden = revealed === null
   const hintId = useId()
+  const hint = `Hidden again after ${String(REVEAL_VISIBLE_MS / 1000)} seconds.`
 
   // What is shown is copied as it is. A masked password is asked for, goes to the clipboard and is kept nowhere: the line stays masked.
   const copyPassword = () => {
@@ -60,7 +61,12 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
     <div className="flex flex-col gap-1">
       <Line owner={owner} describedBy={hidden ? undefined : hintId}>
         {/* ⚠️ The password is a text of the page here and nowhere else: never in an attribute. No browser translates it away. */}
-        <span translate="no" className="mr-1 max-w-64 font-mono break-all">
+        {/* One line: a password longer than its room is scrolled to its end. */}
+        <span
+          translate="no"
+          title={hidden ? undefined : hint}
+          className="mr-1 max-w-28 overflow-x-auto font-mono whitespace-nowrap [scrollbar-width:thin] @4xl:max-w-40 @5xl:max-w-56 @7xl:max-w-72"
+        >
           {revealed ?? MASK}
         </span>
         <IconButton
@@ -84,12 +90,17 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
           <IconCopy />
         </IconButton>
       </Line>
+      {/* Said to a screen reader, and by the text's own tooltip: a line of its own would make the row two. */}
       {hidden ? null : (
-        <p id={hintId} className="text-xs text-ink-muted">
-          {`Hidden again after ${String(REVEAL_VISIBLE_MS / 1000)} seconds.`}
+        <p id={hintId} className="sr-only">
+          {hint}
         </p>
       )}
-      {problem === null ? null : <FormError message={problem} />}
+      {problem === null ? null : (
+        <div className="max-w-64 whitespace-normal">
+          <FormError message={problem} />
+        </div>
+      )}
     </div>
   )
 }

@@ -12,6 +12,7 @@ import { CredentialTable } from '@/components/instances/CredentialTable'
 import { Badge } from '@/components/ui/Badge'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
+import { OneLine } from '@/components/ui/OneLine'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
@@ -38,13 +39,22 @@ type Editor = 'link' | 'create'
 
 /** Which database each user is of, and on which instance: what a table of linked users has beyond what every table of credentials does. */
 const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
-  { header: 'Database', value: (user) => user.databaseName, cell: (user) => user.databaseName },
+  {
+    header: 'Database',
+    value: (user) => user.databaseName,
+    cell: (user) => <OneLine className="max-w-28 @5xl:max-w-36 @7xl:max-w-64">{user.databaseName}</OneLine>
+  },
   {
     header: 'Instance',
     value: (user) => user.instanceName,
     cell: (user) => (
-      <span className="flex flex-wrap items-center gap-2">
-        <Link to="/instances/$id" params={{ id: user.idDbInstance }} className="text-brand underline">
+      <span className="flex items-center gap-2">
+        <Link
+          to="/instances/$id"
+          params={{ id: user.idDbInstance }}
+          title={user.instanceName}
+          className="block max-w-24 truncate text-brand underline @5xl:max-w-32 @7xl:max-w-64"
+        >
           {user.instanceName}
         </Link>
         <Badge tone="neutral">{ENGINE_LABEL[user.engine]}</Badge>

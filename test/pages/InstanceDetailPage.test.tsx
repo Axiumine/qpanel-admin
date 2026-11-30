@@ -348,14 +348,15 @@ describe('the management accounts of an instance', () => {
     })
 
     const table = accountsTable()
-    expect(columnsOf(table)).toEqual(['User', 'Authentication database', 'Roles', 'Password', 'Notes', 'Actions'])
-    expect(sortableColumns(table)).toEqual(['User', 'Authentication database', 'Roles', 'Password', 'Notes'])
+    expect(columnsOf(table)).toEqual(['User', 'Roles', 'Password', 'Authentication database', 'Notes', 'Actions'])
+    expect(sortableColumns(table)).toEqual(['User', 'Roles', 'Password', 'Authentication database', 'Notes'])
     expect(within(table).getAllByRole('row')).toHaveLength(3)
     // No field of any kind: nothing here is edited in place.
     expect(table.querySelector('input, textarea, select')).toBeNull()
 
     const first = credentialRow('user1')
-    expect(cellsOf(first)).toEqual(['user1', 'admin', 'readWritecustomNot in the catalogue', MASK, 'for the app', ''])
+    expect(cellsOf(first)).toEqual(['user1', 'readWritecustomNot in the catalogue', MASK, 'admin', 'for the app', ''])
+    expect(within(first).getByText('admin')).toHaveAttribute('title', 'admin')
     expect(within(first).getByText('for the app')).toHaveClass('italic')
     expect(passwordText('user1')).toBe(MASK)
     expect(buttonsOf(first)).toEqual([
@@ -374,7 +375,7 @@ describe('the management accounts of an instance', () => {
     expectIconButton(screen.getByRole('button', { name: 'Add account' }), 'Add account', IconPlus)
 
     const second = credentialRow('user2')
-    expect(cellsOf(second)).toEqual(['user2', '—', '—', 'No password stored', '—', ''])
+    expect(cellsOf(second)).toEqual(['user2', '—', 'No password stored', '—', '—', ''])
     expectOff(within(second).getByRole('button', { name: 'Show password of user2' }))
     expectOff(within(second).getByRole('button', { name: 'Copy password of user2' }))
     expect(within(second).queryByRole('list')).not.toBeInTheDocument()
@@ -383,9 +384,9 @@ describe('the management accounts of an instance', () => {
   it('gives MySQL accounts a column for the host part, with a dash for one without, and no notes column where none has any', async () => {
     await open({ engine: 'MYSQL', accounts: [account(1, { hostPattern: '10.0.%' }), account(2, { hostPattern: null })] })
 
-    expect(columnsOf(accountsTable())).toEqual(['User', 'Host part', 'Roles', 'Password', 'Actions'])
-    expect(cellsOf(credentialRow('user1'))[1]).toBe('10.0.%')
-    expect(cellsOf(credentialRow('user2'))[1]).toBe('—')
+    expect(columnsOf(accountsTable())).toEqual(['User', 'Roles', 'Password', 'Host part', 'Actions'])
+    expect(cellsOf(credentialRow('user1'))[3]).toBe('10.0.%')
+    expect(cellsOf(credentialRow('user2'))[3]).toBe('—')
   })
 
   it.each(['POSTGRES', 'REDIS'])(
@@ -413,9 +414,13 @@ describe('the management accounts of an instance', () => {
       'otherNot in the catalogue'
     ])
     expect(within(roles).queryByRole('button')).not.toBeInTheDocument()
-    // Side by side, so that the line stays one while there is room.
-    expect(roles).toHaveClass('flex-wrap')
+    // Side by side on one line, which is cut where it is longer than its room, and said whole by its tooltip.
+    expect(roles).toHaveClass('truncate')
     expect(roles).not.toHaveClass('flex-col')
+    expect(roles.parentElement).toHaveAttribute(
+      'title',
+      'readWrite, custom (not in the catalogue), other (not in the catalogue)'
+    )
   })
 
   it('reveals the password of an account on request, and nothing else is asked for it', async () => {

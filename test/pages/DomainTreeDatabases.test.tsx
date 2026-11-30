@@ -121,11 +121,15 @@ describe('the database users of a subdomain', () => {
         )
       )
 
-      expect(columnsOf(table())).toEqual(['User', 'Database', 'Instance', 'Roles', 'Password', 'Actions'])
-      expect(sortableColumns(table())).toEqual(['User', 'Database', 'Instance', 'Roles', 'Password'])
+      expect(columnsOf(table())).toEqual(['User', 'Roles', 'Password', 'Database', 'Instance', 'Actions'])
+      expect(sortableColumns(table())).toEqual(['User', 'Roles', 'Password', 'Database', 'Instance'])
       expect(within(table()).getAllByRole('row')).toHaveLength(3)
-      expect(cellsOf(userRow('app1'))).toEqual(['app1', 'shop', 'Main PostgreSQLPostgreSQL', '—', MASK, ''])
-      expect(cellsOf(userRow('sessions'))).toEqual(['sessions', '3', 'CacheRedis', '—', MASK, ''])
+      expect(cellsOf(userRow('app1'))).toEqual(['app1', '—', MASK, 'shop', 'Main PostgreSQLPostgreSQL', ''])
+      expect(cellsOf(userRow('sessions'))).toEqual(['sessions', '—', MASK, '3', 'CacheRedis', ''])
+      // A name longer than its room is cut, and whole in its tooltip.
+      expect(within(userRow('app1')).getByText('shop')).toHaveAttribute('title', 'shop')
+      expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute('title', 'Main PostgreSQL')
+      expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveClass('truncate')
       expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute('href', '/instances/ins-1')
       expect(within(userRow('sessions')).getByRole('link', { name: 'Cache' })).toHaveAttribute('href', '/instances/ins-2')
       expect(buttonsOf(userRow('app1'))).toEqual([

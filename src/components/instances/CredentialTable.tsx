@@ -3,10 +3,10 @@ import { Fragment } from 'react'
 
 import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
 import { useConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
-import { RoleChips } from '@/components/instances/RoleChips'
+import { RoleLine } from '@/components/instances/RoleLine'
 import { StoredPassword } from '@/components/instances/StoredPassword'
 import { FormError } from '@/components/ui/FormError'
-import { NoteText } from '@/components/ui/NoteText'
+import { OneLine } from '@/components/ui/OneLine'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { EMPTY_CELL } from '@/lib/format'
 import type { SortValue } from '@/lists/sortRows'
@@ -32,7 +32,7 @@ export interface Credential extends ListedCredential {
   readonly notes: string | null
 }
 
-/** A column of one table, between the username and the roles. */
+/** A column of one table, between the password and the notes. */
 export interface CredentialColumn<Row> {
   readonly header: string
   /** What the column is sorted by, `null` where the row has no value. */
@@ -59,14 +59,20 @@ interface CredentialTableProps<Row extends ListedCredential> {
   problem: { readonly id: string; readonly message: string } | null
 }
 
-const CELL_CLASS = 'px-3 py-2 align-middle'
-const HEADER_CLASS = 'border-b border-line px-3 py-2 font-semibold'
+// A line is one line: no cell wraps, and each cell cuts a text longer than its room.
+const CELL_CLASS = 'px-2 py-2 align-middle whitespace-nowrap lg:px-3'
+const HEADER_CLASS = 'border-b border-line px-2 py-2 font-semibold lg:px-3'
+// The buttons stay at the right edge of what is seen, over the columns a narrow window has to scroll to.
+const ACTIONS_CLASS = 'sticky right-0 border-l border-line bg-surface'
 
-/** A line across the whole table, under or in the place of a row. */
+/**
+ * A line across the whole table, under or in the place of a row. What it holds is as wide as the part of the table that is seen, and
+ * stays there while the table is scrolled sideways: the box around the table is its measure (`@container`).
+ */
 const WideRow = ({ span, children }: { span: number; children: ReactNode }) => (
   <tr className="border-b border-line last:border-b-0">
     <td colSpan={span} className="px-3 py-3">
-      {children}
+      <div className="sticky left-3 w-[calc(100cqw-1.5rem)]">{children}</div>
     </td>
   </tr>
 )
@@ -97,8 +103,8 @@ const CredentialRow = <Row extends ListedCredential>({ kind, row, name, columns,
             </td>
           )
         )}
-        <td className={CELL_CLASS}>
-          <div className="flex gap-2">
+        <td className={`${CELL_CLASS} ${ACTIONS_CLASS}`}>
+          <div className="flex gap-1 lg:gap-2">
             {button}
             {actions}
           </div>
@@ -110,10 +116,11 @@ const CredentialRow = <Row extends ListedCredential>({ kind, row, name, columns,
 }
 
 /**
- * Management accounts or application database users, one line each: the username, what the table adds of its own, the roles (each with a
- * warning when the catalogue does not know it), the password as masked text with its eye and copy buttons (`StoredPassword`), the notes
- * where any row has some, and the row's actions, the connection panel first. Every column of data sorts the rows here, as every table
- * does. It is given no password: the password's buttons and the connection panel are the only ways to one.
+ * Management accounts or application database users, one line each: the username, the roles (marked when the catalogue does not know
+ * one), the password as masked text with its eye and copy buttons (`StoredPassword`), what the table adds of its own, the notes where any
+ * row has some, and the row's actions, the connection panel first. A text longer than its room is cut, and whole in its tooltip; a window
+ * too narrow for the columns scrolls them sideways under the actions, which stay. Every column of data sorts the rows here, as every
+ * table does. It is given no password: the password's buttons and the connection panel are the only ways to one.
  *
  * A row being edited gives its place to the form, which takes the password's line and the panel with it, and whatever they had revealed.
  */
@@ -128,8 +135,11 @@ export const CredentialTable = <Row extends ListedCredential>({
   problem
 }: CredentialTableProps<Row>) => {
   const all: readonly CredentialColumn<Row>[] = [
-    { header: 'User', value: (row) => row.username, cell: (row) => row.username },
-    ...columns,
+    {
+      header: 'User',
+      value: (row) => row.username,
+      cell: (row) => <OneLine className="max-w-24 @4xl:max-w-32 @5xl:max-w-40 @7xl:max-w-64">{row.username}</OneLine>
+    },
     {
       header: 'Roles',
       value: (row) => row.roles.join(', ') || null,
@@ -137,7 +147,7 @@ export const CredentialTable = <Row extends ListedCredential>({
         row.roles.length === 0 ? (
           EMPTY_CELL
         ) : (
-          <RoleChips label={`Roles of ${row.username}`} roles={row.roles} unknown={row.unknownRoles} inline />
+          <RoleLine label={`Roles of ${row.username}`} roles={row.roles} unknown={row.unknownRoles} />
         )
     },
     {
@@ -146,12 +156,14 @@ export const CredentialTable = <Row extends ListedCredential>({
       value: (row) => Number(row.secretId !== null),
       cell: (row) => <StoredPassword secretId={row.secretId} owner={nameOf(row)} />
     },
+    ...columns,
     ...(rows.some((row) => row.notes)
       ? [
           {
             header: 'Notes',
             value: (row: Row) => row.notes || null,
-            cell: (row: Row) => (row.notes ? <NoteText>{row.notes}</NoteText> : EMPTY_CELL)
+            cell: (row: Row) =>
+              row.notes ? <OneLine className="max-w-40 italic @7xl:max-w-80">{row.notes}</OneLine> : EMPTY_CELL
           }
         ]
       : [])
@@ -164,7 +176,7 @@ export const CredentialTable = <Row extends ListedCredential>({
 
   return (
     // `relative`: the hidden header text stays in the table's own scrolling area.
-    <div className="relative overflow-x-auto rounded-box border border-line bg-surface">
+    <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
       <table aria-label={label} className="w-full text-left text-sm">
         <thead>
           <tr>
@@ -173,7 +185,7 @@ export const CredentialTable = <Row extends ListedCredential>({
                 {header}
               </SortableHeader>
             ))}
-            <th scope="col" className={HEADER_CLASS}>
+            <th scope="col" className={`${HEADER_CLASS} ${ACTIONS_CLASS}`}>
               Actions
             </th>
           </tr>

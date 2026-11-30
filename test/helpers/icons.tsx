@@ -9,7 +9,7 @@ import { IconEye, IconEyeOff, IconTrash, IconX } from '@/components/ui/icons'
 const LOOK_CLASS = { ghost: 'text-ink', primary: 'bg-brand', danger: 'text-danger', bare: 'text-ink-muted' } as const
 
 /** What the page holds for an icon, to compare what a button shows with. */
-const markupOf = (Icon: () => ReactElement): string => {
+export const markupOf = (Icon: () => ReactElement): string => {
   const holder = document.createElement('div')
   holder.innerHTML = renderToStaticMarkup(<Icon />)
 
