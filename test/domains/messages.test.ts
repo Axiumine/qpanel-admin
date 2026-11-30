@@ -61,7 +61,7 @@ describe('the domain, subdomain and service sentences', () => {
     expect(SERVICE_GONE).toBe('This service no longer exists.')
     expect(SERVICE_REFUSED).toBe('The service was refused: check the fields.')
     expect(SERVICE_TAKEN).toBe(
-      'This subdomain already has a service with that name, or the server already has a service on that address and port.'
+      'Already taken: this subdomain has a service with that name, or a service on that server uses the same IP (or localhost) and port.'
     )
     expect(SUBDOMAIN_CONTENTS_REFUSED).toBe('The subdomain was refused: check the label, the services and the database users.')
     expect(SUBDOMAIN_CONTENTS_TAKEN).toBe(

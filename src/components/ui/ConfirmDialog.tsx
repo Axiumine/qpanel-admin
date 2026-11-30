@@ -1,6 +1,6 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import type { ReactElement, ReactNode } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -17,6 +17,8 @@ interface ConfirmDialogProps {
   confirmLabel: string
   /** The icon of that button. */
   confirmIcon: ReactNode
+  /** Whether the confirmed action destroys something, which is what makes its button red. Said `false` where it only ends something. */
+  destroys?: boolean
   /** The name and the tooltip of the cross that closes the dialog: what it calls off ("Cancel deletion"). */
   cancelLabel: string
   /** Runs when the admin confirms, after the dialog has closed. Cancelling, Escape and a click outside run nothing. */
@@ -40,10 +42,13 @@ export const ConfirmDialog = ({
   confirmText,
   confirmLabel,
   confirmIcon,
+  destroys = true,
   cancelLabel,
   onConfirm
 }: ConfirmDialogProps) => {
   const [open, setOpen] = useState(false)
+  /** Set until the opening dialog has handed focus to its cross, which then keeps its tooltip to itself: nobody asked what it does. */
+  const opening = useRef<boolean>(undefined)
 
   return (
     <AlertDialog.Root open={open} onOpenChange={setOpen}>
@@ -52,6 +57,10 @@ export const ConfirmDialog = ({
         <AlertDialog.Overlay className="fixed inset-0 bg-ink/40" />
         <AlertDialog.Content
           className="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-box border border-line bg-surface p-6 shadow-lg"
+          // Runs just before Radix moves focus to the cross.
+          onOpenAutoFocus={() => {
+            opening.current = true
+          }}
           // The tooltip of the focused button is the topmost layer, so Radix gives it the Escape and the dialog none: this closes
           // the dialog on that same key.
           onKeyDown={(event) => {
@@ -61,7 +70,15 @@ export const ConfirmDialog = ({
           {/* First in the dialog, so that it comes first with the keyboard too. */}
           <div className="absolute top-2 right-2">
             <AlertDialog.Cancel asChild>
-              <IconButton variant="bare" label={cancelLabel}>
+              <IconButton
+                variant="bare"
+                label={cancelLabel}
+                // A prevented focus opens no tooltip: the tooltip's own handler comes after this one and stands back.
+                onFocus={(event) => {
+                  if (opening.current) event.preventDefault()
+                  opening.current = false
+                }}
+              >
                 <IconX />
               </IconButton>
             </AlertDialog.Cancel>
@@ -71,7 +88,7 @@ export const ConfirmDialog = ({
           <AlertDialog.Description className="mt-2 text-sm text-ink-muted">{description}</AlertDialog.Description>
           <div className="mt-6 flex justify-end">
             <AlertDialog.Action asChild>
-              <Button aria-label={confirmLabel} onClick={onConfirm}>
+              <Button variant={destroys ? 'destructive' : 'primary'} aria-label={confirmLabel} onClick={onConfirm}>
                 {confirmIcon}
                 {confirmText}
               </Button>

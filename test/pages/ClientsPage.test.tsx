@@ -58,6 +58,15 @@ describe('the clients page', () => {
     expectIconButton(screen.getByRole('link', { name: 'New client' }), 'New client', IconPlus, 'primary')
   })
 
+  it('cuts a long email address, whole in its tooltip', async () => {
+    stubGraphQL({ Clients: clientsPage([clientRow(1)]) })
+    await renderRoute('/clients')
+
+    const email = await screen.findByText('client-1@example.test')
+    expect(email).toHaveClass('truncate', 'max-w-36')
+    expect(email).toHaveAttribute('title', 'client-1@example.test')
+  })
+
   it('says it is loading until the first answer', async () => {
     stubGraphQL({ Clients: { pending: true } })
     await renderRoute('/clients')

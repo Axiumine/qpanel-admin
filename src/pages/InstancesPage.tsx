@@ -66,7 +66,9 @@ const columns = column.columns([
     id: 'datacenter',
     header: 'Datacenter',
     // A list of names can be long: it wraps inside its column, which keeps a width to be read in, and so can a name with no space.
-    cell: (info) => <span className="block min-w-32 wrap-anywhere">{datacentersText(info.row.original.nodes)}</span>
+    cell: (info) => (
+      <span className="block min-w-24 wrap-anywhere @3xl:min-w-32">{datacentersText(info.row.original.nodes)}</span>
+    )
   }),
   column.accessor('environments', { header: 'Environments', cell: (info) => environmentsText(info.getValue()) }),
   column.accessor('nodes', { header: 'Nodes', cell: (info) => nodesText(info.getValue().length) }),

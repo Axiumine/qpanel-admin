@@ -34,7 +34,7 @@ export const USERNAME_DRAFT_TWICE = 'Another new user here already has that name
 export const SERVICE_GONE = 'This service no longer exists.'
 export const SERVICE_REFUSED = 'The service was refused: check the fields.'
 export const SERVICE_TAKEN =
-  'This subdomain already has a service with that name, or the server already has a service on that address and port.'
+  'Already taken: this subdomain has a service with that name, or a service on that server uses the same IP (or localhost) and port.'
 export const SERVICE_SAVE_UNAVAILABLE = 'Could not save the service. Try again in a moment.'
 export const SERVICE_DELETE_UNAVAILABLE = 'Could not delete the service. Try again in a moment.'
 

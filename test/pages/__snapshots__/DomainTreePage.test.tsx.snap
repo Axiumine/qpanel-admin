@@ -198,7 +198,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
               </p>
               <div>
                 <span
-                  class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                  class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
                 >
                   107 days
                 </span>

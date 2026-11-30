@@ -2,7 +2,7 @@
 
 exports[`DataTable > offers a sort on the columns that have a field, and a plain header on the others 1`] = `
 <th
-  class="border-b border-line px-3 py-2 font-semibold"
+  class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
   scope="col"
 >
   Actions
@@ -11,7 +11,7 @@ exports[`DataTable > offers a sort on the columns that have a field, and a plain
 
 exports[`DataTable > offers a sort on the columns that have a field, and a plain header on the others 2`] = `
 <th
-  class="border-b border-line px-3 py-2 font-semibold"
+  class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
   scope="col"
 >
   <button

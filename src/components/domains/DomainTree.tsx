@@ -190,7 +190,8 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
         </div>
       ) : null}
 
-      {subdomains.length === 0 ? (
+      {/* Not said under the form of the first one. */}
+      {subdomains.length === 0 && editor?.kind !== 'addSubdomain' ? (
         <p className="text-sm text-ink-muted">No subdomains yet.</p>
       ) : (
         <ul aria-label="Domain subdomains" className="flex flex-col gap-3">

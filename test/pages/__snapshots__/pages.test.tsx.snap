@@ -750,11 +750,11 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
         Application databases
       </h2>
       <div
-        class="overflow-x-auto"
+        class="@container overflow-x-auto"
       >
         <table
           aria-label="Application databases by engine and environment"
-          class="w-full text-left text-sm"
+          class="w-full text-left text-xs @3xl:text-sm"
         >
           <caption
             class="pb-2 text-left text-xs text-ink-muted"
@@ -766,7 +766,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               class="border-b border-line"
             >
               <th
-                class="px-3 py-2 font-semibold"
+                class="px-2 py-2 @3xl:px-3 font-semibold"
                 scope="col"
               >
                 <button
@@ -778,7 +778,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 </button>
               </th>
               <th
-                class="px-3 py-2 font-semibold"
+                class="px-2 py-2 @3xl:px-3 font-semibold"
                 scope="col"
               >
                 <button
@@ -790,7 +790,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 </button>
               </th>
               <th
-                class="px-3 py-2 font-semibold"
+                class="px-2 py-2 @3xl:px-3 font-semibold"
                 scope="col"
               >
                 <button
@@ -802,7 +802,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 </button>
               </th>
               <th
-                class="px-3 py-2 font-semibold"
+                class="px-2 py-2 @3xl:px-3 font-semibold"
                 scope="col"
               >
                 <button
@@ -814,7 +814,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 </button>
               </th>
               <th
-                class="px-3 py-2 font-semibold"
+                class="px-2 py-2 @3xl:px-3 font-semibold"
                 scope="col"
               >
                 <button
@@ -826,7 +826,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 </button>
               </th>
               <th
-                class="px-3 py-2 font-semibold"
+                class="px-2 py-2 @3xl:px-3 font-semibold"
                 scope="col"
               >
                 <button
@@ -844,33 +844,33 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               class="border-b border-line last:border-b-0"
             >
               <th
-                class="px-3 py-2 font-medium"
+                class="px-2 py-2 @3xl:px-3 font-medium"
                 scope="row"
               >
                 MongoDB
               </th>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 10 / 11
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 11 / 12
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 12 / 13
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 13 / 14
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 14 / 15
               </td>
@@ -879,33 +879,33 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               class="border-b border-line last:border-b-0"
             >
               <th
-                class="px-3 py-2 font-medium"
+                class="px-2 py-2 @3xl:px-3 font-medium"
                 scope="row"
               >
                 Redis
               </th>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 20 / 21
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 21 / 22
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 22 / 23
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 23 / 24
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 24 / 25
               </td>
@@ -914,33 +914,33 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               class="border-b border-line last:border-b-0"
             >
               <th
-                class="px-3 py-2 font-medium"
+                class="px-2 py-2 @3xl:px-3 font-medium"
                 scope="row"
               >
                 PostgreSQL
               </th>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 30 / 31
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 31 / 32
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 32 / 33
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 33 / 34
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 34 / 35
               </td>
@@ -949,33 +949,33 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               class="border-b border-line last:border-b-0"
             >
               <th
-                class="px-3 py-2 font-medium"
+                class="px-2 py-2 @3xl:px-3 font-medium"
                 scope="row"
               >
                 MySQL
               </th>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 40 / 41
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 41 / 42
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 42 / 43
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 43 / 44
               </td>
               <td
-                class="px-3 py-2 whitespace-nowrap"
+                class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
               >
                 44 / 45
               </td>

@@ -91,7 +91,14 @@ export const RegistrarsPage = () => {
         return url == null ? (
           EMPTY_CELL
         ) : (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="text-brand underline">
+          // Cut to its room, and whole in its tooltip, so that the columns after it stay in sight.
+          <a
+            href={url}
+            title={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block max-w-40 truncate text-brand underline @3xl:max-w-80"
+          >
             {url}
           </a>
         )

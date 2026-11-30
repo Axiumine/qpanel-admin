@@ -21,6 +21,9 @@ type Column = 'ENGINE' | EnvironmentName | null
 const columnLabel = (environment: EnvironmentName | null): string =>
   environment === null ? 'Shared' : ENVIRONMENT_LABEL[environment]
 
+const CELL_CLASS = 'px-2 py-2 @3xl:px-3'
+const HEADER_CLASS = `${CELL_CLASS} font-semibold`
+
 /** The databases and users of an engine in a column, as the cell writes them, or `null` where the service has no row for it. */
 const figuresOf = (rows: readonly AppDatabaseRow[], engine: EngineName, environment: EnvironmentName | null): string | null => {
   const row = rows.find((candidate) => candidate.engine === engine && candidate.environment === environment)
@@ -45,18 +48,25 @@ export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
   )
 
   return (
-    <div className="overflow-x-auto">
-      <table aria-label="Application databases by engine and environment" className="w-full text-left text-sm">
+    // A narrow grid draws smaller and closer, so that every column stays in sight; the box around the table is its measure.
+    <div className="@container overflow-x-auto">
+      <table aria-label="Application databases by engine and environment" className="w-full text-left text-xs @3xl:text-sm">
         <caption className="pb-2 text-left text-xs text-ink-muted">
           Databases / users. Shared: instances that serve more than one environment.
         </caption>
         <thead>
           <tr className="border-b border-line">
-            <SortableHeader<Column> field="ENGINE" sort={sort} onSort={setSort}>
+            <SortableHeader<Column> field="ENGINE" sort={sort} onSort={setSort} className={HEADER_CLASS}>
               Engine
             </SortableHeader>
             {COLUMNS.map((environment) => (
-              <SortableHeader<Column> key={columnLabel(environment)} field={environment} sort={sort} onSort={setSort}>
+              <SortableHeader<Column>
+                key={columnLabel(environment)}
+                field={environment}
+                sort={sort}
+                onSort={setSort}
+                className={HEADER_CLASS}
+              >
                 {columnLabel(environment)}
               </SortableHeader>
             ))}
@@ -65,11 +75,11 @@ export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
         <tbody>
           {sorted.map((engine) => (
             <tr key={engine} className="border-b border-line last:border-b-0">
-              <th scope="row" className="px-3 py-2 font-medium">
+              <th scope="row" className={`${CELL_CLASS} font-medium`}>
                 {ENGINE_LABEL[engine]}
               </th>
               {COLUMNS.map((environment) => (
-                <td key={columnLabel(environment)} className="px-3 py-2 whitespace-nowrap">
+                <td key={columnLabel(environment)} className={`${CELL_CLASS} whitespace-nowrap`}>
                   {figuresOf(rows, engine, environment) ?? EMPTY_CELL}
                 </td>
               ))}

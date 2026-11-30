@@ -5,8 +5,14 @@ import { expect } from 'vitest'
 
 import { IconEye, IconEyeOff, IconTrash, IconX } from '@/components/ui/icons'
 
-/** The class that tells one look of an icon button from the other two. */
-const LOOK_CLASS = { ghost: 'text-ink', primary: 'bg-brand', danger: 'text-danger', bare: 'text-ink-muted' } as const
+/** The class that tells one look of a button from the others. */
+const LOOK_CLASS = {
+  ghost: 'text-ink',
+  primary: 'bg-brand',
+  danger: 'text-danger',
+  destructive: 'bg-danger',
+  bare: 'text-ink-muted'
+} as const
 
 /** What the page holds for an icon, to compare what a button shows with. */
 export const markupOf = (Icon: () => ReactElement): string => {
@@ -49,10 +55,18 @@ export const expectIconButton = (
   expect(tooltipOf(element)).toBe(tooltip)
 }
 
-/** An action of a popup: a primary button that shows that icon and a word, which is all it says, in no tooltip or `title`. */
-export const expectWordButton = (element: HTMLElement, word: string, Icon: () => ReactElement) => {
+/**
+ * An action of a popup: a button that shows that icon and a word, which is all it says, in no tooltip or `title`. Without a `look` said,
+ * the one with the trash is red all over and every other is the primary one.
+ */
+export const expectWordButton = (
+  element: HTMLElement,
+  word: string,
+  Icon: () => ReactElement,
+  look: 'primary' | 'destructive' = Icon === IconTrash ? 'destructive' : 'primary'
+) => {
   expect(element.innerHTML).toBe(`${markupOf(Icon)}${word}`)
-  expect(element).toHaveClass('px-4', LOOK_CLASS.primary)
+  expect(element).toHaveClass('px-4', LOOK_CLASS[look])
   expect(element).not.toHaveAttribute('title')
 }
 

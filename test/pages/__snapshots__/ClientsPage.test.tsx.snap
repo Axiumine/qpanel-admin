@@ -276,16 +276,16 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
             </label>
           </div>
           <div
-            class="overflow-x-auto rounded-box border border-line bg-surface"
+            class="@container overflow-x-auto rounded-box border border-line bg-surface"
           >
             <table
               aria-label="Clients"
-              class="w-full text-left text-sm"
+              class="w-full text-left text-xs @3xl:text-sm"
             >
               <thead>
                 <tr>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -297,7 +297,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -309,7 +309,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -321,7 +321,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -333,7 +333,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -345,7 +345,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -363,7 +363,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                   class="border-b border-line last:border-b-0"
                 >
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
                       class="text-brand underline"
@@ -373,27 +373,32 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Trading 1
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     City 1
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
-                    client-1@example.test
+                    <span
+                      class="block truncate max-w-36 @3xl:max-w-80"
+                      title="client-1@example.test"
+                    >
+                      client-1@example.test
+                    </span>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Active
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     28/11/2026
                   </td>
@@ -402,7 +407,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                   class="border-b border-line last:border-b-0"
                 >
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
                       class="text-brand underline"
@@ -412,27 +417,32 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     —
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     —
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
-                    —
+                    <span
+                      class="block truncate max-w-36 @3xl:max-w-80"
+                      title="—"
+                    >
+                      —
+                    </span>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Active
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     28/11/2026
                   </td>

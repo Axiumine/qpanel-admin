@@ -63,7 +63,7 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
     const nameOf = (name: string) => `${values.username} of ${name} on ${chosen.name}`
 
     if (database !== undefined) {
-      onAdd({ name: nameOf(database.name), input: { idAppDatabase: database.id, ...values } })
+      onAdd({ name: nameOf(database.name), roles: values.roles, input: { idAppDatabase: database.id, ...values } })
       return null
     }
 
@@ -77,7 +77,7 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
 
     if (clash !== null) return refuseName(clash)
 
-    onAdd({ name: nameOf(name), input: { newDatabase: { idDbInstance: chosen.id, name }, ...values } })
+    onAdd({ name: nameOf(name), roles: values.roles, input: { newDatabase: { idDbInstance: chosen.id, name }, ...values } })
     return null
   }
 

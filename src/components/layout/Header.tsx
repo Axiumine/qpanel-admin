@@ -48,6 +48,7 @@ export const Header = ({ onLogout, onLogoutAll, pending = false }: HeaderProps) 
             title="Sign out everywhere?"
             description="Every session of this account ends, this one included."
             confirmText="Sign out everywhere"
+            destroys={false}
             confirmLabel="Sign out everywhere"
             confirmIcon={<IconMonitorX />}
             cancelLabel="Cancel sign-out"

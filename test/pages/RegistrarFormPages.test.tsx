@@ -58,6 +58,9 @@ describe('the new registrar page', () => {
     expect(screen.getByLabelText('Name')).toHaveValue('')
     expect(screen.getByLabelText('Website')).toHaveValue('')
     expect(screen.getByLabelText('Icon')).toHaveAttribute('type', 'file')
+    // Its button looks like one.
+    expect(screen.getByLabelText('Icon')).toHaveClass('file:border', 'file:cursor-pointer')
+    expect(screen.getByLabelText('Name')).not.toHaveClass('file:border')
     expect(screen.getByLabelText('Icon')).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp')
     expect(preview()).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove icon' })).not.toBeInTheDocument()

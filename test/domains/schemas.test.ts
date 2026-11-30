@@ -335,6 +335,19 @@ describe('serviceSchema', () => {
     }
   })
 
+  it('wants the address of a port on a server, beside the address, and takes a server or a port alone', () => {
+    for (const overrides of [{}, { invoiced: true, price: '1' }]) {
+      const result = service({ idServer: 'srv-1', port: '80', ...overrides })
+
+      expect(issuesOf(result)).toEqual([['host', 'Enter the IP or localhost it listens on: a port on a server needs one.']])
+      expect(result.error?.issues[0]?.code).toBe('custom')
+    }
+
+    expect(service({ idServer: 'srv-1' }).success).toBe(true)
+    expect(service({ port: '80' }).success).toBe(true)
+    expect(service({ idServer: 'srv-1', host: 'localhost', port: '80' }).success).toBe(true)
+  })
+
   it('wants a server for a host, billed or not, and says it beside the server', () => {
     for (const overrides of [{}, { invoiced: true, price: '1' }]) {
       const result = service({ host: 'localhost', ...overrides })

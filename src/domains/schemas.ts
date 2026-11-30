@@ -31,6 +31,7 @@ const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
 const HOST_MESSAGE = 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.'
 const HOST_NEEDS_SERVER = 'Choose the server this address is on.'
+const HOST_NEEDED = 'Enter the IP or localhost it listens on: a port on a server needs one.'
 
 /** The first day a domain may expire on: PostgreSQL has no year 0, and no domain expires before the year 1000. */
 const FIRST_DATE = '1000-01-01'
@@ -198,9 +199,9 @@ export type SubdomainFormInput = z.input<ReturnType<typeof subdomainSchema>>
 export type SubdomainFormValues = z.output<ReturnType<typeof subdomainSchema>>
 
 /**
- * The form of a service. The server and the host are each optional (`null` for none), and a host needs a server. The price, the
- * frequency and the payment terms are one group (all set or none): `invoiced` says which, and the three come out all `null` when it is
- * off, whatever the hidden fields hold.
+ * The form of a service. The server and the host are each optional (`null` for none), a host needs a server, and a server with a port
+ * needs a host. The price, the frequency and the payment terms are one group (all set or none): `invoiced` says which, and the three
+ * come out all `null` when it is off, whatever the hidden fields hold.
  */
 export const serviceSchema = z
   .object({
@@ -223,6 +224,10 @@ export const serviceSchema = z
     const service = { name, idServer, host, port, notes }
 
     if (host !== null && idServer === null) context.addIssue({ code: 'custom', message: HOST_NEEDS_SERVER, path: ['idServer'] })
+    // A port on a server is taken at an address: without one, nothing could tell that another service has it.
+    if (host === null && idServer !== null && port !== null) {
+      context.addIssue({ code: 'custom', message: HOST_NEEDED, path: ['host'] })
+    }
 
     if (!form.invoiced) return { ...service, priceCents: null, invoiceFrequency: null, paymentTermsDays: null }
 

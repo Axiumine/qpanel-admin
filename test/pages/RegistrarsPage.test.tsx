@@ -68,6 +68,9 @@ describe('the registrars page', () => {
     expect(link).toHaveAttribute('href', 'https://registrar-1.example.test')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    // Cut where it is longer than its room, and whole in its tooltip.
+    expect(link).toHaveClass('truncate')
+    expect(link).toHaveAttribute('title', 'https://registrar-1.example.test')
     expect(within(rowOf('Registrar 2')).queryByRole('link', { name: /registrar-2/ })).not.toBeInTheDocument()
     expect(within(rowOf('Registrar 2')).getAllByRole('cell')[2]).toHaveTextContent('—')
   })

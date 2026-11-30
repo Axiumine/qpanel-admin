@@ -99,6 +99,17 @@ describe('the tree of a domain', () => {
       expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
     })
 
+    it('does not say so under the open form of the first one, and says it again when that is cancelled', async () => {
+      await open([])
+
+      press('Add subdomain')
+      expect(screen.getByLabelText('Label')).toBeInTheDocument()
+      expect(tree().queryByText('No subdomains yet.')).not.toBeInTheDocument()
+      press('Cancel subdomain form')
+
+      expect(tree().getByText('No subdomains yet.')).toBeInTheDocument()
+    })
+
     it('lists each subdomain as a person reads it, with its environment, its notes and its services', async () => {
       await open(TWO)
       const list = tree().getByRole('list', { name: 'Domain subdomains' })
@@ -1025,7 +1036,7 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('Server')).not.toHaveAccessibleDescription()
       expect(screen.getByLabelText('IP or localhost')).toHaveValue('fd00::1')
       expect(screen.getByLabelText('IP or localhost')).toHaveAccessibleDescription(
-        'Optional. Where it listens on the server chosen above.'
+        'Where it listens. Needed with a server and a port.'
       )
       press('Save service')
 

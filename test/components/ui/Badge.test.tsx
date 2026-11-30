@@ -23,6 +23,22 @@ describe('Badge', () => {
     expect(screen.getByText('Word')).toHaveClass(className)
   })
 
+  it('keeps its words on one line, unless they may wrap in a narrow table', () => {
+    render(
+      <>
+        <Badge tone="neutral">Kept</Badge>
+        <Badge tone="neutral" wraps>
+          Wrapped
+        </Badge>
+      </>
+    )
+
+    expect(screen.getByText('Kept')).toHaveClass('whitespace-nowrap', 'border-line')
+    expect(screen.getByText('Kept')).not.toHaveClass('@max-3xl:whitespace-normal')
+    // On two lines or more it is a box with round corners: a pill that high would cut its words.
+    expect(screen.getByText('Wrapped')).toHaveClass('@max-3xl:whitespace-normal', '@max-3xl:rounded-box', 'border-line')
+  })
+
   it('does not wear another tone as well', () => {
     render(<Badge tone="danger">Word</Badge>)
 

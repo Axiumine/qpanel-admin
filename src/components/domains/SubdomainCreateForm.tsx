@@ -28,6 +28,9 @@ interface SubdomainCreateFormProps {
   onCancel: () => void
 }
 
+/** The roles a new user will be given, in words. */
+const rolesText = (roles: readonly string[]): string => (roles.length === 0 ? 'No roles.' : `Roles: ${roles.join(', ')}`)
+
 /** The one form open inside this one: a service, an existing database user to link, or a new one. */
 type Open = 'service' | 'link' | 'user'
 
@@ -48,10 +51,10 @@ const DraftSection = ({ title, actions, children }: DraftSectionProps) => (
   </section>
 )
 
-/** One entry of a part, with the button that takes it out again. Nothing of it is saved yet, so nothing is asked first. */
+/** One entry of a part, with the button that takes it out again, which stays beside it. Nothing of it is saved yet, so nothing is asked. */
 const DraftItem = ({ name, onRemove, children }: { name: string; onRemove: () => void; children: ReactNode }) => (
-  <li className="flex flex-wrap items-center justify-between gap-2">
-    {children}
+  <li className="flex items-center justify-between gap-2">
+    <div className="min-w-0 break-words">{children}</div>
     <IconButton label={`Remove ${name} from the new subdomain`} tooltip="Remove" onClick={onRemove}>
       <IconMinus />
     </IconButton>
@@ -219,6 +222,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
                   {user.name}
                   <Badge tone="neutral">{user.input.newDatabase ? 'New user and database' : 'New user'}</Badge>
                 </span>
+                <p className="text-sm text-ink-muted">{rolesText(user.roles)}</p>
               </DraftItem>
             ))}
           </ul>

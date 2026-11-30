@@ -172,6 +172,26 @@ describe('the audit log page', () => {
       expect(within(table()).getByText('28/11/2026, 14:05:09 UTC')).toHaveAttribute('datetime', '2026-11-28T14:05:09.987Z')
     })
 
+    it('cuts what is long in a row, whole in its tooltip, and writes it whole in the details', async () => {
+      await open({
+        AuditEvents: auditPage([auditEvent(3, { action: 'secret_revealed', entityType: 'secret', entityId: 'sec-7', ip: null })])
+      })
+      const [when, action, about, ip, button] = within(table()).getAllByRole('cell')
+
+      for (const cell of [when, action, about, ip, button]) expect(cell).toHaveClass('px-2', 'py-2')
+      for (const header of within(table()).getAllByRole('columnheader')) expect(header).toHaveClass('px-2', 'py-2')
+      expect(within(table()).getByRole('columnheader', { name: 'About' })).toHaveClass('font-semibold')
+      expect(when).toHaveClass('whitespace-nowrap')
+      expect(button).toHaveClass('text-right')
+      expect(action?.firstElementChild).toHaveAttribute('title', 'secret_revealed')
+      expect(about?.firstElementChild).toHaveClass('truncate')
+      expect(about?.firstElementChild).toHaveAttribute('title', 'secret sec-7')
+      expect(ip?.firstElementChild).toHaveAttribute('title', '—')
+      toggleDetails(3)
+      expect(screen.getByText('About: secret sec-7')).toBeInTheDocument()
+      expect(screen.getByText('IP address: —')).toBeInTheDocument()
+    })
+
     it('says there is none, under a table with only its header', async () => {
       await open({ AuditEvents: auditPage([]) })
 
@@ -214,6 +234,7 @@ describe('the audit log page', () => {
           .map((definition) => definition.textContent)
       ).toEqual(['new@example.test', '3', 'false', '{"a":1}'])
       expect(screen.getByText('User agent: Browser 2')).toBeInTheDocument()
+      expect(screen.getByText('IP address: 192.0.2.2')).toBeInTheDocument()
       expect(screen.queryByText('No further details.')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Hide details of event 2' })).toHaveAttribute('aria-expanded', 'true')
       expectIconButton(screen.getByRole('button', { name: 'Hide details of event 2' }), 'Hide event details', IconChevronUp)

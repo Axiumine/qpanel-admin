@@ -416,16 +416,16 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
             </button>
           </form>
           <div
-            class="overflow-x-auto rounded-box border border-line bg-surface"
+            class="@container overflow-x-auto rounded-box border border-line bg-surface"
           >
             <table
               aria-label="Domains"
-              class="w-full text-left text-sm"
+              class="w-full text-left text-xs @3xl:text-sm"
             >
               <thead>
                 <tr>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -437,7 +437,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -449,7 +449,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -461,7 +461,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -473,7 +473,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -485,7 +485,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -503,7 +503,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   class="border-b border-line last:border-b-0"
                 >
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
                       class="text-brand underline"
@@ -513,12 +513,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Registrar 1
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
                       class="text-brand underline"
@@ -528,21 +528,21 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     15/03/2027
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <span
-                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
                     >
                       107 days
                     </span>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     €15.00 annual
                   </td>
@@ -551,7 +551,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   class="border-b border-line last:border-b-0"
                 >
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
                       class="text-brand underline"
@@ -561,12 +561,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Registrar 2
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
                       class="text-brand underline"
@@ -576,21 +576,21 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     15/03/2027
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <span
-                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
                     >
                       107 days
                     </span>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     €15.00 annual
                   </td>

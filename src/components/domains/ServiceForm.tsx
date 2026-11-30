@@ -30,8 +30,8 @@ interface ServiceFormProps {
 
 /**
  * The form of a service, for a new one and for an existing one: its name, where it listens (a server, a host and a port, a host only on
- * a server), and what it is billed. The price, how often it is invoiced and the days to pay are one group that is all there or not at
- * all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
+ * a server, and one whenever a server has a port), and what it is billed. The price, how often it is invoiced and the days to pay are one
+ * group that is all there or not at all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
  */
 export const ServiceForm = ({
   initial,
@@ -65,7 +65,7 @@ export const ServiceForm = ({
         label="IP or localhost"
         autoComplete="off"
         placeholder="10.0.0.5 or localhost"
-        hint="Optional. Where it listens on the server chosen above."
+        hint="Where it listens. Needed with a server and a port."
         error={errors.host?.message}
         {...register('host')}
       />

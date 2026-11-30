@@ -129,7 +129,7 @@ describe('the instances page', () => {
   it('wraps a long list of datacenters inside its column', async () => {
     await open()
 
-    expect(within(rowOf('Instance 1')).getByText('Hetzner FSN1')).toHaveClass('block', 'min-w-32', 'wrap-anywhere')
+    expect(within(rowOf('Instance 1')).getByText('Hetzner FSN1')).toHaveClass('block', 'min-w-24', 'wrap-anywhere')
   })
 
   it('calls each topology by the name its engine gives it', async () => {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Button } from '@/components/ui/Button'
@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { IconTrash, IconX } from '@/components/ui/icons'
 
 import { press } from '../../helpers/forms'
-import { expectIconButton, expectOn, expectWordButton } from '../../helpers/icons'
+import { expectIconButton, expectOn, expectWordButton, tooltipOf } from '../../helpers/icons'
 
 const renderDialog = (onConfirm = vi.fn()) => {
   const { container } = render(
@@ -84,10 +84,56 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
-  // The focused button shows its tooltip, which is closed by Escape too: one press must be enough for both.
+  it('keeps the tooltip of its cross closed when it opens, until the admin moves the focus there', () => {
+    renderDialog()
+
+    press('Delete')
+
+    const cross = screen.getByRole('button', { name: 'Cancel deletion' })
+    expect(cross).toHaveFocus()
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    expect(tooltipOf(cross)).toBe('Cancel deletion')
+  })
+
+  it('keeps it closed again the next time it opens', () => {
+    renderDialog()
+    press('Delete')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel deletion' }))
+
+    press('Delete')
+
+    expect(screen.getByRole('button', { name: 'Cancel deletion' })).toHaveFocus()
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
+  it('does not make its button red for an action that destroys nothing', () => {
+    render(
+      <ConfirmDialog
+        trigger={<Button>Sign out</Button>}
+        title="Sign out?"
+        description="Every session ends."
+        confirmText="Sign out"
+        confirmLabel="Sign out now"
+        confirmIcon={<IconTrash />}
+        destroys={false}
+        cancelLabel="Stay"
+        onConfirm={vi.fn()}
+      />
+    )
+    press('Sign out')
+
+    expectWordButton(screen.getByRole('button', { name: 'Sign out now' }), 'Sign out', IconTrash, 'primary')
+  })
+
+  // A button with a tooltip open gives it the Escape too: one press must be enough for both.
   it('closes on Escape without confirming, at the first press while a tooltip is open', () => {
     const { onConfirm } = renderDialog()
     press('Delete')
+    const cross = screen.getByRole('button', { name: 'Cancel deletion' })
+    act(() => {
+      cross.blur()
+      cross.focus()
+    })
     expect(screen.getByRole('tooltip')).toHaveTextContent('Cancel deletion')
 
     fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel deletion' }), { key: 'Escape' })

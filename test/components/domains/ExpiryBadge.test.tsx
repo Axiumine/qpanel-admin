@@ -15,6 +15,12 @@ describe('ExpiryBadge', () => {
     expect(screen.getByText(text)).toHaveClass(className)
   })
 
+  it('lets its words take a second line in a narrow list', () => {
+    render(<ExpiryBadge daysToExpiry={-60} />)
+
+    expect(screen.getByText('Expired 60 days ago')).toHaveClass('@max-3xl:whitespace-normal')
+  })
+
   it('wears one colour only', () => {
     render(<ExpiryBadge daysToExpiry={-1} />)
 

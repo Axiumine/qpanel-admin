@@ -9,5 +9,9 @@ const TONE: Record<ExpiryTone, BadgeTone> = { expired: 'danger', soon: 'warning'
 export const ExpiryBadge = ({ daysToExpiry }: { daysToExpiry: number }) => {
   const expiry = expiryOf(daysToExpiry)
 
-  return <Badge tone={TONE[expiry.tone]}>{expiry.text}</Badge>
+  return (
+    <Badge tone={TONE[expiry.tone]} wraps>
+      {expiry.text}
+    </Badge>
+  )
 }

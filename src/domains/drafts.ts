@@ -18,9 +18,11 @@ export interface LinkedDraft {
   readonly name: string
 }
 
-/** A database user that is made with the subdomain: what the list calls it, and what the service is sent (with the password). */
+/** A database user that is made with the subdomain: what the list calls it and says of it, and what the service is sent (with the password). */
 export interface NewUserDraft {
   readonly name: string
+  /** The roles it will be given, as the list says them. */
+  readonly roles: readonly string[]
   readonly input: SubdomainNewDatabaseUserInput
 }
 

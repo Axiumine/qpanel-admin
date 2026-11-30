@@ -278,7 +278,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                   accept="image/png,image/jpeg,image/webp"
                   aria-describedby=":id-2:-message"
                   aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
                   id=":id-2:"
                   type="file"
                 />
@@ -604,7 +604,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                   accept="image/png,image/jpeg,image/webp"
                   aria-describedby=":id-2:-message"
                   aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
                   id=":id-2:"
                   type="file"
                 />

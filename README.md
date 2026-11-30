@@ -111,7 +111,9 @@ which shows its icon and a word.
   keeps both and stops the press: no handler runs and a submit button submits nothing. Tests use `expectOff` / `expectOn`, never `toBeDisabled`.
 - **Popups** (`ConfirmDialog`) close by one cross, always at the top right corner ("Cancel deletion", "Cancel sign-out"), where focus starts, and
   have one button below, the action: its icon and a word ("Delete", "Sign out everywhere"), named after what it does ("Delete account"). There is no
-  other cancel button. One Escape closes the dialog and the cross's tooltip. A toast's close button is a cross at its top right corner too.
+  other cancel button. One Escape closes the dialog and the cross's tooltip, which stays closed when the popup opens: a pointer or the keyboard
+  opens it. The button of a deletion is red; "Sign out everywhere" destroys nothing and is primary (`destroys={false}`). A toast's close button is
+  a cross at its top right corner too.
 - **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`; the button of a
   popup with `expectWordButton`.
 
@@ -122,7 +124,7 @@ which shows its icon and a word.
 | Save, and the button that creates what a form holds | floppy disk |
 | Cancel | cross |
 | Edit, Rename | pencil |
-| Delete | trash, in the danger colour (primary, with the word "Delete", when it confirms) |
+| Delete | trash, in the danger colour (a red button with the word "Delete" when it confirms) |
 | Remove (a role, a parameter, a node) | minus |
 | Move node up, down | arrow up, down |
 | Link a user, Unlink user | chain, broken chain |
@@ -183,6 +185,14 @@ users, and the statistics tables. The icon, the actions and the details buttons 
   those without first. The sort lasts while the page is open. Sorting the nodes changes nothing
   else: the connection panels keep the saved order.
 
+## Narrow windows
+
+The lists, the audit log and the databases grid show every column in a 900 px window. Under 48rem of table width (a container query, `@3xl:`) the
+cells are closer and the text smaller. A long email address, website, action, subject or IP address is cut with an ellipsis and is whole in its
+tooltip (a line's details in the audit log write the subject and the IP address whole), and a domain's time left may take a second line. A table
+that is still wider than its room scrolls sideways inside its own frame. Tables of accounts and users have a rule of their own ("One line stays one
+line").
+
 ## Numbers, money and dates
 
 The words of the app are English. Numbers, money, dates and times are written the browser's way: `Intl` with `navigator.languages`
@@ -233,7 +243,7 @@ The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and
 - **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
 - **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG or WebP,
   never SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
-  input is emptied. The service checks again, from the bytes.
+  input is emptied. The service checks again, from the bytes. The button of the file input is drawn as a button (`TextField`).
 - **A square icon.** An image that is not square is cut, before it is read, to the centred square whose side is its shorter one (whole pixels,
   no scaling; `src/registrars/squareIcon.ts`, `createImageBitmap` and a canvas). A square one is sent byte for byte as chosen. A cut one keeps its
   type and its transparency (JPEG and WebP at quality 0.92), is sent as the type the browser really produced (PNG where it cannot encode WebP), and
@@ -294,14 +304,14 @@ search, sort or filter starts again from the first page.
   tooltip, an environment badge, notes), each with its services (`ServiceSummary`: name, server with its datacenter, address, billing line,
   notes). The address is `host:port` (an IPv6 host in brackets), the host alone, or "Port 5432" (`src/domains/address.ts`). Add, edit and delete
   work in place and are each followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed
-  in it). A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
+  in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
 - **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
   checked at 253 characters (`subdomainSchema(domain.name)`). **`@` is the domain itself**: its name is the domain's, and the tree marks it
   "@ (the domain itself)". An empty environment is sent as `null`.
 - **A new subdomain** (`SubdomainCreateForm`) is filled in whole and saved once (`createSubdomain`, all or nothing): label, environment, notes,
   services, existing database users to link and new ones (on a database of an instance, or on a new one named there). Each service and user is
-  filled in a form of its own (the same fields and rules as elsewhere) and listed, with a button that takes it out again; nothing is sent before the
-  save. While such a form is open the subdomain cannot be saved, so that nothing typed there is dropped unnoticed. A new user's password stays in the
+  filled in a form of its own (the same fields and rules as elsewhere) and listed (a new user with its roles), with a button that takes it out
+  again; nothing is sent before the save. While such a form is open the subdomain cannot be saved, so that nothing typed there is dropped unnoticed. A new user's password stays in the
   form's state until the save and is shown nowhere.
 - **What a new subdomain is refused for before the save** (`src/domains/drafts.ts`). The service names no entry when it refuses, so each form refuses
   what it can know, beside the field: a service name already listed (Name); the host and port of a listed service on the same server (Port;
@@ -313,7 +323,8 @@ search, sort or filter starts again from the first page.
   "server (datacenter)"; the saved one is added when it is not among them), shown once the list is there so that the saved choice is selected (until
   then, and if it cannot be read, the form keeps what was saved). With no server at all the select gives way to "No servers yet. Add one on a
   datacenter's page.", whose link opens the datacenters. "IP or localhost" (the schema's `host`) is `localhost`, an IPv4 or an IPv6 address
-  (`normalizeServiceHost`), and needs a server. Server, address and port together are unique: the service answers `CONFLICT`.
+  (`normalizeServiceHost`), and needs a server. A port on a chosen server needs it too, in both forms ("Enter the IP or localhost it listens on: a
+  port on a server needs one.", beside the field). Server, address and port together are unique: the service answers `CONFLICT`.
 - **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
   it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
@@ -533,7 +544,7 @@ Deleting a database says its users, their passwords and their subdomain links go
 `/audit` reads the resource service's `audit` module and writes nothing. The events are listed newest first until a column is chosen
 (§Sorting tables), 25 to a page (`auditEvents`, `network-only`): when (UTC, to the second), the action, what it is about (entity type
 and id) and the address it came from; a button on each row opens the
-user agent and the event's facts as a name and value list, every value rendered as text. The filters (`src/audit/filter.ts`) are sent together
+subject and the IP address in full, the user agent and the event's facts as a name and value list, every value rendered as text. The filters (`src/audit/filter.ts`) are sent together
 with "Apply filters": any number of actions (the choices are `auditActions`), an entity type and an entity id (exact, trimmed), and a first and a
 last UTC day, both included; a first day after the last is refused before the service is asked. New filters start again from the first page. Errors
 are one fixed sentence each (`src/audit/messages.ts`).

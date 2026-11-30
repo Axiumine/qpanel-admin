@@ -449,9 +449,22 @@ describe('the form of a new subdomain', () => {
 
       await addUser('editor')
 
-      expect(entriesOf(usersPart())).toEqual(['editor of blog on Main PostgreSQLNew user'])
+      expect(entriesOf(usersPart())).toEqual(['editor of blog on Main PostgreSQLNew userNo roles.'])
       expect(container.innerHTML).not.toContain(FAKE_PASSWORD)
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
+    })
+
+    it('says the roles each new user will be given', async () => {
+      await open({ InstanceDatabases: MAIN })
+      await openNewUser('db-2')
+      for (const role of ['SELECT', 'my own grant']) {
+        fill('Add another role', role)
+        press('Add role')
+      }
+
+      await addUser('editor')
+
+      expect(within(usersPart().getByRole('listitem')).getByText('Roles: SELECT, my own grant')).toBeInTheDocument()
     })
 
     it('names a new database with its user, on the rule of the engine, and starts empty each time', async () => {
@@ -468,7 +481,7 @@ describe('the form of a new subdomain', () => {
       fill('Database name', '  catalog  ')
       await addUser('owner')
 
-      expect(entriesOf(usersPart())).toEqual(['owner of catalog on Main PostgreSQLNew user and database'])
+      expect(entriesOf(usersPart())).toEqual(['owner of catalog on Main PostgreSQLNew user and databaseNo roles.'])
     })
 
     it('starts the name of a new database of a Redis Cluster on 0', async () => {
@@ -564,7 +577,7 @@ describe('the form of a new subdomain', () => {
 
       press('Remove editor of shop on Main PostgreSQL from the new subdomain')
 
-      expect(entriesOf(usersPart())).toEqual(['viewer of blog on Main PostgreSQLNew user'])
+      expect(entriesOf(usersPart())).toEqual(['viewer of blog on Main PostgreSQLNew userNo roles.'])
     })
   })
 
@@ -599,8 +612,8 @@ describe('the form of a new subdomain', () => {
       await addUser('owner')
       expect(entriesOf(usersPart())).toEqual([
         'app of shop on Main PostgreSQLExisting user',
-        'editor of blog on Main PostgreSQLNew user',
-        'owner of catalog on Main PostgreSQLNew user and database'
+        'editor of blog on Main PostgreSQLNew userNo roles.',
+        'owner of catalog on Main PostgreSQLNew user and databaseNo roles.'
       ])
 
       fireEvent.click(createButton())

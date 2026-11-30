@@ -2,7 +2,7 @@
 
 exports[`AppDatabaseGrid > lists the engines as they are given, with every column sortable 1`] = `
 <th
-  class="px-3 py-2 font-semibold"
+  class="px-2 py-2 @3xl:px-3 font-semibold"
   scope="col"
 >
   <button

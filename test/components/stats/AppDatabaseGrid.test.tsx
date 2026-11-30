@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { AppDatabaseRow } from '@/components/stats/AppDatabaseGrid'
@@ -32,6 +32,15 @@ describe('AppDatabaseGrid', () => {
     expect(sortableColumns(table())).toEqual(['Engine', 'Development', 'Testing', 'Staging', 'Production', 'Shared'])
     expect(sortedColumns(table())).toEqual([])
     expect(headerOf(table(), 'Engine')).toMatchSnapshot()
+  })
+
+  it('draws every cell alike, closer in a narrow grid, with the figures unbroken', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    expect(table().parentElement).toHaveClass('@container', 'overflow-x-auto')
+    for (const header of within(table()).getAllByRole('columnheader')) expect(header).toHaveClass('px-2', 'font-semibold')
+    for (const header of within(table()).getAllByRole('rowheader')) expect(header).toHaveClass('px-2', 'font-medium')
+    for (const cell of within(table()).getAllByRole('cell')) expect(cell).toHaveClass('px-2', 'whitespace-nowrap')
   })
 
   it('sorts by the name of the engine', () => {

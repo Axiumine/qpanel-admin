@@ -12,6 +12,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
+import { OneLine } from '@/components/ui/OneLine'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
@@ -53,7 +54,11 @@ const columns = column.columns([
   }),
   column.accessor('tradingName', { header: 'Trading name', cell: (info) => orDash(info.getValue()) }),
   column.accessor('city', { header: 'City', cell: (info) => orDash(info.getValue()) }),
-  column.accessor('email', { header: 'Email', cell: (info) => orDash(info.getValue()) }),
+  column.accessor('email', {
+    header: 'Email',
+    // An address has few places to break: it is cut, and whole in its tooltip, so that the columns after it stay in sight.
+    cell: (info) => <OneLine className="max-w-36 @3xl:max-w-80">{orDash(info.getValue())}</OneLine>
+  }),
   column.display({
     id: 'status',
     header: 'Status',

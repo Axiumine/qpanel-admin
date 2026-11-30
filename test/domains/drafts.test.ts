@@ -130,8 +130,14 @@ describe('draftServiceSchema', () => {
     const noHost = { ...LISTED, host: null }
 
     expect(refusals({ idServer: 'srv-1', host: 'localhost' }, [noPort])).toEqual([])
-    expect(refusals({ idServer: 'srv-1', port: '80' }, [noHost])).toEqual([])
     expect(refusals({ idServer: 'srv-1', host: 'localhost', port: '80' }, [noPort, noHost])).toEqual([])
+  })
+
+  it('asks for the address of a service that has a server and a port, whatever is listed', () => {
+    const needed = [['host', 'Enter the IP or localhost it listens on: a port on a server needs one.']]
+
+    expect(refusals({ idServer: 'srv-1', port: '80' }, [])).toEqual(needed)
+    expect(refusals({ idServer: 'srv-1', port: '80' }, [{ ...LISTED, host: null }])).toEqual(needed)
   })
 
   it('keeps the rules of a service', () => {
@@ -140,7 +146,7 @@ describe('draftServiceSchema', () => {
 })
 
 const DATABASE = { id: 'db-1', users: [{ username: 'app' }, { username: 'reports' }] }
-const draftOn = (input: NewUserDraft['input']): NewUserDraft => ({ name: 'listed', input })
+const draftOn = (input: NewUserDraft['input']): NewUserDraft => ({ name: 'listed', roles: [], input })
 
 describe('draftUserSchema', () => {
   const typed = { username: 'editor', authDatabase: '', hostPattern: '', password: '', notes: '' }

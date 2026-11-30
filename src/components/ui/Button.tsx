@@ -1,7 +1,7 @@
 import { Slot } from '@radix-ui/react-slot'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'bare'
+export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'destructive' | 'bare'
 
 /** `text` is a button with words in it; `square` is one that holds an icon alone (`IconButton`). */
 export type ButtonShape = 'text' | 'square'
@@ -11,6 +11,8 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary: 'border border-transparent bg-brand text-white hover:bg-brand-strong',
   ghost: 'border border-line bg-surface text-ink hover:bg-canvas',
   danger: 'border border-line bg-surface text-danger hover:bg-canvas',
+  // The answer that destroys, where it is the one button of a popup: red all over.
+  destructive: 'border border-transparent bg-danger text-white hover:bg-danger/90',
   // No border and no ground of its own: a button inside a box or beside a text, such as copy in a code box, or the close of a dialog.
   bare: 'border border-transparent text-ink-muted hover:text-ink'
 }

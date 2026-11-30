@@ -263,22 +263,22 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
             </button>
           </form>
           <div
-            class="overflow-x-auto rounded-box border border-line bg-surface"
+            class="@container overflow-x-auto rounded-box border border-line bg-surface"
           >
             <table
               aria-label="Registrars"
-              class="w-full text-left text-sm"
+              class="w-full text-left text-xs @3xl:text-sm"
             >
               <thead>
                 <tr>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     Icon
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -290,7 +290,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -302,7 +302,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     <button
@@ -314,7 +314,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                     </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
+                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
                     Actions
@@ -326,7 +326,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   class="border-b border-line last:border-b-0"
                 >
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <img
                       alt=""
@@ -335,29 +335,30 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                     />
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Registrar 1
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <a
-                      class="text-brand underline"
+                      class="block max-w-40 truncate text-brand underline @3xl:max-w-80"
                       href="https://registrar-1.example.test"
                       rel="noopener noreferrer"
                       target="_blank"
+                      title="https://registrar-1.example.test"
                     >
                       https://registrar-1.example.test
                     </a>
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     28/11/2026
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <div
                       class="flex gap-2"
@@ -430,25 +431,25 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   class="border-b border-line last:border-b-0"
                 >
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   />
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     Registrar 2
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     —
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     28/11/2026
                   </td>
                   <td
-                    class="px-3 py-2 align-middle"
+                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
                     <div
                       class="flex gap-2"
