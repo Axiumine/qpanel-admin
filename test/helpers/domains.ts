@@ -107,7 +107,8 @@ export const linkedUser = (number: number, overrides: Record<string, unknown> = 
   instanceName: 'Main PostgreSQL',
   engine: 'POSTGRES',
   username: `app${String(number)}`,
-  hasPassword: true,
+  roles: [],
+  unknownRoles: [],
   secretId: `sec-${String(number)}`,
   ...overrides
 })

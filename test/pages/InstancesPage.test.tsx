@@ -108,7 +108,7 @@ describe('the instances page', () => {
       'Home rack, Hetzner FSN1',
       'Production',
       '3 nodes',
-      '2026-11-28'
+      '28/11/2026'
     ])
     expect(cells('Instance 2')).toEqual([
       'Instance 2',
@@ -117,7 +117,7 @@ describe('the instances page', () => {
       'Hetzner FSN1',
       'Development, Testing, Production',
       '1 node',
-      '2026-11-28'
+      '28/11/2026'
     ])
     expect(
       within(table())

@@ -12,6 +12,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
+import { NoteText } from '@/components/ui/NoteText'
 import { domainDeleteFailure, domainLoadFailure } from '@/domains/messages'
 import { priceText, termsText } from '@/domains/price'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
@@ -76,11 +77,12 @@ export const DomainDetailPage = () => {
         {saved.clientName}
       </Link>
     ],
-    ['Expires on', saved.expiresOn],
+    ['Expires on', dayOf(saved.expiresOn)],
     ['Price', priceText(saved.priceCents, saved.invoiceFrequency)],
     ['Days to pay', termsText(saved.paymentTermsDays)],
     ['Renews automatically', saved.autoRenew ? 'Yes' : 'No'],
-    ['Notes', saved.notes ?? EMPTY_CELL]
+    // A blank note is no note: a dash, which is not written in italic.
+    ['Notes', saved.notes ? <NoteText key="notes">{saved.notes}</NoteText> : EMPTY_CELL]
   ]
 
   return (
@@ -107,6 +109,7 @@ export const DomainDetailPage = () => {
             }
             title="Delete this domain?"
             description="Deleting this domain also deletes its subdomains and services. This cannot be undone."
+            confirmText="Delete"
             confirmLabel="Delete domain"
             confirmIcon={<IconTrash />}
             cancelLabel="Cancel deletion"

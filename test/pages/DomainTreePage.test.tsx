@@ -628,7 +628,7 @@ describe('the tree of a domain', () => {
       fill('Port', ' 8080 ')
       fill('Notes', '  A note.  ')
       tick('Billed on its own')
-      fill('Price (EUR)', '5,5')
+      fill('Price (EUR)', '5.5')
       choose('Invoiced', 'MONTHLY')
       fill('Days to pay', '15')
       press('Create service')

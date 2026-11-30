@@ -7,6 +7,8 @@ import { clearAccessToken } from '@/api/tokenStore'
 import { setSignOutUnconfirmed } from '@/auth/leaveSession'
 import { clearSession } from '@/auth/session'
 
+import { stubLocale } from './test/helpers/locale'
+
 /** React's `useId` output, in both the `_r_1_` and the `«r1»` spelling. */
 const GENERATED_ID = /_r_[0-9a-z]+_|«r[0-9a-z]+»/g
 
@@ -70,6 +72,8 @@ beforeEach(() => {
   clearAccessToken()
   clearSession()
   setSignOutUnconfirmed(false)
+  // Numbers, money and dates are written the browser's way: one locale for every test, whatever the machine's, until a test asks for another.
+  stubLocale('en-GB')
 })
 
 // Testing Library's auto-cleanup only fires when it detects a global `afterEach`, and it detects it through the test

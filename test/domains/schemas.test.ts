@@ -6,10 +6,13 @@ import {
   isCalendarDate,
   PAYMENT_TERMS_MAX,
   PORT_MAX,
+  priceHint,
   SERVICE_NAME_MAX,
   serviceSchema,
   subdomainSchema
 } from '@/domains/schemas'
+
+import { stubLocale } from '../helpers/locale'
 
 const VALID_DOMAIN = {
   ...EMPTY_DOMAIN,
@@ -104,7 +107,19 @@ describe('domainSchema', () => {
   })
 
   it('takes a price typed with spaces around it', () => {
-    expect(domain({ price: '  12,50  ' }).data).toMatchObject({ priceCents: 1250 })
+    expect(domain({ price: '  12.50  ' }).data).toMatchObject({ priceCents: 1250 })
+  })
+
+  it('reads a price and writes the example of its refusal the way of the locale', () => {
+    stubLocale('it-IT')
+
+    expect(domain({ price: '1.234,50' }).data).toMatchObject({ priceCents: 123_450 })
+    expect(issuesOf(domain({ price: 'abc' }))).toEqual([['price', 'Enter the price in euro, such as 12,50.']])
+    const invoiced = (price: string) =>
+      serviceSchema.safeParse({ ...EMPTY_SERVICE, name: 'web', invoiced: true, price, paymentTermsDays: '0' })
+    expect(issuesOf(invoiced('abc'))).toEqual([['price', 'Enter the price in euro, such as 12,50.']])
+    expect(invoiced('9,99').data).toMatchObject({ priceCents: 999 })
+    expect(priceHint()).toBe('The amount of each invoice, in euro: 12,50.')
   })
 
   it('takes a price of nothing, as a free domain', () => {
@@ -216,7 +231,7 @@ describe('serviceSchema', () => {
         port: ' 8080 ',
         notes: ' n ',
         invoiced: true,
-        price: '9,99',
+        price: '9.99',
         invoiceFrequency: 'MONTHLY',
         paymentTermsDays: '15'
       }).data
@@ -224,7 +239,7 @@ describe('serviceSchema', () => {
   })
 
   it('reads the price and the terms of a service without the spaces around them', () => {
-    expect(service({ invoiced: true, price: ' 9,99 ', paymentTermsDays: ' 15 ' }).data).toMatchObject({
+    expect(service({ invoiced: true, price: ' 9.99 ', paymentTermsDays: ' 15 ' }).data).toMatchObject({
       priceCents: 999,
       paymentTermsDays: 15
     })

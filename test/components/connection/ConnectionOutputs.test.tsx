@@ -62,7 +62,7 @@ describe('ConnectionOutputs', () => {
     const uris = within(screen.getByRole('region', { name: 'Connection strings' }))
     expect(uris.getByText('Connection string')).toBeInTheDocument()
     expect(uris.getByText('MongoDB Compass connection string')).toBeInTheDocument()
-    expectIconButton(uris.getByRole('button', { name: 'Copy Connection string' }), 'Copy Connection string', IconCopy)
+    expectIconButton(uris.getByRole('button', { name: 'Copy Connection string' }), 'Copy Connection string', IconCopy, 'bare')
     expect(uris.getAllByRole('button')).toHaveLength(2)
 
     const commands = within(screen.getByRole('region', { name: 'Commands' }))
@@ -81,6 +81,23 @@ describe('ConnectionOutputs', () => {
 
     expect(blocks).toHaveLength(8)
     expect(blocks[0]?.textContent).toBe(`postgresql://app:${MASK}@db1.example.test:5432/shop?sslmode=disable`)
+  })
+
+  it('puts the copy button of each output inside the box of its text, beside it', () => {
+    const { container } = mount()
+
+    const blocks = [...container.querySelectorAll('pre')]
+
+    expect(blocks).toHaveLength(8)
+    for (const block of blocks) {
+      const box = block.parentElement
+
+      // The box holds the text and its one button, and draws the border around both.
+      expect(box).toHaveClass('flex', 'rounded-box', 'border')
+      expect([...box!.children].map((child) => child.tagName)).toEqual(['PRE', 'BUTTON'])
+      expect(block).toHaveClass('min-w-0', 'flex-1', 'break-all')
+      expect(block).toHaveAttribute('translate', 'no')
+    }
   })
 
   it('leaves out a group the engine has no output of', () => {

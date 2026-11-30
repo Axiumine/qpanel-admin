@@ -1,3 +1,5 @@
+import { formatNumber } from '@/lib/format'
+
 /**
  * How a list is paged. Its state lives in the component and not in the address: a list is a place to pick a row from, and the row's own
  * page is where the admin goes next. Search, sort (`useSortedPaging`) and page start again each time the list is opened.
@@ -11,7 +13,7 @@ export const offsetOf = (page: number): number => (page - 1) * PAGE_SIZE
 export const rangeLabel = (page: number, shown: number, total: number): string => {
   const first = shown === 0 ? 0 : offsetOf(page) + 1
 
-  return `${String(first)}–${String(offsetOf(page) + shown)} of ${String(total)}`
+  return `${formatNumber(first)}–${formatNumber(offsetOf(page) + shown)} of ${formatNumber(total)}`
 }
 
 /** Whether a page follows this one. */

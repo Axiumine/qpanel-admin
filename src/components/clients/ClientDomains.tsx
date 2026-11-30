@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { aLabelTitle } from '@/domains/names'
+import { dayOf } from '@/lib/format'
 
 interface ClientDomain {
   readonly id: string
@@ -29,7 +30,7 @@ export const ClientDomains = ({ domains }: { domains: readonly ClientDomain[] })
             >
               {domain.unicodeName}
             </Link>
-            <span className="text-ink-muted">Expires {domain.expiresOn}</span>
+            <span className="text-ink-muted">Expires {dayOf(domain.expiresOn)}</span>
             <ExpiryBadge daysToExpiry={domain.daysToExpiry} />
           </li>
         ))}

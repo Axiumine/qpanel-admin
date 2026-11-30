@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { IconTrash, IconX } from '@/components/ui/icons'
 
 import { press } from '../../helpers/forms'
-import { expectIconButton, expectOn } from '../../helpers/icons'
+import { expectIconButton, expectOn, expectWordButton } from '../../helpers/icons'
 
 const renderDialog = (onConfirm = vi.fn()) => {
   const { container } = render(
@@ -14,6 +14,7 @@ const renderDialog = (onConfirm = vi.fn()) => {
       trigger={<Button variant="ghost">Delete</Button>}
       title="Delete the thing?"
       description="It cannot be brought back."
+      confirmText="Delete"
       confirmLabel="Delete it"
       confirmIcon={<IconTrash />}
       cancelLabel="Cancel deletion"
@@ -45,13 +46,24 @@ describe('ConfirmDialog', () => {
     expect(document.body).toMatchSnapshot()
   })
 
-  it('answers with two icon buttons that say what each does, the one that confirms in the primary look', () => {
+  it('closes with a cross at the top right corner, and confirms with a button of an icon and a word', () => {
     renderDialog()
     press('Delete')
     const dialog = screen.getByRole('alertdialog')
+    const cross = within(dialog).getByRole('button', { name: 'Cancel deletion' })
 
-    expectIconButton(within(dialog).getByRole('button', { name: 'Cancel deletion' }), 'Cancel deletion', IconX)
-    expectIconButton(within(dialog).getByRole('button', { name: 'Delete it' }), 'Delete it', IconTrash, 'primary')
+    expectIconButton(cross, 'Cancel deletion', IconX, 'bare')
+    expect(cross.parentElement).toHaveClass('absolute', 'top-2', 'right-2')
+    expectWordButton(within(dialog).getByRole('button', { name: 'Delete it' }), 'Delete', IconTrash)
+  })
+
+  it('has the cross and the confirming button and no other, the cross first', () => {
+    renderDialog()
+    press('Delete')
+
+    const buttons = within(screen.getByRole('alertdialog')).getAllByRole('button')
+
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toStrictEqual(['Cancel deletion', 'Delete it'])
   })
 
   it('does nothing when it is only opened', () => {
@@ -120,6 +132,7 @@ describe('ConfirmDialog', () => {
         trigger={<Button disabled>Delete</Button>}
         title="Delete the thing?"
         description="It cannot be brought back."
+        confirmText="Delete"
         confirmLabel="Delete it"
         confirmIcon={<IconTrash />}
         cancelLabel="Cancel deletion"

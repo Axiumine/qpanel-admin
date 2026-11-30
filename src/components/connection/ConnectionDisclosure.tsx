@@ -70,31 +70,30 @@ interface ConnectionDisclosureProps {
 }
 
 /**
- * A "Connection" button that opens the connection panel of a credential under it, and closes it. The panel asks the service for what it
- * needs only when it is opened, and everything it holds (the data, a revealed password) goes when it is closed.
+ * A "Connection" button that opens the connection panel of a credential, and closes it, with the two parts apart: the button belongs
+ * among a row's actions, the panel in a row below. The panel is `null` while closed. It asks the service for what it needs only when it
+ * is opened, and everything it holds (the data, a revealed password) goes when it is closed, or with what called this.
  */
-export const ConnectionDisclosure = ({ kind, id, label }: ConnectionDisclosureProps) => {
+export const useConnectionDisclosure = ({ kind, id, label }: ConnectionDisclosureProps) => {
   const [open, setOpen] = useState(false)
 
-  return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <IconButton
-          aria-expanded={open}
-          label={`${open ? 'Hide' : 'Show'} connection of ${label}`}
-          tooltip={open ? 'Hide connection' : 'Show connection'}
-          onClick={() => {
-            setOpen((value) => !value)
-          }}
-        >
-          {open ? <IconChevronUp /> : <IconPlug />}
-        </IconButton>
-      </div>
-      {open ? (
-        <section aria-label={`Connection of ${label}`} className="rounded-box border border-line bg-canvas p-3">
-          {kind === 'account' ? <AccountConnection id={id} /> : <UserConnection id={id} />}
-        </section>
-      ) : null}
-    </div>
+  const button = (
+    <IconButton
+      aria-expanded={open}
+      label={`${open ? 'Hide' : 'Show'} connection of ${label}`}
+      tooltip={open ? 'Hide connection' : 'Show connection'}
+      onClick={() => {
+        setOpen((value) => !value)
+      }}
+    >
+      {open ? <IconChevronUp /> : <IconPlug />}
+    </IconButton>
   )
+  const panel = open ? (
+    <section aria-label={`Connection of ${label}`} className="rounded-box border border-line bg-canvas p-3">
+      {kind === 'account' ? <AccountConnection id={id} /> : <UserConnection id={id} />}
+    </section>
+  ) : null
+
+  return { button, panel }
 }

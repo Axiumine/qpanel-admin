@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
-import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
+import { useConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { IconChevronUp, IconPlug } from '@/components/ui/icons'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CONNECTION_GONE, CONNECTION_LOAD_UNAVAILABLE, CONNECTION_UNWRITABLE } from '@/databases/messages'
@@ -17,13 +17,25 @@ import { expectIconButton } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
+/** The two parts, drawn one after the other, as a table draws them in two places. */
+const Disclosure = (props: { kind: CredentialKind; id: string; label: string }) => {
+  const { button, panel } = useConnectionDisclosure(props)
+
+  return (
+    <>
+      {button}
+      {panel}
+    </>
+  )
+}
+
 const mount = (kind: CredentialKind = 'user', id = 'usr-1', label = 'app') => {
   setAccessToken('tok-1')
   const { client } = clientWithSpy()
 
   return render(
     <UrqlProvider value={client}>
-      <ConnectionDisclosure kind={kind} id={id} label={label} />
+      <Disclosure kind={kind} id={id} label={label} />
     </UrqlProvider>,
     { wrapper: ToastProvider }
   )
@@ -33,7 +45,7 @@ const toggle = (name = 'Show connection of app') => {
   fireEvent.click(screen.getByRole('button', { name }))
 }
 
-describe('ConnectionDisclosure', () => {
+describe('useConnectionDisclosure', () => {
   it('is a closed button until it is pressed, and asks for nothing', () => {
     const stub = stubGraphQL({})
     mount()

@@ -9,9 +9,10 @@ import { DeleteDbAccountDocument } from '@/api/operations/adminResource/deleteDb
 import { UpdateDbAccountDocument } from '@/api/operations/adminResource/updateDbAccount'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
-import type { Credential } from '@/components/instances/CredentialCard'
-import { CredentialCard } from '@/components/instances/CredentialCard'
-import { FormError } from '@/components/ui/FormError'
+import { CredentialActions } from '@/components/instances/CredentialActions'
+import { credentialColumns } from '@/components/instances/credentialColumns'
+import type { Credential } from '@/components/instances/CredentialTable'
+import { CredentialTable } from '@/components/instances/CredentialTable'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import type { EngineName } from '@/instances/engines'
@@ -38,8 +39,8 @@ interface Problem {
  * An instance's management accounts: the credentials the agency itself uses to administer it. Add, edit and delete work in place, one form
  * at a time, and each is followed by a new read of the instance (`onChanged`).
  *
- * An account is shown by `CredentialCard`: a stored password has a "Reveal" button and every account a "Connection" button; opening it for
- * editing swaps the card for the form, which drops a revealed value with it.
+ * The accounts are a table (`CredentialTable`), a line each, with the password and a "Connection" button on every line; editing one gives
+ * its line to the form, which drops a revealed value with it.
  */
 export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAccountsProps) => {
   const client = useClient()
@@ -123,35 +124,38 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
       {accounts.length === 0 ? (
         <p className="text-sm text-ink-muted">No management accounts yet.</p>
       ) : (
-        <ul aria-label="Instance accounts" className="flex flex-col gap-3">
-          {accounts.map((account) => (
-            <li key={account.id} className="flex flex-col gap-3 rounded-box border border-line bg-surface p-4">
-              {editor?.kind === 'edit' && editor.id === account.id ? (
-                <AccountForm
-                  variant="account"
-                  engine={instance.engine}
-                  initial={accountToFormInput(account)}
-                  initialRoles={account.roles}
-                  hasPassword={account.hasPassword}
-                  submitLabel="Save account"
-                  onSave={(values) => update(account.id, values)}
-                  onCancel={close}
-                />
-              ) : (
-                <CredentialCard
-                  kind="account"
-                  credential={account}
-                  onEdit={() => {
-                    open({ kind: 'edit', id: account.id })
-                  }}
-                  onDelete={() => void remove(account.id)}
-                />
-              )}
-
-              {problem?.id === account.id ? <FormError message={problem.message} /> : null}
-            </li>
-          ))}
-        </ul>
+        <CredentialTable
+          label="Instance accounts"
+          kind="account"
+          rows={accounts}
+          nameOf={(account) => account.username}
+          columns={credentialColumns(instance.engine, 'account')}
+          problem={problem}
+          editor={(account) =>
+            editor?.kind === 'edit' && editor.id === account.id ? (
+              <AccountForm
+                variant="account"
+                engine={instance.engine}
+                initial={accountToFormInput(account)}
+                initialRoles={account.roles}
+                hasPassword={account.hasPassword}
+                submitLabel="Save account"
+                onSave={(values) => update(account.id, values)}
+                onCancel={close}
+              />
+            ) : null
+          }
+          actions={(account) => (
+            <CredentialActions
+              kind="account"
+              username={account.username}
+              onEdit={() => {
+                open({ kind: 'edit', id: account.id })
+              }}
+              onDelete={() => void remove(account.id)}
+            />
+          )}
+        />
       )}
     </section>
   )

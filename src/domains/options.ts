@@ -3,6 +3,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { ClientOptionsDocument } from '@/api/operations/adminResource/clientOptions'
 import { RegistrarOptionsDocument } from '@/api/operations/adminResource/registrarOptions'
+import { formatNumber } from '@/lib/format'
 
 /** One entry of a picker: what is saved (the id) and what the admin reads. */
 export interface Option {
@@ -69,5 +70,5 @@ export const withCurrent = (page: OptionsPage, current: Option | undefined): rea
 /** The sentence under a picker whose page is not all there is, or `undefined`. */
 export const moreThanListed = (page: OptionsPage): string | undefined =>
   page.total > page.options.length
-    ? `Only the first ${String(page.options.length)} of ${String(page.total)} are listed.`
+    ? `Only the first ${formatNumber(page.options.length)} of ${formatNumber(page.total)} are listed.`
     : undefined

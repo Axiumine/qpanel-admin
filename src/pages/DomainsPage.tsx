@@ -20,6 +20,7 @@ import { DOMAINS_LOAD_UNAVAILABLE, OPTIONS_UNAVAILABLE } from '@/domains/message
 import { aLabelTitle } from '@/domains/names'
 import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import { priceText } from '@/domains/price'
+import { dayOf } from '@/lib/format'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 
@@ -71,7 +72,7 @@ const columns = column.columns([
       </Link>
     )
   }),
-  column.accessor('expiresOn', { header: 'Expires' }),
+  column.accessor('expiresOn', { header: 'Expires', cell: (info) => dayOf(info.getValue()) }),
   column.accessor('daysToExpiry', { header: 'Time left', cell: (info) => <ExpiryBadge daysToExpiry={info.getValue()} /> }),
   column.accessor('priceCents', {
     header: 'Price',

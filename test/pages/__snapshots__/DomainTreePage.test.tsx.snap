@@ -320,7 +320,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                 <dd
                   class="text-sm break-words whitespace-pre-wrap"
                 >
-                  2027-03-15
+                  15/03/2027
                 </dd>
               </div>
               <div>
@@ -368,7 +368,11 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                 <dd
                   class="text-sm break-words whitespace-pre-wrap"
                 >
-                  Renew with the hosting.
+                  <span
+                    class="block break-words whitespace-pre-wrap italic"
+                  >
+                    Renew with the hosting.
+                  </span>
                 </dd>
               </div>
             </dl>
@@ -503,9 +507,13 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                   </div>
                 </div>
                 <p
-                  class="text-sm whitespace-pre-wrap"
+                  class="text-sm"
                 >
-                  The staging area.
+                  <span
+                    class="block break-words whitespace-pre-wrap italic"
+                  >
+                    The staging area.
+                  </span>
                 </p>
                 <ul
                   aria-label="Services of label1.müller.de"
@@ -537,7 +545,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                           €5.50 monthly, due in 15 days
                         </span>
                         <span
-                          class="whitespace-pre-wrap"
+                          class="block break-words whitespace-pre-wrap italic"
                         >
                           Behind the proxy.
                         </span>
@@ -1003,9 +1011,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
             class="text-xs text-ink-muted"
           >
             Created 
-            2026-11-28
+            28/11/2026
             . Last changed 
-            2026-11-29
+            29/11/2026
             .
           </p>
         </div>

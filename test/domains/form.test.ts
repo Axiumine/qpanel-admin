@@ -46,7 +46,7 @@ describe('domainToFormInput', () => {
       idRegistrar: 'reg-1',
       idClient: 'cli-1',
       expiresOn: '2027-03-15',
-      price: '1234.50',
+      price: '1,234.50',
       invoiceFrequency: 'QUARTERLY',
       paymentTermsDays: '0',
       autoRenew: true,

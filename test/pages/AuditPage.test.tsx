@@ -165,11 +165,11 @@ describe('the audit log page', () => {
           .map((header) => header.textContent)
       ).toEqual(['When', 'Action', 'About', 'IP address', 'Details'])
       expect(cells()).toEqual([
-        ['2026-11-28 14:05:09 UTC', 'secret_revealed', 'secret sec-7', '192.0.2.3', ''],
-        ['2026-11-28 09:30:02 UTC', 'master_key_rewrapped', 'secret', '—', ''],
-        ['2026-11-28 09:30:01 UTC', 'login_failed', '—', '192.0.2.1', '']
+        ['28/11/2026, 14:05:09 UTC', 'secret_revealed', 'secret sec-7', '192.0.2.3', ''],
+        ['28/11/2026, 09:30:02 UTC', 'master_key_rewrapped', 'secret', '—', ''],
+        ['28/11/2026, 09:30:01 UTC', 'login_failed', '—', '192.0.2.1', '']
       ])
-      expect(within(table()).getByText('2026-11-28 14:05:09 UTC')).toHaveAttribute('datetime', '2026-11-28T14:05:09.987Z')
+      expect(within(table()).getByText('28/11/2026, 14:05:09 UTC')).toHaveAttribute('datetime', '2026-11-28T14:05:09.987Z')
     })
 
     it('says there is none, under a table with only its header', async () => {

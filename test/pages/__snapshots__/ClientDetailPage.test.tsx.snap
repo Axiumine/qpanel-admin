@@ -660,9 +660,9 @@ exports[`the client page > shows the client with every field in its group, insid
             class="text-xs text-ink-muted"
           >
             Created 
-            2026-11-28
+            28/11/2026
             . Last changed 
-            2026-11-29
+            29/11/2026
             .
           </p>
           <section
@@ -730,20 +730,24 @@ exports[`the client page > shows the client with every field in its group, insid
                 class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
               >
                 <p
-                  class="text-sm whitespace-pre-wrap"
+                  class="text-sm"
                 >
-                  Note 1
+                  <span
+                    class="block break-words whitespace-pre-wrap italic"
+                  >
+                    Note 1
+                  </span>
                 </p>
                 <p
                   class="text-xs text-ink-muted"
                 >
-                  2026-11-28
+                  28/11/2026
                 </p>
                 <div
                   class="flex gap-2"
                 >
                   <button
-                    aria-label="Edit note of 2026-11-28"
+                    aria-label="Edit note of 28/11/2026"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
                     data-state="closed"
                     type="button"
@@ -770,7 +774,7 @@ exports[`the client page > shows the client with every field in its group, insid
                   <button
                     aria-expanded="false"
                     aria-haspopup="dialog"
-                    aria-label="Delete note of 2026-11-28"
+                    aria-label="Delete note of 28/11/2026"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
                     type="button"
@@ -809,20 +813,24 @@ exports[`the client page > shows the client with every field in its group, insid
                 class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
               >
                 <p
-                  class="text-sm whitespace-pre-wrap"
+                  class="text-sm"
                 >
-                  Note 2
+                  <span
+                    class="block break-words whitespace-pre-wrap italic"
+                  >
+                    Note 2
+                  </span>
                 </p>
                 <p
                   class="text-xs text-ink-muted"
                 >
-                  2026-11-28
+                  28/11/2026
                 </p>
                 <div
                   class="flex gap-2"
                 >
                   <button
-                    aria-label="Edit note of 2026-11-28"
+                    aria-label="Edit note of 28/11/2026"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
                     data-state="closed"
                     type="button"
@@ -849,7 +857,7 @@ exports[`the client page > shows the client with every field in its group, insid
                   <button
                     aria-expanded="false"
                     aria-haspopup="dialog"
-                    aria-label="Delete note of 2026-11-28"
+                    aria-label="Delete note of 28/11/2026"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
                     type="button"

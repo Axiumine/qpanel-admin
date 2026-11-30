@@ -4,7 +4,7 @@ import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeDomainName, normalizeSubdomainLabel } from '@/domains/dns'
 import { ENVIRONMENTS } from '@/domains/environment'
 import { INVOICE_FREQUENCIES } from '@/domains/frequency'
-import { eurosToCents } from '@/domains/money'
+import { centsToEuros, eurosToCents } from '@/domains/money'
 import { optionalText } from '@/lib/optional'
 
 /**
@@ -26,7 +26,6 @@ export const PORT_MAX = 65_535
 export const SERVICE_NAME_MAX = 100
 
 const DOMAIN_NAME_MESSAGE = 'Enter a domain name such as example.com or müller.de.'
-const PRICE_MESSAGE = 'Enter the price in euro, such as 12.50.'
 const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS_MAX)}.`
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
@@ -77,12 +76,18 @@ const termsField = z
     return days
   })
 
+/** Why a price was refused, with an example written the locale's way. */
+export const priceMessage = (): string => `Enter the price in euro, such as ${centsToEuros(1250)}.`
+
+/** What the price field of a form says under it. */
+export const priceHint = (): string => `The amount of each invoice, in euro: ${centsToEuros(1250)}.`
+
 /** A price typed in euro, kept in cents (`eurosToCents` takes the spaces around it off). */
 const priceField = z.string().transform((text, context) => {
   const cents = eurosToCents(text)
 
   if (cents === null) {
-    context.addIssue(PRICE_MESSAGE)
+    context.addIssue(priceMessage())
     return z.NEVER
   }
 
@@ -199,7 +204,7 @@ export const serviceSchema = z
     const priceCents = eurosToCents(form.price)
     const paymentTermsDays = termsOf(form.paymentTermsDays)
 
-    if (priceCents === null) context.addIssue({ code: 'custom', message: PRICE_MESSAGE, path: ['price'] })
+    if (priceCents === null) context.addIssue({ code: 'custom', message: priceMessage(), path: ['price'] })
 
     if (paymentTermsDays === null) context.addIssue({ code: 'custom', message: TERMS_MESSAGE, path: ['paymentTermsDays'] })
 

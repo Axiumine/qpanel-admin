@@ -78,7 +78,7 @@ describe('the clients page', () => {
       'City 1',
       'client-1@example.test',
       'Active',
-      '2026-11-28'
+      '28/11/2026'
     ])
     expect(cells('Client 2 S.r.l.').map((cell) => cell.textContent)).toEqual([
       'Client 2 S.r.l.',
@@ -86,7 +86,7 @@ describe('the clients page', () => {
       '—',
       '—',
       'Active',
-      '2026-11-28'
+      '28/11/2026'
     ])
     expect(screen.getByRole('link', { name: 'Client 1 S.r.l.' })).toHaveAttribute('href', '/clients/cli-1')
   })

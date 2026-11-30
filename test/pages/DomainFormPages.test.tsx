@@ -44,7 +44,7 @@ const fillNew = () => {
   choose('Registrar', 'reg-2')
   choose('Client', 'cli-3')
   fill('Expires on', '2027-03-15')
-  fill('Price (EUR)', '1234,5')
+  fill('Price (EUR)', '1,234.5')
   choose('Invoiced', 'QUARTERLY')
   fill('Days to pay', '45')
   tick('Renews automatically')
@@ -439,7 +439,7 @@ describe('the edit domain page', () => {
 
     fill('Name', 'Example.com')
     choose('Registrar', 'reg-2')
-    fill('Price (EUR)', '99,9')
+    fill('Price (EUR)', '99.9')
     press('Save domain')
 
     await waitFor(() => {

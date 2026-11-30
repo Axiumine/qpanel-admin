@@ -49,7 +49,8 @@ export const DomainDocument = graphql(`
           instanceName
           engine
           username
-          hasPassword
+          roles
+          unknownRoles
           secretId
         }
       }

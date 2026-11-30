@@ -12,8 +12,10 @@ import { UpdateAppDatabaseUserDocument } from '@/api/operations/adminResource/up
 import { DatabaseNameForm } from '@/components/databases/DatabaseNameForm'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
-import type { Credential } from '@/components/instances/CredentialCard'
-import { CredentialCard } from '@/components/instances/CredentialCard'
+import { CredentialActions } from '@/components/instances/CredentialActions'
+import { credentialColumns } from '@/components/instances/credentialColumns'
+import type { Credential } from '@/components/instances/CredentialTable'
+import { CredentialTable } from '@/components/instances/CredentialTable'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -62,8 +64,8 @@ interface Problem {
 /**
  * An instance's application databases and their users: the credentials an application connects with, as opposed to the management
  * accounts the agency administers the instance with. Add, rename, edit and delete work in place, one form at a time, and each is
- * followed by a new read of the instance (`onChanged`). A user is shown as a management account is (`CredentialCard`): a "Reveal" button
- * for its stored password, a "Connection" button for its connection strings, each an icon.
+ * followed by a new read of the instance (`onChanged`). The users of each database are a table, as the management accounts are
+ * (`CredentialTable`): a line each, with the password and a "Connection" button for its connection strings.
  */
 export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesProps) => {
   const client = useClient()
@@ -201,6 +203,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                       }
                       title="Delete this database?"
                       description="Deleting this database also deletes its users, their stored passwords and their links to subdomains. This cannot be undone."
+                      confirmText="Delete"
                       confirmLabel="Delete database"
                       confirmIcon={<IconTrash />}
                       cancelLabel="Cancel deletion"
@@ -214,34 +217,38 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
               {database.users.length === 0 ? (
                 <p className="text-sm text-ink-muted">No users.</p>
               ) : (
-                <ul aria-label={`Users of ${database.name}`} className="flex flex-col gap-3 border-l border-line pl-4">
-                  {database.users.map((user) => (
-                    <li key={user.id} className="flex flex-col gap-3">
-                      {editor?.kind === 'editUser' && editor.id === user.id ? (
-                        <AccountForm
-                          variant="user"
-                          engine={instance.engine}
-                          initial={accountToFormInput(user)}
-                          initialRoles={user.roles}
-                          hasPassword={user.hasPassword}
-                          submitLabel="Save user"
-                          onSave={(values) => updateUser(user.id, values)}
-                          onCancel={close}
-                        />
-                      ) : (
-                        <CredentialCard
-                          kind="user"
-                          credential={user}
-                          onEdit={() => {
-                            open({ kind: 'editUser', id: user.id })
-                          }}
-                          onDelete={() => void deleteUser(user.id)}
-                        />
-                      )}
-                      {problem?.id === user.id ? <FormError message={problem.message} /> : null}
-                    </li>
-                  ))}
-                </ul>
+                <CredentialTable
+                  label={`Users of ${database.name}`}
+                  kind="user"
+                  rows={database.users}
+                  nameOf={(user) => user.username}
+                  columns={credentialColumns(instance.engine, 'user')}
+                  problem={problem}
+                  editor={(user) =>
+                    editor?.kind === 'editUser' && editor.id === user.id ? (
+                      <AccountForm
+                        variant="user"
+                        engine={instance.engine}
+                        initial={accountToFormInput(user)}
+                        initialRoles={user.roles}
+                        hasPassword={user.hasPassword}
+                        submitLabel="Save user"
+                        onSave={(values) => updateUser(user.id, values)}
+                        onCancel={close}
+                      />
+                    ) : null
+                  }
+                  actions={(user) => (
+                    <CredentialActions
+                      kind="user"
+                      username={user.username}
+                      onEdit={() => {
+                        open({ kind: 'editUser', id: user.id })
+                      }}
+                      onDelete={() => void deleteUser(user.id)}
+                    />
+                  )}
+                />
               )}
 
               {editor?.kind === 'addUser' && editor.idAppDatabase === database.id ? (

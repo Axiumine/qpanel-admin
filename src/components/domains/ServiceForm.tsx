@@ -11,7 +11,7 @@ import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
 import type { ServiceFormInput, ServiceFormValues } from '@/domains/schemas'
-import { serviceSchema } from '@/domains/schemas'
+import { priceHint, serviceSchema } from '@/domains/schemas'
 
 interface ServiceFormProps {
   /** What the form starts with: the service being edited, or an empty one. */
@@ -61,7 +61,7 @@ export const ServiceForm = ({ initial, submitLabel, onSave, onCancel }: ServiceF
             label="Price (EUR)"
             autoComplete="off"
             inputMode="decimal"
-            hint="The amount of each invoice, in euro: 12.50."
+            hint={priceHint()}
             error={errors.price?.message}
             {...register('price')}
           />

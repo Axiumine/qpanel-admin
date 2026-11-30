@@ -6,7 +6,7 @@ import { expect } from 'vitest'
 import { IconEye, IconEyeOff, IconTrash, IconX } from '@/components/ui/icons'
 
 /** The class that tells one look of an icon button from the other two. */
-const LOOK_CLASS = { ghost: 'text-ink', primary: 'bg-brand', danger: 'text-danger' } as const
+const LOOK_CLASS = { ghost: 'text-ink', primary: 'bg-brand', danger: 'text-danger', bare: 'text-ink-muted' } as const
 
 /** What the page holds for an icon, to compare what a button shows with. */
 const markupOf = (Icon: () => ReactElement): string => {
@@ -49,10 +49,20 @@ export const expectIconButton = (
   expect(tooltipOf(element)).toBe(tooltip)
 }
 
-/** The two answers of a dialog that asks before it deletes: the way out, and the primary button that names what it deletes. */
+/** An action of a popup: a primary button that shows that icon and a word, which is all it says, in no tooltip or `title`. */
+export const expectWordButton = (element: HTMLElement, word: string, Icon: () => ReactElement) => {
+  expect(element.innerHTML).toBe(`${markupOf(Icon)}${word}`)
+  expect(element).toHaveClass('px-4', LOOK_CLASS.primary)
+  expect(element).not.toHaveAttribute('title')
+}
+
+/**
+ * The two answers of a dialog that asks before it deletes: the cross at the corner that calls it off, and the button with the trash and
+ * "Delete", named after what it deletes.
+ */
 export const expectDeleteAnswers = (dialog: HTMLElement, confirm: string) => {
-  expectIconButton(within(dialog).getByRole('button', { name: 'Cancel deletion' }), 'Cancel deletion', IconX)
-  expectIconButton(within(dialog).getByRole('button', { name: confirm }), confirm, IconTrash, 'primary')
+  expectIconButton(within(dialog).getByRole('button', { name: 'Cancel deletion' }), 'Cancel deletion', IconX, 'bare')
+  expectWordButton(within(dialog).getByRole('button', { name: confirm }), 'Delete', IconTrash)
 }
 
 /**

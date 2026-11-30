@@ -1,4 +1,5 @@
 import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
@@ -14,6 +15,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
+import { NoteText } from '@/components/ui/NoteText'
 import { ENGINE_LABEL, hasSrvHost, nameFieldOf, topologyLabel } from '@/instances/engines'
 import { environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
@@ -76,7 +78,7 @@ export const InstanceDetailPage = () => {
   }
 
   const named = nameFieldOf(saved.engine, saved.topology)
-  const lines: readonly (readonly [string, string])[] = [
+  const lines: readonly (readonly [string, ReactNode])[] = [
     ['Engine', ENGINE_LABEL[saved.engine]],
     ['Version', saved.version ?? EMPTY_CELL],
     ['Topology', topologyLabel(saved.engine, saved.topology)],
@@ -84,7 +86,8 @@ export const InstanceDetailPage = () => {
     ['Environments', environmentsText(saved.environments)],
     ['TLS', saved.tls ? 'Yes' : 'No'],
     ...(hasSrvHost(saved.engine) ? ([['SRV host', saved.srvHost ?? EMPTY_CELL]] as const) : []),
-    ['Notes', saved.notes ?? EMPTY_CELL]
+    // A blank note is no note: a dash, which is not written in italic.
+    ['Notes', saved.notes ? <NoteText key="notes">{saved.notes}</NoteText> : EMPTY_CELL]
   ]
   const params = Object.entries(saved.params)
 
@@ -109,6 +112,7 @@ export const InstanceDetailPage = () => {
             }
             title="Delete this instance?"
             description="Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone."
+            confirmText="Delete"
             confirmLabel="Delete instance"
             confirmIcon={<IconTrash />}
             cancelLabel="Cancel deletion"
@@ -142,7 +146,8 @@ export const InstanceDetailPage = () => {
               cells: [
                 { value: node.datacenterName },
                 { value: node.host },
-                { value: node.port },
+                // A port is a name for a door, not a quantity: it is never grouped.
+                { value: node.port, content: String(node.port) },
                 // A node without a role has no value: a dash in the cell, and the last place in a sort.
                 { value: (node.nodeRole && nodeRoleText(saved.engine, node.nodeRole)) || null }
               ]

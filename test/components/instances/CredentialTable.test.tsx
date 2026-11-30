@@ -1,0 +1,75 @@
+import { render, screen, within } from '@testing-library/react'
+import { Provider as UrqlProvider } from 'urql'
+import { describe, expect, it } from 'vitest'
+
+import type { ListedCredential } from '@/components/instances/CredentialTable'
+import { CredentialTable } from '@/components/instances/CredentialTable'
+import { ToastProvider } from '@/components/ui/ToastProvider'
+
+import { cellsOf, columnsOf, credentialRow } from '../../helpers/credentials'
+import { clientWithSpy } from '../../helpers/render'
+
+interface Row extends ListedCredential {
+  readonly place: string
+}
+
+const row = (number: number, overrides: Partial<Row> = {}): Row => ({
+  id: `usr-${String(number)}`,
+  username: `app${String(number)}`,
+  roles: [],
+  unknownRoles: [],
+  secretId: `sec-${String(number)}`,
+  place: `place ${String(number)}`,
+  ...overrides
+})
+
+const ROWS = [row(1, { roles: ['a', 'c'], notes: 'First.' }), row(2, { roles: ['ab'], secretId: null }), row(3)]
+
+/** The table with a column of its own, an action on every line, the second line in an editor and a problem under the third. */
+const mount = (rows: readonly Row[] = ROWS) =>
+  render(
+    <UrqlProvider value={clientWithSpy().client}>
+      <CredentialTable
+        label="Credentials"
+        kind="user"
+        rows={rows}
+        nameOf={(credential) => `${credential.username} there`}
+        columns={[{ header: 'Place', value: (credential) => credential.place, cell: (credential) => credential.place }]}
+        actions={(credential) => <button type="button">{`Act on ${credential.username}`}</button>}
+        editor={(credential) => (credential.id === 'usr-2' ? <p>The editor</p> : null)}
+        problem={{ id: 'usr-3', message: 'It was refused.' }}
+      />
+    </UrqlProvider>,
+    { wrapper: ToastProvider }
+  )
+
+describe('CredentialTable', () => {
+  it('draws a line for each credential, an editor in the place of one and a sentence under one, each across the table', () => {
+    const { container } = mount()
+    const table = screen.getByRole('table', { name: 'Credentials' })
+
+    expect(columnsOf(table)).toEqual(['User', 'Place', 'Roles', 'Password', 'Notes', 'Actions'])
+    expect(cellsOf(credentialRow('app1'))).toEqual(['app1', 'place 1', 'ac', '********', 'First.', 'Act on app1'])
+    expect(within(credentialRow('app1')).getByRole('group', { name: 'Password of app1 there' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show connection of app1 there' })).toBeInTheDocument()
+    expect(screen.queryByRole('rowheader', { name: 'app2' })).not.toBeInTheDocument()
+    expect(screen.getByText('The editor').closest('td')).toHaveAttribute('colspan', '6')
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('It was refused.')
+    expect(alert.closest('td')).toHaveAttribute('colspan', '6')
+    expect(alert.closest('tr')?.previousElementSibling).toBe(credentialRow('app3'))
+    expect(container).toMatchSnapshot()
+  })
+
+  it('has no column for notes where no line has any', () => {
+    mount([row(1), row(3, { notes: '' })])
+
+    expect(columnsOf(screen.getByRole('table', { name: 'Credentials' }))).toEqual([
+      'User',
+      'Place',
+      'Roles',
+      'Password',
+      'Actions'
+    ])
+  })
+})

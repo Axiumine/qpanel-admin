@@ -16,10 +16,10 @@ const TONE_CLASS: Readonly<Record<ToastTone, string>> = { notice: 'border-line t
 
 /**
  * The app's toasts (`useToasts`), with Radix Toast: one list in the lower right corner, drawn at the end of `<body>`, above every page,
- * signed in or not. A screen reader is told of each as it appears. It goes by itself (`TOAST_MS`), by its close button, by a swipe to the
- * right or by Escape, which closes the newest one, or the one the keyboard is on (F8 takes the keyboard to the list). The clock stops
- * while the pointer or the keyboard is on the list. Toasts live in this component's state alone: a full page load, such as a sign-out,
- * drops them.
+ * signed in or not. Its close button is a cross at its top right corner, as on every popup. A screen reader is told of each as it
+ * appears. It goes by itself (`TOAST_MS`), by its close button, by a swipe to the right or by Escape, which closes the newest one, or
+ * the one the keyboard is on (F8 takes the keyboard to the list). The clock stops while the pointer or the keyboard is on the list.
+ * Toasts live in this component's state alone: a full page load, such as a sign-out, drops them.
  */
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [shown, setShown] = useState<readonly Shown[]>([])
@@ -56,9 +56,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
             onOpenChange={() => {
               toasts.dismiss(id)
             }}
-            className={`flex items-center justify-between gap-3 rounded-box border bg-surface p-3 text-sm shadow-lg ${TONE_CLASS[tone]}`}
+            className={`flex items-start justify-between gap-3 rounded-box border bg-surface p-3 text-sm shadow-lg ${TONE_CLASS[tone]}`}
           >
-            <RadixToast.Description>{message}</RadixToast.Description>
+            {/* One line sits level with the cross; a longer message grows downwards and the cross stays at the top. */}
+            <RadixToast.Description className="self-center">{message}</RadixToast.Description>
             <RadixToast.Close asChild>
               <IconButton label="Close notification">
                 <IconX />

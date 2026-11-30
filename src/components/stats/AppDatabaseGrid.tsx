@@ -1,7 +1,7 @@
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { ENVIRONMENT_LABEL, type EnvironmentName, ENVIRONMENTS } from '@/domains/environment'
 import { ENGINE_LABEL, type EngineName } from '@/instances/engines'
-import { EMPTY_CELL } from '@/lib/format'
+import { EMPTY_CELL, formatNumber } from '@/lib/format'
 import { useSortedRows } from '@/lists/useSortedRows'
 
 /** One of the service's rows: an engine's databases and users in one environment, `null` for the instances that serve several. */
@@ -25,7 +25,7 @@ const columnLabel = (environment: EnvironmentName | null): string =>
 const figuresOf = (rows: readonly AppDatabaseRow[], engine: EngineName, environment: EnvironmentName | null): string | null => {
   const row = rows.find((candidate) => candidate.engine === engine && candidate.environment === environment)
 
-  return row === undefined ? null : `${String(row.databases)} / ${String(row.users)}`
+  return row === undefined ? null : `${formatNumber(row.databases)} / ${formatNumber(row.users)}`
 }
 
 interface AppDatabaseGridProps {

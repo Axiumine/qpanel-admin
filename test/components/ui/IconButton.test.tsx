@@ -26,6 +26,7 @@ const renderInDialog = (disabled: boolean) => {
       }
       title="Delete the thing?"
       description="It cannot be brought back."
+      confirmText="Delete"
       confirmLabel="Delete it"
       confirmIcon={<IconTrash />}
       cancelLabel="Cancel deletion"

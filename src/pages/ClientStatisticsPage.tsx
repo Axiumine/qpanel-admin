@@ -12,6 +12,7 @@ import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { formatEur } from '@/domains/money'
 import { ENGINES } from '@/instances/engines'
+import { dayOf } from '@/lib/format'
 import { clientStatsLoadFailure } from '@/stats/messages'
 
 /** The route of this page, for its params. */
@@ -62,7 +63,7 @@ const ClientStatistics = ({ id }: { id: string }) => {
             <Link to="/domains/$id" params={{ id: next.domainId }} className="text-brand underline">
               {next.domainName}
             </Link>
-            <span>{next.expiresOn}</span>
+            <span>{dayOf(next.expiresOn)}</span>
             <ExpiryBadge daysToExpiry={next.daysToExpiry} />
           </p>
         ) : (

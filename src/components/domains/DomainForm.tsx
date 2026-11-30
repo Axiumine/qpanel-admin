@@ -16,7 +16,7 @@ import { OPTIONS_UNAVAILABLE } from '@/domains/messages'
 import type { Option, OptionsPage } from '@/domains/options'
 import { moreThanListed, useClientOptions, useRegistrarOptions, withCurrent } from '@/domains/options'
 import type { DomainFormInput, DomainFormValues } from '@/domains/schemas'
-import { domainSchema } from '@/domains/schemas'
+import { domainSchema, priceHint } from '@/domains/schemas'
 
 export interface DomainFormProps {
   /** What the form starts with: the domain being edited, or the defaults of a new one. */
@@ -86,7 +86,7 @@ const Fields = ({ initial, registrars, clients, currentRegistrar, currentClient,
         label="Price (EUR)"
         autoComplete="off"
         inputMode="decimal"
-        hint="The amount of each invoice, in euro: 12.50."
+        hint={priceHint()}
         error={errors.price?.message}
         {...register('price')}
       />

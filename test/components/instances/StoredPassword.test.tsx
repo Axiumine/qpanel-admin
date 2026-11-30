@@ -41,7 +41,19 @@ const mount = (secretId: string | null = 'sec-1') => {
   return { ...view, use: (id: string | null) => view.rerender(element(id)) }
 }
 
-const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Password of app' })
+const line = () => screen.getByRole('group', { name: 'Password of app' })
+
+/** What the line says: the mask, the password once it is revealed, or that there is none. */
+const written = () => line().querySelector('span')?.textContent
+
+/** Every attribute of the page, as one text: where a password must never be. */
+const attributes = () =>
+  [...document.querySelectorAll('*')]
+    .flatMap((element) => [...element.attributes].map((attribute) => attribute.value))
+    .join('\n')
+
+/** How many times the page writes the password. */
+const timesWritten = () => document.body.textContent.split(FAKE_PASSWORD).length - 1
 
 const button = (name: string) => screen.getByRole('button', { name })
 
@@ -53,10 +65,10 @@ const copy = () => {
   fireEvent.click(button('Copy password of app'))
 }
 
-/** Waits for the field to hold the revealed password. */
+/** Waits for the line to write the revealed password. */
 const shown = async () => {
   await waitFor(() => {
-    expect(field()).toHaveValue(FAKE_PASSWORD)
+    expect(written()).toBe(FAKE_PASSWORD)
   })
 }
 
@@ -102,30 +114,26 @@ afterEach(() => {
 
 describe('StoredPassword', () => {
   describe('a stored password', () => {
-    it('is a read-only field with the mask, an eye and a copy button, and asks for nothing', () => {
+    it('is text with the mask, never a field, with an eye and a copy button beside it, and asks for nothing', () => {
       const stub = stubGraphQL({})
       const { container } = mount()
 
-      expect(field()).toHaveValue(MASK)
-      expect(field()).toHaveAttribute('type', 'text')
-      expect(field()).toHaveAttribute('readonly')
-      expect(field()).toHaveAttribute('spellcheck', 'false')
-      expect(field()).toHaveAttribute('autocomplete', 'off')
-      expect(field()).toHaveAttribute('autocapitalize', 'none')
-      expect(field()).toHaveAttribute('autocorrect', 'off')
-      expect(field()).not.toHaveAccessibleDescription()
-      expect(field()).not.toHaveAttribute('aria-describedby')
-      expect(screen.getByText('of app')).toHaveClass('sr-only')
-      expect(screen.getByText('of app').parentElement).toHaveTextContent('Password of app')
-      expectIconButton(button('Show password of app'), 'Show password', IconEye)
-      expectIconButton(button('Copy password of app'), 'Copy password', IconCopy)
+      expect(written()).toBe(MASK)
+      expect(container.querySelector('input, textarea')).toBeNull()
+      expect(screen.getByText(MASK)).toHaveClass('font-mono', 'break-all')
+      expect(screen.getByText(MASK)).toHaveAttribute('translate', 'no')
+      expect(line()).not.toHaveAccessibleDescription()
+      expect(line()).not.toHaveAttribute('aria-describedby')
+      expect([...line().children].map((child) => child.tagName)).toEqual(['SPAN', 'BUTTON', 'BUTTON'])
+      expectIconButton(button('Show password of app'), 'Show password', IconEye, 'bare')
+      expectIconButton(button('Copy password of app'), 'Copy password', IconCopy, 'bare')
       expectOn(button('Show password of app'))
       expectOn(button('Copy password of app'))
       expect(stub.calls).toEqual([])
       expect(container).toMatchSnapshot()
     })
 
-    it('shows the password in the field when the eye is pressed, and in no attribute of the page', async () => {
+    it('writes the password in the line when the eye is pressed, once, and in no attribute of the page', async () => {
       const stub = stubGraphQL({ RevealSecret: revealed() })
       const { container } = mount()
 
@@ -139,11 +147,12 @@ describe('StoredPassword', () => {
         authorization: 'Bearer access:tok-1',
         variables: { id: 'sec-1' }
       })
-      expect(field()).not.toHaveAttribute('value')
-      expect(document.body.innerHTML).not.toContain(FAKE_PASSWORD)
-      expectIconButton(button('Hide password of app'), 'Hide password', IconEyeOff)
+      expect(timesWritten()).toBe(1)
+      expect(attributes()).not.toContain(FAKE_PASSWORD)
+      expect(screen.getByText(FAKE_PASSWORD)).toHaveAttribute('translate', 'no')
+      expectIconButton(button('Hide password of app'), 'Hide password', IconEyeOff, 'bare')
       expect(screen.queryByRole('button', { name: 'Show password of app' })).not.toBeInTheDocument()
-      expect(field()).toHaveAccessibleDescription('Hidden again after 30 seconds.')
+      expect(line()).toHaveAccessibleDescription('Hidden again after 30 seconds.')
       expect(container).toMatchSnapshot()
     })
 
@@ -165,7 +174,7 @@ describe('StoredPassword', () => {
       expectOn(button('Hide password of app'))
     })
 
-    it.each(REFUSALS)('says its own sentence under the field for %s, and keeps the mask', async (_label, reply, sentence) => {
+    it.each(REFUSALS)('says its own sentence under the line for %s, and keeps the mask', async (_label, reply, sentence) => {
       stubGraphQL({ RevealSecret: reply })
       mount()
 
@@ -173,7 +182,7 @@ describe('StoredPassword', () => {
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
       expectOn(button('Show password of app'))
       expect(shownToasts()).toStrictEqual([])
     })
@@ -187,7 +196,7 @@ describe('StoredPassword', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Too many reveals. Wait a minute.')
     })
 
-    it('is another field, masked, when it is given another secret', async () => {
+    it('is another line, masked, when it is given another secret', async () => {
       stubGraphQL({ RevealSecret: revealed() })
       const { use } = mount()
       show()
@@ -195,13 +204,13 @@ describe('StoredPassword', () => {
 
       use('sec-2')
 
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
       expect(button('Show password of app')).toBeInTheDocument()
     })
   })
 
   describe('hiding', () => {
-    it('masks the field again when the eye is pressed again, and asks for nothing more', async () => {
+    it('masks the password again when the eye is pressed again, and asks for nothing more', async () => {
       const stub = stubGraphQL({ RevealSecret: revealed() })
       mount()
       show()
@@ -209,13 +218,13 @@ describe('StoredPassword', () => {
 
       fireEvent.click(button('Hide password of app'))
 
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
       expect(button('Show password of app')).toBeInTheDocument()
       expect(screen.queryByText('Hidden again after 30 seconds.')).not.toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
     })
 
-    it('masks the field 30 seconds after the password was shown, and not much before', async () => {
+    it('masks the password 30 seconds after it was shown, and not much before', async () => {
       stubGraphQL({ RevealSecret: revealed() })
       mount()
       show()
@@ -225,10 +234,10 @@ describe('StoredPassword', () => {
       // The clock also moves with real time (the testing library needs it to), so a starved worker moves it too: the checks keep a
       // margin of ten seconds on each side.
       wait(REVEAL_VISIBLE_MS - 10_000)
-      expect(field()).toHaveValue(FAKE_PASSWORD)
+      expect(written()).toBe(FAKE_PASSWORD)
 
       wait(REVEAL_VISIBLE_MS)
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
       expect(button('Show password of app')).toBeInTheDocument()
       expect(REVEAL_VISIBLE_MS).toBe(30_000)
     })
@@ -246,13 +255,13 @@ describe('StoredPassword', () => {
       await shown()
       await settle()
       wait(REVEAL_VISIBLE_MS - 10_000)
-      expect(field()).toHaveValue(FAKE_PASSWORD)
+      expect(written()).toBe(FAKE_PASSWORD)
 
       wait(REVEAL_VISIBLE_MS)
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
     })
 
-    it('keeps counting the 30 seconds when the field draws again, such as after a copy', async () => {
+    it('keeps counting the 30 seconds when the line draws again, such as after a copy', async () => {
       stubGraphQL({ RevealSecret: revealed() })
       stubClipboard()
       mount()
@@ -266,7 +275,7 @@ describe('StoredPassword', () => {
       await settle()
       wait(REVEAL_VISIBLE_MS - 10_000)
 
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
     })
 
     it('drops the password and its timer when the component goes', async () => {
@@ -278,13 +287,13 @@ describe('StoredPassword', () => {
       // timer that was never started.
       await settle()
       expect(vi.getTimerCount()).toBeGreaterThan(0)
-      const input = field()
+      const element = line()
 
       unmount()
 
       expect(vi.getTimerCount()).toBe(0)
       expect(container).toBeEmptyDOMElement()
-      expect(input).not.toBeInTheDocument()
+      expect(element).not.toBeInTheDocument()
     })
   })
 
@@ -309,7 +318,7 @@ describe('StoredPassword', () => {
       expect(clipboard.written).toEqual([FAKE_PASSWORD])
       expect(stub.calls).toHaveLength(1)
       expect(stub.calls[0]).toMatchObject({ operationName: 'RevealSecret', variables: { id: 'sec-1' } })
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
       expect(button('Show password of app')).toBeInTheDocument()
     })
 
@@ -326,7 +335,7 @@ describe('StoredPassword', () => {
       expect(clipboard.writeText).toHaveBeenCalledExactlyOnceWith(FAKE_PASSWORD)
       expect(clipboard.write).not.toHaveBeenCalled()
       expect(stub.calls).toHaveLength(1)
-      expect(field()).toHaveValue(FAKE_PASSWORD)
+      expect(written()).toBe(FAKE_PASSWORD)
     })
 
     it.each(REFUSALS)('copies nothing, and says so in a toast, for %s', async (_label, reply, sentence) => {
@@ -341,7 +350,7 @@ describe('StoredPassword', () => {
       expect(clipboard.writeText).not.toHaveBeenCalled()
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-      expect(field()).toHaveValue(MASK)
+      expect(written()).toBe(MASK)
     })
 
     it('says a fixed sentence when the clipboard refuses a shown password, and keeps it shown', async () => {
@@ -355,8 +364,9 @@ describe('StoredPassword', () => {
       copy()
 
       await findToast(COPY_UNAVAILABLE, 'error')
-      expect(document.body.innerHTML).not.toContain(FAKE_PASSWORD)
-      expect(field()).toHaveValue(FAKE_PASSWORD)
+      expect(JSON.stringify(shownToasts())).not.toContain(FAKE_PASSWORD)
+      expect(timesWritten()).toBe(1)
+      expect(written()).toBe(FAKE_PASSWORD)
     })
 
     it('asks for nothing, and says it could not, in a browser with no clipboard', async () => {
@@ -387,7 +397,7 @@ describe('StoredPassword', () => {
     })
   })
 
-  it('leaves no trace of the password: not in a log, the address, the browser storage, the markup or a toast', async () => {
+  it('leaves no trace of the password: not in a log, the address, the browser storage, an attribute or a toast', async () => {
     const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) => vi.spyOn(console, method))
     stubGraphQL({ RevealSecret: [revealed(), revealed()] })
     stubClipboard()
@@ -403,18 +413,24 @@ describe('StoredPassword', () => {
     for (const log of logs) expect(JSON.stringify(log.mock.calls)).not.toContain(FAKE_PASSWORD)
     expect(window.location.href).not.toContain(FAKE_PASSWORD)
     expect(JSON.stringify({ ...window.localStorage, ...window.sessionStorage })).not.toContain(FAKE_PASSWORD)
+    expect(attributes()).not.toContain(FAKE_PASSWORD)
+    expect(JSON.stringify(shownToasts())).not.toContain(FAKE_PASSWORD)
+    // Only the line that was asked to show it writes it, and nothing does once it is hidden.
+    expect(timesWritten()).toBe(1)
+    fireEvent.click(button('Hide password of app'))
     expect(document.body.innerHTML).not.toContain(FAKE_PASSWORD)
   })
 
   describe('no stored password', () => {
-    it('says so in the field, with the eye and the copy button off', () => {
+    it('says so in text, with the eye and the copy button off', () => {
       const { container } = mount(null)
 
-      expect(field()).toHaveValue('No password stored')
-      expect(field()).toHaveAttribute('readonly')
-      expect(field()).not.toHaveAttribute('aria-describedby')
-      expectIconButton(button('Show password of app'), 'No password stored', IconEye)
-      expectIconButton(button('Copy password of app'), 'No password stored', IconCopy)
+      expect(written()).toBe('No password stored')
+      expect(container.querySelector('input, textarea')).toBeNull()
+      expect(screen.getByText('No password stored', { selector: 'span' })).toHaveClass('text-ink-muted')
+      expect(line()).not.toHaveAttribute('aria-describedby')
+      expectIconButton(button('Show password of app'), 'No password stored', IconEye, 'bare')
+      expectIconButton(button('Copy password of app'), 'No password stored', IconCopy, 'bare')
       expectOff(button('Show password of app'))
       expectOff(button('Copy password of app'))
       expect(container).toMatchSnapshot()

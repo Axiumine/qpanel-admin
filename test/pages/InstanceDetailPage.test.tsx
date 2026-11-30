@@ -8,6 +8,7 @@ import { IconMinus, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/comp
 import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { accountConnectionReply, connectionNode } from '../helpers/connection'
+import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../helpers/credentials'
 import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
@@ -31,7 +32,7 @@ const detail = (name: string) => {
   return term.nextElementSibling?.textContent
 }
 
-const accountCard = (username: string) => screen.getByRole('heading', { level: 3, name: username }).closest('li') as HTMLElement
+const accountsTable = () => screen.getByRole('table', { name: 'Instance accounts' })
 
 describe('the instance page', () => {
   it('shows the instance with every field, inside the shell, asking the service for it by id', async () => {
@@ -55,7 +56,7 @@ describe('the instance page', () => {
     expect(detail('TLS')).toBe('Yes')
     expect(detail('SRV host')).toBe('cluster0.example.test')
     expect(detail('Notes')).toBe('A note\nover two lines')
-    expect(screen.getByText('Created 2026-11-28. Last changed 2026-11-29.')).toBeInTheDocument()
+    expect(screen.getByText('Created 28/11/2026. Last changed 29/11/2026.')).toBeInTheDocument()
     expect(stub.calls).toHaveLength(1)
     expect(stub.calls[0]).toMatchObject({
       operationName: 'DbInstance',
@@ -328,10 +329,10 @@ describe('the management accounts of an instance', () => {
 
     const section = screen.getByRole('region', { name: 'Management accounts' })
     expect(within(section).getByText('No management accounts yet.')).toBeInTheDocument()
-    expect(within(section).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(section).queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('lists each account with what it has, and its password field: masked, or saying there is none', async () => {
+  it('lists each account on one line: the user, what MongoDB adds, the roles, the password as text, the notes and the buttons', async () => {
     await open({
       engine: 'MONGODB',
       accounts: [
@@ -346,11 +347,24 @@ describe('the management accounts of an instance', () => {
       ]
     })
 
-    const first = accountCard('user1')
-    expect(within(first).getByText('Password stored')).toBeInTheDocument()
-    expect(within(first).getByText('Authentication database: admin')).toBeInTheDocument()
-    expect(within(first).getByText('for the app')).toBeInTheDocument()
-    expect(within(first).getByRole('textbox', { name: 'Password of user1' })).toHaveValue(MASK)
+    const table = accountsTable()
+    expect(columnsOf(table)).toEqual(['User', 'Authentication database', 'Roles', 'Password', 'Notes', 'Actions'])
+    expect(sortableColumns(table)).toEqual(['User', 'Authentication database', 'Roles', 'Password', 'Notes'])
+    expect(within(table).getAllByRole('row')).toHaveLength(3)
+    // No field of any kind: nothing here is edited in place.
+    expect(table.querySelector('input, textarea, select')).toBeNull()
+
+    const first = credentialRow('user1')
+    expect(cellsOf(first)).toEqual(['user1', 'admin', 'readWritecustomNot in the catalogue', MASK, 'for the app', ''])
+    expect(within(first).getByText('for the app')).toHaveClass('italic')
+    expect(passwordText('user1')).toBe(MASK)
+    expect(buttonsOf(first)).toEqual([
+      'Show password of user1',
+      'Copy password of user1',
+      'Show connection of user1',
+      'Edit account user1',
+      'Delete account user1'
+    ])
     expectOn(within(first).getByRole('button', { name: 'Show password of user1' }))
     expectOn(within(first).getByRole('button', { name: 'Copy password of user1' }))
     expectIconButton(within(first).getByRole('button', { name: 'Edit account user1' }), 'Edit account', IconPen)
@@ -359,21 +373,29 @@ describe('the management accounts of an instance', () => {
     expectIconButton(screen.getByRole('button', { name: 'Delete instance' }), 'Delete instance', IconTrash)
     expectIconButton(screen.getByRole('button', { name: 'Add account' }), 'Add account', IconPlus)
 
-    const second = accountCard('user2')
-    expect(within(second).getByText('No password')).toBeInTheDocument()
-    expect(within(second).getByRole('textbox', { name: 'Password of user2' })).toHaveValue('No password stored')
+    const second = credentialRow('user2')
+    expect(cellsOf(second)).toEqual(['user2', '—', '—', 'No password stored', '—', ''])
     expectOff(within(second).getByRole('button', { name: 'Show password of user2' }))
     expectOff(within(second).getByRole('button', { name: 'Copy password of user2' }))
-    expect(within(second).queryByText(/Authentication database/)).not.toBeInTheDocument()
     expect(within(second).queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('shows the host part of a MySQL account, and nothing for one without', async () => {
+  it('gives MySQL accounts a column for the host part, with a dash for one without, and no notes column where none has any', async () => {
     await open({ engine: 'MYSQL', accounts: [account(1, { hostPattern: '10.0.%' }), account(2, { hostPattern: null })] })
 
-    expect(within(accountCard('user1')).getByText('Host part: 10.0.%')).toBeInTheDocument()
-    expect(within(accountCard('user2')).queryByText(/Host part/)).not.toBeInTheDocument()
+    expect(columnsOf(accountsTable())).toEqual(['User', 'Host part', 'Roles', 'Password', 'Actions'])
+    expect(cellsOf(credentialRow('user1'))[1]).toBe('10.0.%')
+    expect(cellsOf(credentialRow('user2'))[1]).toBe('—')
   })
+
+  it.each(['POSTGRES', 'REDIS'])(
+    'gives %s accounts neither of the two columns, whatever the service answers',
+    async (engine) => {
+      await open({ engine, accounts: [account(1, { authDatabase: 'admin', hostPattern: '10.0.%' })] })
+
+      expect(columnsOf(accountsTable())).toEqual(['User', 'Roles', 'Password', 'Actions'])
+    }
+  )
 
   it('lists the roles, and warns about each one the catalogue does not know', async () => {
     await open({
@@ -383,7 +405,7 @@ describe('the management accounts of an instance', () => {
       ]
     })
 
-    const roles = within(accountCard('user1')).getByRole('list', { name: 'Roles of user1' })
+    const roles = within(credentialRow('user1')).getByRole('list', { name: 'Roles of user1' })
     const items = within(roles).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
       'readWrite',
@@ -391,6 +413,9 @@ describe('the management accounts of an instance', () => {
       'otherNot in the catalogue'
     ])
     expect(within(roles).queryByRole('button')).not.toBeInTheDocument()
+    // Side by side, so that the line stays one while there is room.
+    expect(roles).toHaveClass('flex-wrap')
+    expect(roles).not.toHaveClass('flex-col')
   })
 
   it('reveals the password of an account on request, and nothing else is asked for it', async () => {
@@ -399,7 +424,7 @@ describe('the management accounts of an instance', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show password of user1' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('textbox', { name: 'Password of user1' })).toHaveValue(FAKE_PASSWORD)
+      expect(passwordText('user1')).toBe(FAKE_PASSWORD)
     })
     expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'RevealSecret'])
     expect(stub.calls[1]?.variables).toStrictEqual({ id: 'sec-1' })
@@ -412,14 +437,88 @@ describe('the management accounts of an instance', () => {
     )
     expect(screen.getAllByRole('button', { name: /^Show connection of/ })).toHaveLength(2)
 
-    fireEvent.click(within(accountCard('user2')).getByRole('button', { name: 'Show connection of user2' }))
+    fireEvent.click(within(credentialRow('user2')).getByRole('button', { name: 'Show connection of user2' }))
 
     const panel = await screen.findByRole('region', { name: 'Connection of user2' })
+    // A line of its own under the account, across the whole table.
+    expect(panel.closest('tr')?.previousElementSibling).toBe(credentialRow('user2'))
+    expect(panel.closest('td')).toHaveAttribute('colspan', String(columnsOf(accountsTable()).length))
     expect(await within(panel).findByRole('region', { name: 'Connection strings' })).toBeInTheDocument()
     expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'DbAccountConnection'])
     expect(stub.calls[1]?.variables).toStrictEqual({ id: 'acc-2' })
     expect(panel.textContent).toContain('********')
     expect(panel.textContent).not.toContain(FAKE_PASSWORD)
+  })
+
+  describe('sorting them', () => {
+    const MIXED = [
+      account(1, { username: 'beta', authDatabase: 'two', roles: ['write'] }),
+      account(2, { username: 'alpha', notes: 'zulu', secretId: null, hasPassword: false }),
+      account(3, { username: 'gamma', authDatabase: 'one', roles: ['read'], notes: 'echo' })
+    ]
+
+    const usernames = () =>
+      within(accountsTable())
+        .getAllByRole('rowheader')
+        .map((cell) => cell.textContent)
+
+    it('keeps the order of the service until a header is pressed', async () => {
+      await open({ engine: 'MONGODB', accounts: MIXED })
+
+      expect(usernames()).toEqual(['beta', 'alpha', 'gamma'])
+      expect(sortedColumns(accountsTable())).toEqual([])
+    })
+
+    it.each([
+      ['User', ['alpha', 'beta', 'gamma']],
+      // A missing value comes last.
+      ['Authentication database', ['gamma', 'beta', 'alpha']],
+      ['Roles', ['gamma', 'beta', 'alpha']],
+      // The ones with no password first.
+      ['Password', ['alpha', 'beta', 'gamma']],
+      ['Notes', ['gamma', 'alpha', 'beta']]
+    ])('sorts the lines by %s', async (header, order) => {
+      await open({ engine: 'MONGODB', accounts: MIXED })
+
+      pressHeader(accountsTable(), header)
+
+      expect(usernames()).toEqual(order)
+      expect(sortedColumns(accountsTable())).toEqual([[header, '▲', 'ascending']])
+    })
+
+    it('sorts the lines by the host part of MySQL accounts', async () => {
+      await open({
+        engine: 'MYSQL',
+        accounts: [account(1, { hostPattern: null }), account(2, { hostPattern: '10.0.2.%' }), account(3, { hostPattern: '%' })]
+      })
+
+      pressHeader(accountsTable(), 'Host part')
+
+      expect(usernames()).toEqual(['user3', 'user2', 'user1'])
+    })
+
+    it('stays up when the column it sorts by goes: the last note is removed', async () => {
+      await open(
+        {},
+        {
+          UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } },
+          DbInstance: [
+            instanceDetail(1, { accounts: [account(1, { notes: 'only' }), account(2)] }),
+            instanceDetail(1, { accounts: [account(1), account(2)] })
+          ]
+        }
+      )
+      pressHeader(accountsTable(), 'Notes')
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
+      fill('Notes', '')
+
+      press('Save account')
+
+      await waitFor(() => {
+        expect(columnsOf(accountsTable())).toEqual(['User', 'Roles', 'Password', 'Actions'])
+      })
+      expect(usernames()).toEqual(['user1', 'user2'])
+    })
   })
 
   describe('adding an account', () => {
@@ -506,7 +605,7 @@ describe('the management accounts of an instance', () => {
       fill('Notes', '  a note  ')
       press('Create account')
 
-      expect(await screen.findByRole('heading', { level: 3, name: 'app' })).toBeInTheDocument()
+      expect(await screen.findByRole('rowheader', { name: 'app' })).toBeInTheDocument()
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
       const call = stub.calls.find((candidate) => candidate.operationName === 'CreateDbAccount')
       expect(call).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
@@ -805,13 +904,34 @@ describe('the management accounts of an instance', () => {
       expect(screen.getByRole('button', { name: 'Save account' })).toBeInTheDocument()
       expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveTextContent('readWrite')
       expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveTextContent('customNot in the catalogue')
+      // One per line in the form, where each has a button of its own.
+      expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveClass('flex-col')
     })
 
-    it('puts the form in place of the card of that account only', async () => {
+    it('puts the form across the table, in place of the line of that account only', async () => {
       await openEdit()
 
-      expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
-      expect(screen.getByRole('heading', { level: 3, name: 'user2' })).toBeInTheDocument()
+      expect(screen.queryByRole('rowheader', { name: 'user1' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('group', { name: 'Password of user1' })).not.toBeInTheDocument()
+      expect(screen.getByRole('rowheader', { name: 'user2' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Username').closest('td')).toHaveAttribute(
+        'colspan',
+        String(columnsOf(accountsTable()).length)
+      )
+    })
+
+    it('drops a revealed password with the line it takes the place of', async () => {
+      await open({ accounts: [account(1)] }, { RevealSecret: { data: { revealSecret: FAKE_PASSWORD } } })
+      fireEvent.click(screen.getByRole('button', { name: 'Show password of user1' }))
+      await waitFor(() => {
+        expect(passwordText('user1')).toBe(FAKE_PASSWORD)
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
+      expect(document.body.innerHTML).not.toContain(FAKE_PASSWORD)
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel account form' }))
+
+      expect(passwordText('user1')).toBe(MASK)
     })
 
     it('closes on Cancel, and sends nothing', async () => {
@@ -819,7 +939,7 @@ describe('the management accounts of an instance', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Cancel account form' }))
 
-      expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
+      expect(screen.getByRole('rowheader', { name: 'user1' })).toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
     })
 
@@ -828,7 +948,7 @@ describe('the management accounts of an instance', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Edit account user2' }))
 
-      expect(await screen.findByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
+      expect(await screen.findByRole('rowheader', { name: 'user1' })).toBeInTheDocument()
       expect(screen.getAllByLabelText('Username')).toHaveLength(1)
       expect(screen.getByLabelText('Username')).toHaveValue('user2')
     })
@@ -947,7 +1067,7 @@ describe('the management accounts of an instance', () => {
 
       press('Save account')
 
-      expect(await screen.findByRole('heading', { level: 3, name: 'renamed' })).toBeInTheDocument()
+      expect(await screen.findByRole('rowheader', { name: 'renamed' })).toBeInTheDocument()
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
     })
 
@@ -1015,9 +1135,9 @@ describe('the management accounts of an instance', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
 
       await waitFor(() => {
-        expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('rowheader', { name: 'user1' })).not.toBeInTheDocument()
       })
-      expect(screen.getByRole('heading', { level: 3, name: 'user2' })).toBeInTheDocument()
+      expect(screen.getByRole('rowheader', { name: 'user2' })).toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'DeleteDbAccount', 'DbInstance'])
       expect(stub.calls[1]).toMatchObject({ variables: { id: 'acc-1' }, authorization: 'Bearer access:tok-1' })
     })
@@ -1027,14 +1147,17 @@ describe('the management accounts of an instance', () => {
       ['any other refusal', refusedWithCode('INTERNAL', 'x'), ACCOUNT_DELETE_UNAVAILABLE],
       ['a service that cannot be reached', { networkError: 'offline' }, ACCOUNT_DELETE_UNAVAILABLE],
       ['an answer that is not true', { data: { deleteDbAccount: false } }, ACCOUNT_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, beside that account only', async (_label, reply, sentence) => {
+    ])('says its own sentence for %s, under that account only', async (_label, reply, sentence) => {
       await openDelete({ DeleteDbAccount: reply })
 
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
 
-      expect(await within(accountCard('user1')).findByRole('alert')).toHaveTextContent(sentence)
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent(sentence)
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(alert.closest('tr')?.previousElementSibling).toBe(credentialRow('user1'))
+      expect(alert.closest('td')).toHaveAttribute('colspan', String(columnsOf(accountsTable()).length))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-      expect(within(accountCard('user2')).queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('drops the sentence when the admin opens the editor of that account', async () => {
@@ -1064,7 +1187,7 @@ describe('the management accounts of an instance', () => {
       await waitFor(() => {
         expect(stub.calls.filter((call) => call.operationName === 'DbInstance')).toHaveLength(2)
       })
-      expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
+      expect(screen.getByRole('rowheader', { name: 'user1' })).toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })

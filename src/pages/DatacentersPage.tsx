@@ -99,6 +99,7 @@ export const DatacentersPage = () => {
               }
               title="Delete this datacenter?"
               description={`${row.name} will be deleted. This cannot be undone.`}
+              confirmText="Delete"
               confirmLabel="Delete datacenter"
               confirmIcon={<IconTrash />}
               cancelLabel="Cancel deletion"

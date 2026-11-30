@@ -17,6 +17,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { NoteText } from '@/components/ui/NoteText'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL } from '@/domains/environment'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN, serviceToFormInput, subdomainToFormInput } from '@/domains/form'
@@ -232,6 +233,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                         }
                         title="Delete this subdomain?"
                         description="Deleting this subdomain also deletes its services. This cannot be undone."
+                        confirmText="Delete"
                         confirmLabel="Delete subdomain"
                         confirmIcon={<IconTrash />}
                         cancelLabel="Cancel deletion"
@@ -239,7 +241,11 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                       />
                     </div>
                   </div>
-                  {subdomain.notes ? <p className="text-sm whitespace-pre-wrap">{subdomain.notes}</p> : null}
+                  {subdomain.notes ? (
+                    <p className="text-sm">
+                      <NoteText>{subdomain.notes}</NoteText>
+                    </p>
+                  ) : null}
                 </>
               )}
 
@@ -270,7 +276,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                               <span className="font-medium">{service.name}</span>
                               {service.port ? <span className="text-ink-muted">Port {service.port}</span> : null}
                               {billing === null ? null : <span className="text-ink-muted">{billing}</span>}
-                              {service.notes ? <span className="whitespace-pre-wrap">{service.notes}</span> : null}
+                              {service.notes ? <NoteText>{service.notes}</NoteText> : null}
                             </div>
                             <div className="flex gap-2">
                               <IconButton
@@ -290,6 +296,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                                 }
                                 title="Delete this service?"
                                 description="The service will be deleted. This cannot be undone."
+                                confirmText="Delete"
                                 confirmLabel="Delete service"
                                 confirmIcon={<IconTrash />}
                                 cancelLabel="Cancel deletion"

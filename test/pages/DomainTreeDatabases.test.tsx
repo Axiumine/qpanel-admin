@@ -22,6 +22,7 @@ import { INSTANCE_GONE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { stubClipboard } from '../helpers/clipboard'
 import { MONGODB, userConnectionReply } from '../helpers/connection'
+import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../helpers/credentials'
 import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
@@ -29,6 +30,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
+import { pressHeader, sortableColumns } from '../helpers/sorting'
 import { findToast, shownToasts } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
@@ -59,6 +61,9 @@ const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}
 const FQDN = 'label1.müller.de'
 const databases = () => within(screen.getByRole('region', { name: `Databases of ${FQDN}` }))
 
+const table = () => databases().getByRole('table', { name: `Database users of ${FQDN}` })
+const userRow = (username: string) => credentialRow(username, databases())
+
 const withUsers = (...users: readonly unknown[]) => [subdomainRow(1, [], { databaseUsers: users })]
 
 const PICKERS = {
@@ -86,7 +91,7 @@ describe('the database users of a subdomain', () => {
       ])
 
       expect(databases().getByText('No database users.')).toBeInTheDocument()
-      expect(databases().queryByRole('list')).not.toBeInTheDocument()
+      expect(databases().queryByRole('table')).not.toBeInTheDocument()
       const link = databases().getByRole('button', { name: `Link existing user to ${FQDN}` })
       expectIconButton(link, 'Link existing user', IconLink)
       const create = databases().getByRole('button', { name: `New database user for ${FQDN}` })
@@ -102,7 +107,7 @@ describe('the database users of a subdomain', () => {
       expect(stub.calls[0]).toMatchObject({ operationName: 'Domain', variables: { id: 'dom-1' } })
     })
 
-    it('lists each user with its engine, its database and its instance, which links to the instance', async () => {
+    it('lists each user on one line, with its database, its instance, which links to the instance, and its engine', async () => {
       await open(
         withUsers(
           linkedUser(1),
@@ -115,40 +120,68 @@ describe('the database users of a subdomain', () => {
           })
         )
       )
-      const list = databases().getByRole('list', { name: `Database users of ${FQDN}` })
-      const items = within(list).getAllByRole('listitem')
 
-      expect(items).toHaveLength(2)
-      expect(within(items[0] as HTMLElement).getByText('app1')).toBeInTheDocument()
-      expect(within(items[0] as HTMLElement).getByText('PostgreSQL')).toBeInTheDocument()
-      expect(items[0]).toHaveTextContent('Database shop on Main PostgreSQL')
-      expect(within(items[0] as HTMLElement).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute(
-        'href',
-        '/instances/ins-1'
+      expect(columnsOf(table())).toEqual(['User', 'Database', 'Instance', 'Roles', 'Password', 'Actions'])
+      expect(sortableColumns(table())).toEqual(['User', 'Database', 'Instance', 'Roles', 'Password'])
+      expect(within(table()).getAllByRole('row')).toHaveLength(3)
+      expect(cellsOf(userRow('app1'))).toEqual(['app1', 'shop', 'Main PostgreSQLPostgreSQL', '—', MASK, ''])
+      expect(cellsOf(userRow('sessions'))).toEqual(['sessions', '3', 'CacheRedis', '—', MASK, ''])
+      expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute('href', '/instances/ins-1')
+      expect(within(userRow('sessions')).getByRole('link', { name: 'Cache' })).toHaveAttribute('href', '/instances/ins-2')
+      expect(buttonsOf(userRow('app1'))).toEqual([
+        'Show password of app1 of shop',
+        'Copy password of app1 of shop',
+        'Show connection of app1 of shop',
+        `Unlink user app1 of shop from ${FQDN}`
+      ])
+    })
+
+    it('lists the roles of a user, with a warning for each one the catalogue does not know', async () => {
+      await open(withUsers(linkedUser(1, { roles: ['SELECT', 'my own grant'], unknownRoles: ['my own grant'] })))
+
+      const roles = within(userRow('app1')).getByRole('list', { name: 'Roles of app1' })
+      expect(
+        within(roles)
+          .getAllByRole('listitem')
+          .map((item) => item.textContent)
+      ).toEqual(['SELECT', 'my own grantNot in the catalogue'])
+    })
+
+    it.each([
+      ['User', ['alpha', 'beta', 'gamma']],
+      ['Database', ['gamma', 'beta', 'alpha']],
+      ['Instance', ['beta', 'gamma', 'alpha']],
+      ['Roles', ['alpha', 'gamma', 'beta']],
+      // The one with no password first.
+      ['Password', ['gamma', 'beta', 'alpha']]
+    ])('sorts the users by %s', async (header, order) => {
+      await open(
+        withUsers(
+          linkedUser(1, { username: 'beta', databaseName: 'two', instanceName: 'Alpha', roles: ['write'] }),
+          linkedUser(2, { username: 'alpha', databaseName: 'z-last', instanceName: 'Zulu', roles: ['admin'] }),
+          linkedUser(3, { username: 'gamma', databaseName: 'one', instanceName: 'Mike', roles: ['read'], secretId: null })
+        )
       )
-      expect(within(items[1] as HTMLElement).getByText('Redis')).toBeInTheDocument()
-      expect(items[1]).toHaveTextContent('Database 3 on Cache')
-      expect(within(items[1] as HTMLElement).getByRole('link', { name: 'Cache' })).toHaveAttribute('href', '/instances/ins-2')
+
+      pressHeader(table(), header)
+
+      expect(
+        within(table())
+          .getAllByRole('rowheader')
+          .map((cell) => cell.textContent)
+      ).toEqual(order)
     })
 
-    it('says "No password" for a user with none stored, and nothing for one that has', async () => {
-      await open(withUsers(linkedUser(1), linkedUser(2, { hasPassword: false })))
-      const [first, second] = within(databases().getByRole('list')).getAllByRole('listitem')
+    it('shows the password of each user as text on its line: masked, or saying there is none', async () => {
+      await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders', secretId: null })))
 
-      expect(within(first as HTMLElement).queryByText('No password')).not.toBeInTheDocument()
-      expect(within(second as HTMLElement).getByText('No password')).toBeInTheDocument()
-    })
-
-    it('shows the password of each user in a field of its own: masked, or saying there is none', async () => {
-      await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders', hasPassword: false, secretId: null })))
-      const [first, second] = within(databases().getByRole('list')).getAllByRole('listitem')
-
-      const stored = within(first as HTMLElement)
-      expect(stored.getByRole('textbox', { name: 'Password of app1 of shop' })).toHaveValue(MASK)
-      expectIconButton(stored.getByRole('button', { name: 'Show password of app1 of shop' }), 'Show password', IconEye)
-      expectIconButton(stored.getByRole('button', { name: 'Copy password of app1 of shop' }), 'Copy password', IconCopy)
-      const none = within(second as HTMLElement)
-      expect(none.getByRole('textbox', { name: 'Password of app2 of orders' })).toHaveValue('No password stored')
+      expect(table().querySelector('input, textarea, select')).toBeNull()
+      expect(passwordText('app1 of shop', databases())).toBe(MASK)
+      const stored = within(userRow('app1'))
+      expectIconButton(stored.getByRole('button', { name: 'Show password of app1 of shop' }), 'Show password', IconEye, 'bare')
+      expectIconButton(stored.getByRole('button', { name: 'Copy password of app1 of shop' }), 'Copy password', IconCopy, 'bare')
+      expect(passwordText('app2 of orders', databases())).toBe('No password stored')
+      const none = within(userRow('app2'))
       expectOff(none.getByRole('button', { name: 'Show password of app2 of orders' }))
       expectOff(none.getByRole('button', { name: 'Copy password of app2 of orders' }))
     })
@@ -164,7 +197,7 @@ describe('the database users of a subdomain', () => {
       await findToast(PASSWORD_COPIED)
       expect(clipboard.written).toEqual([FAKE_PASSWORD])
       expect(callsOf(stub.calls, 'RevealSecret').map((call) => call.variables)).toStrictEqual([{ id: 'sec-2' }])
-      expect(databases().getByRole('textbox', { name: 'Password of app2 of shop' })).toHaveValue(MASK)
+      expect(passwordText('app2 of shop', databases())).toBe(MASK)
     })
 
     it('has a Connection button for each user, named after the user and its database', async () => {
@@ -258,10 +291,11 @@ describe('the database users of a subdomain', () => {
 
       fireEvent.click(unlinkButton('app1'))
 
-      const [first, second] = within(databases().getByRole('list')).getAllByRole('listitem')
-      expect(await within(first as HTMLElement).findByRole('alert')).toHaveTextContent(sentence)
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent(sentence)
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(alert.closest('tr')?.previousElementSibling).toBe(userRow('app1'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-      expect(within(second as HTMLElement).queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('drops the sentence when the admin opens a form', async () => {
@@ -947,7 +981,7 @@ describe('the database users of a subdomain', () => {
     await open(withUsers(linkedUser(9)), PICKERS)
 
     fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
-    expect(screen.getAllByRole('group')).toHaveLength(1)
+    expect(screen.getAllByRole('group', { name: /^(Link a database user|New database user)$/ })).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
 
     expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()

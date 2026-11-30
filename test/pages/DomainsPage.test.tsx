@@ -124,7 +124,7 @@ describe('the domains page', () => {
         within(rowOf('domain-1.example.test'))
           .getAllByRole('cell')
           .map((cell) => cell.textContent)
-      ).toEqual(['domain-1.example.test', 'Registrar 1', 'Client 1 S.r.l.', '2027-03-15', '107 days', '€15.00 annual'])
+      ).toEqual(['domain-1.example.test', 'Registrar 1', 'Client 1 S.r.l.', '15/03/2027', '107 days', '€15.00 annual'])
     })
 
     it('links to the domain and to its client', async () => {

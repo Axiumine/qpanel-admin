@@ -44,25 +44,13 @@ exports[`ConfirmDialog > asks, naming what it is about, and puts focus on the sa
     style="pointer-events: auto;"
     tabindex="-1"
   >
-    <h2
-      class="text-lg font-semibold"
-      id="radix-:id-1:"
-    >
-      Delete the thing?
-    </h2>
-    <p
-      class="mt-2 text-sm text-ink-muted"
-      id="radix-:id-2:"
-    >
-      It cannot be brought back.
-    </p>
     <div
-      class="mt-6 flex justify-end gap-3"
+      class="absolute top-2 right-2"
     >
       <button
         aria-describedby="radix-:id-3:"
         aria-label="Cancel deletion"
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
         data-radix-popper-align="center"
         data-radix-popper-side="top"
         data-state="instant-open"
@@ -87,10 +75,25 @@ exports[`ConfirmDialog > asks, naming what it is about, and puts focus on the sa
           />
         </svg>
       </button>
+    </div>
+    <h2
+      class="pr-8 text-lg font-semibold"
+      id="radix-:id-1:"
+    >
+      Delete the thing?
+    </h2>
+    <p
+      class="mt-2 text-sm text-ink-muted"
+      id="radix-:id-2:"
+    >
+      It cannot be brought back.
+    </p>
+    <div
+      class="mt-6 flex justify-end"
+    >
       <button
         aria-label="Delete it"
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-        data-state="closed"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="button"
       >
         <svg
@@ -120,6 +123,7 @@ exports[`ConfirmDialog > asks, naming what it is about, and puts focus on the sa
             d="M14 11v6"
           />
         </svg>
+        Delete
       </button>
     </div>
   </div>

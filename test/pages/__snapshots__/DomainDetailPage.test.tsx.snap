@@ -320,7 +320,7 @@ exports[`the domain page > shows the domain, with its name as a person reads it,
                 <dd
                   class="text-sm break-words whitespace-pre-wrap"
                 >
-                  2027-03-15
+                  15/03/2027
                 </dd>
               </div>
               <div>
@@ -368,7 +368,11 @@ exports[`the domain page > shows the domain, with its name as a person reads it,
                 <dd
                   class="text-sm break-words whitespace-pre-wrap"
                 >
-                  Renew with the hosting.
+                  <span
+                    class="block break-words whitespace-pre-wrap italic"
+                  >
+                    Renew with the hosting.
+                  </span>
                 </dd>
               </div>
             </dl>
@@ -421,9 +425,9 @@ exports[`the domain page > shows the domain, with its name as a person reads it,
             class="text-xs text-ink-muted"
           >
             Created 
-            2026-11-28
+            28/11/2026
             . Last changed 
-            2026-11-29
+            29/11/2026
             .
           </p>
         </div>

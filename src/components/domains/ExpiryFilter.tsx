@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconFilter } from '@/components/ui/icons'
+import { countOf } from '@/lib/format'
 
 /** The longest look-ahead the service takes: `expiringWithinDays` is 0 to 3650. */
 export const EXPIRING_DAYS_MAX = 3650
@@ -66,7 +67,7 @@ export const ExpiryFilter = ({ value, onChange }: ExpiryFilterProps) => {
             choose(days)
           }}
         >
-          {`${String(days)} days`}
+          {countOf(days, 'day')}
         </Button>
       ))}
       <div className="flex flex-col gap-1">

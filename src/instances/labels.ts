@@ -1,5 +1,6 @@
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL } from '@/domains/environment'
+import { countOf } from '@/lib/format'
 
 /** The environments of an instance as a person reads them, in the order the service answers them. */
 export const environmentsText = (environments: readonly EnvironmentName[]): string =>
@@ -19,4 +20,4 @@ export const datacentersText = (nodes: readonly NodeDatacenter[]): string =>
   [...new Map(nodes.map((node) => [node.idDatacenter, node.datacenterName])).values()].join(', ')
 
 /** How many nodes an instance has, for a table cell. */
-export const nodesText = (count: number): string => `${String(count)} ${count === 1 ? 'node' : 'nodes'}`
+export const nodesText = (count: number): string => countOf(count, 'node')

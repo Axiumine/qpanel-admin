@@ -7,7 +7,10 @@ interface IconButtonProps extends Omit<ButtonProps, 'variant' | 'shape' | 'aria-
   label: string
   /** What the tooltip says, when the name is longer than it needs to be: the action and its object ("Delete account"). */
   tooltip?: string
-  /** `primary` is the action a form or a page is for; `danger` marks one that destroys something. */
+  /**
+   * `primary` is the action a form or a page is for; `danger` marks one that destroys something; `bare` is one inside a box, beside a
+   * text or in a corner of a dialog.
+   */
   variant?: ButtonVariant
 }
 

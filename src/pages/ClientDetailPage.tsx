@@ -142,6 +142,7 @@ export const ClientDetailPage = () => {
             }
             title="Delete this client?"
             description={`${saved.legalName} and its notes will be deleted. This cannot be undone.`}
+            confirmText="Delete"
             confirmLabel="Delete client"
             confirmIcon={<IconTrash />}
             cancelLabel="Cancel deletion"

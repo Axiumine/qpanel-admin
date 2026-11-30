@@ -10,11 +10,16 @@ interface RoleChipsProps {
   unknown: readonly string[]
   /** When given, each entry has a button that removes it. */
   onRemove?: ((index: number) => void) | undefined
+  /** Set where the list is a cell of a table: the entries stand side by side, so that a row stays one line while there is room. */
+  inline?: boolean
 }
 
-/** A list of roles, one per line, each with a warning when the catalogue does not know it, and a remove button where the list is being edited. */
-export const RoleChips = ({ label, roles, unknown, onRemove }: RoleChipsProps) => (
-  <ul aria-label={label} className="flex flex-col gap-1">
+/**
+ * A list of roles, one per line (side by side where `inline`), each with a warning when the catalogue does not know it, and a remove button
+ * where the list is being edited.
+ */
+export const RoleChips = ({ label, roles, unknown, onRemove, inline = false }: RoleChipsProps) => (
+  <ul aria-label={label} className={inline ? 'flex flex-wrap gap-x-3 gap-y-1' : 'flex flex-col gap-1'}>
     {roles.map((role, index) => (
       <li key={role} className="flex flex-wrap items-center gap-2 text-sm">
         <code className="rounded-box border border-line bg-canvas px-2 py-0.5 break-all">{role}</code>

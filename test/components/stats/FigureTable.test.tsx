@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { FigureRow } from '@/components/stats/FigureTable'
 import { FigureTable } from '@/components/stats/FigureTable'
 
+import { stubLocale } from '../../helpers/locale'
 import { pressHeader, sortableColumns, sortedColumns } from '../../helpers/sorting'
 import { rowsOf } from '../../helpers/statsPage'
 
@@ -49,6 +50,20 @@ describe('FigureTable', () => {
     pressHeader(table(), 'Amount')
     expect(lines()).toEqual(['beta €900', 'Alpha €1,000', 'gamma —', 'delta €900'])
     expect(sortedColumns(table())).toEqual([])
+  })
+
+  it('writes a number with no content of its own the way of the locale', () => {
+    stubLocale('it-IT')
+
+    render(
+      <FigureTable
+        label="Money"
+        headers={['Name', 'Amount']}
+        rows={[{ key: 'many', cells: [{ value: 'Many' }, { value: 1_234_567 }] }]}
+      />
+    )
+
+    expect(lines()).toEqual(['Many 1.234.567'])
   })
 
   it('sorts text without regard to case', () => {

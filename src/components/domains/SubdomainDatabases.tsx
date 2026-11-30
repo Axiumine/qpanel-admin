@@ -5,12 +5,11 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
 import { UnlinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/unlinkSubdomainDatabaseUser'
-import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { CreateUserForm } from '@/components/domains/CreateUserForm'
 import { LinkUserForm } from '@/components/domains/LinkUserForm'
-import { StoredPassword } from '@/components/instances/StoredPassword'
+import type { CredentialColumn, ListedCredential } from '@/components/instances/CredentialTable'
+import { CredentialTable } from '@/components/instances/CredentialTable'
 import { Badge } from '@/components/ui/Badge'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
@@ -18,15 +17,11 @@ import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
 import { useToasts } from '@/lib/toasts'
 
-interface LinkedUser {
-  readonly id: string
+interface LinkedUser extends ListedCredential {
   readonly databaseName: string
   readonly idDbInstance: string
   readonly instanceName: string
   readonly engine: EngineName
-  readonly username: string
-  readonly hasPassword: boolean
-  readonly secretId: string | null
 }
 
 export interface SubdomainDatabasesProps {
@@ -41,10 +36,31 @@ export interface SubdomainDatabasesProps {
 /** The one form that is open: a subdomain has at most one at a time, and opening another drops the first. */
 type Editor = 'link' | 'create'
 
+/** Which database each user is of, and on which instance: what a table of linked users has beyond what every table of credentials does. */
+const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
+  { header: 'Database', value: (user) => user.databaseName, cell: (user) => user.databaseName },
+  {
+    header: 'Instance',
+    value: (user) => user.instanceName,
+    cell: (user) => (
+      <span className="flex flex-wrap items-center gap-2">
+        <Link to="/instances/$id" params={{ id: user.idDbInstance }} className="text-brand underline">
+          {user.instanceName}
+        </Link>
+        <Badge tone="neutral">{ENGINE_LABEL[user.engine]}</Badge>
+      </span>
+    )
+  }
+]
+
+/** A user's name with its database's: a subdomain may use two users of one name. */
+const nameOf = (user: LinkedUser): string => `${user.username} of ${user.databaseName}`
+
 /**
- * The application database users a subdomain uses: which database on which instance, with the password (`StoredPassword`) and a
- * connection panel for each, and what can be done in place: link an existing user, make a database and a user and link them, unlink. Unlinking only ends the subdomain's use of the
- * user: the user and its password stay where they are. Every change is followed by a new read of the domain (`onChanged`).
+ * The application database users a subdomain uses, a table with a line each (`CredentialTable`): the database and the instance it is on,
+ * the roles, the password and a connection panel, and what can be done in place: link an existing user, make a database and a user and
+ * link them, unlink. Unlinking only ends the subdomain's use of the user: the user and its password stay where they are. Every change is
+ * followed by a new read of the domain (`onChanged`).
  */
 export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDatabasesProps) => {
   const client = useClient()
@@ -127,37 +143,23 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
       {users.length === 0 ? (
         <p className="text-sm text-ink-muted">No database users.</p>
       ) : (
-        <ul aria-label={`Database users of ${subdomain.unicodeFqdn}`} className="flex flex-col gap-3">
-          {users.map((user) => (
-            <li key={user.id} className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-col text-sm">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{user.username}</span>
-                    <Badge tone="neutral">{ENGINE_LABEL[user.engine]}</Badge>
-                    {user.hasPassword ? null : <Badge tone="neutral">No password</Badge>}
-                  </span>
-                  <span className="text-ink-muted">
-                    Database {user.databaseName} on{' '}
-                    <Link to="/instances/$id" params={{ id: user.idDbInstance }} className="text-brand underline">
-                      {user.instanceName}
-                    </Link>
-                  </span>
-                </div>
-                <IconButton
-                  label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
-                  tooltip="Unlink user"
-                  onClick={() => void unlink(user.id)}
-                >
-                  <IconUnlink />
-                </IconButton>
-              </div>
-              {problem?.id === user.id ? <FormError message={problem.message} /> : null}
-              <StoredPassword secretId={user.secretId} owner={`${user.username} of ${user.databaseName}`} />
-              <ConnectionDisclosure kind="user" id={user.id} label={`${user.username} of ${user.databaseName}`} />
-            </li>
-          ))}
-        </ul>
+        <CredentialTable
+          label={`Database users of ${subdomain.unicodeFqdn}`}
+          kind="user"
+          rows={users}
+          nameOf={nameOf}
+          columns={linkedUserColumns()}
+          problem={problem}
+          actions={(user) => (
+            <IconButton
+              label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
+              tooltip="Unlink user"
+              onClick={() => void unlink(user.id)}
+            >
+              <IconUnlink />
+            </IconButton>
+          )}
+        />
       )}
     </section>
   )

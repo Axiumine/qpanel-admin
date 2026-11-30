@@ -59,13 +59,13 @@ describe('the domain page', () => {
     expect(lines()).toEqual([
       ['Registrar', 'Registrar 1'],
       ['Client', 'Acme S.r.l.'],
-      ['Expires on', '2027-03-15'],
+      ['Expires on', '15/03/2027'],
       ['Price', '€120.00 annual'],
       ['Days to pay', '30 days'],
       ['Renews automatically', 'Yes'],
       ['Notes', 'Renew with the hosting.']
     ])
-    expect(screen.getByText('Created 2026-11-28. Last changed 2026-11-29.')).toBeInTheDocument()
+    expect(screen.getByText('Created 28/11/2026. Last changed 29/11/2026.')).toBeInTheDocument()
   })
 
   it('links the client to its page', async () => {
@@ -93,7 +93,7 @@ describe('the domain page', () => {
     expect(lines()).toEqual([
       ['Registrar', 'Registrar 1'],
       ['Client', 'Acme S.r.l.'],
-      ['Expires on', '2027-03-15'],
+      ['Expires on', '15/03/2027'],
       ['Price', '€50.50 one-off'],
       ['Days to pay', 'On receipt'],
       ['Renews automatically', 'No'],

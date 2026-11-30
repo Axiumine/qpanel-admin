@@ -105,7 +105,7 @@ describe('the client statistics page', () => {
 
     const panel = screen.getByRole('region', { name: 'Next expiry' })
     expect(within(panel).getByRole('link', { name: 'acme.example.test' })).toHaveAttribute('href', '/domains/dom-1')
-    expect(panel).toHaveTextContent('2026-12-10')
+    expect(panel).toHaveTextContent('10/12/2026')
     expect(within(panel).getByText('12 days')).toBeInTheDocument()
   })
 

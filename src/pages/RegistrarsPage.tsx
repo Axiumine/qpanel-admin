@@ -119,6 +119,7 @@ export const RegistrarsPage = () => {
               }
               title="Delete this registrar?"
               description={`${row.name} will be deleted. This cannot be undone.`}
+              confirmText="Delete"
               confirmLabel="Delete registrar"
               confirmIcon={<IconTrash />}
               cancelLabel="Cancel deletion"

@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { NoteText } from '@/components/ui/NoteText'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { dayOf } from '@/lib/format'
 
@@ -142,7 +143,9 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
         </form>
       ) : (
         <>
-          <p className="text-sm whitespace-pre-wrap">{note.body}</p>
+          <p className="text-sm">
+            <NoteText>{note.body}</NoteText>
+          </p>
           <p className="text-xs text-ink-muted">{day}</p>
           <div className="flex gap-2">
             <IconButton label={`Edit note of ${day}`} tooltip="Edit note" onClick={edit}>
@@ -156,6 +159,7 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
               }
               title="Delete this note?"
               description="The note will be deleted. This cannot be undone."
+              confirmText="Delete"
               confirmLabel="Delete note"
               confirmIcon={<IconTrash />}
               cancelLabel="Cancel deletion"

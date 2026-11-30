@@ -1,0 +1,204 @@
+import type { ReactNode } from 'react'
+import { Fragment } from 'react'
+
+import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
+import { useConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
+import { RoleChips } from '@/components/instances/RoleChips'
+import { StoredPassword } from '@/components/instances/StoredPassword'
+import { FormError } from '@/components/ui/FormError'
+import { NoteText } from '@/components/ui/NoteText'
+import { SortableHeader } from '@/components/ui/SortableHeader'
+import { EMPTY_CELL } from '@/lib/format'
+import type { SortValue } from '@/lists/sortRows'
+import { useSortedRows } from '@/lists/useSortedRows'
+
+/** A management account or an application database user, as a list of them shows it: never a password. */
+export interface ListedCredential {
+  readonly id: string
+  readonly username: string
+  readonly roles: readonly string[]
+  readonly unknownRoles: readonly string[]
+  readonly secretId: string | null
+  /** A list that does not ask for notes has none. */
+  readonly notes?: string | null
+}
+
+/** A management account or an application database user with everything its form edits. */
+export interface Credential extends ListedCredential {
+  /** MongoDB's authSource: a management account's only. */
+  readonly authDatabase?: string | null
+  readonly hostPattern: string | null
+  readonly hasPassword: boolean
+  readonly notes: string | null
+}
+
+/** A column of one table, between the username and the roles. */
+export interface CredentialColumn<Row> {
+  readonly header: string
+  /** What the column is sorted by, `null` where the row has no value. */
+  readonly value: (row: Row) => SortValue
+  /** What the cell shows. */
+  readonly cell: (row: Row) => ReactNode
+}
+
+interface CredentialTableProps<Row extends ListedCredential> {
+  /** Names the table for a screen reader. */
+  label: string
+  /** Whose connection each row's button shows. */
+  kind: CredentialKind
+  rows: readonly Row[]
+  /** Names a row's credential on its password and its connection: the username, with the database where the table lists several. */
+  nameOf: (row: Row) => string
+  /** The columns this table has of its own. */
+  columns: readonly CredentialColumn<Row>[]
+  /** The buttons of a row after the connection's. */
+  actions: (row: Row) => ReactNode
+  /** What stands in a row's place, across the table: its edit form. `null` for the row itself. */
+  editor?: (row: Row) => ReactNode
+  /** Why an action on one of the rows was refused, said under it. */
+  problem: { readonly id: string; readonly message: string } | null
+}
+
+const CELL_CLASS = 'px-3 py-2 align-middle'
+const HEADER_CLASS = 'border-b border-line px-3 py-2 font-semibold'
+
+/** A line across the whole table, under or in the place of a row. */
+const WideRow = ({ span, children }: { span: number; children: ReactNode }) => (
+  <tr className="border-b border-line last:border-b-0">
+    <td colSpan={span} className="px-3 py-3">
+      {children}
+    </td>
+  </tr>
+)
+
+interface CredentialRowProps<Row> {
+  kind: CredentialKind
+  row: Row
+  name: string
+  columns: readonly CredentialColumn<Row>[]
+  actions: ReactNode
+}
+
+/** One credential on one line: its cells, its buttons, and under it its connection panel while the admin has it open. */
+const CredentialRow = <Row extends ListedCredential>({ kind, row, name, columns, actions }: CredentialRowProps<Row>) => {
+  const { button, panel } = useConnectionDisclosure({ kind, id: row.id, label: name })
+
+  return (
+    <>
+      <tr className="border-b border-line last:border-b-0">
+        {columns.map(({ header, cell }, position) =>
+          position === 0 ? (
+            <th key={header} scope="row" className={`${CELL_CLASS} font-semibold`}>
+              {cell(row)}
+            </th>
+          ) : (
+            <td key={header} className={CELL_CLASS}>
+              {cell(row)}
+            </td>
+          )
+        )}
+        <td className={CELL_CLASS}>
+          <div className="flex gap-2">
+            {button}
+            {actions}
+          </div>
+        </td>
+      </tr>
+      {panel === null ? null : <WideRow span={columns.length + 1}>{panel}</WideRow>}
+    </>
+  )
+}
+
+/**
+ * Management accounts or application database users, one line each: the username, what the table adds of its own, the roles (each with a
+ * warning when the catalogue does not know it), the password as masked text with its eye and copy buttons (`StoredPassword`), the notes
+ * where any row has some, and the row's actions, the connection panel first. Every column of data sorts the rows here, as every table
+ * does. It is given no password: the password's buttons and the connection panel are the only ways to one.
+ *
+ * A row being edited gives its place to the form, which takes the password's line and the panel with it, and whatever they had revealed.
+ */
+export const CredentialTable = <Row extends ListedCredential>({
+  label,
+  kind,
+  rows,
+  nameOf,
+  columns,
+  actions,
+  editor,
+  problem
+}: CredentialTableProps<Row>) => {
+  const all: readonly CredentialColumn<Row>[] = [
+    { header: 'User', value: (row) => row.username, cell: (row) => row.username },
+    ...columns,
+    {
+      header: 'Roles',
+      value: (row) => row.roles.join(', ') || null,
+      cell: (row) =>
+        row.roles.length === 0 ? (
+          EMPTY_CELL
+        ) : (
+          <RoleChips label={`Roles of ${row.username}`} roles={row.roles} unknown={row.unknownRoles} inline />
+        )
+    },
+    {
+      header: 'Password',
+      // Those with none first, then those with a password stored.
+      value: (row) => Number(row.secretId !== null),
+      cell: (row) => <StoredPassword secretId={row.secretId} owner={nameOf(row)} />
+    },
+    ...(rows.some((row) => row.notes)
+      ? [
+          {
+            header: 'Notes',
+            value: (row: Row) => row.notes || null,
+            cell: (row: Row) => (row.notes ? <NoteText>{row.notes}</NoteText> : EMPTY_CELL)
+          }
+        ]
+      : [])
+  ]
+  // The column a sort names may have gone since: the last note was removed.
+  const { sort, setSort, sorted } = useSortedRows(
+    rows,
+    (row, header: string) => all.find((column) => column.header === header)?.value(row) ?? null
+  )
+
+  return (
+    // `relative`: the hidden header text stays in the table's own scrolling area.
+    <div className="relative overflow-x-auto rounded-box border border-line bg-surface">
+      <table aria-label={label} className="w-full text-left text-sm">
+        <thead>
+          <tr>
+            {all.map(({ header }) => (
+              <SortableHeader key={header} field={header} sort={sort} onSort={setSort} className={HEADER_CLASS}>
+                {header}
+              </SortableHeader>
+            ))}
+            <th scope="col" className={HEADER_CLASS}>
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((row) => {
+            const form = editor?.(row) ?? null
+
+            return (
+              <Fragment key={row.id}>
+                {form === null ? (
+                  <CredentialRow kind={kind} row={row} name={nameOf(row)} columns={all} actions={actions(row)} />
+                ) : (
+                  <WideRow span={all.length + 1}>{form}</WideRow>
+                )}
+                {problem?.id === row.id ? (
+                  <WideRow span={all.length + 1}>
+                    <FormError message={problem.message} />
+                  </WideRow>
+                ) : null}
+              </Fragment>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}

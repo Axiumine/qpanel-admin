@@ -26,8 +26,8 @@ import { renderRoute } from '../helpers/render'
 
 const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
 /** The buttons of a note of the fixtures, which are all written on the same day. */
-const EDIT = 'Edit note of 2026-11-28'
-const DELETE = 'Delete note of 2026-11-28'
+const EDIT = 'Edit note of 28/11/2026'
+const DELETE = 'Delete note of 28/11/2026'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -113,7 +113,7 @@ describe('the client page', () => {
       ['Billing province', 'MI'],
       ['Billing country code', 'IT']
     ])
-    expect(screen.getByText('Created 2026-11-28. Last changed 2026-11-29.')).toBeInTheDocument()
+    expect(screen.getByText('Created 28/11/2026. Last changed 29/11/2026.')).toBeInTheDocument()
   })
 
   it('shows a dash for every field the client has no value for', async () => {
@@ -176,7 +176,7 @@ describe('the client page', () => {
 
       press('Archive client')
 
-      expect(await screen.findByText('Archived on 2026-11-30.')).toBeInTheDocument()
+      expect(await screen.findByText('Archived on 30/11/2026.')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Unarchive client' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Archive client' })).not.toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'ArchiveClient', 'Client'])
@@ -192,7 +192,7 @@ describe('the client page', () => {
         Client: [clientReply({ archivedAt: ARCHIVED_AT }), clientReply()],
         UnarchiveClient: { data: { unarchiveClient: { id: 'cli-1', archivedAt: null } } }
       })
-      expect(screen.getByText('Archived on 2026-11-30.')).toBeInTheDocument()
+      expect(screen.getByText('Archived on 30/11/2026.')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Archive client' })).not.toBeInTheDocument()
 
       expectIconButton(screen.getByRole('button', { name: 'Unarchive client' }), 'Unarchive client', IconUnarchive)
@@ -240,7 +240,7 @@ describe('the client page', () => {
       await screen.findByRole('alert')
       press('Archive client')
 
-      await screen.findByText('Archived on 2026-11-30.')
+      await screen.findByText('Archived on 30/11/2026.')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
@@ -299,7 +299,7 @@ describe('the client page', () => {
       )
       press('Archive client instead')
 
-      await screen.findByText('Archived on 2026-11-30.')
+      await screen.findByText('Archived on 30/11/2026.')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Archive client instead' })).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'ArchiveClient')).toHaveLength(1)
@@ -354,8 +354,8 @@ describe('the client page', () => {
 
       const items = within(screen.getByRole('list', { name: 'Client domains' })).getAllByRole('listitem')
       expect(items.map((item) => item.textContent)).toEqual([
-        'domain-2.example.testExpires 2026-11-26Expired 2 days ago',
-        'müller.deExpires 2027-03-15107 days'
+        'domain-2.example.testExpires 26/11/2026Expired 2 days ago',
+        'müller.deExpires 15/03/2027107 days'
       ])
       expect(within(items[0] as HTMLElement).getByRole('link')).toHaveAttribute('href', '/domains/dom-2')
       expect(within(items[0] as HTMLElement).getByRole('link')).not.toHaveAttribute('title')
@@ -385,7 +385,7 @@ describe('the client page', () => {
 
       const items = within(screen.getByRole('list', { name: 'Client notes' })).getAllByRole('listitem')
       expect(items.map((item) => item.querySelector('p')?.textContent)).toEqual(['Second\nline', 'Note 1'])
-      expect(items.map((item) => item.querySelectorAll('p')[1]?.textContent)).toEqual(['2026-11-29', '2026-11-28'])
+      expect(items.map((item) => item.querySelectorAll('p')[1]?.textContent)).toEqual(['29/11/2026', '28/11/2026'])
       expect(screen.queryByText('No notes yet.')).not.toBeInTheDocument()
     })
 
@@ -488,8 +488,8 @@ describe('the client page', () => {
         await open({ Client: clientReply({ notes: [note(2, { createdAt: '2026-11-29T10:00:00.000Z' }), note(1)] }) })
         const notes = within(screen.getByRole('list', { name: 'Client notes' }))
 
-        expectIconButton(notes.getByRole('button', { name: 'Edit note of 2026-11-29' }), 'Edit note', IconPen)
-        expectIconButton(notes.getByRole('button', { name: 'Delete note of 2026-11-29' }), 'Delete note', IconTrash)
+        expectIconButton(notes.getByRole('button', { name: 'Edit note of 29/11/2026' }), 'Edit note', IconPen)
+        expectIconButton(notes.getByRole('button', { name: 'Delete note of 29/11/2026' }), 'Delete note', IconTrash)
         expectIconButton(notes.getByRole('button', { name: EDIT }), 'Edit note', IconPen)
         expectIconButton(notes.getByRole('button', { name: DELETE }), 'Delete note', IconTrash)
       })
@@ -710,6 +710,6 @@ describe('the client page', () => {
     press('Archive client')
     await waitForCalls(stub.calls, 'Client', 2)
 
-    expect(await screen.findByText('Archived on 2026-11-30.')).toBeInTheDocument()
+    expect(await screen.findByText('Archived on 30/11/2026.')).toBeInTheDocument()
   })
 })

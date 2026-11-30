@@ -93,7 +93,8 @@ confirm button calls `logoutAll`.
 ## Actions: icon buttons and tooltips
 
 Every action is an icon with no words: `IconButton` (`src/components/ui/IconButton.tsx`; the icons are inline SVG in `src/components/ui/icons.tsx`,
-with no icon dependency), a square as high as a field. A new action is an `IconButton` too.
+with no icon dependency), a square as high as a field. A new action is an `IconButton` too. The one exception is the button that confirms in a popup,
+which shows its icon and a word.
 
 - **Two texts.** `label` is the accessible name: the action, what it acts on and, in a row, the item ("Delete account root"; a client's note, which has
   no name, by the day it was written). `tooltip` is the shorter description ("Delete account"); without one the tooltip says the label. Neither is a
@@ -101,13 +102,17 @@ with no icon dependency), a square as high as a field. A new action is an `IconB
 - **The tooltip** (`Tooltip`, `@radix-ui/react-tooltip`) shows when the pointer rests on the button (0.3 s) and at once when the keyboard reaches it;
   Escape, a press and another tooltip close it. It is drawn at the end of `<body>`, so no table or dialog clips it, and it is never a `title`. It adds no
   `<style>` or `<script>` element, so the edge's Content-Security-Policy stays as it is.
-- **Looks.** `primary` for the action a form or a page is for (save, search, apply, new, confirm), `danger` for a delete, plain for the rest.
+- **Looks.** `primary` for the action a form or a page is for (save, search, apply, new, confirm), `danger` for a delete, `bare` (no border) for a
+  button inside a box or beside a text (copy, the eye of a stored password) and for the cross of a popup, plain for the rest.
+- **A button that belongs to a box sits in it**: the eye of a password input, the copy button of each connection output.
 - **Links stay links.** An action that goes to a page is `IconButton asChild` around the link, which holds the icon.
 - ⚠️ **Switched off is `aria-disabled`, not `disabled`.** A disabled element gets no pointer and no focus, so its tooltip could not be read. The button
   keeps both and stops the press: no handler runs and a submit button submits nothing. Tests use `expectOff` / `expectOn`, never `toBeDisabled`.
-- **Confirm dialogs** keep their title and explanation; the answers are two icon buttons, the way out ("Cancel deletion", "Cancel sign-out", focused
-  first) and the one that confirms ("Delete account", "Sign out everywhere"). One Escape closes the dialog and the focused button's tooltip.
-- **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`.
+- **Popups** (`ConfirmDialog`) close by one cross, always at the top right corner ("Cancel deletion", "Cancel sign-out"), where focus starts, and
+  have one button below, the action: its icon and a word ("Delete", "Sign out everywhere"), named after what it does ("Delete account"). There is no
+  other cancel button. One Escape closes the dialog and the cross's tooltip. A toast's close button is a cross at its top right corner too.
+- **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`; the button of a
+  popup with `expectWordButton`.
 
 | Action | Icon |
 |---|---|
@@ -116,7 +121,7 @@ with no icon dependency), a square as high as a field. A new action is an `IconB
 | Save, and the button that creates what a form holds | floppy disk |
 | Cancel | cross |
 | Edit, Rename | pencil |
-| Delete | trash, in the danger colour (primary when it confirms) |
+| Delete | trash, in the danger colour (primary, with the word "Delete", when it confirms) |
 | Remove (a role, a parameter, a node) | minus |
 | Move node up, down | arrow up, down |
 | Link a user, Unlink user | chain, broken chain |
@@ -145,13 +150,14 @@ in lists, trees, details and statistics that link to their page, the other links
 Every password input is a `PasswordField` (`src/components/ui/PasswordField.tsx`): login, setup (the password, its repetition and the setup token),
 the two settings forms and the account and user forms. It starts hidden; the eye shows what was typed and the eye struck through hides it, each with a
 tooltip that names the field ("Show setup token"). ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
-`test/restrictedSyntax.test.ts`). A password the service has stored is never in an input of this kind: it is shown by `StoredPassword`, a
-read-only text field that is masked until revealed (below, "Datacenters, database instances and their accounts").
+`test/restrictedSyntax.test.ts`). A password the service has stored is never in an input: `StoredPassword` writes it as text, masked until revealed
+(below, "Datacenters, database instances and their accounts"). The rule holds everywhere: what the admin cannot edit in place is text, never a
+read-only field.
 
 ## Sorting tables
 
-Every column of data in every table can be sorted: the five lists, the audit log, the nodes of an instance and the statistics tables. The icon,
-the actions and the details buttons have no sort. One header (`SortableHeader`, `src/components/ui/SortableHeader.tsx`) and one rule (`nextSort`,
+Every column of data in every table can be sorted: the five lists, the audit log, the nodes of an instance, the tables of accounts and database
+users, and the statistics tables. The icon, the actions and the details buttons have no sort. One header (`SortableHeader`, `src/components/ui/SortableHeader.tsx`) and one rule (`nextSort`,
 `src/lists/sorting.ts`) serve them all; a new table uses them too.
 
 | Press on a header | The column before | After |
@@ -169,11 +175,29 @@ the actions and the details buttons have no sort. One header (`SortableHeader`, 
 - **Lists** (the five `DataTable`s and the audit log, `useSortedPaging`) send `sort: [{ field, direction }]` in order, an empty list for the
   default. The service sorts, breaks ties and puts missing values last. Another sort goes back to page 1; a page turn, a search or a filter keeps
   the sort. A domain's "Time left" sorts by the expiry day, as "Expires" does: both headers show it, and "Expires" carries `aria-sort`.
-- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, and `AppDatabaseGrid`; `useSortedRows`) are
-  sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
+- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid` and `CredentialTable`;
+  `useSortedRows`) are sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
   (`9.6` before `17.2`); text without regard to case; a value there is none of (a dash, "Unknown") comes last in both directions; a total stays at
-  the bottom; a column of the databases grid goes by databases, then users. The sort lasts while the page is open. Sorting the nodes changes nothing
+  the bottom; a column of the databases grid goes by databases, then users; the password column of accounts and users by whether one is stored,
+  those without first. The sort lasts while the page is open. Sorting the nodes changes nothing
   else: the connection panels keep the saved order.
+
+## Numbers, money and dates
+
+The words of the app are English. Numbers, money, dates and times are written the browser's way: `Intl` with `navigator.languages`
+(`src/lib/locale.ts`, asked each time; a tag `Intl` refuses is skipped).
+
+- **Dates** are written in digits (`28/11/2026`, `11/28/2026`), so that no month name in another language appears among the English words, and are
+  always the UTC day; the audit log shows the time to the second, marked "UTC" (`src/lib/format.ts`). A date input is the browser's own control and
+  sends `YYYY-MM-DD`.
+- **Quantities** (counts, statistics, "1–25 of 1,234") are grouped as the locale groups them (`formatNumber`, `countOf`). Ports, versions, ids,
+  connection parameters and the words that say what a number field takes ("0 to 3650") stay as they are.
+- **Money** is euro (`formatEur`: `€1,234.50`, `1.234,50 €`).
+- **A price field** (`src/domains/money.ts`) takes the locale's decimal separator, with one or two decimals, and its grouping, and is filled the
+  same way with two decimals; its hint and its refusal show an example the locale's way. A point also separates the decimals where it can mean
+  nothing else: after plain digits (`12.50` in a locale that writes `12,50`). Groups of the wrong size, signs, symbols and a third decimal are
+  refused; so is a comma where it groups thousands (`12,50` in English). The service is sent `priceCents`, made with integer arithmetic.
+- **Tests** run in `en-GB` (`vitest.setup.ts`) and set another locale with `stubLocale` (`test/helpers/locale.ts`).
 
 ## Notices: toasts
 
@@ -182,8 +206,8 @@ email change requested, a registrar or a datacenter deleted, a user made and not
 Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed in or not, and a toast stays while the admin moves between pages.
 A component calls `useToasts().show({ message, tone, channel })` (`src/lib/toasts.ts`).
 
-- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button; Escape closes the newest one,
-  or the one the keyboard is on (F8 takes the keyboard to them), and the clock stops while the pointer or the keyboard rests on them. A screen reader
+- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button, a cross at its top right
+  corner; Escape closes the newest one, or the one the keyboard is on (F8 takes the keyboard to them), and the clock stops while the pointer or the keyboard rests on them. A screen reader
   is told of each.
 - There is one toast about the clipboard at a time (`channel`): the last copy asked for.
 - A message is one of the app's own sentences, with names at most: never a password, a token or the service's text. Toasts live in memory only, so a
@@ -240,7 +264,7 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
   client, so an emptied field is sent as `null`.
 - **Archive** keeps the client, its domains and its notes, and leaves it out of the list. **Delete** asks first; a client that holds domains answers
   `CONFLICT`, and the page says "This client holds domains: archive it instead." with an "Archive client instead" button right there (not for a client that is archived).
-- **Notes** (newest first, as the service answers them): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
+- **Notes** (newest first, as the service answers them; in italic, as every note shown anywhere, `NoteText`): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
   A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
 - **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
 
@@ -258,8 +282,8 @@ search, sort or filter starts again from the first page.
   often it is invoiced.
 - **The form** takes the name as a U-label or an A-label (`müller.de` or `xn--mller-kva.de`) and sends the A-label, normalised as the service does
   (`src/domains/dns.ts`: trim, lower case, `URL.parse` for the IDNA conversion, at least two labels, 63 per label, 253 in all, a TLD that is not all
-  digits). The price is typed in euro (`12`, `12.5`, `12,50`) and sent as `priceCents` with integer arithmetic (`src/domains/money.ts`: a float would
-  turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`. The edit form is filled with the
+  digits). The price is typed in euro the locale's way (§Numbers, money and dates) and sent as `priceCents` with integer arithmetic
+  (`src/domains/money.ts`: a float would turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`. The edit form is filled with the
   readable name only when that rule reads it back as the stored one, else with the `xn--` form (a middle dot, an emoji).
 - **The two pickers** are `<select>`s fed by `registrars` and `clients` (100 rows, by name, archived clients left out). The form is drawn only once both
   have answered, so that the saved registrar and client are selected from the first frame, and a saved value the list does not hold (an archived holder,
@@ -276,9 +300,9 @@ search, sort or filter starts again from the first page.
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
   exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
-- **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, each with its
-  engine, its database, a link to the instance, "No password" when none is stored, an unlink button, its password field (`StoredPassword`) and a
-  connection button. "Link existing user" chooses an
+- **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, in a table
+  with one line each (`CredentialTable`): user, database, instance (a link, with its engine), roles, password (`StoredPassword`) and the line's
+  buttons (connection, unlink). "Link existing user" chooses an
   instance, then one of its users (listed under their database); "New database user" chooses an instance, then a database of it or "New database", which
   is made as soon as its name is saved and then chosen, then makes the user and links it. A user made and not linked (the link was refused) closes the
   form and a toast says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed
@@ -405,21 +429,23 @@ with it; an application database that still uses it is `CONFLICT`.
   not among them.
 - **The parameters** are key and value rows, each a text, a number or a yes-or-no; the form sends the flat object the service stores (at most 4096 bytes of
   JSON, a key used once, a key a letter and up to 63 letters, digits or underscores). Never put a password there.
-- **The accounts** (`InstanceAccounts`, on `/instances/$id`) are added, edited and deleted in place, one form open at a time, each change followed by a new
-  read of the instance. Roles come from `ROLE_CATALOGUES` of `@thedoctorweb_agency/qpanel-common` (a picker of the engine's catalogue and a free field);
+- **The accounts** (`InstanceAccounts`, on `/instances/$id`) are a table with one line each (`CredentialTable`): user, authentication database
+  (MongoDB) or host part (MySQL), roles, password, notes (only when some account has any) and the line's buttons (connection, edit, delete).
+  Accounts are added, edited and deleted in place, one form open at a time (an edited account's line gives way to the form), each change followed by a
+  new read of the instance. Roles come from `ROLE_CATALOGUES` of `@thedoctorweb_agency/qpanel-common` (a picker of the engine's catalogue and a free field);
   one the catalogue does not know is allowed and shown with a warning. The authentication database is MongoDB's, the host part is MySQL's.
 - **Passwords are write-only.** No query returns one: an account has `hasPassword` and `secretId`. On the form an empty password field means "no change"
   (no `password` key is sent), a typed one replaces the stored one, and "Remove password" sends `null`, hiding the field meanwhile so that what is shown is what
   is sent. The field is emptied after every attempt and never filled from the service.
-- **The password field** (`StoredPassword`, `src/components/instances/StoredPassword.tsx`). Wherever an account or an application database user is
-  listed (the instance page, and the users of a subdomain in the domain tree) its password is a read-only field showing `********`, with two buttons.
-  The eye calls `revealSecret(secretId)` with `client.mutation(...).toPromise()` (never `useMutation`, and a mutation is never cached), keeps the
-  value in component state, shows it in the field, and drops it after 30 seconds, on the eye again and when the component goes. The copy button copies
-  without showing: it asks for the value (one reveal each press: audited, and counted against the rate limit), writes it to the clipboard and keeps it
-  nowhere; a shown password is copied as it is, with no request. A toast says "Password copied.", or "Nothing was copied." with why. The value is put in
-  the input's `value` property only, never in an attribute, and never in a log, a URL, an error, a toast or storage; tests use an obviously fake value.
-  A credential with no stored password says "No password stored" in the field, with both buttons off.
-- **A refused reveal** is said under the field: `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other
+- **A stored password** (`StoredPassword`, `src/components/instances/StoredPassword.tsx`). Wherever an account or an application database user is
+  listed (the instance page, and the users of a subdomain in the domain tree) its password is text showing `********`, never a field, with an eye and a
+  copy button beside it. The eye calls `revealSecret(secretId)` with `client.mutation(...).toPromise()` (never `useMutation`, and a mutation is never
+  cached), keeps the value in component state, writes it in the line, and drops it after 30 seconds, on the eye again and when the component goes. The
+  copy button copies without showing: it asks for the value (one reveal each press: audited, and counted against the rate limit), writes it to the
+  clipboard and keeps it nowhere; a shown password is copied as it is, with no request. A toast says "Password copied.", or "Nothing was copied." with
+  why. While shown, the value is a text of the page only (`translate="no"`), never in an attribute, a log, a URL, an error, a toast or storage; tests
+  use an obviously fake value. A credential with no stored password says "No password stored", with both buttons off.
+- **A refused reveal** is said under the line: `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other
   failure have a fixed sentence of their own.
 - **qpanel-common** is a dependency, and the SPA may import only its browser-safe folders, `auth/*`, `catalogues/*` and `connection/*` (ADR-010): ESLint's
   `no-restricted-imports` (`eslint.config.js`) and a selector for dynamic `import()` refuse every other subpath and the bare package name, proved by
@@ -438,8 +464,10 @@ Deleting a database says its users, their passwords and their subdomain links go
   only `0` too (a database saved there under another index stays until it is renamed). A name the instance already has is `CONFLICT` ("A database with
   this name already exists on the instance.").
 - **A user** is a management account without the authentication database (`AccountForm variant="user"`: the key is not even sent): username, roles,
-  host part (MySQL), write-only password, notes. `CredentialCard` is the one card of an account and of a user.
-- **The connection panel** (`ConnectionDisclosure`, a "Show connection" button on every account and user, on the instance page and in a subdomain's list)
+  host part (MySQL), write-only password, notes. Each database lists its users in a table of its own, the same as the accounts'
+  (`CredentialTable`, `credentialColumns`).
+- **The connection panel** (`useConnectionDisclosure`: a "Show connection" button on every line of accounts and users, on the instance page and in a
+  subdomain's table, and the panel in a row of its own under that line)
   asks the service for the credential's connection data (`dbAccount(id)` or `appDatabaseUser(id)`: engine, topology, nodes in order, TLS, SRV host,
   parameters, never a password), maps it (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
   qpanel-common's `buildConnectionOutputs`. The library knows nothing of node roles, so the SPA chooses the nodes: of a MongoDB sharded cluster with a
@@ -451,8 +479,8 @@ Deleting a database says its users, their passwords and their subdomain links go
   output labelled "(SRV)"; one whose text is already shown (the create script) is not listed again. One reveal puts the password in both. If the
   library can write only one of the two, that one is shown.
 - **The outputs.** Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
-  script), each with a copy button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
-  password field does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
+  script), each in a box with its copy button inside it. **It is masked by default**: the password is `********`. "Reveal password" calls
+  `revealSecret(secretId)` as a stored password's eye does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
   component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.
 - **Copy gives what works, revealed or not.** An output that carries the password (the library's `secret` flag) is copied with it. While the panel is
   masked, Copy calls `revealSecret` (each press is one reveal: audited, and counted against the rate limit), puts the value in that one output and

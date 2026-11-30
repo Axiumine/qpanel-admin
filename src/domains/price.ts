@@ -1,6 +1,7 @@
 import type { InvoiceFrequencyName } from '@/domains/frequency'
 import { FREQUENCY_LABEL } from '@/domains/frequency'
 import { formatEur } from '@/domains/money'
+import { countOf } from '@/lib/format'
 
 /** What an invoice costs and how often, for a person to read: `€120.00 annual`, `€10.00 monthly`, `€50.00 one-off`. */
 export const priceText = (priceCents: number, frequency: InvoiceFrequencyName): string =>
@@ -10,7 +11,7 @@ export const priceText = (priceCents: number, frequency: InvoiceFrequencyName): 
 export const termsText = (days: number): string => {
   if (days === 0) return 'On receipt'
 
-  return `${String(days)} ${days === 1 ? 'day' : 'days'}`
+  return countOf(days, 'day')
 }
 
 /** What a service that is invoiced on its own costs, how often, and when it is due: `€5.00 monthly, due in 30 days`, `€5.00 monthly, due on receipt`. */

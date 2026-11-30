@@ -32,7 +32,8 @@ interface ConnectionOutputsProps {
 
 /**
  * The connection strings, commands, environment blocks, driver snippets and create script of one credential (`connectionOutputs`),
- * grouped by kind, each with a Copy button. When the library can write none, one fixed sentence says so, which quotes nothing.
+ * grouped by kind, each in a box with its Copy button inside it. When the library can write none, one fixed sentence says so, which quotes
+ * nothing.
  *
  * What is copied is what can be used: an output that carries the password is copied with it, revealed or not. While it is not, Copy asks
  * for the password, puts it in that one output on its way to the clipboard and keeps it nowhere; the screen stays masked, and when the
@@ -78,15 +79,17 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
             <p className="text-sm font-semibold">{KIND_TITLE[kind]}</p>
             {group.map((output) => (
               <div key={output.id} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-ink-muted">{output.label}</span>
-                  <IconButton label={`Copy ${output.label}`} onClick={() => void copyOutput(output)}>
+                <span className="text-xs text-ink-muted">{output.label}</span>
+                {/* The box of the text, with its copy button inside it, at the top right corner. */}
+                <div className="flex items-start rounded-box border border-line bg-surface">
+                  {/* It may hold a password: no browser translates it, which would send it away. */}
+                  <pre translate="no" className="min-w-0 flex-1 p-2.5 text-xs break-all whitespace-pre-wrap">
+                    <code>{output.text}</code>
+                  </pre>
+                  <IconButton variant="bare" label={`Copy ${output.label}`} onClick={() => void copyOutput(output)}>
                     <IconCopy />
                   </IconButton>
                 </div>
-                <pre className="overflow-x-auto rounded-box border border-line bg-surface p-2 text-xs break-all whitespace-pre-wrap">
-                  <code>{output.text}</code>
-                </pre>
               </div>
             ))}
           </section>

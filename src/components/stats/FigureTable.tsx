@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 
 import { SortableHeader } from '@/components/ui/SortableHeader'
-import { EMPTY_CELL } from '@/lib/format'
+import { EMPTY_CELL, formatNumber } from '@/lib/format'
 import type { SortValue } from '@/lists/sortRows'
 import { useSortedRows } from '@/lists/useSortedRows'
 
 export interface FigureCell {
-  /** What the column is sorted by, and what the cell shows when it has no `content`; `null` for a value the row does not have. */
+  /**
+   * What the column is sorted by, and what the cell shows when it has no `content` (a number as the locale writes it); `null` for a value
+   * the row does not have.
+   */
   readonly value: SortValue
   /** What the cell shows instead of the value: a link, money written out. A cell with neither is a dash. */
   readonly content?: ReactNode
@@ -27,6 +30,9 @@ interface FigureTableProps {
   /** Lines under the rows that a sort never moves: a total. */
   totals?: readonly FigureRow[]
 }
+
+/** A value as a cell writes it: a number the locale's way. */
+const written = (value: SortValue): SortValue => (typeof value === 'number' ? formatNumber(value) : value)
 
 /** A row has a cell for each header. */
 const valueOf = (row: FigureRow, column: number): SortValue => (row.cells[column] as FigureCell).value
@@ -55,7 +61,7 @@ export const FigureTable = ({ label, headers, rows, totals = [] }: FigureTablePr
             <tr key={row.key} className="border-b border-line last:border-b-0">
               {row.cells.map(({ content, value }, column) => (
                 <td key={headers[column]} className="px-3 py-2">
-                  {content ?? value ?? EMPTY_CELL}
+                  {content ?? written(value) ?? EMPTY_CELL}
                 </td>
               ))}
             </tr>

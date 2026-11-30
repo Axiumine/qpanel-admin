@@ -5,7 +5,7 @@ import { setSession } from '@/auth/session'
 import { Header } from '@/components/layout/Header'
 import { IconLogOut, IconMonitorX, IconX } from '@/components/ui/icons'
 
-import { expectIconButton, expectOff, expectOn } from '../../helpers/icons'
+import { expectIconButton, expectOff, expectOn, expectWordButton } from '../../helpers/icons'
 
 describe('Header', () => {
   // The sign-out flow is wired by the shell: until a handler is given the buttons say so by being disabled.
@@ -55,9 +55,8 @@ describe('Header', () => {
     const dialog = screen.getByRole('alertdialog', { name: 'Sign out everywhere?' })
     expect(dialog).toHaveAccessibleDescription('Every session of this account ends, this one included.')
     expectOn(within(dialog).getByRole('button', { name: 'Cancel sign-out' }))
-    expectIconButton(within(dialog).getByRole('button', { name: 'Cancel sign-out' }), 'Cancel sign-out', IconX)
-    const confirm = within(dialog).getByRole('button', { name: 'Sign out everywhere' })
-    expectIconButton(confirm, 'Sign out everywhere', IconMonitorX, 'primary')
+    expectIconButton(within(dialog).getByRole('button', { name: 'Cancel sign-out' }), 'Cancel sign-out', IconX, 'bare')
+    expectWordButton(within(dialog).getByRole('button', { name: 'Sign out everywhere' }), 'Sign out everywhere', IconMonitorX)
     expect(onLogoutAll).not.toHaveBeenCalled()
   })
 

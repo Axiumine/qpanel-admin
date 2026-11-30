@@ -78,7 +78,7 @@ describe('the registrars page', () => {
     await screen.findByRole('table')
 
     const [withIcon, without] = [rowOf('Registrar 1'), rowOf('Registrar 2')] as [HTMLElement, HTMLElement]
-    expect(within(withIcon).getAllByRole('cell')[3]).toHaveTextContent('2026-11-28')
+    expect(within(withIcon).getAllByRole('cell')[3]).toHaveTextContent('28/11/2026')
     expect(withIcon.querySelector('img')).toHaveAttribute('src', ICON_DATA_URL)
     expect(withIcon.querySelector('img')).toHaveAttribute('alt', '')
     expect(without.querySelector('img')).toBeNull()

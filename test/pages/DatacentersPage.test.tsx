@@ -62,7 +62,7 @@ describe('the datacenters page', () => {
       within(first)
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    ).toEqual(['Datacenter 1', 'Provider 1', 'region-1', '2026-11-28', ''])
+    ).toEqual(['Datacenter 1', 'Provider 1', 'region-1', '28/11/2026', ''])
     expect(
       within(second)
         .getAllByRole('cell')
