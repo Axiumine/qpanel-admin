@@ -4,8 +4,9 @@ import type { ChangeEvent } from 'react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconMinus, IconSave, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 import { prepareIcon } from '@/registrars/icon'
 import type { IconChange } from '@/registrars/iconChange'
@@ -106,9 +107,9 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
         {shown === null ? null : (
           <div className="flex items-center gap-3">
             <img src={shown} alt="Icon preview" className="size-12 rounded-box border border-line object-contain" />
-            <Button variant="ghost" onClick={remove}>
-              Remove icon
-            </Button>
+            <IconButton label="Remove icon" onClick={remove}>
+              <IconMinus />
+            </IconButton>
           </div>
         )}
         {icon.kind === 'remove' ? (
@@ -126,12 +127,14 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
         />
       </div>
       <div className="flex gap-3">
-        <Button type="submit" disabled={isSubmitting || preparing}>
-          {submitLabel}
-        </Button>
-        <Button asChild variant="ghost">
-          <Link to="/registrars">Cancel</Link>
-        </Button>
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting || preparing}>
+          <IconSave />
+        </IconButton>
+        <IconButton asChild label="Cancel registrar form">
+          <Link to="/registrars">
+            <IconX />
+          </Link>
+        </IconButton>
       </div>
     </form>
   )
