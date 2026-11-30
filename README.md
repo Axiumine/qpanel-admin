@@ -472,11 +472,12 @@ passwords included, go with it; an application database that still uses it is `C
   Accounts are added, edited and deleted in place, one form open at a time (an edited account's line gives way to the form), each change followed by a
   new read of the instance. Roles come from `ROLE_CATALOGUES` of `@thedoctorweb_agency/qpanel-common` (a picker of the engine's catalogue and a free field);
   one the catalogue does not know is allowed and shown with a warning. The authentication database is MongoDB's, the host part is MySQL's.
-- **One line stays one line** (`CredentialTable`, every table of accounts and users). No cell wraps. A text longer than its room is cut with an
-  ellipsis and is whole in its tooltip (`OneLine`; roles: `RoleLine`, which marks a role the catalogue does not know and puts a warning sign in
-  front of the line); the rooms grow with the width of the table, not of the window (container queries). User, roles and password come first, so a
-  narrow window shows them without scrolling; the other columns scroll sideways under the line's buttons, which stay at the right edge. What stands
-  across the table (the connection panel, an edit form, a refusal) is as wide as the part that is seen and stays in it while the table scrolls.
+- **One line stays one line** (`CredentialTable`, every table of accounts and users). No cell wraps. A text longer than its room (a revealed
+  password excepted, below) is cut with an ellipsis and is whole in its tooltip (`OneLine`; roles: `RoleLine`, which marks a role the catalogue
+  does not know and puts a warning sign in front of the line); the rooms grow with the width of the table, not of the window (container queries).
+  User, roles and password come first, so a narrow window shows them without scrolling (a masked password: a revealed one may need it); the other
+  columns scroll sideways under the line's buttons, which stay at the right edge. What stands across the table (the connection panel, an edit form,
+  a refusal) is as wide as the part that is seen and stays in it while the table scrolls.
 - **Passwords are write-only.** No query returns one: an account has `hasPassword` and `secretId`. On the form an empty password field means "no change"
   (no `password` key is sent), a typed one replaces the stored one, and "Remove password" sends `null`, hiding the field meanwhile so that what is shown is what
   is sent. The field is emptied after every attempt and never filled from the service.
@@ -487,8 +488,8 @@ passwords included, go with it; an application database that still uses it is `C
   copy button copies without showing: it asks for the value (one reveal each press: audited, and counted against the rate limit), writes it to the
   clipboard and keeps it nowhere; a shown password is copied as it is, with no request. A toast says "Password copied.", or "Nothing was copied." with
   why. While shown, the value is a text of the page only (`translate="no"`), never in an attribute, a log, a URL, an error, a toast or storage; tests
-  use an obviously fake value. It stays on the line, scrolled sideways where it is longer than its room; "Hidden again after 30 seconds." is its
-  tooltip, and is read out with it. A credential with no stored password says "No password stored", with both buttons off.
+  use an obviously fake value. It is written whole on the line, never cut, with its spaces as they are: its column grows to hold it, and the table
+  scrolls sideways under the line's buttons where it has to. "Hidden again after 30 seconds." is its tooltip, and is read out with it. A credential with no stored password says "No password stored", with both buttons off.
 - **A refused reveal** is said under the line: `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other
   failure have a fixed sentence of their own.
 - **qpanel-common** is a dependency, and the SPA may import only its browser-safe folders, `auth/*`, `catalogues/*` and `connection/*` (ADR-010): ESLint's

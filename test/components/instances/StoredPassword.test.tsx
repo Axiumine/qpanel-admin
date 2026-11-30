@@ -120,8 +120,8 @@ describe('StoredPassword', () => {
 
       expect(written()).toBe(MASK)
       expect(container.querySelector('input, textarea')).toBeNull()
-      // One line, scrolled when the password is longer than its room.
-      expect(screen.getByText(MASK)).toHaveClass('font-mono', 'whitespace-nowrap', 'overflow-x-auto')
+      // One line, with the spaces of a password as they are. Nothing narrows it, cuts it or scrolls it inside the line.
+      expect(screen.getByText(MASK)).toHaveAttribute('class', 'mr-1 font-mono whitespace-pre')
       expect(screen.getByText(MASK)).not.toHaveAttribute('title')
       expect(screen.getByText(MASK)).toHaveAttribute('translate', 'no')
       expect(line()).not.toHaveAccessibleDescription()
@@ -159,6 +159,19 @@ describe('StoredPassword', () => {
       expect(screen.getByText('Hidden again after 30 seconds.')).toHaveClass('sr-only')
       expect(screen.getByText(FAKE_PASSWORD)).toHaveAttribute('title', 'Hidden again after 30 seconds.')
       expect(container).toMatchSnapshot()
+    })
+
+    it('writes a long password whole, on its line, however long it is', async () => {
+      const long = [FAKE_PASSWORD, FAKE_PASSWORD, FAKE_PASSWORD, FAKE_PASSWORD].join('  ')
+      stubGraphQL({ RevealSecret: revealed(long) })
+      mount()
+
+      show()
+
+      await waitFor(() => {
+        expect(written()).toBe(long)
+      })
+      expect(line().querySelector('span')).toHaveAttribute('class', 'mr-1 font-mono whitespace-pre')
     })
 
     it('keeps the eye off while the request is in flight, and clears an earlier problem when it starts', async () => {

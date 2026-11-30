@@ -61,12 +61,8 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
     <div className="flex flex-col gap-1">
       <Line owner={owner} describedBy={hidden ? undefined : hintId}>
         {/* ⚠️ The password is a text of the page here and nowhere else: never in an attribute. No browser translates it away. */}
-        {/* One line: a password longer than its room is scrolled to its end. */}
-        <span
-          translate="no"
-          title={hidden ? undefined : hint}
-          className="mr-1 max-w-28 overflow-x-auto font-mono whitespace-nowrap [scrollbar-width:thin] @4xl:max-w-40 @5xl:max-w-56 @7xl:max-w-72"
-        >
+        {/* Whole, on one line, its spaces as they are: the column grows to hold it, and a table too narrow for that scrolls. */}
+        <span translate="no" title={hidden ? undefined : hint} className="mr-1 font-mono whitespace-pre">
           {revealed ?? MASK}
         </span>
         <IconButton
