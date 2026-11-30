@@ -172,7 +172,11 @@ export const InstanceDetailPage = () => {
 
       <InstanceAccounts instance={{ id: saved.id, engine: saved.engine }} accounts={saved.accounts} onChanged={refresh} />
 
-      <AppDatabases instance={{ id: saved.id, engine: saved.engine }} databases={saved.appDatabases} onChanged={refresh} />
+      <AppDatabases
+        instance={{ id: saved.id, engine: saved.engine, topology: saved.topology }}
+        databases={saved.appDatabases}
+        onChanged={refresh}
+      />
 
       <p className="text-xs text-ink-muted">
         Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.

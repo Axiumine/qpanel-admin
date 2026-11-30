@@ -100,12 +100,7 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
           </SelectField>
           {choice === NO_DATABASE ? cancel : null}
           {choice === NEW_DATABASE ? (
-            <DatabaseNameForm
-              engine={instance.engine}
-              submitLabel="Create database"
-              onSave={createDatabase}
-              onCancel={onCancel}
-            />
+            <DatabaseNameForm instance={instance} submitLabel="Create database" onSave={createDatabase} onCancel={onCancel} />
           ) : null}
           {choice !== NO_DATABASE && choice !== NEW_DATABASE ? (
             <AccountForm

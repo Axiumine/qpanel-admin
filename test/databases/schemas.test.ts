@@ -4,19 +4,24 @@ import {
   DATABASE_NAME_HINT,
   DATABASE_NAME_NUL,
   DATABASE_NAME_REQUIRED,
+  databaseNameHint,
   databaseNameSchema,
   MONGODB_CHARACTERS_MESSAGE,
   MONGODB_LENGTH_MESSAGE,
   MYSQL_NAME_MESSAGE,
   nameProblem,
+  newDatabaseInput,
   POSTGRES_NAME_MESSAGE,
+  REDIS_CLUSTER_HINT,
+  REDIS_CLUSTER_MESSAGE,
   REDIS_INDEX_MESSAGE,
   REDIS_INDEXES
 } from '@/databases/schemas'
-import type { EngineName } from '@/instances/engines'
-import { ENGINES } from '@/instances/engines'
+import type { EngineName, TopologyName } from '@/instances/engines'
+import { ENGINE_TOPOLOGIES, ENGINES } from '@/instances/engines'
 
-const parse = (engine: EngineName, name: string) => databaseNameSchema(engine).safeParse({ name })
+const parse = (engine: EngineName, name: string, topology: TopologyName = 'STANDALONE') =>
+  databaseNameSchema({ engine, topology }).safeParse({ name })
 const messageOf = (engine: EngineName, name: string) => parse(engine, name).error?.issues[0]?.message
 
 describe('the name of a database, whatever the engine', () => {
@@ -29,7 +34,7 @@ describe('the name of a database, whatever the engine', () => {
 
   it.each(['MONGODB', 'POSTGRES', 'MYSQL'] as const)('refuses a NUL character (%s)', (engine) => {
     expect(messageOf(engine, 'a\u0000b')).toBe(DATABASE_NAME_NUL)
-    expect(nameProblem(engine, 'a\u0000b')).toBe(DATABASE_NAME_NUL)
+    expect(nameProblem({ engine, topology: 'STANDALONE' }, 'a\u0000b')).toBe(DATABASE_NAME_NUL)
   })
 
   it('has a hint for every engine', () => {
@@ -120,5 +125,46 @@ describe('the name of a Redis database', () => {
 
   it('says its sentence', () => {
     expect(REDIS_INDEX_MESSAGE).toBe('Use a database index from 0 to 15.')
+  })
+})
+
+describe('the name of a database on a Redis Cluster', () => {
+  const cluster = { engine: 'REDIS', topology: 'CLUSTER' } as const
+  const message = (name: string) => parse('REDIS', name, 'CLUSTER').error?.issues[0]?.message
+
+  it('is 0, trimmed', () => {
+    expect(parse('REDIS', '0', 'CLUSTER').data).toEqual({ name: '0' })
+    expect(parse('REDIS', ' 0 ', 'CLUSTER').data).toEqual({ name: '0' })
+  })
+
+  it.each(['1', '15', '16', '00', 'a'])('refuses %j, and says why', (name) => {
+    expect(message(name)).toBe(REDIS_CLUSTER_MESSAGE)
+  })
+
+  it('refuses a blank name and a NUL character as everywhere', () => {
+    expect(message(' ')).toBe(DATABASE_NAME_REQUIRED)
+    expect(nameProblem(cluster, '0\u0000')).toBe(DATABASE_NAME_NUL)
+  })
+
+  it('starts a new database with it and says why under the field', () => {
+    expect(newDatabaseInput(cluster)).toEqual({ name: '0' })
+    expect(databaseNameHint(cluster)).toBe(REDIS_CLUSTER_HINT)
+    expect(REDIS_CLUSTER_HINT).toBe('A Redis Cluster has database 0 only, so this is always 0.')
+    expect(REDIS_CLUSTER_MESSAGE).toBe('Use 0: a Redis Cluster has database 0 only.')
+  })
+
+  it.each(ENGINE_TOPOLOGIES.REDIS.filter((topology) => topology !== 'CLUSTER'))(
+    'is the one Redis layout with a single database: %s keeps 0 to 15',
+    (topology) => {
+      expect(parse('REDIS', '15', topology).success).toBe(true)
+      expect(newDatabaseInput({ engine: 'REDIS', topology })).toEqual({})
+      expect(databaseNameHint({ engine: 'REDIS', topology })).toBe(DATABASE_NAME_HINT.REDIS)
+    }
+  )
+
+  it.each(['POSTGRES', 'MYSQL'] as const)("says nothing of another engine's cluster (%s)", (engine) => {
+    expect(parse(engine, 'shop', 'CLUSTER').success).toBe(true)
+    expect(newDatabaseInput({ engine, topology: 'CLUSTER' })).toEqual({})
+    expect(databaseNameHint({ engine, topology: 'CLUSTER' })).toBe(DATABASE_NAME_HINT[engine])
   })
 })

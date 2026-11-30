@@ -111,16 +111,18 @@ export const instanceOptions = (instances: readonly (readonly [string, string])[
   }
 })
 
-/** The answer of `dbInstance` for the forms of a subdomain's database users: its engine and its databases with their users. */
+/** The answer of `dbInstance` for the forms of a subdomain's database users: its engine, topology and databases with their users. */
 export const instanceDatabases = (
   number: number,
   engine: string,
-  databases: readonly { readonly id: string; readonly name: string; readonly users: readonly (readonly [string, string])[] }[]
+  databases: readonly { readonly id: string; readonly name: string; readonly users: readonly (readonly [string, string])[] }[],
+  topology = 'STANDALONE'
 ) => ({
   data: {
     dbInstance: {
       id: `ins-${String(number)}`,
       engine,
+      topology,
       appDatabases: databases.map((database) => ({
         id: database.id,
         name: database.name,

@@ -25,7 +25,7 @@ import {
   userDeleteFailure,
   userUpdateFailure
 } from '@/databases/messages'
-import type { EngineName } from '@/instances/engines'
+import type { EngineName, TopologyName } from '@/instances/engines'
 
 interface AppDatabase {
   readonly id: string
@@ -34,8 +34,11 @@ interface AppDatabase {
 }
 
 export interface AppDatabasesProps {
-  /** The instance the databases belong to: its id, and its engine, which decides what a name and a user are. */
-  instance: { readonly id: string; readonly engine: EngineName }
+  /**
+   * The instance the databases belong to: its id, its engine, which decides what a name and a user are, and its topology (a Redis Cluster
+   * has one database name).
+   */
+  instance: { readonly id: string; readonly engine: EngineName; readonly topology: TopologyName }
   /** The instance's application databases, each with its users, as the service answers them: never a password. */
   databases: readonly AppDatabase[]
   /** Called after anything was added, rewritten or deleted: the page asks the service for the instance again. */
@@ -158,7 +161,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
 
       {editor?.kind === 'addDatabase' ? (
         <div className="rounded-box border border-line bg-surface p-4">
-          <DatabaseNameForm engine={instance.engine} submitLabel="Create database" onSave={createDatabase} onCancel={close} />
+          <DatabaseNameForm instance={instance} submitLabel="Create database" onSave={createDatabase} onCancel={close} />
         </div>
       ) : null}
 
@@ -170,7 +173,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
             <li key={database.id} className="flex flex-col gap-3 rounded-box border border-line bg-surface p-4">
               {editor?.kind === 'renameDatabase' && editor.id === database.id ? (
                 <DatabaseNameForm
-                  engine={instance.engine}
+                  instance={instance}
                   initial={{ name: database.name }}
                   submitLabel="Save database"
                   onSave={(name) => renameDatabase(database.id, name)}

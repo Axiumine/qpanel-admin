@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { EngineName } from '@/instances/engines'
+import type { EngineName, TopologyName } from '@/instances/engines'
 
 /** The most an application database's name is, as the service holds it (its `APP_DATABASE_NAME_MAX`): PostgreSQL and MongoDB in UTF-8 bytes, MySQL in characters. */
 export const POSTGRES_NAME_MAX_BYTES = 63
@@ -13,23 +13,45 @@ const MONGODB_FORBIDDEN = /[/\\. "$*<>:|?]/u
 /** The Redis database indexes (`0` to `15`), as text: no sign and no leading zero, which is what the service reads. */
 export const REDIS_INDEXES: readonly string[] = Array.from({ length: 16 }, (_, index) => String(index))
 
+/** The one database a Redis Cluster has. */
+export const REDIS_CLUSTER_INDEX = '0'
+
+/** What of a database's instance decides what the database may be called. */
+export interface DatabaseInstance {
+  readonly engine: EngineName
+  readonly topology: TopologyName
+}
+
+const isRedisCluster = ({ engine, topology }: DatabaseInstance): boolean => engine === 'REDIS' && topology === 'CLUSTER'
+
 const byteLength = (text: string): number => new TextEncoder().encode(text).length
 
 export const DATABASE_NAME_REQUIRED = 'Enter the database name.'
 export const DATABASE_NAME_NUL = 'The name cannot contain a NUL character.'
 export const REDIS_INDEX_MESSAGE = 'Use a database index from 0 to 15.'
+export const REDIS_CLUSTER_MESSAGE = 'Use 0: a Redis Cluster has database 0 only.'
 export const POSTGRES_NAME_MESSAGE = `The name is at most ${String(POSTGRES_NAME_MAX_BYTES)} bytes.`
 export const MYSQL_NAME_MESSAGE = `The name is at most ${String(MYSQL_NAME_MAX_CHARACTERS)} characters.`
 export const MONGODB_LENGTH_MESSAGE = `The name is at most ${String(MONGODB_NAME_MAX_BYTES)} bytes.`
 export const MONGODB_CHARACTERS_MESSAGE = 'Do not use spaces or any of / \\ . " $ * < > : | ?'
 
-/** What the field under the name says about the engine's rule. */
+/** What the field under the name says about the engine's rule. A Redis Cluster has a hint of its own (`databaseNameHint`). */
 export const DATABASE_NAME_HINT: Record<EngineName, string> = {
   MONGODB: `Up to ${String(MONGODB_NAME_MAX_BYTES)} bytes, with no space and none of / \\ . " $ * < > : | ?`,
   REDIS: 'A database index from 0 to 15.',
   POSTGRES: `Up to ${String(POSTGRES_NAME_MAX_BYTES)} bytes.`,
   MYSQL: `Up to ${String(MYSQL_NAME_MAX_CHARACTERS)} characters.`
 }
+
+export const REDIS_CLUSTER_HINT = 'A Redis Cluster has database 0 only, so this is always 0.'
+
+/** What the field under the name says on this instance. */
+export const databaseNameHint = (instance: DatabaseInstance): string =>
+  isRedisCluster(instance) ? REDIS_CLUSTER_HINT : DATABASE_NAME_HINT[instance.engine]
+
+/** What the form of a database that does not exist yet starts with: the only name a Redis Cluster takes, and nothing elsewhere. */
+export const newDatabaseInput = (instance: DatabaseInstance): { name?: string } =>
+  isRedisCluster(instance) ? { name: REDIS_CLUSTER_INDEX } : {}
 
 /** The rule of the engine, past "not blank": the sentence for the text that breaks it, or `null` for a name it accepts. */
 const NAME_PROBLEM: Record<EngineName, (name: string) => string | null> = {
@@ -43,24 +65,31 @@ const NAME_PROBLEM: Record<EngineName, (name: string) => string | null> = {
   MYSQL: (name) => (name.length > MYSQL_NAME_MAX_CHARACTERS ? MYSQL_NAME_MESSAGE : null)
 }
 
-/** Why the engine refuses this (trimmed, not blank) name, or `null` when it accepts it. A NUL is every engine's: the service refuses it as text. */
-export const nameProblem = (engine: EngineName, name: string): string | null =>
-  name.includes('\u0000') ? DATABASE_NAME_NUL : NAME_PROBLEM[engine](name)
+/**
+ * Why the instance refuses this (trimmed, not blank) name, or `null` when it accepts it. A NUL is every engine's: the service refuses it
+ * as text. A Redis Cluster takes `0` alone, whatever else is wrong with the name.
+ */
+export const nameProblem = (instance: DatabaseInstance, name: string): string | null => {
+  if (name.includes('\u0000')) return DATABASE_NAME_NUL
+  if (isRedisCluster(instance)) return name === REDIS_CLUSTER_INDEX ? null : REDIS_CLUSTER_MESSAGE
+
+  return NAME_PROBLEM[instance.engine](name)
+}
 
 /**
  * The name of an application database, rule for rule what the service reads (its `src/modules/appDatabase/input.mts`): trimmed, never
  * blank, no NUL, and the engine's own rule: PostgreSQL up to 63 bytes, MySQL up to 64 characters, MongoDB up to 63 bytes with none of
- * `/ \ . " $ * < > : | ?` and no space, Redis a database index `0` to `15`. Whether the name is taken on the instance is the service's to
- * say (`CONFLICT`).
+ * `/ \ . " $ * < > : | ?` and no space, Redis a database index `0` to `15`, and `0` alone on a Redis Cluster. Whether the name is taken
+ * on the instance is the service's to say (`CONFLICT`).
  */
-export const databaseNameSchema = (engine: EngineName) =>
+export const databaseNameSchema = (instance: DatabaseInstance) =>
   z.object({
     name: z
       .string()
       .trim()
       .min(1, DATABASE_NAME_REQUIRED)
       .transform((name, context) => {
-        const problem = nameProblem(engine, name)
+        const problem = nameProblem(instance, name)
 
         if (problem !== null) {
           context.addIssue(problem)

@@ -14,7 +14,7 @@ import {
   USER_NAME_TAKEN,
   USER_SAVE_UNAVAILABLE
 } from '@/databases/messages'
-import { DATABASE_NAME_HINT, REDIS_INDEX_MESSAGE } from '@/databases/schemas'
+import { DATABASE_NAME_HINT, REDIS_CLUSTER_HINT, REDIS_INDEX_MESSAGE } from '@/databases/schemas'
 import { INSTANCE_GONE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { MONGODB, userConnectionReply } from '../helpers/connection'
@@ -758,6 +758,21 @@ describe('the database users of a subdomain', () => {
         expect(screen.getByRole('button', { name: 'Create database' })).toBeInTheDocument()
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
         expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+      })
+
+      it('starts at 0 on a Redis Cluster, says why, and makes that database', async () => {
+        const { stub } = await openName(
+          { CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } } },
+          instanceDatabases(2, 'REDIS', [], 'CLUSTER'),
+          'ins-2'
+        )
+        expect(screen.getByLabelText('Database name')).toHaveValue('0')
+        expect(screen.getByText(REDIS_CLUSTER_HINT)).toBeInTheDocument()
+
+        press('Create database')
+
+        await waitForCalls(stub.calls, 'CreateAppDatabase')
+        expect(callsOf(stub.calls, 'CreateAppDatabase')[0]?.variables).toEqual({ input: { idDbInstance: 'ins-2', name: '0' } })
       })
 
       it.each([

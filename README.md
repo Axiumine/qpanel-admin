@@ -313,7 +313,9 @@ Deleting a database says its users, their passwords and their subdomain links go
 
 - **A database's name** is checked against its engine before the service is asked (`src/databases/schemas.ts`, the service's rules): PostgreSQL up to 63
   bytes, MySQL up to 64 characters, MongoDB up to 63 bytes with no space and none of `/ \ . " $ * < > : | ?`, Redis an index `0` to `15`; a NUL is refused
-  everywhere. A name the instance already has is `CONFLICT` ("A database with this name already exists on the instance.").
+  everywhere. A Redis Cluster has database `0` only: the form of a new database starts with it, says why, and takes nothing else, and a rename takes
+  only `0` too (a database saved there under another index stays until it is renamed). A name the instance already has is `CONFLICT` ("A database with
+  this name already exists on the instance.").
 - **A user** is a management account without the authentication database (`AccountForm variant="user"`: the key is not even sent): username, roles,
   host part (MySQL), write-only password, notes. `CredentialCard` is the one card of an account and of a user.
 - **The connection panel** (`ConnectionDisclosure`, a "Connection" button on every account and user, on the instance page and in a subdomain's list)
@@ -360,8 +362,8 @@ Errors are one fixed sentence each (`src/stats/messages.ts`).
 ## GraphQL schemas and codegen
 
 `schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on
-2026-11-28, service 839798a, and edited by hand on 2026-11-30 for the instances' environments and, from service 1ccfcfa, their topologies
-and engine-only fields); codegen reads them instead of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
+2026-11-28, service 839798a, and edited by hand on 2026-11-30 for the instances' environments and, from service fd89a0d, their topologies,
+engine-only fields and application database names); codegen reads them instead of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 
 ## Gates

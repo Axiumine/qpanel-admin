@@ -5,14 +5,16 @@ import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
 import { TextField } from '@/components/ui/TextField'
-import type { DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
-import { DATABASE_NAME_HINT, databaseNameSchema } from '@/databases/schemas'
-import type { EngineName } from '@/instances/engines'
+import type { DatabaseInstance, DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
+import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
 
 interface DatabaseNameFormProps {
-  /** The engine of the database's instance: it decides what a name is (a PostgreSQL identifier, a Redis index...). */
-  engine: EngineName
-  /** What the form starts with: the database being renamed. None for a database that does not exist yet: the field starts empty. */
+  /** The database's instance: its engine and topology decide what a name is (a PostgreSQL identifier, a Redis index...). */
+  instance: DatabaseInstance
+  /**
+   * What the form starts with: the database being renamed. None for a database that does not exist yet: the field starts empty, except on
+   * a Redis Cluster, where it starts with the only name there is (`newDatabaseInput`).
+   */
   initial?: DatabaseNameFormInput
   submitLabel: string
   /** Saves the name and answers why it could not (a sentence for the form to show), or `null` when it worked. */
@@ -20,8 +22,8 @@ interface DatabaseNameFormProps {
   onCancel: () => void
 }
 
-/** The form of an application database: its name, which is all it has, checked against its engine before the service is asked. */
-export const DatabaseNameForm = ({ engine, initial, submitLabel, onSave, onCancel }: DatabaseNameFormProps) => {
+/** The form of an application database: its name, which is all it has, checked against its instance before the service is asked. */
+export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCancel }: DatabaseNameFormProps) => {
   const [failure, setFailure] = useState<string | null>(null)
 
   const {
@@ -29,8 +31,8 @@ export const DatabaseNameForm = ({ engine, initial, submitLabel, onSave, onCance
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm<DatabaseNameFormInput, unknown, DatabaseNameFormValues>({
-    resolver: zodResolver(databaseNameSchema(engine)),
-    defaultValues: initial ?? {}
+    resolver: zodResolver(databaseNameSchema(instance)),
+    defaultValues: initial ?? newDatabaseInput(instance)
   })
 
   const submit = handleSubmit(async ({ name }) => {
@@ -43,7 +45,7 @@ export const DatabaseNameForm = ({ engine, initial, submitLabel, onSave, onCance
       <TextField
         label="Database name"
         autoComplete="off"
-        hint={DATABASE_NAME_HINT[engine]}
+        hint={databaseNameHint(instance)}
         error={errors.name?.message}
         {...register('name')}
       />

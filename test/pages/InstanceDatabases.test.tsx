@@ -15,7 +15,13 @@ import {
   USER_REFUSED,
   USER_SAVE_UNAVAILABLE
 } from '@/databases/messages'
-import { DATABASE_NAME_HINT, DATABASE_NAME_REQUIRED, REDIS_INDEX_MESSAGE } from '@/databases/schemas'
+import {
+  DATABASE_NAME_HINT,
+  DATABASE_NAME_REQUIRED,
+  REDIS_CLUSTER_HINT,
+  REDIS_CLUSTER_MESSAGE,
+  REDIS_INDEX_MESSAGE
+} from '@/databases/schemas'
 import { INSTANCE_GONE } from '@/instances/messages'
 
 import { MONGODB, userConnectionReply } from '../helpers/connection'
@@ -215,6 +221,37 @@ describe('the application databases of an instance', () => {
       expect(stub.calls).toHaveLength(1)
     })
 
+    it('starts at 0 on a Redis Cluster, says why, and sends it as it is', async () => {
+      const { stub } = await openAdd(
+        { engine: 'REDIS', topology: 'CLUSTER' },
+        { CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } } }
+      )
+      expect(screen.getByLabelText('Database name')).toHaveValue('0')
+      expect(screen.getByText(REDIS_CLUSTER_HINT)).toBeInTheDocument()
+
+      press('Create database')
+
+      await waitForCalls(stub.calls, 'CreateAppDatabase')
+      expect(callsOf(stub.calls, 'CreateAppDatabase')[0]?.variables).toEqual({ input: { idDbInstance: 'ins-1', name: '0' } })
+    })
+
+    it('takes no other index on a Redis Cluster, before the service is asked', async () => {
+      const { stub } = await openAdd({ engine: 'REDIS', topology: 'CLUSTER' })
+      fill('Database name', '1')
+
+      press('Create database')
+
+      expect(await screen.findByText(REDIS_CLUSTER_MESSAGE)).toBeInTheDocument()
+      expect(stub.calls).toHaveLength(1)
+    })
+
+    it('starts empty on a Redis that is not a cluster', async () => {
+      await openAdd({ engine: 'REDIS', topology: 'SENTINEL' })
+
+      expect(screen.getByLabelText('Database name')).toHaveValue('')
+      expect(screen.getByText(DATABASE_NAME_HINT.REDIS)).toBeInTheDocument()
+    })
+
     it('sends the name trimmed to the instance, then shows the instance as it is now with the form closed', async () => {
       const { stub } = await openAdd({}, { CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } } } })
       // The page reads the instance again: the second answer is the first with the new database.
@@ -284,9 +321,9 @@ describe('the application databases of an instance', () => {
   })
 
   describe('renaming a database', () => {
-    const openRename = async (replies: GraphQLReplies = {}, overrides: Record<string, unknown> = {}) => {
+    const openRename = async (replies: GraphQLReplies = {}, overrides: Record<string, unknown> = {}, name = 'shop1') => {
       const rendered = await open({ appDatabases: [SHOP, appDatabase(2, [])], ...overrides }, replies)
-      fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Rename shop1' }))
+      fireEvent.click(within(databaseCard(name)).getByRole('button', { name: `Rename ${name}` }))
 
       return rendered
     }
@@ -319,6 +356,27 @@ describe('the application databases of an instance', () => {
       await waitForCalls(stub.calls, 'UpdateAppDatabase')
       expect(callsOf(stub.calls, 'UpdateAppDatabase')[0]?.variables).toEqual({ id: 'db-1', input: { name: 'shop-v2' } })
       await waitForCalls(stub.calls, 'DbInstance', 2)
+    })
+
+    it('renames a database of a Redis Cluster to 0 only, showing the index it is saved under', async () => {
+      const { stub } = await openRename(
+        { UpdateAppDatabase: { data: { updateAppDatabase: { id: 'db-1' } } } },
+        { engine: 'REDIS', topology: 'CLUSTER', appDatabases: [appDatabase(1, [], { name: '3' })] },
+        '3'
+      )
+      expect(screen.getByLabelText('Database name')).toHaveValue('3')
+      expect(screen.getByText(REDIS_CLUSTER_HINT)).toBeInTheDocument()
+
+      press('Save database')
+
+      expect(await screen.findByText(REDIS_CLUSTER_MESSAGE)).toBeInTheDocument()
+      expect(callsOf(stub.calls, 'UpdateAppDatabase')).toHaveLength(0)
+
+      fill('Database name', '0')
+      press('Save database')
+
+      await waitForCalls(stub.calls, 'UpdateAppDatabase')
+      expect(callsOf(stub.calls, 'UpdateAppDatabase')[0]?.variables).toEqual({ id: 'db-1', input: { name: '0' } })
     })
 
     it.each([
