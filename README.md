@@ -300,10 +300,14 @@ search, sort or filter starts again from the first page.
 - **A new subdomain** (`SubdomainCreateForm`) is filled in whole and saved once (`createSubdomain`, all or nothing): label, environment, notes,
   services, existing database users to link and new ones (on a database of an instance, or on a new one named there). Each service and user is
   filled in a form of its own (the same fields and rules as elsewhere) and listed, with a button that takes it out again; nothing is sent before the
-  save. While such a form is open the subdomain cannot be saved, so that nothing typed there is dropped unnoticed. The list refuses what the service
-  would refuse twice: a service name, a linked user, a new database, a username on a database. The service names no field when it refuses, so the
-  sentence of a save with services or users names everything that may be wrong or taken. A new user's password stays in the form's state until the
-  save and is shown nowhere.
+  save. While such a form is open the subdomain cannot be saved, so that nothing typed there is dropped unnoticed. A new user's password stays in the
+  form's state until the save and is shown nowhere.
+- **What a new subdomain is refused for before the save** (`src/domains/drafts.ts`). The service names no entry when it refuses, so each form refuses
+  what it can know, beside the field: a service name already listed (Name); the host and port of a listed service on the same server (Port;
+  `localhost` is `127.0.0.1`, an IPv6 address is one however it is written, and a service without a host or a port never clashes); a new database
+  named like one of the instance's, or like one another listed user makes (Database name); a username the chosen database has, or another listed user
+  of it (Username). Names are compared exactly, as the database does. A user cannot be linked twice. What the form cannot know (a label taken, an
+  address taken elsewhere) is the service's `CONFLICT`, whose sentence names everything that may be taken.
 - **A service's server and host** are optional. The server is chosen from `servers` (the first 100, by datacenter and name; the saved one is added
   when it is not among them), shown once the list is there so that the saved choice is selected (until then, and if it cannot be read, the form keeps
   what was saved). The host is `localhost`, an IPv4 or an IPv6 address (`normalizeServiceHost`), and needs a server. Server, host and port together

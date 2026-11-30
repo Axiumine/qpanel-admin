@@ -3,6 +3,8 @@ import { GraphQLError } from 'graphql'
 import { describe, expect, it } from 'vitest'
 
 import {
+  ADDRESS_DRAFT_TWICE,
+  DATABASE_DRAFT_TWICE,
   DOMAIN_DELETE_UNAVAILABLE,
   DOMAIN_EXISTS,
   DOMAIN_GONE,
@@ -14,7 +16,6 @@ import {
   DOMAINS_LOAD_UNAVAILABLE,
   domainSaveFailure,
   LINKED_DRAFT_TWICE,
-  NEW_USER_DRAFT_TWICE,
   OPTIONS_UNAVAILABLE,
   SERVICE_DELETE_UNAVAILABLE,
   SERVICE_DRAFT_TWICE,
@@ -34,7 +35,8 @@ import {
   SUBDOMAIN_SAVE_UNAVAILABLE,
   subdomainCreateFailure,
   subdomainDeleteFailure,
-  subdomainUpdateFailure
+  subdomainUpdateFailure,
+  USERNAME_DRAFT_TWICE
 } from '@/domains/messages'
 
 const coded = (code: string) =>
@@ -67,7 +69,11 @@ describe('the domain, subdomain and service sentences', () => {
     )
     expect(SERVICE_DRAFT_TWICE).toBe('Another service here already has that name.')
     expect(LINKED_DRAFT_TWICE).toBe('This user is already in the list.')
-    expect(NEW_USER_DRAFT_TWICE).toBe('Another new user here already has that database, or that name on it.')
+    expect(ADDRESS_DRAFT_TWICE).toBe('Another service here already uses this host and port on that server.')
+    expect(DATABASE_DRAFT_TWICE).toBe(
+      'Another new user here already makes a database with that name. Add a second user to it once the subdomain exists.'
+    )
+    expect(USERNAME_DRAFT_TWICE).toBe('Another new user here already has that name on this database.')
     expect(SERVICE_SAVE_UNAVAILABLE).toBe('Could not save the service. Try again in a moment.')
     expect(SERVICE_DELETE_UNAVAILABLE).toBe('Could not delete the service. Try again in a moment.')
   })

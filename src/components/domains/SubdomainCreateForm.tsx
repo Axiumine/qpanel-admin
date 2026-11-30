@@ -13,9 +13,9 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLink, IconMinus, IconPlus, IconSave, IconUserPlus, IconX } from '@/components/ui/icons'
 import type { LinkedDraft, NewSubdomain, NewUserDraft } from '@/domains/drafts'
-import { newUserKey } from '@/domains/drafts'
+import { draftServiceSchema, newUserKey } from '@/domains/drafts'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN } from '@/domains/form'
-import { LINKED_DRAFT_TWICE, NEW_USER_DRAFT_TWICE, SERVICE_DRAFT_TWICE } from '@/domains/messages'
+import { LINKED_DRAFT_TWICE } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
 import { useServerOptions } from '@/servers/options'
@@ -98,8 +98,6 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
   }
 
   const addService = (service: ServiceFormValues): Promise<string | null> => {
-    if (services.some((other) => other.name === service.name)) return Promise.resolve(SERVICE_DRAFT_TWICE)
-
     setServices([...services, service])
     close()
     return Promise.resolve(null)
@@ -113,12 +111,9 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
     return Promise.resolve(null)
   }
 
-  const addCreated = (user: NewUserDraft): string | null => {
-    if (created.some((other) => newUserKey(other.input) === newUserKey(user.input))) return NEW_USER_DRAFT_TWICE
-
+  const addCreated = (user: NewUserDraft) => {
     setCreated([...created, user])
     close()
-    return null
   }
 
   return (
@@ -161,7 +156,13 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
           </ul>
         )}
         {open === 'service' ? (
-          <ServiceForm initial={EMPTY_SERVICE} submitLabel="Add this service" onSave={addService} onCancel={close} />
+          <ServiceForm
+            initial={EMPTY_SERVICE}
+            schema={draftServiceSchema(services)}
+            submitLabel="Add this service"
+            onSave={addService}
+            onCancel={close}
+          />
         ) : null}
       </DraftSection>
 
@@ -223,7 +224,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
           </ul>
         )}
         {open === 'link' ? <LinkUserForm onLink={addLinked} onCancel={close} /> : null}
-        {open === 'user' ? <NewUserDraftForm onAdd={addCreated} onCancel={close} /> : null}
+        {open === 'user' ? <NewUserDraftForm listed={created} onAdd={addCreated} onCancel={close} /> : null}
       </DraftSection>
 
       {failure === null ? null : <FormError message={failure} />}

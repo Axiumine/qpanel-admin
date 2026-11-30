@@ -26,7 +26,10 @@ export const SUBDOMAIN_CONTENTS_TAKEN =
 
 export const SERVICE_DRAFT_TWICE = 'Another service here already has that name.'
 export const LINKED_DRAFT_TWICE = 'This user is already in the list.'
-export const NEW_USER_DRAFT_TWICE = 'Another new user here already has that database, or that name on it.'
+export const ADDRESS_DRAFT_TWICE = 'Another service here already uses this host and port on that server.'
+export const DATABASE_DRAFT_TWICE =
+  'Another new user here already makes a database with that name. Add a second user to it once the subdomain exists.'
+export const USERNAME_DRAFT_TWICE = 'Another new user here already has that name on this database.'
 
 export const SERVICE_GONE = 'This service no longer exists.'
 export const SERVICE_REFUSED = 'The service was refused: check the fields.'

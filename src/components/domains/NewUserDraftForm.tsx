@@ -13,14 +13,17 @@ import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
 import { DATABASE_REFUSED } from '@/databases/messages'
 import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
 import type { NewUserDraft } from '@/domains/drafts'
+import { draftUserSchema, newDatabaseClash } from '@/domains/drafts'
 import { useInstanceDatabases } from '@/instances/options'
 
 type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
 type Database = Instance['appDatabases'][number]
 
 interface NewUserDraftFormProps {
-  /** Takes the user into the new subdomain's list and answers why it could not (a sentence for the form to show), or `null`. */
-  onAdd: (draft: NewUserDraft) => string | null
+  /** The new users already listed: this one takes no database name and no username that one of them takes. */
+  listed: readonly NewUserDraft[]
+  /** Takes the user into the new subdomain's list. */
+  onAdd: (draft: NewUserDraft) => void
   onCancel: () => void
 }
 
@@ -29,7 +32,7 @@ interface NewUserDraftFormProps {
  * user. Nothing is sent to the service: the user, and the database if it is new, are made when the subdomain is saved. The password is
  * held with the rest of the form until then, and is shown nowhere.
  */
-export const NewUserDraftForm = ({ onAdd, onCancel }: NewUserDraftFormProps) => {
+export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormProps) => {
   const [idInstance, setIdInstance] = useState('')
   const [choice, setChoice] = useState(NO_DATABASE)
   /** The name of the new database: set whenever "New database" is chosen, which is when its field is there. */
@@ -49,23 +52,33 @@ export const NewUserDraftForm = ({ onAdd, onCancel }: NewUserDraftFormProps) => 
     setNameProblem(undefined)
   }
 
-  /** The draft of the user `values` describes, on the database that exists (`database`) or on the new one. */
+  /** Says why the name of the new database is refused, beside its field, and answers the sentence of the form. */
+  const refuseName = (problem: string): string => {
+    setNameProblem(problem)
+    return DATABASE_REFUSED
+  }
+
+  /** Lists the user `values` describes, on the database that exists (`database`) or on the new one, or says why not. */
   const add = (chosen: Instance, database: Database | undefined, values: AccountSaveValues): string | null => {
     const nameOf = (name: string) => `${values.username} of ${name} on ${chosen.name}`
 
-    if (database !== undefined) return onAdd({ name: nameOf(database.name), input: { idAppDatabase: database.id, ...values } })
+    if (database !== undefined) {
+      onAdd({ name: nameOf(database.name), input: { idAppDatabase: database.id, ...values } })
+      return null
+    }
 
     const parsed = databaseNameSchema(chosen).safeParse({ name: databaseName })
 
-    if (!parsed.success) {
-      // The one field has one rule broken at a time, so this is that sentence.
-      setNameProblem(parsed.error.issues.map((issue) => issue.message).join())
-      return DATABASE_REFUSED
-    }
+    // The one field has one rule broken at a time, so this is that sentence.
+    if (!parsed.success) return refuseName(parsed.error.issues.map((issue) => issue.message).join())
 
-    const newDatabase = { idDbInstance: chosen.id, name: parsed.data.name }
+    const { name } = parsed.data
+    const clash = newDatabaseClash(chosen, name, listed)
 
-    return onAdd({ name: nameOf(newDatabase.name), input: { newDatabase, ...values } })
+    if (clash !== null) return refuseName(clash)
+
+    onAdd({ name: nameOf(name), input: { newDatabase: { idDbInstance: chosen.id, name }, ...values } })
+    return null
   }
 
   const cancel = (
@@ -116,6 +129,7 @@ export const NewUserDraftForm = ({ onAdd, onCancel }: NewUserDraftFormProps) => 
               variant="user"
               engine={instance.engine}
               initial={EMPTY_ACCOUNT}
+              schema={database === undefined ? undefined : draftUserSchema(instance.engine, database, listed)}
               initialRoles={[]}
               hasPassword={false}
               submitLabel="Add this user"

@@ -3,16 +3,18 @@ import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { IconLink, IconMinus, IconPlus, IconSave, IconUserPlus, IconX } from '@/components/ui/icons'
-import { DATABASE_REFUSED, DATABASES_LOAD_UNAVAILABLE } from '@/databases/messages'
+import { DATABASE_NAME_TAKEN, DATABASE_REFUSED, DATABASES_LOAD_UNAVAILABLE, USER_NAME_TAKEN } from '@/databases/messages'
 import { DATABASE_NAME_HINT, DATABASE_NAME_REQUIRED, REDIS_CLUSTER_HINT } from '@/databases/schemas'
 import {
+  ADDRESS_DRAFT_TWICE,
+  DATABASE_DRAFT_TWICE,
   DOMAIN_GONE,
   LINKED_DRAFT_TWICE,
-  NEW_USER_DRAFT_TWICE,
   SERVICE_DRAFT_TWICE,
   SUBDOMAIN_CONTENTS_REFUSED,
   SUBDOMAIN_CONTENTS_TAKEN,
-  SUBDOMAIN_SAVE_UNAVAILABLE
+  SUBDOMAIN_SAVE_UNAVAILABLE,
+  USERNAME_DRAFT_TWICE
 } from '@/domains/messages'
 import { SERVER_OPTIONS_UNAVAILABLE } from '@/servers/messages'
 
@@ -240,12 +242,41 @@ describe('the form of a new subdomain', () => {
       press('Add this service')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(SERVICE_DRAFT_TWICE)
+      expect(screen.getByLabelText('Name')).toHaveAccessibleDescription(SERVICE_DRAFT_TWICE)
       expect(screen.getByLabelText('Name')).toHaveValue('web')
       expect(entriesOf(servicesPart())).toEqual(['web'])
       fill('Name', 'api')
       press('Add this service')
       await waitFor(() => {
         expect(entriesOf(servicesPart())).toEqual(['web', 'api'])
+      })
+    })
+
+    it('refuses a second service on the host and port of one listed, on the same server, and says so on the port', async () => {
+      await open()
+      const fillAt = async (name: string, server: string) => {
+        press('Add a service')
+        await screen.findByRole('option', { name: 'web-2 (Falkenstein)' })
+        fill('Name', name)
+        choose('Server', server)
+        fill('Host', 'localhost')
+        fill('Port', '80')
+        press('Add this service')
+      }
+      await fillAt('web', 'srv-2')
+      await waitFor(() => {
+        expect(entriesOf(servicesPart())).toHaveLength(1)
+      })
+
+      await fillAt('api', 'srv-2')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(ADDRESS_DRAFT_TWICE)
+      expect(screen.getByLabelText('Port')).toHaveAccessibleDescription(ADDRESS_DRAFT_TWICE)
+      expect(entriesOf(servicesPart())).toHaveLength(1)
+      fill('Port', '81')
+      press('Add this service')
+      await waitFor(() => {
+        expect(entriesOf(servicesPart())).toHaveLength(2)
       })
     })
 
@@ -460,27 +491,55 @@ describe('the form of a new subdomain', () => {
       expect(screen.queryByText(DATABASE_NAME_REQUIRED)).not.toBeInTheDocument()
     })
 
-    it('refuses what the service would refuse twice, and keeps the form', async () => {
+    it('refuses a new database under the name of one the instance has, or of one another new user makes', async () => {
       await open({ InstanceDatabases: MAIN })
       await openNewUser('new')
       fill('Database name', 'catalog')
       await addUser('owner')
-      await openNewUser('db-1')
-      await addUser('editor')
 
       await openNewUser('new')
       fill('Database name', 'catalog')
       fill('Username', 'second')
       press('Add this user')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(NEW_USER_DRAFT_TWICE)
-      choose('Database', 'db-1')
+      expect(await screen.findByText(DATABASE_DRAFT_TWICE)).toBeInTheDocument()
+      expect(screen.getByLabelText('Database name')).toHaveAccessibleDescription(DATABASE_DRAFT_TWICE)
+      expect(screen.getByText(DATABASE_REFUSED)).toBeInTheDocument()
+      expect(entriesOf(usersPart())).toHaveLength(1)
+
+      fill('Database name', ' shop ')
+      fill('Username', 'second')
+      press('Add this user')
+      expect(await screen.findByText(DATABASE_NAME_TAKEN)).toBeInTheDocument()
+      expect(screen.getByLabelText('Database name')).toHaveAccessibleDescription(DATABASE_NAME_TAKEN)
+      expect(entriesOf(usersPart())).toHaveLength(1)
+
+      fill('Database name', 'archive')
+      await addUser('second')
+      expect(entriesOf(usersPart())).toHaveLength(2)
+    })
+
+    it('refuses a username the database has, or that another new user of it has, and says so on the field', async () => {
+      await open({ InstanceDatabases: MAIN })
+      await openNewUser('db-1')
+      await addUser('editor')
+
+      await openNewUser('db-1')
+      fill('Username', ' app ')
+      press('Add this user')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(USER_NAME_TAKEN)
+      expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(USER_NAME_TAKEN)
       fill('Username', 'editor')
       press('Add this user')
-      expect(await screen.findByRole('alert')).toHaveTextContent(NEW_USER_DRAFT_TWICE)
-      expect(entriesOf(usersPart())).toHaveLength(2)
+      await waitFor(() => {
+        expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(USERNAME_DRAFT_TWICE)
+      })
+      expect(entriesOf(usersPart())).toHaveLength(1)
 
-      await addUser('viewer')
+      await addUser('writer')
+      await openNewUser('db-2')
+      await addUser('editor')
       expect(entriesOf(usersPart())).toHaveLength(3)
     })
 

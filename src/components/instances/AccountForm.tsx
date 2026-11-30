@@ -33,6 +33,8 @@ interface AccountFormProps {
   engine: EngineName
   /** What the form starts with: the account being edited, or an empty one. Never a password. */
   initial: AccountFormInput
+  /** The rules the form is checked against, when they are more than the engine's own (`accountSchema`). */
+  schema?: ReturnType<typeof accountSchema> | undefined
   initialRoles: readonly string[]
   /** Whether the account being edited has a password stored: only then is there one to remove. */
   hasPassword: boolean
@@ -54,6 +56,7 @@ export const AccountForm = ({
   variant,
   engine,
   initial,
+  schema,
   initialRoles,
   hasPassword,
   submitLabel,
@@ -70,7 +73,7 @@ export const AccountForm = ({
     resetField,
     formState: { errors, isSubmitting }
   } = useForm<AccountFormInput, unknown, AccountFormValues>({
-    resolver: zodResolver(accountSchema(engine)),
+    resolver: zodResolver(schema ?? accountSchema(engine)),
     defaultValues: initial
   })
 

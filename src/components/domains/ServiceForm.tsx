@@ -18,6 +18,8 @@ import { priceHint, serviceSchema } from '@/domains/schemas'
 interface ServiceFormProps {
   /** What the form starts with: the service being edited, or an empty one. */
   initial: ServiceFormInput
+  /** The rules the form is checked against, when they are more than a service's own (`serviceSchema`). */
+  schema?: typeof serviceSchema
   /** The server of the service being edited, if it has one. */
   savedServer?: Option | undefined
   submitLabel: string
@@ -31,7 +33,14 @@ interface ServiceFormProps {
  * a server), and what it is billed. The price, how often it is invoiced and the days to pay are one group that is all there or not at
  * all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
  */
-export const ServiceForm = ({ initial, savedServer, submitLabel, onSave, onCancel }: ServiceFormProps) => {
+export const ServiceForm = ({
+  initial,
+  schema = serviceSchema,
+  savedServer,
+  submitLabel,
+  onSave,
+  onCancel
+}: ServiceFormProps) => {
   const [failure, setFailure] = useState<string | null>(null)
 
   const {
@@ -39,7 +48,7 @@ export const ServiceForm = ({ initial, savedServer, submitLabel, onSave, onCance
     handleSubmit,
     control,
     formState: { errors, isSubmitting }
-  } = useForm<ServiceFormInput, unknown, ServiceFormValues>({ resolver: zodResolver(serviceSchema), defaultValues: initial })
+  } = useForm<ServiceFormInput, unknown, ServiceFormValues>({ resolver: zodResolver(schema), defaultValues: initial })
 
   const invoiced = useWatch({ control, name: 'invoiced' })
 
