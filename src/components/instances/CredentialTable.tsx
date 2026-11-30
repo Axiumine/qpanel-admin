@@ -143,13 +143,15 @@ export const CredentialTable = <Row extends ListedCredential>({
   const all: readonly CredentialColumn<Row>[] = [
     {
       header: 'User',
-      // What tells the lines apart: a larger share than the other columns.
+      // What tells the lines apart: a larger share than the columns after the password.
       sizing: 'w-[26%] max-w-0',
       value: (row) => row.username,
       cell: (row) => <OneLine>{row.username}</OneLine>
     },
     {
       header: 'Roles',
+      // What the user may do, which the admin reads here: the largest share.
+      sizing: 'w-[31%] max-w-0 min-w-16',
       value: (row) => row.roles.join(', ') || null,
       cell: (row) =>
         row.roles.length === 0 ? (

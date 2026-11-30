@@ -44,7 +44,7 @@ const mount = (secretId: string | null = 'sec-1') => {
 const line = () => screen.getByRole('group', { name: 'Password of app' })
 
 /** The look of the text of a password: what makes it grow with its length, then wrap, and keep every character in sight. */
-const TEXT_CLASS = 'mr-1 w-max max-w-[max(8rem,calc(100cqw-44rem))] font-mono break-all whitespace-pre-wrap'
+const TEXT_CLASS = 'mr-1 w-max max-w-[max(8rem,calc(100cqw-48rem))] font-mono break-all whitespace-pre-wrap'
 
 /** What the line says: the mask, the password once it is revealed, or that there is none. */
 const written = () => line().querySelector('span')?.textContent

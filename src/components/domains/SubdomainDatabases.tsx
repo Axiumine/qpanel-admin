@@ -41,13 +41,15 @@ type Editor = 'link' | 'create'
 const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
   {
     header: 'Database',
+    // The user and its roles take their room first: this one and the instance's are cut sooner.
+    sizing: 'w-[12%] max-w-0',
     value: (user) => user.databaseName,
     cell: (user) => <OneLine>{user.databaseName}</OneLine>
   },
   {
     header: 'Instance',
-    // The longest names, with the engine beside them: the largest share.
-    sizing: 'w-[30%] max-w-0',
+    // Room for the engine and the start of the name.
+    sizing: 'w-[23%] max-w-0',
     value: (user) => user.instanceName,
     cell: (user) => (
       // The cell is the measure of what stands in it: the engine shows beside the name only where the name keeps its room.
@@ -61,7 +63,7 @@ const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
           {user.instanceName}
         </Link>
         {/* Where there is no room beside the name, the engine is said by the name's tooltip, and to a screen reader. */}
-        <span className="shrink-0 @max-[15rem]:sr-only">
+        <span className="shrink-0 @max-[8.5rem]:sr-only">
           <Badge tone="neutral">{ENGINE_LABEL[user.engine]}</Badge>
         </span>
       </span>

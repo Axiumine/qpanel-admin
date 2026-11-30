@@ -133,10 +133,10 @@ describe('the database users of a subdomain', () => {
       expect(instance).toHaveAttribute('title', 'Main PostgreSQL (PostgreSQL)')
       expect(instance).toHaveClass('truncate', 'min-w-0')
       expect(instance.parentElement).toHaveClass('@container')
-      expect(within(userRow('app1')).getByText('PostgreSQL').parentElement).toHaveClass('@max-[15rem]:sr-only')
-      // The instance takes the largest share of the width.
-      expect(instance.closest('td')).toHaveClass('w-[30%]', 'max-w-0')
-      expect(within(userRow('app1')).getByText('shop').closest('td')).toHaveClass('w-[18%]', 'max-w-0')
+      expect(within(userRow('app1')).getByText('PostgreSQL').parentElement).toHaveClass('@max-[8.5rem]:sr-only')
+      // The instance and the database give way to the user and its roles.
+      expect(instance.closest('td')).toHaveClass('w-[23%]', 'max-w-0')
+      expect(within(userRow('app1')).getByText('shop').closest('td')).toHaveClass('w-[12%]', 'max-w-0')
       expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute('href', '/instances/ins-1')
       expect(within(userRow('sessions')).getByRole('link', { name: 'Cache' })).toHaveAttribute('href', '/instances/ins-2')
       expect(buttonsOf(userRow('app1'))).toEqual([

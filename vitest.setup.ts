@@ -65,6 +65,19 @@ window.scrollTo = () => {
   /* no layout to scroll in jsdom */
 }
 
+// jsdom has no layout and so no `ResizeObserver`: nothing ever changes size here. A test about sizes puts its own in this one's place.
+window.ResizeObserver = class {
+  observe() {
+    /* no size to watch in jsdom */
+  }
+  unobserve() {
+    /* no size to watch in jsdom */
+  }
+  disconnect() {
+    /* no size to watch in jsdom */
+  }
+}
+
 // The access token and the signed-in identity are module-scoped singletons: that is the point of them, and it means
 // one test's login leaks into the next file's first render. Resetting both before every test makes "signed out" the
 // default state a test has to opt out of. The same for a sign-out left unconfirmed, which a real page load forgets.

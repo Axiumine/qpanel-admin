@@ -103,9 +103,12 @@ describe('CredentialTable', () => {
     const [user, roles, password, place, notes, actions] = [...credentialRow('app1').children]
 
     expect(screen.getByRole('table', { name: 'Credentials' })).toHaveClass('w-full', 'text-xs', '@3xl:text-sm')
-    // The username, which tells the lines apart, takes more than the others.
+    // The username, which tells the lines apart, and the roles, which say what the user may do, take more than the others.
     expect(user).toHaveClass('w-[26%]', 'max-w-0', 'px-2', 'font-semibold')
-    for (const cell of [roles, place, notes]) expect(cell).toHaveClass('w-[18%]', 'max-w-0', 'px-2', '@3xl:px-3')
+    // The roles never get narrower than the count of those not drawn.
+    expect(roles).toHaveClass('w-[31%]', 'max-w-0', 'min-w-16')
+    for (const cell of [roles, place, notes]) expect(cell).toHaveClass('max-w-0', 'px-2', '@3xl:px-3')
+    for (const cell of [place, notes]) expect(cell).toHaveClass('w-[18%]')
     expect(password).toHaveClass('px-2', '@3xl:px-3')
     expect(password).not.toHaveClass('max-w-0')
     expect(actions).toHaveClass('w-px')

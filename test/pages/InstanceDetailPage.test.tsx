@@ -414,10 +414,10 @@ describe('the management accounts of an instance', () => {
       'otherNot in the catalogue'
     ])
     expect(within(roles).queryByRole('button')).not.toBeInTheDocument()
-    // Side by side on one line, which is cut where it is longer than its room, and said whole by its tooltip.
-    expect(roles).toHaveClass('truncate')
+    // Side by side on one line, as far as whole chips fit, and all said by the line's tooltip.
+    expect(roles).toHaveClass('flex')
     expect(roles).not.toHaveClass('flex-col')
-    expect(roles.parentElement).toHaveAttribute(
+    expect(roles.parentElement?.parentElement).toHaveAttribute(
       'title',
       'readWrite, custom (not in the catalogue), other (not in the catalogue)'
     )

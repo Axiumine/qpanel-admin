@@ -473,13 +473,15 @@ passwords included, go with it; an application database that still uses it is `C
   new read of the instance. Roles come from `ROLE_CATALOGUES` of `@thedoctorweb_agency/qpanel-common` (a picker of the engine's catalogue and a free field);
   one the catalogue does not know is allowed and shown with a warning. The authentication database is MongoDB's, the host part is MySQL's.
 - **One line stays one line** (`CredentialTable`, every table of accounts and users). No cell wraps, a revealed password excepted (below). The
-  columns of text share the width the password and the buttons leave (the username takes more, a linked user's instance the most), so that every
-  column is in sight from a 900 px window up; a text longer than its room is cut with an ellipsis and is whole in its tooltip (`OneLine`; roles:
-  `RoleLine`, which marks a role the catalogue does not know and puts a warning sign in front of the line). Under 48rem of table width (a
-  container query, as in "Narrow windows") the table is closer and smaller, and a credential with no password shows no buttons. A linked user's
-  engine stands beside the instance's name where the cell keeps room for both, and is in the name's tooltip. The line's buttons stay at the right
-  edge, should a table ever be wider than its room. What stands across the table (the connection panel, an edit form, a refusal) is as wide as
-  the part that is seen and stays in it.
+  columns of text share the width the password and the buttons leave (the roles take the most, then the username; a linked user's database
+  and instance the least), so that every column is in sight from a 900 px window up with nothing revealed; a text longer than its room is cut
+  with an ellipsis and is whole in its tooltip (`OneLine`). **Roles are never cut** (`RoleLine`): the chips that fit whole are drawn, then
+  how many more there are (`+3`). The line's tooltip says them all, a screen reader reads them all, and the count follows the width
+  (`ResizeObserver`). A role the catalogue does not know is marked, with a warning sign in front of the line. Under 48rem of table width (a
+  container query, as in "Narrow windows") the table is closer and smaller, and a credential with no password shows no buttons. A linked
+  user's engine stands whole beside the instance's name, which is cut first; in a cell with no room for both it is in the name's tooltip. The
+  line's buttons stay at the right edge, should a table ever be wider than its room. What stands across the table (the connection panel, an
+  edit form, a refusal) is as wide as the part that is seen and stays in it.
 - **Passwords are write-only.** No query returns one: an account has `hasPassword` and `secretId`. On the form an empty password field means "no change"
   (no `password` key is sent), a typed one replaces the stored one, and "Remove password" sends `null`, hiding the field meanwhile so that what is shown is what
   is sent. The field is emptied after every attempt and never filled from the service.
@@ -491,7 +493,7 @@ passwords included, go with it; an application database that still uses it is `C
   clipboard and keeps it nowhere; a shown password is copied as it is, with no request. A toast says "Password copied.", or "Nothing was copied." with
   why. While shown, the value is a text of the page only (`translate="no"`), never in an attribute, a log, a URL, an error, a toast or storage; tests
   use an obviously fake value. It is written whole, never cut, with its spaces as they are: its column grows to hold it on one line, up to the
-  room a password may take of its table (its width less 44rem, and 8rem at least), and a longer one goes on in the lines below, the other columns
+  room a password may take of its table (its width less 48rem, and 8rem at least), and a longer one goes on in the lines below, the other columns
   giving way. "Hidden again after 30 seconds." is its tooltip, and is read out with it. A credential with no stored password says "No password
   stored", with both buttons off (a narrow table leaves them out).
 - **A refused reveal** is said under the line: `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other

@@ -73,7 +73,7 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
         <span
           translate="no"
           title={hidden ? undefined : hint}
-          className="mr-1 w-max max-w-[max(8rem,calc(100cqw-44rem))] font-mono break-all whitespace-pre-wrap"
+          className="mr-1 w-max max-w-[max(8rem,calc(100cqw-48rem))] font-mono break-all whitespace-pre-wrap"
         >
           {revealed ?? MASK}
         </span>
