@@ -1,29 +1,41 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import type { SortOrder } from '@/lists/sorting'
 
 interface Thing {
   readonly id: string
   readonly name: string
+  readonly day: string
+  readonly left: string
 }
 
+type Field = 'NAME' | 'DAY'
+
 const column = columnHelper<Thing>()
-const columns = column.columns([column.accessor('name', { header: 'Name' })])
+const columns = column.columns([
+  column.accessor('name', { header: 'Name' }),
+  column.accessor('day', { header: 'Day' }),
+  column.accessor('left', { header: 'Time left' }),
+  column.display({ id: 'actions', header: 'Actions', cell: () => 'Edit' })
+])
 
-const A: Thing = { id: 'thing-a', name: 'Alpha' }
-const B: Thing = { id: 'thing-b', name: 'Beta' }
+const A: Thing = { id: 'thing-a', name: 'Alpha', day: '1', left: '2' }
+const B: Thing = { id: 'thing-b', name: 'Beta', day: '3', left: '4' }
 
-const table = (rows: readonly Thing[]) => (
-  <DataTable
+const table = (rows: readonly Thing[], sort: SortOrder<Field> = [], onSort = vi.fn()) => (
+  <DataTable<Thing, Field>
     label="Things"
     columns={columns}
     rows={rows}
-    sort={{ field: 'NAME', direction: 'ASC' }}
-    sortFields={{}}
-    onSort={vi.fn()}
+    sort={sort}
+    sortFields={{ name: 'NAME', day: 'DAY', left: 'DAY' }}
+    onSort={onSort}
   />
 )
+
+const headers = () => within(screen.getByRole('table', { name: 'Things' })).getAllByRole('columnheader')
 
 /** The rows of the body, as the elements themselves. */
 const bodyRows = () =>
@@ -42,13 +54,52 @@ describe('DataTable', () => {
 
     expect(bodyRows()[0]).toBe(second)
     expect(bodyRows()[1]).toBe(first)
-    expect(bodyRows().map((row) => row.textContent)).toEqual(['Beta', 'Alpha'])
+    expect(bodyRows().map((row) => row.textContent)).toEqual(['Beta34Edit', 'Alpha12Edit'])
   })
 
   it('draws a row for each of the rows it is given, and a header for each column', () => {
     render(table([A, B]))
 
-    expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument()
-    expect(bodyRows().map((row) => row.textContent)).toEqual(['Alpha', 'Beta'])
+    expect(headers().map((header) => header.textContent)).toEqual(['Name', 'Day', 'Time left', 'Actions'])
+    expect(bodyRows().map((row) => row.textContent)).toEqual(['Alpha12Edit', 'Beta34Edit'])
+  })
+
+  it('offers a sort on the columns that have a field, and a plain header on the others', () => {
+    render(table([A]))
+
+    const [name, day, left, actions] = headers() as [HTMLElement, HTMLElement, HTMLElement, HTMLElement]
+    for (const header of [name, day, left]) expect(within(header).getByRole('button')).toBeInTheDocument()
+    expect(within(actions).queryByRole('button')).not.toBeInTheDocument()
+    expect(actions).toMatchSnapshot()
+    expect(name).toMatchSnapshot()
+  })
+
+  it('asks for the sort a header says, keeping the other columns on a Shift+click', () => {
+    const onSort = vi.fn()
+    render(table([A], [{ field: 'DAY', direction: 'DESC' }], onSort))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Name' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Name' }), { shiftKey: true })
+
+    expect(onSort.mock.calls).toEqual([
+      [[{ field: 'NAME', direction: 'ASC' }]],
+      [
+        [
+          { field: 'DAY', direction: 'DESC' },
+          { field: 'NAME', direction: 'ASC' }
+        ]
+      ]
+    ])
+  })
+
+  it('says the sort on every column of a field, with aria-sort on the first of them alone', () => {
+    render(table([A], [{ field: 'DAY', direction: 'ASC' }]))
+
+    const [name, day, left] = headers() as [HTMLElement, HTMLElement, HTMLElement]
+    expect(day).toHaveAttribute('aria-sort', 'ascending')
+    expect(left).not.toHaveAttribute('aria-sort')
+    expect(name).not.toHaveAttribute('aria-sort')
+    expect(within(day).getByRole('button')).toHaveAccessibleName('Day, sorted ascending')
+    expect(within(left).getByRole('button')).toHaveAccessibleName('Time left, sorted ascending')
   })
 })

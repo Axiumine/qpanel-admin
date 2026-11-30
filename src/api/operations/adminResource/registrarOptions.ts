@@ -6,7 +6,7 @@ import { graphql } from '@gql/adminResource'
  */
 export const RegistrarOptionsDocument = graphql(`
   query RegistrarOptions {
-    registrars(limit: 100, sort: { field: NAME, direction: ASC }) {
+    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {
       total
       items {
         id

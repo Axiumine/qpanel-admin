@@ -11,12 +11,12 @@ import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff } from '../helpers/icons'
 import { instance, instanceRows, instancesPage } from '../helpers/instances'
+import { describeListSorting } from '../helpers/listSorting'
 import { renderRoute } from '../helpers/render'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'DbInstances')
 
 const table = () => screen.getByRole('table', { name: 'Instances' })
-const header = (name: string) => within(table()).getByRole('columnheader', { name })
 const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
 const names = () =>
   within(table())
@@ -38,7 +38,7 @@ const DATACENTERS = datacenterOptionsPage([
 /** What the page asks for when nothing is chosen. */
 const FIRST_PAGE = {
   search: null,
-  sort: { field: 'NAME', direction: 'ASC' },
+  sort: [],
   limit: 25,
   offset: 0,
   engine: null,
@@ -123,7 +123,7 @@ describe('the instances page', () => {
       within(table())
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent)
-    ).toEqual(['Name▲', 'Engine', 'Topology', 'Datacenter', 'Environments', 'Nodes', 'Created'])
+    ).toEqual(['Name', 'Engine', 'Topology', 'Datacenter', 'Environments', 'Nodes', 'Created'])
   })
 
   it('wraps a long list of datacenters inside its column', async () => {
@@ -326,38 +326,21 @@ describe('the instances page', () => {
     })
   })
 
-  describe('sorting', () => {
-    it('sorts by name or by created day only, flips on the second click, and says which way it goes', async () => {
-      const { stub } = await open()
-
-      expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Created')).toHaveAttribute('aria-sort', 'none')
-      for (const name of ['Engine', 'Topology', 'Datacenter', 'Environments', 'Nodes']) {
-        expect(header(name)).not.toHaveAttribute('aria-sort')
-        expect(within(header(name)).queryByRole('button')).not.toBeInTheDocument()
-      }
-
-      fireEvent.click(within(header('Name')).getByRole('button'))
-      await waitForCalls(stub.calls, 2)
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ sort: { field: 'NAME', direction: 'DESC' } })
-
-      fireEvent.click(within(header('Created')).getByRole('button'))
-      await waitForCalls(stub.calls, 3)
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ sort: { field: 'CREATED_AT', direction: 'ASC' } })
-      expect(header('Created')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Name')).toHaveAttribute('aria-sort', 'none')
-    })
-
-    it('goes back to the first page when the sort changes', async () => {
-      const { stub } = await open({ DbInstances: instancesPage(instanceRows(1, 25), 60) })
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitForCalls(stub.calls, 2)
-      fireEvent.click(within(header('Name')).getByRole('button'))
-      await waitForCalls(stub.calls, 3)
-
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 0 })
-    })
+  describeListSorting({
+    operation: 'DbInstances',
+    table,
+    open: async (total) => (await open({ DbInstances: instancesPage(instanceRows(1, 25), total) })).stub,
+    columns: [
+      ['Name', 'NAME'],
+      ['Engine', 'ENGINE'],
+      ['Topology', 'TOPOLOGY'],
+      ['Datacenter', 'DATACENTERS'],
+      ['Environments', 'ENVIRONMENTS'],
+      ['Nodes', 'NODE_COUNT'],
+      ['Created', 'CREATED_AT']
+    ],
+    first: ['Name', 'NAME'],
+    second: ['Nodes', 'NODE_COUNT']
   })
 
   describe('paging', () => {

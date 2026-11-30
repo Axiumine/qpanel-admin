@@ -7,6 +7,7 @@ import { DbInstanceDocument } from '@/api/operations/adminResource/dbInstance'
 import { DeleteDbInstanceDocument } from '@/api/operations/adminResource/deleteDbInstance'
 import { AppDatabases } from '@/components/databases/AppDatabases'
 import { InstanceAccounts } from '@/components/instances/InstanceAccounts'
+import { FigureTable } from '@/components/stats/FigureTable'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
@@ -24,7 +25,8 @@ const route = getRouteApi('/app/instances/$id')
 
 /**
  * `/instances/$id`: one database instance with every field, its nodes, its parameters, its management accounts and its application
- * databases, and what can be done to it: edit, delete. Always asked of the service (`network-only`).
+ * databases, and what can be done to it: edit, delete. Always asked of the service (`network-only`). The table of the nodes can be
+ * sorted; unsorted it is the saved order, which is also the one the connection panels write.
  *
  * The delete is asked first, and says what goes with the instance: its nodes and its accounts, passwords included. An application database
  * that still uses the instance refuses it (`CONFLICT`). Below the details hang the accounts (`InstanceAccounts`) and the databases with
@@ -131,35 +133,21 @@ export const InstanceDetailPage = () => {
 
       <section aria-label="Nodes" className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Nodes</h2>
-        <div className="overflow-x-auto rounded-box border border-line bg-surface">
-          <table aria-label="Instance nodes" className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                <th scope="col" className="border-b border-line px-3 py-2 font-semibold">
-                  Datacenter
-                </th>
-                <th scope="col" className="border-b border-line px-3 py-2 font-semibold">
-                  Host
-                </th>
-                <th scope="col" className="border-b border-line px-3 py-2 font-semibold">
-                  Port
-                </th>
-                <th scope="col" className="border-b border-line px-3 py-2 font-semibold">
-                  Role
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {saved.nodes.map((node) => (
-                <tr key={node.id} className="border-b border-line last:border-b-0">
-                  <td className="px-3 py-2">{node.datacenterName}</td>
-                  <td className="px-3 py-2">{node.host}</td>
-                  <td className="px-3 py-2">{node.port}</td>
-                  <td className="px-3 py-2">{node.nodeRole == null ? EMPTY_CELL : nodeRoleText(saved.engine, node.nodeRole)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="rounded-box border border-line bg-surface">
+          <FigureTable
+            label="Instance nodes"
+            headers={['Datacenter', 'Host', 'Port', 'Role']}
+            rows={saved.nodes.map((node) => ({
+              key: node.id,
+              cells: [
+                { value: node.datacenterName },
+                { value: node.host },
+                { value: node.port },
+                // A node without a role has no value: a dash in the cell, and the last place in a sort.
+                { value: (node.nodeRole && nodeRoleText(saved.engine, node.nodeRole)) || null }
+              ]
+            }))}
+          />
         </div>
       </section>
 

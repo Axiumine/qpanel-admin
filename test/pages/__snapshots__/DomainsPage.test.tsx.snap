@@ -425,41 +425,48 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               <thead>
                 <tr>
                   <th
-                    aria-sort="ascending"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Name
-                      <span
-                        aria-hidden="true"
-                      >
-                        ▲
-                      </span>
                     </button>
                   </th>
                   <th
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
-                    Registrar
+                    <button
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Registrar
+                    </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
-                    scope="col"
-                  >
-                    Client
-                  </th>
-                  <th
-                    aria-sort="none"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Client
+                    </button>
+                  </th>
+                  <th
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    <button
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Expires
@@ -469,15 +476,21 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
-                    Time left
+                    <button
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Time left
+                    </button>
                   </th>
                   <th
-                    aria-sort="none"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Price

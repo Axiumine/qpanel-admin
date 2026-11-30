@@ -6,7 +6,7 @@ import { graphql } from '@gql/adminResource'
  */
 export const ClientOptionsDocument = graphql(`
   query ClientOptions($includeArchived: Boolean) {
-    clients(limit: 100, sort: { field: LEGAL_NAME, direction: ASC }, includeArchived: $includeArchived) {
+    clients(limit: 100, sort: [{ field: LEGAL_NAME, direction: ASC }], includeArchived: $includeArchived) {
       total
       items {
         id

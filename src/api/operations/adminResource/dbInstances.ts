@@ -6,13 +6,13 @@ import { graphql } from '@gql/adminResource'
  * keeps exactly that one; `$environment` keeps every instance that serves it; `$idDatacenter` keeps the instances that have a node
  * there.
  *
- * `$sort` is `{ field, direction }`; the page always names it, as the service would (name ascending). Ties are broken by id on the
- * service's side, so a page is the same page when it is asked for again.
+ * `$sort` is the columns to sort by, `{ field, direction }` in the order they apply; empty is the service's default, name ascending.
+ * Ties are broken by id on the service's side, so a page is the same page when it is asked for again.
  */
 export const DbInstancesDocument = graphql(`
   query DbInstances(
     $search: String
-    $sort: DbInstanceSort
+    $sort: [DbInstanceSort!]
     $limit: Int
     $offset: Int
     $engine: DbEngine

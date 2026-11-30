@@ -1,0 +1,101 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`FigureTable > shows the rows in the order they are given, each column sortable, and a dash for a value there is none of 1`] = `
+<div
+  class="overflow-x-auto"
+>
+  <table
+    aria-label="Money"
+    class="w-full text-left text-sm"
+  >
+    <thead>
+      <tr
+        class="border-b border-line"
+      >
+        <th
+          class="px-3 py-2 font-semibold"
+          scope="col"
+        >
+          <button
+            class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+            data-state="closed"
+            type="button"
+          >
+            Name
+          </button>
+        </th>
+        <th
+          class="px-3 py-2 font-semibold"
+          scope="col"
+        >
+          <button
+            class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+            data-state="closed"
+            type="button"
+          >
+            Amount
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        class="border-b border-line last:border-b-0"
+      >
+        <td
+          class="px-3 py-2"
+        >
+          beta
+        </td>
+        <td
+          class="px-3 py-2"
+        >
+          €900
+        </td>
+      </tr>
+      <tr
+        class="border-b border-line last:border-b-0"
+      >
+        <td
+          class="px-3 py-2"
+        >
+          Alpha
+        </td>
+        <td
+          class="px-3 py-2"
+        >
+          €1,000
+        </td>
+      </tr>
+      <tr
+        class="border-b border-line last:border-b-0"
+      >
+        <td
+          class="px-3 py-2"
+        >
+          gamma
+        </td>
+        <td
+          class="px-3 py-2"
+        >
+          —
+        </td>
+      </tr>
+      <tr
+        class="border-b border-line last:border-b-0"
+      >
+        <td
+          class="px-3 py-2"
+        >
+          delta
+        </td>
+        <td
+          class="px-3 py-2"
+        >
+          €900
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+`;

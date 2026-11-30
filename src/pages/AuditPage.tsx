@@ -1,3 +1,4 @@
+import type { AuditEventSortField } from '@gql/adminResource/graphql'
 import { useState } from 'react'
 import { useQuery } from 'urql'
 
@@ -12,20 +13,22 @@ import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useSortedPaging } from '@/lists/useSortedPaging'
 
 /**
- * `/audit`: the audit log, newest first, a page at a time, with its filters. Reading it writes nothing and there is nothing here to
- * change. Filters and page are the service's work and the page's state; new filters start again from the first page. Always asked of
- * the service (`network-only`), for the reason the registrars list is: the log grows with everything the admin does.
+ * `/audit`: the audit log, a page at a time, newest first until a column is chosen, with its filters. Reading it writes nothing and there
+ * is nothing here to change. Filters, sort and page are the service's work and the page's state; new filters or another sort start again
+ * from the first page. Always asked of the service (`network-only`), for the reason the registrars list is: the log grows with
+ * everything the admin does.
  */
 export const AuditPage = () => {
   const [filter, setFilter] = useState(() => toAuditFilter(EMPTY_AUDIT_DRAFT))
-  const [page, setPage] = useState(1)
+  const { sort, onSort, page, setPage } = useSortedPaging<AuditEventSortField>()
 
   const [actions] = useQuery({ query: AuditActionsDocument, context: CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
   const [{ data, error }] = useQuery({
     query: AuditEventsDocument,
-    variables: { filter, limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: { filter, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -52,7 +55,7 @@ export const AuditPage = () => {
 
       {events === undefined ? null : (
         <>
-          <AuditTable events={events.items} />
+          <AuditTable events={events.items} sort={sort} onSort={onSort} />
           {events.items.length === 0 ? <p className="text-sm text-ink-muted">No events found.</p> : null}
           <Pagination page={page} shown={events.items.length} total={events.total} onPageChange={setPage} />
         </>

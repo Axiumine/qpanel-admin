@@ -16,8 +16,8 @@ import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
-import type { ListSort } from '@/lists/listState'
-import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
+import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useSortedPaging } from '@/lists/useSortedPaging'
 import { registrarDeleteFailure, REGISTRARS_LOAD_UNAVAILABLE } from '@/registrars/messages'
 
 interface Row {
@@ -30,10 +30,12 @@ interface Row {
 
 const column = columnHelper<Row>()
 
-/** The columns the service can sort registrars by, by column id. The icon, the website and the actions have no sort. */
-const SORT_FIELDS: Readonly<Partial<Record<string, RegistrarSortField>>> = { name: 'NAME', createdAt: 'CREATED_AT' }
-
-const INITIAL_SORT: ListSort<RegistrarSortField> = { field: 'NAME', direction: 'ASC' }
+/** What each column sorts registrars by, by column id. The icon and the actions have no sort. */
+const SORT_FIELDS: Readonly<Partial<Record<string, RegistrarSortField>>> = {
+  name: 'NAME',
+  websiteUrl: 'WEBSITE_URL',
+  createdAt: 'CREATED_AT'
+}
 
 /**
  * `/registrars`: the registrars, a page at a time. Search, sort and page are the service's work (the table registers none of the
@@ -45,15 +47,14 @@ const INITIAL_SORT: ListSort<RegistrarSortField> = { field: 'NAME', direction: '
 export const RegistrarsPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
-  const [sort, setSort] = useState(INITIAL_SORT)
-  const [page, setPage] = useState(1)
+  const { sort, onSort, page, setPage } = useSortedPaging<RegistrarSortField>()
   /** Why the last delete was refused. One that worked is said in a toast. */
   const [refusal, setRefusal] = useState<string | null>(null)
   const toasts = useToasts()
 
   const [{ data, error }, reexecute] = useQuery({
     query: RegistrarsDocument,
-    variables: { search: search === '' ? null : search, sort, limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -164,10 +165,7 @@ export const RegistrarsPage = () => {
             rows={registrars.items}
             sort={sort}
             sortFields={SORT_FIELDS}
-            onSort={(field) => {
-              setSort(toggleSort(sort, field))
-              setPage(1)
-            }}
+            onSort={onSort}
           />
           {registrars.items.length === 0 ? <p className="text-sm text-ink-muted">No registrars found.</p> : null}
           <Pagination page={page} shown={registrars.items.length} total={registrars.total} onPageChange={setPage} />

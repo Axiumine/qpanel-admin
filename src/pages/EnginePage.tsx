@@ -54,7 +54,7 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
                 // Keyed by place: a version is free text, and one typed as `Unknown` would share a key with the unknown ones.
                 rows={stats.versions.map((row, index) => ({
                   key: String(index),
-                  cells: [row.version ?? 'Unknown', row.instances]
+                  cells: [{ value: row.version ?? null, content: row.version ?? 'Unknown' }, { value: row.instances }]
                 }))}
               />
             )}

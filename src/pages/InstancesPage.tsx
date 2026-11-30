@@ -21,8 +21,8 @@ import { ENGINE_LABEL, engineOf, ENGINES, topologyLabel } from '@/instances/engi
 import { datacentersText, environmentsText, nodesText } from '@/instances/labels'
 import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 import { dayOf } from '@/lib/format'
-import type { ListSort } from '@/lists/listState'
-import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
+import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useSortedPaging } from '@/lists/useSortedPaging'
 
 interface Row {
   readonly id: string
@@ -37,13 +37,16 @@ interface Row {
 
 const column = columnHelper<Row>()
 
-/**
- * The columns the service can sort instances by, by column id. The engine, the topology, the datacenters, the environments and the
- * nodes have no sort.
- */
-const SORT_FIELDS: Readonly<Partial<Record<string, DbInstanceSortField>>> = { name: 'NAME', createdAt: 'CREATED_AT' }
-
-const INITIAL_SORT: ListSort<DbInstanceSortField> = { field: 'NAME', direction: 'ASC' }
+/** What each column sorts instances by, by column id. */
+const SORT_FIELDS: Readonly<Partial<Record<string, DbInstanceSortField>>> = {
+  name: 'NAME',
+  engine: 'ENGINE',
+  topology: 'TOPOLOGY',
+  datacenter: 'DATACENTERS',
+  environments: 'ENVIRONMENTS',
+  nodes: 'NODE_COUNT',
+  createdAt: 'CREATED_AT'
+}
 
 const columns = column.columns([
   column.accessor('name', {
@@ -81,15 +84,14 @@ export const InstancesPage = () => {
   const [engine, setEngine] = useState<EngineName | ''>('')
   const [environment, setEnvironment] = useState<EnvironmentName | ''>('')
   const [idDatacenter, setIdDatacenter] = useState('')
-  const [sort, setSort] = useState(INITIAL_SORT)
-  const [page, setPage] = useState(1)
+  const { sort, onSort, page, setPage } = useSortedPaging<DbInstanceSortField>()
   const datacenters = useDatacenterOptions()
 
   const [{ data, error }] = useQuery({
     query: DbInstancesDocument,
     variables: {
       search: search === '' ? null : search,
-      sort,
+      sort: [...sort],
       limit: PAGE_SIZE,
       offset: offsetOf(page),
       engine: engine === '' ? null : engine,
@@ -183,10 +185,7 @@ export const InstancesPage = () => {
             rows={instances.items}
             sort={sort}
             sortFields={SORT_FIELDS}
-            onSort={(field) => {
-              setSort(toggleSort(sort, field))
-              setPage(1)
-            }}
+            onSort={onSort}
           />
           {instances.items.length === 0 ? <p className="text-sm text-ink-muted">No instances found.</p> : null}
           <Pagination page={page} shown={instances.items.length} total={instances.total} onPageChange={setPage} />

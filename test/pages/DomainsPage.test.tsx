@@ -11,12 +11,12 @@ import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { headerOf, pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Domains')
 
 const table = () => screen.getByRole('table', { name: 'Domains' })
 const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
-const header = (name: string) => within(table()).getByRole('columnheader', { name })
 const names = () =>
   within(table())
     .getAllByRole('row')
@@ -32,7 +32,7 @@ const waitForCalls = async (calls: readonly GraphQLCall[], count: number) => {
 /** What the page asks for when nothing is chosen. */
 const FIRST_PAGE = {
   search: null,
-  sort: { field: 'NAME', direction: 'ASC' },
+  sort: [],
   limit: 25,
   offset: 0,
   idClient: null,
@@ -209,38 +209,85 @@ describe('the domains page', () => {
   })
 
   describe('sorting', () => {
-    it('is by name at first, and says which way it goes; Registrar, Client and Time left have no sort', async () => {
+    const sortAsked = async (calls: readonly GraphQLCall[], count: number) => {
+      await waitForCalls(calls, count)
+
+      return listCalls(calls)[count - 1]?.variables.sort
+    }
+
+    it('offers every column, and shows no sort while the order is the default one', async () => {
       await open()
 
-      expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Name')).toHaveTextContent(/^Name▲$/)
-      for (const name of ['Expires', 'Price']) expect(header(name)).toHaveAttribute('aria-sort', 'none')
-      for (const name of ['Registrar', 'Client', 'Time left']) expect(header(name)).not.toHaveAttribute('aria-sort')
+      expect(sortableColumns(table())).toEqual(['Name', 'Registrar', 'Client', 'Expires', 'Time left', 'Price'])
+      expect(sortedColumns(table())).toEqual([])
     })
 
-    it('sorts by each sortable header, flips it on a second click, and goes back to the first page', async () => {
+    it('asks the service for the field of the column that is pressed, and that one alone', async () => {
+      const { stub } = await open()
+
+      for (const [index, [words, field]] of (
+        [
+          ['Name', 'NAME'],
+          ['Registrar', 'REGISTRAR_NAME'],
+          ['Client', 'CLIENT_NAME'],
+          ['Expires', 'EXPIRES_ON'],
+          ['Price', 'PRICE_CENTS']
+        ] as const
+      ).entries()) {
+        pressHeader(table(), words)
+
+        expect(await sortAsked(stub.calls, index + 2)).toEqual([{ field, direction: 'ASC' }])
+      }
+      expect(sortedColumns(table())).toEqual([['Price', '▲', 'ascending']])
+    })
+
+    // The time left is counted from the expiry day: one sort, which both columns show and only the first announces.
+    it('sorts the time left by the expiry day, and shows it on both columns', async () => {
+      const { stub } = await open()
+
+      pressHeader(table(), 'Time left')
+
+      expect(await sortAsked(stub.calls, 2)).toEqual([{ field: 'EXPIRES_ON', direction: 'ASC' }])
+      expect(sortedColumns(table())).toEqual([
+        ['Expires', '▲', 'ascending'],
+        ['Time left', '▲', null]
+      ])
+
+      pressHeader(table(), 'Expires')
+
+      expect(await sortAsked(stub.calls, 3)).toEqual([{ field: 'EXPIRES_ON', direction: 'DESC' }])
+    })
+
+    it('never asks for a field twice when both of its columns are added to a sort', async () => {
+      const { stub } = await open()
+      pressHeader(table(), 'Expires')
+      await sortAsked(stub.calls, 2)
+
+      pressHeader(table(), 'Time left', true)
+
+      expect(await sortAsked(stub.calls, 3)).toEqual([{ field: 'EXPIRES_ON', direction: 'DESC' }])
+    })
+
+    it('asks for several columns in the order they were added with Shift+click, and goes back to the first page', async () => {
       const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitForCalls(stub.calls, 2)
+      await sortAsked(stub.calls, 2)
 
-      fireEvent.click(within(header('Name')).getByRole('button'))
-      await waitForCalls(stub.calls, 3)
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ sort: { field: 'NAME', direction: 'DESC' }, offset: 0 })
-      expect(header('Name')).toHaveTextContent(/^Name▼$/)
+      pressHeader(table(), 'Client', true)
+      await sortAsked(stub.calls, 3)
+      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 0 })
+      pressHeader(table(), 'Name', true)
 
-      fireEvent.click(within(header('Expires')).getByRole('button'))
-      await waitForCalls(stub.calls, 4)
-      expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ sort: { field: 'EXPIRES_ON', direction: 'ASC' } })
-      expect(header('Expires')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Name')).toHaveAttribute('aria-sort', 'none')
-
-      fireEvent.click(within(header('Price')).getByRole('button'))
-      await waitForCalls(stub.calls, 5)
-      expect(listCalls(stub.calls)[4]?.variables).toMatchObject({ sort: { field: 'PRICE_CENTS', direction: 'ASC' } })
-
-      fireEvent.click(within(header('Price')).getByRole('button'))
-      await waitForCalls(stub.calls, 6)
-      expect(listCalls(stub.calls)[5]?.variables).toMatchObject({ sort: { field: 'PRICE_CENTS', direction: 'DESC' } })
+      expect(await sortAsked(stub.calls, 4)).toEqual([
+        { field: 'CLIENT_NAME', direction: 'ASC' },
+        { field: 'NAME', direction: 'ASC' }
+      ])
+      expect(headerOf(table(), 'Client')).toHaveAttribute('aria-sort', 'ascending')
+      expect(headerOf(table(), 'Name')).not.toHaveAttribute('aria-sort')
+      expect(sortedColumns(table())).toEqual([
+        ['Name', '▲2', null],
+        ['Client', '▲1', 'ascending']
+      ])
     })
   })
 
@@ -346,21 +393,17 @@ describe('the domains page', () => {
       expect(screen.getByRole('button', { name: 'Any time' })).toHaveAttribute('aria-pressed', 'true')
     })
 
-    it('asks for the domains that expire within 30, 60 or 90 days, soonest first', async () => {
+    it('asks for the domains that expire within 30, 60 or 90 days, in the order of the service', async () => {
       const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       press('30 days')
       await waitForCalls(stub.calls, 3)
-      expect(listCalls(stub.calls)[2]?.variables).toEqual({
-        ...FIRST_PAGE,
-        sort: { field: 'EXPIRES_ON', direction: 'ASC' },
-        expiringWithinDays: 30
-      })
+      // No sort is named: soonest first is the service's own order while the filter is on.
+      expect(listCalls(stub.calls)[2]?.variables).toEqual({ ...FIRST_PAGE, expiringWithinDays: 30 })
       expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true')
-      expect(header('Expires')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Name')).toHaveAttribute('aria-sort', 'none')
+      expect(sortedColumns(table())).toEqual([])
 
       press('60 days')
       await waitForCalls(stub.calls, 4)
@@ -371,52 +414,37 @@ describe('the domains page', () => {
       expect(listCalls(stub.calls)[4]?.variables).toMatchObject({ expiringWithinDays: 90 })
     })
 
-    it('asks for any number of days that is typed, and goes back to name order for "Any time"', async () => {
+    it('asks for any number of days that is typed, and for every domain again with "Any time"', async () => {
       const { stub } = await open()
 
       fill('Days', '45')
       press('Apply expiry filter')
       await waitForCalls(stub.calls, 2)
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({
-        expiringWithinDays: 45,
-        sort: { field: 'EXPIRES_ON', direction: 'ASC' }
-      })
+      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ expiringWithinDays: 45, sort: [] })
 
       press('Any time')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toEqual(FIRST_PAGE)
-      expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
     })
 
     it('keeps the sort the admin chose, with the filter on and off', async () => {
       const { stub } = await open()
 
-      fireEvent.click(within(header('Price')).getByRole('button'))
+      pressHeader(table(), 'Price')
       await waitForCalls(stub.calls, 2)
       press('30 days')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toMatchObject({
-        sort: { field: 'PRICE_CENTS', direction: 'ASC' },
+        sort: [{ field: 'PRICE_CENTS', direction: 'ASC' }],
         expiringWithinDays: 30
       })
 
       press('Any time')
       await waitForCalls(stub.calls, 4)
       expect(listCalls(stub.calls)[3]?.variables).toMatchObject({
-        sort: { field: 'PRICE_CENTS', direction: 'ASC' },
+        sort: [{ field: 'PRICE_CENTS', direction: 'ASC' }],
         expiringWithinDays: null
       })
-    })
-
-    it('flips the sort it started on, the way a header does', async () => {
-      const { stub } = await open()
-
-      press('30 days')
-      await waitForCalls(stub.calls, 2)
-      fireEvent.click(within(header('Expires')).getByRole('button'))
-      await waitForCalls(stub.calls, 3)
-
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ sort: { field: 'EXPIRES_ON', direction: 'DESC' } })
     })
 
     it('says what is wrong with a number that is not one, and asks for nothing', async () => {

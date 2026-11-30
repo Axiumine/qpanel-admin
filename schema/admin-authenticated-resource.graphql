@@ -35,9 +35,10 @@ type Query {
 
   """
   A page of registrars. search matches the name and the website anywhere in them, ignoring case (% and _ match themselves);
-  sort defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
+  sort defaults to NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable. Errors:
+  BAD_USER_INPUT.
   """
-  registrars(search: String, sort: RegistrarSort, limit: Int = 25, offset: Int = 0): RegistrarPage!
+  registrars(search: String, sort: [RegistrarSort!], limit: Int = 25, offset: Int = 0): RegistrarPage!
 
   """
   One registrar. Errors: NOT_FOUND.
@@ -49,7 +50,7 @@ type Query {
   anywhere in them, ignoring case (% and _ match themselves); sort defaults to LEGAL_NAME ASC; limit is 1 to 100; ties are
   broken by id, so pages are stable; archived clients are left out unless includeArchived. Errors: BAD_USER_INPUT.
   """
-  clients(search: String, sort: ClientSort, limit: Int = 25, offset: Int = 0, includeArchived: Boolean = false): ClientPage!
+  clients(search: String, sort: [ClientSort!], limit: Int = 25, offset: Int = 0, includeArchived: Boolean = false): ClientPage!
 
   """
   One client, archived or not, with its notes. Errors: NOT_FOUND.
@@ -64,7 +65,7 @@ type Query {
   """
   domains(
     search: String
-    sort: DomainSort
+    sort: [DomainSort!]
     limit: Int = 25
     offset: Int = 0
     idClient: ID
@@ -79,9 +80,10 @@ type Query {
 
   """
   A page of datacenters. search matches the name, the provider and the region anywhere in them, ignoring case (% and _ match
-  themselves); sort defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
+  themselves); sort defaults to NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable.
+  Errors: BAD_USER_INPUT.
   """
-  datacenters(search: String, sort: DatacenterSort, limit: Int = 25, offset: Int = 0): DatacenterPage!
+  datacenters(search: String, sort: [DatacenterSort!], limit: Int = 25, offset: Int = 0): DatacenterPage!
 
   """
   One datacenter. Errors: NOT_FOUND.
@@ -96,7 +98,7 @@ type Query {
   """
   dbInstances(
     search: String
-    sort: DbInstanceSort
+    sort: [DbInstanceSort!]
     limit: Int = 25
     offset: Int = 0
     engine: DbEngine
@@ -120,9 +122,10 @@ type Query {
   appDatabaseUser(id: ID!): AppDatabaseUser!
 
   """
-  A page of the audit log, newest first. limit is 1 to 100 (50 by default), offset at least 0.
+  A page of the audit log, newest first when sort is null or empty (see SortDirection). limit is 1 to 100 (50 by default), offset at
+  least 0. Errors: BAD_USER_INPUT.
   """
-  auditEvents(filter: AuditEventFilter, limit: Int = 50, offset: Int = 0): AuditEventPage!
+  auditEvents(filter: AuditEventFilter, sort: [AuditEventSort!], limit: Int = 50, offset: Int = 0): AuditEventPage!
 
   """
   Every action the log can be filtered by, sorted.
@@ -331,7 +334,10 @@ type Mutation {
 }
 
 """
-The direction of a list's `sort` argument. Every list names its own sortable fields (an enum of its own) and takes this one.
+The direction of one entry of a list's `sort` argument. Every list names its own sortable fields (an enum of its own) and takes
+this one. The entries apply in order, and naming a field twice is BAD_USER_INPUT; null or an empty list is the list's default order.
+Text is compared case-insensitively, a row with no value comes last in either direction, and the rows still equal after the last
+entry are ordered by id in its direction.
 """
 enum SortDirection {
   ASC
@@ -468,10 +474,11 @@ type RegistrarPage {
 }
 
 """
-What registrars can be sorted by. Text is compared case-insensitively.
+What registrars can be sorted by. Text is compared case-insensitively, and a registrar with no website comes last.
 """
 enum RegistrarSortField {
   NAME
+  WEBSITE_URL
   CREATED_AT
   UPDATED_AT
 }
@@ -691,11 +698,14 @@ type ClientPage {
 
 """
 What clients can be sorted by. Text is compared case-insensitively, and a client with no value comes last in either direction.
+STATUS ascending is the active clients before the archived ones.
 """
 enum ClientSortField {
   LEGAL_NAME
   TRADING_NAME
   CITY
+  EMAIL
+  STATUS
   CREATED_AT
   UPDATED_AT
 }
@@ -936,10 +946,13 @@ type DomainPage {
 }
 
 """
-What domains can be sorted by. NAME is compared case-insensitively.
+What domains can be sorted by. Text is compared case-insensitively. REGISTRAR_NAME and CLIENT_NAME are the row's registrarName
+and clientName.
 """
 enum DomainSortField {
   NAME
+  REGISTRAR_NAME
+  CLIENT_NAME
   EXPIRES_ON
   PRICE_CENTS
   CREATED_AT
@@ -1161,10 +1174,12 @@ type DatacenterPage {
 }
 
 """
-What datacenters can be sorted by. NAME is compared case-insensitively.
+What datacenters can be sorted by. Text is compared case-insensitively, and a datacenter with no provider or no region comes last.
 """
 enum DatacenterSortField {
   NAME
+  PROVIDER
+  REGION
   CREATED_AT
   UPDATED_AT
 }
@@ -1308,10 +1323,18 @@ type DbInstancePage {
 }
 
 """
-What database instances can be sorted by. NAME is compared case-insensitively.
+What database instances can be sorted by. NAME is compared case-insensitively. ENGINE is alphabetical by the engine's name;
+TOPOLOGY follows the order DbTopology declares. DATACENTERS is the list of the instance's datacenter names, each once, in the order
+of its nodes, compared as one text in lower case. ENVIRONMENTS compares the lists element by element in the order Environment
+declares, a shorter list before a longer one that starts with it. NODE_COUNT is how many nodes the instance has.
 """
 enum DbInstanceSortField {
   NAME
+  ENGINE
+  TOPOLOGY
+  DATACENTERS
+  ENVIRONMENTS
+  NODE_COUNT
   CREATED_AT
   UPDATED_AT
 }
@@ -1649,6 +1672,22 @@ One page of the log and how many rows match in all.
 type AuditEventPage {
   items: [AuditEvent!]!
   total: Int!
+}
+
+"""
+What the audit log can be sorted by. ENTITY is the entity's type and then its id, both compared case-insensitively; IP is the order
+of the addresses. A row with no value comes last in either direction.
+"""
+enum AuditEventSortField {
+  OCCURRED_AT
+  ACTION
+  ENTITY
+  IP
+}
+
+input AuditEventSort {
+  field: AuditEventSortField!
+  direction: SortDirection! = ASC
 }
 
 """

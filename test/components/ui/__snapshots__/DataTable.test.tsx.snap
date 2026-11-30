@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DataTable > offers a sort on the columns that have a field, and a plain header on the others 1`] = `
+<th
+  class="border-b border-line px-3 py-2 font-semibold"
+  scope="col"
+>
+  Actions
+</th>
+`;
+
+exports[`DataTable > offers a sort on the columns that have a field, and a plain header on the others 2`] = `
+<th
+  class="border-b border-line px-3 py-2 font-semibold"
+  scope="col"
+>
+  <button
+    class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+    data-state="closed"
+    type="button"
+  >
+    Name
+  </button>
+</th>
+`;

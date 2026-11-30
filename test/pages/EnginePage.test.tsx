@@ -7,6 +7,7 @@ import { NO_SUCH_ENGINE, STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
+import { pressHeader } from '../helpers/sorting'
 import { engineStats, globalStats } from '../helpers/stats'
 import { expectLoadFailure, figures, rowsOf } from '../helpers/statsPage'
 import { notToasts } from '../helpers/toasts'
@@ -111,6 +112,31 @@ describe('the engine page', () => {
       ['17.2', '3'],
       ['Unknown', '1']
     ])
+  })
+
+  it('orders the versions by their numbers, with the unknown one last both ways', async () => {
+    await open({
+      EngineStats: engineStats({
+        versions: [
+          { version: null, instances: 5 },
+          { version: '17.10', instances: 1 },
+          { version: '9.6', instances: 2 },
+          { version: '17.2', instances: 10 }
+        ]
+      })
+    })
+    const table = screen.getByRole('table', { name: 'Instances by version' })
+    const versions = () =>
+      rowsOf('Instances by version')
+        .slice(1)
+        .map((cells) => cells[0])
+
+    pressHeader(table, 'Version')
+    expect(versions()).toEqual(['9.6', '17.2', '17.10', 'Unknown'])
+    pressHeader(table, 'Version')
+    expect(versions()).toEqual(['17.10', '17.2', '9.6', 'Unknown'])
+    pressHeader(table, 'Instances')
+    expect(versions()).toEqual(['17.10', '9.6', 'Unknown', '17.2'])
   })
 
   it('says there is no instance, in place of an empty table of versions', async () => {

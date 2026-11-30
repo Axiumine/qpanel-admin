@@ -12,6 +12,7 @@ import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 const listCalls = (calls: readonly GraphQLCall[]) => callsOf(calls, 'AuditEvents')
@@ -24,7 +25,7 @@ const waitForCalls = async (calls: readonly GraphQLCall[], count: number) => {
 
 /** What the page asks for when nothing is chosen. */
 const NO_FILTER = { actions: [], entityType: null, entityId: null, from: null, to: null }
-const FIRST_PAGE = { filter: NO_FILTER, limit: 25, offset: 0 }
+const FIRST_PAGE = { filter: NO_FILTER, sort: [], limit: 25, offset: 0 }
 
 /** The page with its list and its actions in. */
 const open = async (replies: GraphQLReplies = {}) => {
@@ -289,6 +290,7 @@ describe('the audit log page', () => {
           from: '2026-11-01',
           to: '2026-11-30'
         },
+        sort: [],
         limit: 25,
         offset: 0
       })
@@ -357,6 +359,76 @@ describe('the audit log page', () => {
       expect(screen.getByLabelText('To (UTC)')).toHaveValue('')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toStrictEqual(FIRST_PAGE)
+    })
+  })
+
+  describe('sorting', () => {
+    const sortAsked = async (calls: readonly GraphQLCall[], count: number) => {
+      await waitForCalls(calls, count)
+
+      return listCalls(calls)[count - 1]?.variables.sort
+    }
+
+    it('offers every column but the details one, and shows no sort while the order is the default one', async () => {
+      await open()
+
+      expect(sortableColumns(table())).toEqual(['When', 'Action', 'About', 'IP address'])
+      expect(sortedColumns(table())).toEqual([])
+    })
+
+    it('asks the service for the field of the column that is pressed, and that one alone', async () => {
+      const { stub } = await open()
+
+      for (const [index, [words, field]] of (
+        [
+          ['When', 'OCCURRED_AT'],
+          ['Action', 'ACTION'],
+          ['About', 'ENTITY'],
+          ['IP address', 'IP']
+        ] as const
+      ).entries()) {
+        pressHeader(table(), words)
+
+        expect(await sortAsked(stub.calls, index + 2)).toEqual([{ field, direction: 'ASC' }])
+        expect(sortedColumns(table())).toEqual([[words, '▲', 'ascending']])
+      }
+    })
+
+    it('asks for several columns in the order they were added with Shift+click', async () => {
+      const { stub } = await open()
+      pressHeader(table(), 'Action')
+      await sortAsked(stub.calls, 2)
+      pressHeader(table(), 'When', true)
+      await sortAsked(stub.calls, 3)
+
+      pressHeader(table(), 'When', true)
+
+      expect(await sortAsked(stub.calls, 4)).toEqual([
+        { field: 'ACTION', direction: 'ASC' },
+        { field: 'OCCURRED_AT', direction: 'DESC' }
+      ])
+      expect(sortedColumns(table())).toEqual([
+        ['When', '▼2', null],
+        ['Action', '▲1', 'ascending']
+      ])
+    })
+
+    it('starts again from the first page, and keeps the sort when the page turns or the filters are sent', async () => {
+      const { stub } = await open({ AuditEvents: auditPage(auditEvents(40, 25), 40) })
+      press('Next page')
+      await sortAsked(stub.calls, 2)
+
+      pressHeader(table(), 'Action')
+      await sortAsked(stub.calls, 3)
+      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 0 })
+      fireEvent.click(await screen.findByRole('button', { name: 'Next page' }))
+      expect(await sortAsked(stub.calls, 4)).toEqual([{ field: 'ACTION', direction: 'ASC' }])
+      expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
+      fill('Entity type', 'admin')
+      press('Apply filters')
+
+      expect(await sortAsked(stub.calls, 5)).toEqual([{ field: 'ACTION', direction: 'ASC' }])
+      expect(listCalls(stub.calls)[4]?.variables).toMatchObject({ offset: 0 })
     })
   })
 

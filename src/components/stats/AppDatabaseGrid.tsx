@@ -1,6 +1,8 @@
+import { SortableHeader } from '@/components/ui/SortableHeader'
 import { ENVIRONMENT_LABEL, type EnvironmentName, ENVIRONMENTS } from '@/domains/environment'
 import { ENGINE_LABEL, type EngineName } from '@/instances/engines'
 import { EMPTY_CELL } from '@/lib/format'
+import { useSortedRows } from '@/lists/useSortedRows'
 
 /** One of the service's rows: an engine's databases and users in one environment, `null` for the instances that serve several. */
 export interface AppDatabaseRow {
@@ -10,14 +12,21 @@ export interface AppDatabaseRow {
   readonly users: number
 }
 
-/** The columns: each environment, then the instances that serve more than one. */
+/** The columns of figures: each environment, then the instances that serve more than one. */
 const COLUMNS = [...ENVIRONMENTS, null] as const
+
+/** A column of the grid: the engine's name, or the figures of an environment (`null`: the shared ones). */
+type Column = 'ENGINE' | EnvironmentName | null
 
 const columnLabel = (environment: EnvironmentName | null): string =>
   environment === null ? 'Shared' : ENVIRONMENT_LABEL[environment]
 
-const cellText = (row: AppDatabaseRow | undefined): string =>
-  row === undefined ? EMPTY_CELL : `${String(row.databases)} / ${String(row.users)}`
+/** The databases and users of an engine in a column, as the cell writes them, or `null` where the service has no row for it. */
+const figuresOf = (rows: readonly AppDatabaseRow[], engine: EngineName, environment: EnvironmentName | null): string | null => {
+  const row = rows.find((candidate) => candidate.engine === engine && candidate.environment === environment)
+
+  return row === undefined ? null : `${String(row.databases)} / ${String(row.users)}`
+}
 
 interface AppDatabaseGridProps {
   /** The service's rows: one for each engine and environment. */
@@ -26,39 +35,48 @@ interface AppDatabaseGridProps {
   engines: readonly EngineName[]
 }
 
-/** How many application databases and database users there are, by engine and by environment. */
-export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => (
-  <div className="overflow-x-auto">
-    <table aria-label="Application databases by engine and environment" className="w-full text-left text-sm">
-      <caption className="pb-2 text-left text-xs text-ink-muted">
-        Databases / users. Shared: instances that serve more than one environment.
-      </caption>
-      <thead>
-        <tr className="border-b border-line">
-          <th scope="col" className="px-3 py-2 font-semibold">
-            Engine
-          </th>
-          {COLUMNS.map((environment) => (
-            <th key={columnLabel(environment)} scope="col" className="px-3 py-2 font-semibold">
-              {columnLabel(environment)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {engines.map((engine) => (
-          <tr key={engine} className="border-b border-line last:border-b-0">
-            <th scope="row" className="px-3 py-2 font-medium">
-              {ENGINE_LABEL[engine]}
-            </th>
+/**
+ * How many application databases and database users there are, by engine and by environment. A column of figures sorts the engines by
+ * the databases, then by the users (the numbers in the cell's text compare as numbers).
+ */
+export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
+  const { sort, setSort, sorted } = useSortedRows(engines, (engine, column: Column) =>
+    column === 'ENGINE' ? ENGINE_LABEL[engine] : figuresOf(rows, engine, column)
+  )
+
+  return (
+    <div className="overflow-x-auto">
+      <table aria-label="Application databases by engine and environment" className="w-full text-left text-sm">
+        <caption className="pb-2 text-left text-xs text-ink-muted">
+          Databases / users. Shared: instances that serve more than one environment.
+        </caption>
+        <thead>
+          <tr className="border-b border-line">
+            <SortableHeader<Column> field="ENGINE" sort={sort} onSort={setSort}>
+              Engine
+            </SortableHeader>
             {COLUMNS.map((environment) => (
-              <td key={columnLabel(environment)} className="px-3 py-2 whitespace-nowrap">
-                {cellText(rows.find((row) => row.engine === engine && row.environment === environment))}
-              </td>
+              <SortableHeader<Column> key={columnLabel(environment)} field={environment} sort={sort} onSort={setSort}>
+                {columnLabel(environment)}
+              </SortableHeader>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-)
+        </thead>
+        <tbody>
+          {sorted.map((engine) => (
+            <tr key={engine} className="border-b border-line last:border-b-0">
+              <th scope="row" className="px-3 py-2 font-medium">
+                {ENGINE_LABEL[engine]}
+              </th>
+              {COLUMNS.map((environment) => (
+                <td key={columnLabel(environment)} className="px-3 py-2 whitespace-nowrap">
+                  {figuresOf(rows, engine, environment) ?? EMPTY_CELL}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

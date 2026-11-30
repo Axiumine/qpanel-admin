@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AppDatabaseGrid > lists the engines as they are given, with every column sortable 1`] = `
+<th
+  class="px-3 py-2 font-semibold"
+  scope="col"
+>
+  <button
+    class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+    data-state="closed"
+    type="button"
+  >
+    Engine
+  </button>
+</th>
+`;

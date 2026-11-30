@@ -6,7 +6,7 @@ import { graphql } from '@gql/adminResource'
  */
 export const DbInstanceOptionsDocument = graphql(`
   query DbInstanceOptions {
-    dbInstances(limit: 100, sort: { field: NAME, direction: ASC }) {
+    dbInstances(limit: 100, sort: [{ field: NAME, direction: ASC }]) {
       total
       items {
         id

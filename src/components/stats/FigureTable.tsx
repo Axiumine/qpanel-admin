@@ -1,10 +1,22 @@
 import type { ReactNode } from 'react'
 
-interface FigureRow {
+import { SortableHeader } from '@/components/ui/SortableHeader'
+import { EMPTY_CELL } from '@/lib/format'
+import type { SortValue } from '@/lists/sortRows'
+import { useSortedRows } from '@/lists/useSortedRows'
+
+export interface FigureCell {
+  /** What the column is sorted by, and what the cell shows when it has no `content`; `null` for a value the row does not have. */
+  readonly value: SortValue
+  /** What the cell shows instead of the value: a link, money written out. A cell with neither is a dash. */
+  readonly content?: ReactNode
+}
+
+export interface FigureRow {
   /** Names the row among the others. */
   readonly key: string
   /** The cells, in the order of the headers. */
-  readonly cells: readonly ReactNode[]
+  readonly cells: readonly FigureCell[]
 }
 
 interface FigureTableProps {
@@ -12,32 +24,44 @@ interface FigureTableProps {
   label: string
   headers: readonly string[]
   rows: readonly FigureRow[]
+  /** Lines under the rows that a sort never moves: a total. */
+  totals?: readonly FigureRow[]
 }
 
-/** A small table of figures, in the order it is given: nothing to sort and nothing to page, which is what `DataTable` is for. */
-export const FigureTable = ({ label, headers, rows }: FigureTableProps) => (
-  <div className="overflow-x-auto">
-    <table aria-label={label} className="w-full text-left text-sm">
-      <thead>
-        <tr className="border-b border-line">
-          {headers.map((header) => (
-            <th key={header} scope="col" className="px-3 py-2 font-semibold">
-              {header}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.key} className="border-b border-line last:border-b-0">
-            {headers.map((header, index) => (
-              <td key={header} className="px-3 py-2">
-                {row.cells[index]}
-              </td>
+/** A row has a cell for each header. */
+const valueOf = (row: FigureRow, column: number): SortValue => (row.cells[column] as FigureCell).value
+
+/**
+ * A small table that has all its rows, so it is sorted here: in the order it is given until a header is pressed, by any column after
+ * that. Nothing to page, which is what `DataTable` is for.
+ */
+export const FigureTable = ({ label, headers, rows, totals = [] }: FigureTableProps) => {
+  const { sort, setSort, sorted } = useSortedRows(rows, valueOf)
+
+  return (
+    <div className="overflow-x-auto">
+      <table aria-label={label} className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b border-line">
+            {headers.map((header, column) => (
+              <SortableHeader key={header} field={column} sort={sort} onSort={setSort}>
+                {header}
+              </SortableHeader>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-)
+        </thead>
+        <tbody>
+          {[...sorted, ...totals].map((row) => (
+            <tr key={row.key} className="border-b border-line last:border-b-0">
+              {row.cells.map(({ content, value }, column) => (
+                <td key={headers[column]} className="px-3 py-2">
+                  {content ?? value ?? EMPTY_CELL}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

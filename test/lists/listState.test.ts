@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasNextPage, offsetOf, PAGE_SIZE, rangeLabel, toggleSort } from '@/lists/listState'
+import { hasNextPage, offsetOf, PAGE_SIZE, rangeLabel } from '@/lists/listState'
 
 describe('PAGE_SIZE', () => {
   it('is 25 rows', () => {
@@ -15,18 +15,6 @@ describe('offsetOf', () => {
     [10, 225]
   ])('skips %i pages of rows to reach page %i', (page, offset) => {
     expect(offsetOf(page)).toBe(offset)
-  })
-})
-
-describe('toggleSort', () => {
-  it('flips the direction of the column that is already the sort', () => {
-    expect(toggleSort({ field: 'NAME', direction: 'ASC' }, 'NAME')).toEqual({ field: 'NAME', direction: 'DESC' })
-    expect(toggleSort({ field: 'NAME', direction: 'DESC' }, 'NAME')).toEqual({ field: 'NAME', direction: 'ASC' })
-  })
-
-  it('makes another column the sort, ascending, whichever way the old one went', () => {
-    expect(toggleSort({ field: 'NAME', direction: 'DESC' }, 'CITY')).toEqual({ field: 'CITY', direction: 'ASC' })
-    expect(toggleSort({ field: 'NAME', direction: 'ASC' }, 'CITY')).toEqual({ field: 'CITY', direction: 'ASC' })
   })
 })
 

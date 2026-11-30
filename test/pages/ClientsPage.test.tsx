@@ -10,6 +10,7 @@ import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff } from '../helpers/icons'
+import { describeListSorting } from '../helpers/listSorting'
 import { renderRoute } from '../helpers/render'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Clients')
@@ -47,7 +48,7 @@ describe('the clients page', () => {
       authorization: 'Bearer access:tok-1',
       variables: {
         search: null,
-        sort: { field: 'LEGAL_NAME', direction: 'ASC' },
+        sort: [],
         limit: 25,
         offset: 0,
         includeArchived: false
@@ -202,7 +203,7 @@ describe('the clients page', () => {
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toEqual({
         search: 'acme',
-        sort: { field: 'LEGAL_NAME', direction: 'ASC' },
+        sort: [],
         limit: 25,
         offset: 0,
         includeArchived: false
@@ -229,48 +230,26 @@ describe('the clients page', () => {
     })
   })
 
-  describe('sorting', () => {
-    it('sorts by each sortable header, flips it on a second click, and says which way it goes', async () => {
-      const stub = stubGraphQL({ Clients: clientsPage(clientRows(1, 2)) })
+  describeListSorting({
+    operation: 'Clients',
+    table,
+    open: async (total) => {
+      const stub = stubGraphQL({ Clients: clientsPage(clientRows(1, 25), total) })
       await renderRoute('/clients')
       await screen.findByRole('table')
 
-      const header = (name: string) => within(table()).getByRole('columnheader', { name })
-      expect(header('Legal name')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Legal name')).toHaveTextContent(/^Legal name▲$/)
-      for (const name of ['Trading name', 'City', 'Created']) expect(header(name)).toHaveAttribute('aria-sort', 'none')
-      for (const name of ['Email', 'Status']) expect(header(name)).not.toHaveAttribute('aria-sort')
-
-      fireEvent.click(within(header('Legal name')).getByRole('button'))
-      await waitForCalls(stub.calls, 2)
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ sort: { field: 'LEGAL_NAME', direction: 'DESC' } })
-      expect(header('Legal name')).toHaveTextContent(/^Legal name▼$/)
-
-      for (const [index, [name, field]] of [
-        ['Trading name', 'TRADING_NAME'],
-        ['City', 'CITY'],
-        ['Created', 'CREATED_AT']
-      ].entries()) {
-        fireEvent.click(within(header(name as string)).getByRole('button'))
-        await waitForCalls(stub.calls, index + 3)
-        expect(listCalls(stub.calls)[index + 2]?.variables).toMatchObject({ sort: { field, direction: 'ASC' } })
-        expect(header(name as string)).toHaveAttribute('aria-sort', 'ascending')
-      }
-      expect(header('Legal name')).toHaveAttribute('aria-sort', 'none')
-    })
-
-    it('goes back to the first page when the sort changes', async () => {
-      const stub = stubGraphQL({ Clients: clientsPage(clientRows(1, 25), 60) })
-      await renderRoute('/clients')
-      await screen.findByRole('table')
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitForCalls(stub.calls, 2)
-      fireEvent.click(within(table()).getByRole('button', { name: /City/ }))
-      await waitForCalls(stub.calls, 3)
-
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 0 })
-    })
+      return stub
+    },
+    columns: [
+      ['Legal name', 'LEGAL_NAME'],
+      ['Trading name', 'TRADING_NAME'],
+      ['City', 'CITY'],
+      ['Email', 'EMAIL'],
+      ['Status', 'STATUS'],
+      ['Created', 'CREATED_AT']
+    ],
+    first: ['Legal name', 'LEGAL_NAME'],
+    second: ['Status', 'STATUS']
   })
 
   describe('paging', () => {

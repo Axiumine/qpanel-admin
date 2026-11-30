@@ -7,7 +7,7 @@ import { ENDPOINT } from '@/api/endpoints'
 import { IconMinus, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
 import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
 
-import { accountConnectionReply } from '../helpers/connection'
+import { accountConnectionReply, connectionNode } from '../helpers/connection'
 import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
@@ -15,6 +15,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
 import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
+import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 
 const open = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
   const stub = stubGraphQL({ DbInstance: instanceDetail(1, overrides), ...replies })
@@ -119,6 +120,71 @@ describe('the instance page', () => {
           .map((cell) => cell.textContent)
       )
     ).toEqual([[], ['Datacenter 1', 'db1.example.test', '27017', 'Witness'], ['Datacenter 2', 'db2.example.test', '5432', '—']])
+  })
+
+  describe('sorting the nodes', () => {
+    const NODES = [
+      node(1, { datacenterName: 'Rome', host: 'db10.example.test', port: 27_017, nodeRole: null }),
+      node(2, { datacenterName: 'amsterdam', host: 'db2.example.test', port: 5432, nodeRole: 'hidden' }),
+      node(3, { datacenterName: 'Berlin', host: 'db9.example.test', port: 9000, nodeRole: 'arbiter' })
+    ]
+    const nodesTable = () => screen.getByRole('table', { name: 'Instance nodes' })
+    const hosts = () =>
+      within(nodesTable())
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[1]?.textContent?.split('.')[0])
+
+    it('is in the saved order until a header is pressed, with every column sortable', async () => {
+      await open({ engine: 'MONGODB', nodes: NODES })
+
+      expect(hosts()).toEqual(['db10', 'db2', 'db9'])
+      expect(sortableColumns(nodesTable())).toEqual(['Datacenter', 'Host', 'Port', 'Role'])
+      expect(sortedColumns(nodesTable())).toEqual([])
+    })
+
+    it.each([
+      ['Datacenter', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
+      ['Host', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
+      ['Port', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
+      // The role is ordered as it reads ("Arbiter", "Hidden member"), and the node without one comes last both ways.
+      ['Role', ['db9', 'db2', 'db10'], ['db2', 'db9', 'db10']]
+    ])('orders the nodes by %s, both ways, and gives the saved order back', async (words, ascending, descending) => {
+      await open({ engine: 'MONGODB', nodes: NODES })
+
+      pressHeader(nodesTable(), words)
+      expect(hosts()).toEqual(ascending)
+      pressHeader(nodesTable(), words)
+      expect(hosts()).toEqual(descending)
+      pressHeader(nodesTable(), words)
+      expect(hosts()).toEqual(['db10', 'db2', 'db9'])
+    })
+
+    it('leaves the connection strings in the saved order', async () => {
+      const saved = [
+        connectionNode({ host: 'db10.example.test', port: 27_017, position: 0 }),
+        connectionNode({ host: 'db2.example.test', port: 27_017, position: 1 })
+      ]
+      await open(
+        { engine: 'MONGODB', nodes: NODES, accounts: [account(1)] },
+        { DbAccountConnection: accountConnectionReply({}, { engine: 'MONGODB', topology: 'REPLICA_SET', nodes: saved }) }
+      )
+      pressHeader(nodesTable(), 'Host')
+      expect(hosts()).toEqual(['db2', 'db9', 'db10'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show connection of user1' }))
+
+      const strings = await screen.findByRole('region', { name: 'Connection strings' })
+      expect(strings.textContent).toContain('db10.example.test:27017,db2.example.test:27017')
+    })
+
+    it('asks the service for nothing', async () => {
+      const { stub } = await open({ engine: 'MONGODB', nodes: NODES })
+
+      pressHeader(nodesTable(), 'Host')
+
+      expect(stub.calls).toHaveLength(1)
+    })
   })
 
   it("names a role by its engine's label, and shows a role the engine lacks as it is saved", async () => {

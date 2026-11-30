@@ -17,8 +17,8 @@ import { SearchBox } from '@/components/ui/SearchBox'
 import { datacenterDeleteFailure, DATACENTERS_LOAD_UNAVAILABLE } from '@/datacenters/messages'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
-import type { ListSort } from '@/lists/listState'
-import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
+import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useSortedPaging } from '@/lists/useSortedPaging'
 
 interface Row {
   readonly id: string
@@ -30,10 +30,13 @@ interface Row {
 
 const column = columnHelper<Row>()
 
-/** The columns the service can sort datacenters by, by column id. The provider, the region and the actions have no sort. */
-const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = { name: 'NAME', createdAt: 'CREATED_AT' }
-
-const INITIAL_SORT: ListSort<DatacenterSortField> = { field: 'NAME', direction: 'ASC' }
+/** What each column sorts datacenters by, by column id. The actions have no sort. */
+const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = {
+  name: 'NAME',
+  provider: 'PROVIDER',
+  region: 'REGION',
+  createdAt: 'CREATED_AT'
+}
 
 /**
  * `/datacenters`: the datacenters, a page at a time. Search, sort and page are the service's work (the table registers none of the
@@ -45,15 +48,14 @@ const INITIAL_SORT: ListSort<DatacenterSortField> = { field: 'NAME', direction: 
 export const DatacentersPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
-  const [sort, setSort] = useState(INITIAL_SORT)
-  const [page, setPage] = useState(1)
+  const { sort, onSort, page, setPage } = useSortedPaging<DatacenterSortField>()
   /** Why the last delete was refused. One that worked is said in a toast. */
   const [refusal, setRefusal] = useState<string | null>(null)
   const toasts = useToasts()
 
   const [{ data, error }, reexecute] = useQuery({
     query: DatacentersDocument,
-    variables: { search: search === '' ? null : search, sort, limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -143,10 +145,7 @@ export const DatacentersPage = () => {
             rows={datacenters.items}
             sort={sort}
             sortFields={SORT_FIELDS}
-            onSort={(field) => {
-              setSort(toggleSort(sort, field))
-              setPage(1)
-            }}
+            onSort={onSort}
           />
           {datacenters.items.length === 0 ? <p className="text-sm text-ink-muted">No datacenters found.</p> : null}
           <Pagination page={page} shown={datacenters.items.length} total={datacenters.total} onPageChange={setPage} />

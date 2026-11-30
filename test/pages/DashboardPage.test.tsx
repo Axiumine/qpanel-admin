@@ -7,6 +7,7 @@ import { STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
+import { pressHeader, sortedColumns } from '../helpers/sorting'
 import { appDatabaseRows, engineStats, globalStats, noRevenue } from '../helpers/stats'
 import { barsOf, expectLoadFailure, figures, rowsOf } from '../helpers/statsPage'
 import { notToasts } from '../helpers/toasts'
@@ -170,6 +171,70 @@ describe('the dashboard', () => {
       expect(screen.getByText('No client has yearly revenue yet.')).toBeInTheDocument()
       expect(screen.queryByRole('list', { name: 'Yearly revenue by registrar' })).not.toBeInTheDocument()
       expect(screen.queryByRole('table', { name: 'Top clients' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('sorting a table', () => {
+    const tableNamed = (name: string) => screen.getByRole('table', { name })
+    const firstCells = (name: string) =>
+      rowsOf(name)
+        .slice(1)
+        .map((cells) => cells[0])
+
+    it('orders the old passwords, and leaves their total at the bottom', async () => {
+      await open()
+
+      pressHeader(tableNamed('Old passwords by owner'), 'Passwords')
+      expect(firstCells('Old passwords by owner')).toEqual(['Application database users', 'Management accounts', 'Total'])
+
+      pressHeader(tableNamed('Old passwords by owner'), 'Belongs to')
+      expect(firstCells('Old passwords by owner')).toEqual(['Application database users', 'Management accounts', 'Total'])
+      pressHeader(tableNamed('Old passwords by owner'), 'Belongs to')
+      expect(firstCells('Old passwords by owner')).toEqual(['Management accounts', 'Application database users', 'Total'])
+    })
+
+    // €1,000.00 is more than €900.00, which their texts would not say.
+    it('orders the money of the top clients by the amount, and their names', async () => {
+      await open({
+        GlobalStats: globalStats({
+          revenue: noRevenue({
+            topClients: [
+              { id: 'cli-1', legalName: 'Zeta S.r.l.', yearlyCents: 100000, oneOffCents: 90000 },
+              { id: 'cli-2', legalName: 'Acme S.r.l.', yearlyCents: 90000, oneOffCents: 100000 }
+            ]
+          })
+        })
+      })
+      const table = tableNamed('Top clients')
+
+      pressHeader(table, 'Yearly revenue')
+      expect(firstCells('Top clients')).toEqual(['Acme S.r.l.', 'Zeta S.r.l.'])
+      pressHeader(table, 'One-off revenue')
+      expect(firstCells('Top clients')).toEqual(['Zeta S.r.l.', 'Acme S.r.l.'])
+      pressHeader(table, 'Client')
+      expect(firstCells('Top clients')).toEqual(['Acme S.r.l.', 'Zeta S.r.l.'])
+      expect(screen.getByRole('link', { name: 'Acme S.r.l.' })).toHaveAttribute('href', '/clients/cli-2')
+    })
+
+    it('orders the engines by name, instances or nodes', async () => {
+      await open()
+      const table = tableNamed('Database instances by engine')
+
+      pressHeader(table, 'Engine')
+      expect(firstCells('Database instances by engine')).toEqual(['MongoDB', 'MySQL', 'PostgreSQL', 'Redis'])
+      pressHeader(table, 'Instances')
+      expect(firstCells('Database instances by engine')).toEqual(['MySQL', 'Redis', 'MongoDB', 'PostgreSQL'])
+      pressHeader(table, 'Nodes')
+      expect(firstCells('Database instances by engine')).toEqual(['MySQL', 'MongoDB', 'Redis', 'PostgreSQL'])
+    })
+
+    it('sorts each table on its own', async () => {
+      await open()
+
+      pressHeader(tableNamed('Database instances by engine'), 'Engine')
+
+      expect(sortedColumns(tableNamed('Application databases by engine and environment'))).toEqual([])
+      expect(sortedColumns(tableNamed('Top clients'))).toEqual([])
     })
   })
 

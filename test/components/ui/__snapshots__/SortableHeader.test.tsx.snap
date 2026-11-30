@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SortableHeader > is a column header with a button of its words, and says nothing of a sort it is not in 1`] = `
+<th
+  class="px-3 py-2 font-semibold"
+  scope="col"
+>
+  <button
+    class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+    data-state="closed"
+    type="button"
+  >
+    Name
+  </button>
+</th>
+`;
+
+exports[`SortableHeader > says its place in a sort of several, and carries aria-sort when it is the first 1`] = `
+<th
+  aria-sort="descending"
+  class="px-3 py-2 font-semibold"
+  scope="col"
+>
+  <button
+    class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+    data-state="closed"
+    type="button"
+  >
+    Name
+    <span
+      aria-hidden="true"
+    >
+      ▼
+      <sup>
+        1
+      </sup>
+    </span>
+    <span
+      class="sr-only"
+    >
+      , sorted descending
+      , priority 1 of 2
+    </span>
+  </button>
+</th>
+`;

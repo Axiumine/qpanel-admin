@@ -1,0 +1,89 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import type { AppDatabaseRow } from '@/components/stats/AppDatabaseGrid'
+import { AppDatabaseGrid } from '@/components/stats/AppDatabaseGrid'
+import { ENGINES } from '@/instances/engines'
+
+import { headerOf, pressHeader, sortableColumns, sortedColumns } from '../../helpers/sorting'
+import { rowsOf } from '../../helpers/statsPage'
+
+const NAME = 'Application databases by engine and environment'
+
+const ROWS: readonly AppDatabaseRow[] = [
+  { engine: 'MONGODB', environment: 'DEVELOPMENT', databases: 10, users: 1 },
+  { engine: 'REDIS', environment: 'DEVELOPMENT', databases: 9, users: 20 },
+  { engine: 'MYSQL', environment: 'DEVELOPMENT', databases: 9, users: 3 },
+  { engine: 'MONGODB', environment: null, databases: 1, users: 1 },
+  { engine: 'POSTGRES', environment: null, databases: 2, users: 1 }
+]
+
+const table = () => screen.getByRole('table', { name: NAME })
+const engines = () =>
+  rowsOf(NAME)
+    .slice(1)
+    .map((cells) => cells[0])
+
+describe('AppDatabaseGrid', () => {
+  it('lists the engines as they are given, with every column sortable', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    expect(engines()).toEqual(['MongoDB', 'Redis', 'PostgreSQL', 'MySQL'])
+    expect(sortableColumns(table())).toEqual(['Engine', 'Development', 'Testing', 'Staging', 'Production', 'Shared'])
+    expect(sortedColumns(table())).toEqual([])
+    expect(headerOf(table(), 'Engine')).toMatchSnapshot()
+  })
+
+  it('sorts by the name of the engine', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    pressHeader(table(), 'Engine')
+    expect(engines()).toEqual(['MongoDB', 'MySQL', 'PostgreSQL', 'Redis'])
+    pressHeader(table(), 'Engine')
+    expect(engines()).toEqual(['Redis', 'PostgreSQL', 'MySQL', 'MongoDB'])
+    expect(sortedColumns(table())).toEqual([['Engine', '▼', 'descending']])
+  })
+
+  it('sorts a column of figures by databases and then users, as numbers, with an engine without a row last', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    pressHeader(table(), 'Development')
+    expect(engines()).toEqual(['MySQL', 'Redis', 'MongoDB', 'PostgreSQL'])
+    pressHeader(table(), 'Development')
+    expect(engines()).toEqual(['MongoDB', 'Redis', 'MySQL', 'PostgreSQL'])
+    expect(sortedColumns(table())).toEqual([['Development', '▼', 'descending']])
+  })
+
+  it('sorts the shared column on its own', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    pressHeader(table(), 'Shared')
+
+    expect(engines()).toEqual(['MongoDB', 'PostgreSQL', 'Redis', 'MySQL'])
+    expect(sortedColumns(table())).toEqual([['Shared', '▲', 'ascending']])
+  })
+
+  it('takes a second column for the engines the first leaves equal', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    pressHeader(table(), 'Testing')
+    pressHeader(table(), 'Engine', true)
+
+    expect(engines()).toEqual(['MongoDB', 'MySQL', 'PostgreSQL', 'Redis'])
+    expect(sortedColumns(table())).toEqual([
+      ['Engine', '▲2', null],
+      ['Testing', '▲1', 'ascending']
+    ])
+  })
+
+  it('shows the figures of each engine beside its name wherever the sort puts it', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={['MONGODB', 'REDIS']} />)
+
+    pressHeader(table(), 'Development')
+
+    expect(rowsOf(NAME).slice(1)).toEqual([
+      ['Redis', '9 / 20', '—', '—', '—', '—'],
+      ['MongoDB', '10 / 1', '—', '—', '—', '1 / 1']
+    ])
+  })
+})

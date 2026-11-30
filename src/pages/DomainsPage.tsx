@@ -20,8 +20,8 @@ import { DOMAINS_LOAD_UNAVAILABLE, OPTIONS_UNAVAILABLE } from '@/domains/message
 import { aLabelTitle } from '@/domains/names'
 import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import { priceText } from '@/domains/price'
-import type { ListSort } from '@/lists/listState'
-import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
+import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useSortedPaging } from '@/lists/useSortedPaging'
 
 interface Row {
   readonly id: string
@@ -38,16 +38,15 @@ interface Row {
 
 const column = columnHelper<Row>()
 
-/** The columns the service can sort domains by, by column id. The registrar, the client and the time left have no sort. */
+/** What each column sorts domains by, by column id. The time left is the day the domain expires, said another way. */
 const SORT_FIELDS: Readonly<Partial<Record<string, DomainSortField>>> = {
   unicodeName: 'NAME',
+  registrarName: 'REGISTRAR_NAME',
+  clientName: 'CLIENT_NAME',
   expiresOn: 'EXPIRES_ON',
+  daysToExpiry: 'EXPIRES_ON',
   priceCents: 'PRICE_CENTS'
 }
-
-/** The sort the service applies when none is named, and the one the page names: by name, or soonest expiry first while "Expiring within" is on. */
-const BY_NAME: ListSort<DomainSortField> = { field: 'NAME', direction: 'ASC' }
-const SOONEST_FIRST: ListSort<DomainSortField> = { field: 'EXPIRES_ON', direction: 'ASC' }
 
 const columns = column.columns([
   column.accessor('unicodeName', {
@@ -86,25 +85,22 @@ const columns = column.columns([
  * client, the registrar and "Expiring within" (the ones that have already expired are in it too). Always asked of the service
  * (`network-only`), for the reason the registrars list is.
  *
- * The sort is named every time: what the admin chose, else what the service would pick, which the header must show.
+ * With no sort chosen the service picks one: by name, or soonest expiry first while "Expiring within" is on.
  */
 export const DomainsPage = () => {
   const [search, setSearch] = useState('')
   const [idClient, setIdClient] = useState('')
   const [idRegistrar, setIdRegistrar] = useState('')
   const [expiringWithin, setExpiringWithin] = useState<number | null>(null)
-  const [chosenSort, setChosenSort] = useState<ListSort<DomainSortField> | null>(null)
-  const [page, setPage] = useState(1)
+  const { sort, onSort, page, setPage } = useSortedPaging<DomainSortField>()
   const clients = useClientOptions(true)
   const registrars = useRegistrarOptions()
-
-  const sort = chosenSort ?? (expiringWithin === null ? BY_NAME : SOONEST_FIRST)
 
   const [{ data, error }] = useQuery({
     query: DomainsDocument,
     variables: {
       search: search === '' ? null : search,
-      sort,
+      sort: [...sort],
       limit: PAGE_SIZE,
       offset: offsetOf(page),
       idClient: idClient === '' ? null : idClient,
@@ -191,10 +187,7 @@ export const DomainsPage = () => {
             rows={domains.items}
             sort={sort}
             sortFields={SORT_FIELDS}
-            onSort={(field) => {
-              setChosenSort(toggleSort(sort, field))
-              setPage(1)
-            }}
+            onSort={onSort}
           />
           {domains.items.length === 0 ? <p className="text-sm text-ink-muted">No domains found.</p> : null}
           <Pagination page={page} shown={domains.items.length} total={domains.total} onPageChange={setPage} />

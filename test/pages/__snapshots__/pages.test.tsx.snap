@@ -269,13 +269,25 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Belongs to
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Belongs to
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Passwords
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Passwords
+                </button>
               </th>
             </tr>
           </thead>
@@ -482,19 +494,37 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Client
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Client
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Yearly revenue
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Yearly revenue
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                One-off revenue
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  One-off revenue
+                </button>
               </th>
             </tr>
           </thead>
@@ -575,19 +605,37 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Engine
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Engine
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Instances
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Instances
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Nodes
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Nodes
+                </button>
               </th>
             </tr>
           </thead>
@@ -721,37 +769,73 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Engine
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Engine
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Development
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Development
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Testing
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Testing
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Staging
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Staging
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Production
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Production
+                </button>
               </th>
               <th
                 class="px-3 py-2 font-semibold"
                 scope="col"
               >
-                Shared
+                <button
+                  class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                  data-state="closed"
+                  type="button"
+                >
+                  Shared
+                </button>
               </th>
             </tr>
           </thead>

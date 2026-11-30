@@ -15,6 +15,7 @@ import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff } from '../helpers/icons'
+import { describeListSorting } from '../helpers/listSorting'
 import { renderRoute } from '../helpers/render'
 import { findToast, shownToasts } from '../helpers/toasts'
 
@@ -47,7 +48,7 @@ describe('the datacenters page', () => {
       operationName: 'Datacenters',
       url: ENDPOINT.adminResource,
       authorization: 'Bearer access:tok-1',
-      variables: { search: null, sort: { field: 'NAME', direction: 'ASC' }, limit: 25, offset: 0 }
+      variables: { search: null, sort: [], limit: 25, offset: 0 }
     })
   })
 
@@ -151,7 +152,7 @@ describe('the datacenters page', () => {
       })
       expect(listCalls(stub.calls)[2]?.variables).toEqual({
         search: 'hetzner',
-        sort: { field: 'NAME', direction: 'ASC' },
+        sort: [],
         limit: 25,
         offset: 0
       })
@@ -165,50 +166,24 @@ describe('the datacenters page', () => {
     })
   })
 
-  describe('sorting', () => {
-    it('sorts by a header, flips it on the second click, and says which way it goes', async () => {
-      const stub = stubGraphQL({ Datacenters: datacentersPage(datacenterRows(1, 2)) })
+  describeListSorting({
+    operation: 'Datacenters',
+    table,
+    open: async (total) => {
+      const stub = stubGraphQL({ Datacenters: datacentersPage(datacenterRows(1, 25), total) })
       await renderRoute('/datacenters')
       await screen.findByRole('table')
 
-      const header = (name: string) => within(table()).getByRole('columnheader', { name })
-      expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Created')).toHaveAttribute('aria-sort', 'none')
-      expect(header('Provider')).not.toHaveAttribute('aria-sort')
-      expect(header('Region')).not.toHaveAttribute('aria-sort')
-      expect(header('Actions')).not.toHaveAttribute('aria-sort')
-
-      fireEvent.click(within(header('Name')).getByRole('button'))
-      await waitFor(() => {
-        expect(listCalls(stub.calls)).toHaveLength(2)
-      })
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ sort: { field: 'NAME', direction: 'DESC' } })
-
-      fireEvent.click(within(header('Created')).getByRole('button'))
-      await waitFor(() => {
-        expect(listCalls(stub.calls)).toHaveLength(3)
-      })
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ sort: { field: 'CREATED_AT', direction: 'ASC' } })
-      expect(header('Created')).toHaveAttribute('aria-sort', 'ascending')
-      expect(header('Name')).toHaveAttribute('aria-sort', 'none')
-    })
-
-    it('goes back to the first page when the sort changes', async () => {
-      const stub = stubGraphQL({ Datacenters: datacentersPage(datacenterRows(1, 25), 60) })
-      await renderRoute('/datacenters')
-      await screen.findByRole('table')
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitFor(() => {
-        expect(listCalls(stub.calls)).toHaveLength(2)
-      })
-      fireEvent.click(within(table()).getByRole('button', { name: /Name/ }))
-      await waitFor(() => {
-        expect(listCalls(stub.calls)).toHaveLength(3)
-      })
-
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 0 })
-    })
+      return stub
+    },
+    columns: [
+      ['Name', 'NAME'],
+      ['Provider', 'PROVIDER'],
+      ['Region', 'REGION'],
+      ['Created', 'CREATED_AT']
+    ],
+    first: ['Name', 'NAME'],
+    second: ['Region', 'REGION']
   })
 
   describe('paging', () => {

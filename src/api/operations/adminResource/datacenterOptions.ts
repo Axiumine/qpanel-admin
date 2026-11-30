@@ -6,7 +6,7 @@ import { graphql } from '@gql/adminResource'
  */
 export const DatacenterOptionsDocument = graphql(`
   query DatacenterOptions {
-    datacenters(limit: 100, sort: { field: NAME, direction: ASC }) {
+    datacenters(limit: 100, sort: [{ field: NAME, direction: ASC }]) {
       total
       items {
         id

@@ -1,9 +1,11 @@
-import type { AuditEventsQuery } from '@gql/adminResource/graphql'
+import type { AuditEventSortField, AuditEventsQuery } from '@gql/adminResource/graphql'
 import { useState } from 'react'
 
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronDown, IconChevronUp } from '@/components/ui/icons'
+import { SortableHeader } from '@/components/ui/SortableHeader'
 import { EMPTY_CELL, momentOf } from '@/lib/format'
+import type { SortOrder } from '@/lists/sorting'
 
 type AuditEvent = AuditEventsQuery['auditEvents']['items'][number]
 
@@ -77,28 +79,36 @@ const AuditRow = ({ event }: { event: AuditEvent }) => {
   )
 }
 
+/** The columns, each with what the log is sorted by for it. The column of the details button comes after them. */
+const COLUMNS: readonly (readonly [string, AuditEventSortField])[] = [
+  ['When', 'OCCURRED_AT'],
+  ['Action', 'ACTION'],
+  ['About', 'ENTITY'],
+  ['IP address', 'IP']
+]
+
+interface AuditTableProps {
+  events: readonly AuditEvent[]
+  /** The sort the page asks the service for. */
+  sort: SortOrder<AuditEventSortField>
+  onSort: (sort: SortOrder<AuditEventSortField>) => void
+}
+
 /**
- * A page of the audit log, in the order the service gave it (newest first). Not the `DataTable` of the other lists: the log has no
- * sort to offer, and its rows open to show their details.
+ * A page of the audit log, in the order the service gave it. Not the `DataTable` of the other lists, because its rows open to show their
+ * details; its headers are theirs (`SortableHeader`).
  */
-export const AuditTable = ({ events }: { events: readonly AuditEvent[] }) => (
+export const AuditTable = ({ events, sort, onSort }: AuditTableProps) => (
   // `relative`: the hidden header text stays in the table's own scrolling area.
   <div className="relative overflow-x-auto rounded-box border border-line bg-surface">
     <table aria-label="Audit log events" className="w-full text-left text-sm">
       <thead>
         <tr className="border-b border-line">
-          <th scope="col" className="px-3 py-2 font-semibold">
-            When
-          </th>
-          <th scope="col" className="px-3 py-2 font-semibold">
-            Action
-          </th>
-          <th scope="col" className="px-3 py-2 font-semibold">
-            About
-          </th>
-          <th scope="col" className="px-3 py-2 font-semibold">
-            IP address
-          </th>
+          {COLUMNS.map(([title, field]) => (
+            <SortableHeader key={field} field={field} sort={sort} onSort={onSort}>
+              {title}
+            </SortableHeader>
+          ))}
           <th scope="col" className="px-3 py-2">
             <span className="sr-only">Details</span>
           </th>

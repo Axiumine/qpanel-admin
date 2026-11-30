@@ -285,41 +285,36 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
               <thead>
                 <tr>
                   <th
-                    aria-sort="ascending"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Legal name
-                      <span
-                        aria-hidden="true"
-                      >
-                        ▲
-                      </span>
                     </button>
                   </th>
                   <th
-                    aria-sort="none"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Trading name
                     </button>
                   </th>
                   <th
-                    aria-sort="none"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       City
@@ -329,21 +324,33 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
-                    Email
+                    <button
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Email
+                    </button>
                   </th>
                   <th
-                    class="border-b border-line px-3 py-2 font-semibold"
-                    scope="col"
-                  >
-                    Status
-                  </th>
-                  <th
-                    aria-sort="none"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Status
+                    </button>
+                  </th>
+                  <th
+                    class="border-b border-line px-3 py-2 font-semibold"
+                    scope="col"
+                  >
+                    <button
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Created

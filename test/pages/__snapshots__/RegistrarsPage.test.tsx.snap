@@ -278,35 +278,36 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                     Icon
                   </th>
                   <th
-                    aria-sort="ascending"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Name
-                      <span
-                        aria-hidden="true"
-                      >
-                        ▲
-                      </span>
                     </button>
                   </th>
                   <th
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
-                    Website
+                    <button
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
+                      type="button"
+                    >
+                      Website
+                    </button>
                   </th>
                   <th
-                    aria-sort="none"
                     class="border-b border-line px-3 py-2 font-semibold"
                     scope="col"
                   >
                     <button
-                      class="inline-flex cursor-pointer items-center gap-1 font-semibold"
+                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                      data-state="closed"
                       type="button"
                     >
                       Created

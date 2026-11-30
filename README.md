@@ -34,7 +34,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
 | `/engines/$engine` | One database engine (`mongodb`, `redis`, `postgres`, `mysql`): counts, versions, application databases | the same guard as `/` |
-| `/audit` | Audit log: what was done and when, newest first (action, entity and date filters, paging), each row opening its details | the same guard as `/` |
+| `/audit` | Audit log: what was done and when, newest first (sort, action, entity and date filters, paging), each row opening its details | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
@@ -135,7 +135,8 @@ with no icon dependency), a square as high as a field. A new action is an `IconB
 | Confirm new email address | check mark |
 | Change password, Send the confirmation link | key, envelope |
 
-**What keeps its words** is data or a label rather than an action: the side menu and a client's tabs (navigation), the sortable column headers, the names
+**What keeps its words** is data or a label rather than an action: the side menu and a client's tabs (navigation), the sortable column headers
+(which have a tooltip all the same, §Sorting tables), the names
 in lists, trees, details and statistics that link to their page, the other links inside a sentence (a website, "Back to the dashboard", the setup page's
 "Go to the login page"), and the expiry filter's "30 days", "60 days", "90 days" and "Any time", which are the values of a choice.
 
@@ -146,6 +147,33 @@ the two settings forms and the account and user forms. It starts hidden; the eye
 tooltip that names the field ("Show setup token"). ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
 `test/restrictedSyntax.test.ts`). A password the service has stored is never in an input of this kind: it is shown by `StoredPassword`, a
 read-only text field that is masked until revealed (below, "Datacenters, database instances and their accounts").
+
+## Sorting tables
+
+Every column of data in every table can be sorted: the five lists, the audit log, the nodes of an instance and the statistics tables. The icon,
+the actions and the details buttons have no sort. One header (`SortableHeader`, `src/components/ui/SortableHeader.tsx`) and one rule (`nextSort`,
+`src/lists/sorting.ts`) serve them all; a new table uses them too.
+
+| Press on a header | The column before | After |
+|---|---|---|
+| Click, Enter or Space | not sorted, or one of several | the only sort, ascending |
+| Click, Enter or Space | the only sort | ascending, then descending, then the default order |
+| the same with Shift | not in the sort | joins at the end, ascending |
+| the same with Shift | in the sort | ascending, then descending in its place, then out |
+
+- **The default order** is no column chosen, and no header shows an arrow. For a list it is the service's: by name (clients by legal name),
+  Domains with "Expiring within" on soonest first, the audit log newest first. For a table sorted in the browser it is the order the rows come in:
+  the nodes as saved, the other rows as the service answers them (the engines of the databases grid as the app lists them).
+- **What a sorted header says.** An arrow, and its place in the sort when there is more than one. `aria-sort` is on the column of the first key
+  only. The button's name says it in words ("Name, sorted ascending, priority 2 of 2"), and the tooltip explains the click and the Shift+click.
+- **Lists** (the five `DataTable`s and the audit log, `useSortedPaging`) send `sort: [{ field, direction }]` in order, an empty list for the
+  default. The service sorts, breaks ties and puts missing values last. Another sort goes back to page 1; a page turn, a search or a filter keeps
+  the sort. A domain's "Time left" sorts by the expiry day, as "Expires" does: both headers show it, and "Expires" carries `aria-sort`.
+- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, and `AppDatabaseGrid`; `useSortedRows`) are
+  sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
+  (`9.6` before `17.2`); text without regard to case; a value there is none of (a dash, "Unknown") comes last in both directions; a total stays at
+  the bottom; a column of the databases grid goes by databases, then users. The sort lasts while the page is open. Sorting the nodes changes nothing
+  else: the connection panels keep the saved order.
 
 ## Notices: toasts
 
@@ -171,9 +199,9 @@ connection panel's notes about the mask.
 The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and `deleteRegistrar` (the resource service, `src/modules/registrar/`).
 
 - **The list** (`src/pages/RegistrarsPage.tsx`) is a TanStack Table (`src/components/ui/DataTable.tsx`) of one page of 25 rows. The table registers
-  no feature: search, sort and paging are the service's work, and the page holds them in component state (`src/lists/listState.ts`), so a list
-  opened again starts from the first page, sorted by name. Any change to the search or the sort goes back to page 1. The search is sent with its
-  button, not on every key. Name and Created are sortable; the headers say which way (`aria-sort`).
+  no feature: search, sort and paging are the service's work, and the page holds them in component state (`src/lists/`), so a list
+  opened again starts from the first page, in the default order (§Sorting tables). Any change to the search or the sort goes back to page 1.
+  The search is sent with its button, not on every key. Name, Website and Created are sortable.
 - **Always the service.** The list and the edit form ask with `requestPolicy: 'network-only'`: a list drawn from urql's cache after a registrar
   was created, edited or deleted elsewhere shows the old rows, and an edit form that started from a cached copy would save the old values over
   the new ones. `deleteRegistrar` answers `true`, which names no type the cache could drop a list on, so the page asks again itself.
@@ -223,8 +251,8 @@ of a client's page (`Client.domains`), and the tree on a domain's page (`src/mod
 search, sort or filter starts again from the first page.
 
 - **Filters**: a client, a registrar (both `<select>`, the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
-  a number field (0 to 3650) and "Any time". The service includes the domains that have already expired. With the filter on and no sort chosen the page
-  asks for `EXPIRES_ON ASC` (soonest first), else `NAME ASC`; a sort the admin chose is kept.
+  a number field (0 to 3650) and "Any time". The service includes the domains that have already expired. With no sort chosen the page names none:
+  the service orders by name, or soonest expiry first while the filter is on. A sort the admin chose is kept.
 - **Columns**: the name (as a person reads it, `unicodeName`; the A-label is the link's tooltip when the two differ), registrar, client (a link), the
   day it expires, the time left in a badge (red once expired, amber from 30 days out, "Expires today" counts as amber) and the price in euro with how
   often it is invoiced.
@@ -334,7 +362,7 @@ with it; an application database that still uses it is `CONFLICT`.
 
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
   with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
-  twice. A long list wraps inside its column. The service sorts instances by name and by created day only.
+  twice. A long list wraps inside its column.
 - **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
   the engine's (`src/instances/engines.ts`, the service's table), each under the engine's own name for it (the form, the list and the instance page):
 
@@ -441,8 +469,9 @@ Deleting a database says its users, their passwords and their subdomain links go
 
 ## Audit log
 
-`/audit` reads the resource service's `audit` module and writes nothing. The events are listed newest first, 25 to a page (`auditEvents`,
-`network-only`): when (UTC, to the second), the action, what it is about (entity type and id) and the address it came from; a button on each row opens the
+`/audit` reads the resource service's `audit` module and writes nothing. The events are listed newest first until a column is chosen
+(§Sorting tables), 25 to a page (`auditEvents`, `network-only`): when (UTC, to the second), the action, what it is about (entity type
+and id) and the address it came from; a button on each row opens the
 user agent and the event's facts as a name and value list, every value rendered as text. The filters (`src/audit/filter.ts`) are sent together
 with "Apply filters": any number of actions (the choices are `auditActions`), an entity type and an entity id (exact, trimmed), and a first and a
 last UTC day, both included; a first day after the last is refused before the service is asked. New filters start again from the first page. Errors
@@ -464,14 +493,17 @@ each call. Money is whole euro cents, shown in euro.
   instances of each version ("Unknown" for those with none recorded) and the application databases per environment. An address naming no engine
   says so and asks nothing.
 
-The charts are `BarList` (`src/components/stats/`): bars drawn in CSS, one colour, every value written beside its bar. There is no chart library.
+The tables can be sorted (§Sorting tables). The charts are `BarList` (`src/components/stats/`): bars drawn in CSS, one colour, every value
+written beside its bar, in the service's order. There is no chart library.
 Errors are one fixed sentence each (`src/stats/messages.ts`).
 
 ## GraphQL schemas and codegen
 
 `schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on
 2026-11-28, service 839798a, and edited by hand on 2026-11-30 for the instances' environments and, from service fd89a0d, their topologies,
-engine-only fields and application database names); codegen reads them instead of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
+engine-only fields and application database names, and again for the lists' sort of several columns, from the work that followed on the
+service's branch `feat/table-sorting`); codegen reads them instead of a running service, so it works offline and in CI. Documents live in
+`src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 
 ## Gates

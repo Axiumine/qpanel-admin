@@ -15,8 +15,8 @@ import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
-import type { ListSort } from '@/lists/listState'
-import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
+import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useSortedPaging } from '@/lists/useSortedPaging'
 
 interface Row {
   readonly id: string
@@ -30,15 +30,15 @@ interface Row {
 
 const column = columnHelper<Row>()
 
-/** The columns the service can sort clients by, by column id. The email and the status have no sort. */
+/** What each column sorts clients by, by column id. */
 const SORT_FIELDS: Readonly<Partial<Record<string, ClientSortField>>> = {
   legalName: 'LEGAL_NAME',
   tradingName: 'TRADING_NAME',
   city: 'CITY',
+  email: 'EMAIL',
+  status: 'STATUS',
   createdAt: 'CREATED_AT'
 }
-
-const INITIAL_SORT: ListSort<ClientSortField> = { field: 'LEGAL_NAME', direction: 'ASC' }
 
 const orDash = (value: string | null | undefined): string => value ?? EMPTY_CELL
 
@@ -69,13 +69,18 @@ const columns = column.columns([
  */
 export const ClientsPage = () => {
   const [search, setSearch] = useState('')
-  const [sort, setSort] = useState(INITIAL_SORT)
-  const [page, setPage] = useState(1)
+  const { sort, onSort, page, setPage } = useSortedPaging<ClientSortField>()
   const [includeArchived, setIncludeArchived] = useState(false)
 
   const [{ data, error }] = useQuery({
     query: ClientsDocument,
-    variables: { search: search === '' ? null : search, sort, limit: PAGE_SIZE, offset: offsetOf(page), includeArchived },
+    variables: {
+      search: search === '' ? null : search,
+      sort: [...sort],
+      limit: PAGE_SIZE,
+      offset: offsetOf(page),
+      includeArchived
+    },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -124,10 +129,7 @@ export const ClientsPage = () => {
             rows={clients.items}
             sort={sort}
             sortFields={SORT_FIELDS}
-            onSort={(field) => {
-              setSort(toggleSort(sort, field))
-              setPage(1)
-            }}
+            onSort={onSort}
           />
           {clients.items.length === 0 ? <p className="text-sm text-ink-muted">No clients found.</p> : null}
           <Pagination page={page} shown={clients.items.length} total={clients.total} onPageChange={setPage} />

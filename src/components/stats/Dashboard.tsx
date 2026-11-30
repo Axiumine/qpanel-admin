@@ -43,10 +43,11 @@ const OldPasswords = ({ old }: { old: Stats['staleCredentials'] }) => (
     <FigureTable
       label="Old passwords by owner"
       headers={['Belongs to', 'Passwords']}
-      rows={[
-        ...old.byPurpose.map((row) => ({ key: row.purpose, cells: [PASSWORD_OWNER[row.purpose], row.count] })),
-        { key: TOTAL, cells: [TOTAL, old.total] }
-      ]}
+      rows={old.byPurpose.map((row) => ({
+        key: row.purpose,
+        cells: [{ value: PASSWORD_OWNER[row.purpose] }, { value: row.count }]
+      }))}
+      totals={[{ key: TOTAL, cells: [{ value: TOTAL }, { value: old.total }] }]}
     />
     <p className="text-xs text-ink-muted">
       Stored passwords that have not changed for more than 12 months (UTC). Replacing the master key does not change a password.
@@ -86,11 +87,16 @@ const Revenue = ({ revenue }: { revenue: Stats['revenue'] }) => (
         rows={revenue.topClients.map((client) => ({
           key: client.id,
           cells: [
-            <Link key="name" to="/clients/$id" params={{ id: client.id }} className="text-brand underline">
-              {client.legalName}
-            </Link>,
-            formatEur(client.yearlyCents),
-            formatEur(client.oneOffCents)
+            {
+              value: client.legalName,
+              content: (
+                <Link to="/clients/$id" params={{ id: client.id }} className="text-brand underline">
+                  {client.legalName}
+                </Link>
+              )
+            },
+            { value: client.yearlyCents, content: formatEur(client.yearlyCents) },
+            { value: client.oneOffCents, content: formatEur(client.oneOffCents) }
           ]
         }))}
       />
@@ -121,16 +127,16 @@ export const Dashboard = ({ stats }: { stats: Stats }) => (
         rows={stats.instances.map((row) => ({
           key: row.engine,
           cells: [
-            <Link
-              key="engine"
-              to="/engines/$engine"
-              params={{ engine: ENGINE_KEY[row.engine] }}
-              className="text-brand underline"
-            >
-              {ENGINE_LABEL[row.engine]}
-            </Link>,
-            row.instances,
-            row.nodes
+            {
+              value: ENGINE_LABEL[row.engine],
+              content: (
+                <Link to="/engines/$engine" params={{ engine: ENGINE_KEY[row.engine] }} className="text-brand underline">
+                  {ENGINE_LABEL[row.engine]}
+                </Link>
+              )
+            },
+            { value: row.instances },
+            { value: row.nodes }
           ]
         }))}
       />
