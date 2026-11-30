@@ -51,7 +51,8 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
           <RadixToast.Root
             key={id}
             duration={TOAST_MS[tone]}
-            // It starts open and is only ever told to close.
+            // Open for as long as it is in the list, so closing it is taking it from the list. It is only ever told to close.
+            open
             onOpenChange={() => {
               toasts.dismiss(id)
             }}
