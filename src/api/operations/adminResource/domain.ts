@@ -50,6 +50,7 @@ export const DomainDocument = graphql(`
           engine
           username
           hasPassword
+          secretId
         }
       }
     }

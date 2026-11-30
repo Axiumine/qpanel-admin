@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { describe, expect, it } from 'vitest'
 
+import { PASSWORD_COPIED } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconLink, IconUnlink, IconUserPlus, IconX } from '@/components/ui/icons'
+import { IconCopy, IconEye, IconLink, IconUnlink, IconUserPlus, IconX } from '@/components/ui/icons'
 import {
   CREATED_NOT_LINKED,
   DATABASE_NAME_TAKEN,
@@ -18,6 +20,7 @@ import {
 import { DATABASE_NAME_HINT, REDIS_CLUSTER_HINT, REDIS_INDEX_MESSAGE } from '@/databases/schemas'
 import { INSTANCE_GONE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 
+import { stubClipboard } from '../helpers/clipboard'
 import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
@@ -134,6 +137,34 @@ describe('the database users of a subdomain', () => {
 
       expect(within(first as HTMLElement).queryByText('No password')).not.toBeInTheDocument()
       expect(within(second as HTMLElement).getByText('No password')).toBeInTheDocument()
+    })
+
+    it('shows the password of each user in a field of its own: masked, or saying there is none', async () => {
+      await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders', hasPassword: false, secretId: null })))
+      const [first, second] = within(databases().getByRole('list')).getAllByRole('listitem')
+
+      const stored = within(first as HTMLElement)
+      expect(stored.getByRole('textbox', { name: 'Password of app1 of shop' })).toHaveValue(MASK)
+      expectIconButton(stored.getByRole('button', { name: 'Show password of app1 of shop' }), 'Show password', IconEye)
+      expectIconButton(stored.getByRole('button', { name: 'Copy password of app1 of shop' }), 'Copy password', IconCopy)
+      const none = within(second as HTMLElement)
+      expect(none.getByRole('textbox', { name: 'Password of app2 of orders' })).toHaveValue('No password stored')
+      expectOff(none.getByRole('button', { name: 'Show password of app2 of orders' }))
+      expectOff(none.getByRole('button', { name: 'Copy password of app2 of orders' }))
+    })
+
+    it('copies the password of a user with the secret the tree names for it, without showing it', async () => {
+      const clipboard = stubClipboard()
+      const { stub } = await open(withUsers(linkedUser(1), linkedUser(2)), {
+        RevealSecret: { data: { revealSecret: FAKE_PASSWORD } }
+      })
+
+      fireEvent.click(databases().getByRole('button', { name: 'Copy password of app2 of shop' }))
+
+      await findToast(PASSWORD_COPIED)
+      expect(clipboard.written).toEqual([FAKE_PASSWORD])
+      expect(callsOf(stub.calls, 'RevealSecret').map((call) => call.variables)).toStrictEqual([{ id: 'sec-2' }])
+      expect(databases().getByRole('textbox', { name: 'Password of app2 of shop' })).toHaveValue(MASK)
     })
 
     it('has a Connection button for each user, named after the user and its database', async () => {

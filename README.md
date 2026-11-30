@@ -144,7 +144,8 @@ in lists, trees, details and statistics that link to their page, the other links
 Every password input is a `PasswordField` (`src/components/ui/PasswordField.tsx`): login, setup (the password, its repetition and the setup token),
 the two settings forms and the account and user forms. It starts hidden; the eye shows what was typed and the eye struck through hides it, each with a
 tooltip that names the field ("Show setup token"). ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
-`test/restrictedSyntax.test.ts`).
+`test/restrictedSyntax.test.ts`). A password the service has stored is never in an input of this kind: it is shown by `StoredPassword`, a
+read-only text field that is masked until revealed (below, "Datacenters, database instances and their accounts").
 
 ## Notices: toasts
 
@@ -247,7 +248,8 @@ search, sort or filter starts again from the first page.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
   exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
 - **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, each with its
-  engine, its database, a link to the instance, "No password" when none is stored, an unlink button and a connection button. "Link existing user" chooses an
+  engine, its database, a link to the instance, "No password" when none is stored, an unlink button, its password field (`StoredPassword`) and a
+  connection button. "Link existing user" chooses an
   instance, then one of its users (listed under their database); "New database user" chooses an instance, then a database of it or "New database", which
   is made as soon as its name is saved and then chosen, then makes the user and links it. A user made and not linked (the link was refused) closes the
   form and a toast says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed
@@ -380,10 +382,16 @@ with it; an application database that still uses it is `CONFLICT`.
 - **Passwords are write-only.** No query returns one: an account has `hasPassword` and `secretId`. On the form an empty password field means "no change"
   (no `password` key is sent), a typed one replaces the stored one, and "Remove password" sends `null`, hiding the field meanwhile so that what is shown is what
   is sent. The field is emptied after every attempt and never filled from the service.
-- **Reveal** (`RevealPassword`) is the one place that holds a plaintext: a button calls `revealSecret(secretId)` with `client.mutation(...).toPromise()`
-  (never `useMutation`, and a mutation is never cached), keeps the value in component state, shows it with Copy and Hide, and drops it after 30 seconds, on
-  Hide and when the component goes. `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other failure have a fixed
-  sentence of their own. The value is never in a log, a URL, an error or storage; tests use an obviously fake value.
+- **The password field** (`StoredPassword`, `src/components/instances/StoredPassword.tsx`). Wherever an account or an application database user is
+  listed (the instance page, and the users of a subdomain in the domain tree) its password is a read-only field showing `********`, with two buttons.
+  The eye calls `revealSecret(secretId)` with `client.mutation(...).toPromise()` (never `useMutation`, and a mutation is never cached), keeps the
+  value in component state, shows it in the field, and drops it after 30 seconds, on the eye again and when the component goes. The copy button copies
+  without showing: it asks for the value (one reveal each press: audited, and counted against the rate limit), writes it to the clipboard and keeps it
+  nowhere; a shown password is copied as it is, with no request. A toast says "Password copied.", or "Nothing was copied." with why. The value is put in
+  the input's `value` property only, never in an attribute, and never in a log, a URL, an error, a toast or storage; tests use an obviously fake value.
+  A credential with no stored password says "No password stored" in the field, with both buttons off.
+- **A refused reveal** is said under the field: `RATE_LIMITED` (or a 429) is "Too many reveals. Wait a minute."; a secret that is gone and any other
+  failure have a fixed sentence of their own.
 - **qpanel-common** is a dependency, and the SPA may import only its browser-safe folders, `auth/*`, `catalogues/*` and `connection/*` (ADR-010): ESLint's
   `no-restricted-imports` (`eslint.config.js`) and a selector for dynamic `import()` refuse every other subpath and the bare package name, proved by
   `test/restrictedImports.test.ts`.
@@ -415,7 +423,7 @@ Deleting a database says its users, their passwords and their subdomain links go
   library can write only one of the two, that one is shown.
 - **The outputs.** Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
   script), each with a copy button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
-  plain reveal does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
+  password field does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
   component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.
 - **Copy gives what works, revealed or not.** An output that carries the password (the library's `secret` flag) is copied with it. While the panel is
   masked, Copy calls `revealSecret` (each press is one reveal: audited, and counted against the rate limit), puts the value in that one output and

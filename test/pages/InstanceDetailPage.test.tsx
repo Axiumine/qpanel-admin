@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { describe, expect, it } from 'vitest'
 
 import { ACCOUNT_DELETE_UNAVAILABLE, ACCOUNT_GONE, ACCOUNT_REFUSED, ACCOUNT_SAVE_UNAVAILABLE } from '@/accounts/messages'
@@ -11,7 +12,7 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOn, expectPasswordToggle } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
 import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -264,7 +265,7 @@ describe('the management accounts of an instance', () => {
     expect(within(section).queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('lists each account with what it has, and a Reveal button for a stored password only', async () => {
+  it('lists each account with what it has, and its password field: masked, or saying there is none', async () => {
     await open({
       engine: 'MONGODB',
       accounts: [
@@ -283,7 +284,9 @@ describe('the management accounts of an instance', () => {
     expect(within(first).getByText('Password stored')).toBeInTheDocument()
     expect(within(first).getByText('Authentication database: admin')).toBeInTheDocument()
     expect(within(first).getByText('for the app')).toBeInTheDocument()
-    expect(within(first).getByRole('button', { name: 'Reveal password of user1' })).toBeInTheDocument()
+    expect(within(first).getByRole('textbox', { name: 'Password of user1' })).toHaveValue(MASK)
+    expectOn(within(first).getByRole('button', { name: 'Show password of user1' }))
+    expectOn(within(first).getByRole('button', { name: 'Copy password of user1' }))
     expectIconButton(within(first).getByRole('button', { name: 'Edit account user1' }), 'Edit account', IconPen)
     expectIconButton(within(first).getByRole('button', { name: 'Delete account user1' }), 'Delete account', IconTrash)
     expectIconButton(screen.getByRole('link', { name: 'Edit instance' }), 'Edit instance', IconPen)
@@ -292,7 +295,9 @@ describe('the management accounts of an instance', () => {
 
     const second = accountCard('user2')
     expect(within(second).getByText('No password')).toBeInTheDocument()
-    expect(within(second).queryByRole('button', { name: /Reveal/ })).not.toBeInTheDocument()
+    expect(within(second).getByRole('textbox', { name: 'Password of user2' })).toHaveValue('No password stored')
+    expectOff(within(second).getByRole('button', { name: 'Show password of user2' }))
+    expectOff(within(second).getByRole('button', { name: 'Copy password of user2' }))
     expect(within(second).queryByText(/Authentication database/)).not.toBeInTheDocument()
     expect(within(second).queryByRole('list')).not.toBeInTheDocument()
   })
@@ -325,9 +330,11 @@ describe('the management accounts of an instance', () => {
   it('reveals the password of an account on request, and nothing else is asked for it', async () => {
     const { stub } = await open({ accounts: [account(1)] }, { RevealSecret: { data: { revealSecret: FAKE_PASSWORD } } })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal password of user1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show password of user1' }))
 
-    expect(await screen.findByText(FAKE_PASSWORD)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Password of user1' })).toHaveValue(FAKE_PASSWORD)
+    })
     expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance', 'RevealSecret'])
     expect(stub.calls[1]?.variables).toStrictEqual({ id: 'sec-1' })
   })

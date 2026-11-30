@@ -108,5 +108,6 @@ export const linkedUser = (number: number, overrides: Record<string, unknown> = 
   engine: 'POSTGRES',
   username: `app${String(number)}`,
   hasPassword: true,
+  secretId: `sec-${String(number)}`,
   ...overrides
 })

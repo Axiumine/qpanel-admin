@@ -8,6 +8,7 @@ import { UnlinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResou
 import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { CreateUserForm } from '@/components/domains/CreateUserForm'
 import { LinkUserForm } from '@/components/domains/LinkUserForm'
+import { StoredPassword } from '@/components/instances/StoredPassword'
 import { Badge } from '@/components/ui/Badge'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -25,6 +26,7 @@ interface LinkedUser {
   readonly engine: EngineName
   readonly username: string
   readonly hasPassword: boolean
+  readonly secretId: string | null
 }
 
 export interface SubdomainDatabasesProps {
@@ -40,8 +42,8 @@ export interface SubdomainDatabasesProps {
 type Editor = 'link' | 'create'
 
 /**
- * The application database users a subdomain uses: which database on which instance, with a connection panel for each, and what can be
- * done in place: link an existing user, make a database and a user and link them, unlink. Unlinking only ends the subdomain's use of the
+ * The application database users a subdomain uses: which database on which instance, with the password (`StoredPassword`) and a
+ * connection panel for each, and what can be done in place: link an existing user, make a database and a user and link them, unlink. Unlinking only ends the subdomain's use of the
  * user: the user and its password stay where they are. Every change is followed by a new read of the domain (`onChanged`).
  */
 export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDatabasesProps) => {
@@ -151,6 +153,7 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
                 </IconButton>
               </div>
               {problem?.id === user.id ? <FormError message={problem.message} /> : null}
+              <StoredPassword secretId={user.secretId} owner={`${user.username} of ${user.databaseName}`} />
               <ConnectionDisclosure kind="user" id={user.id} label={`${user.username} of ${user.databaseName}`} />
             </li>
           ))}

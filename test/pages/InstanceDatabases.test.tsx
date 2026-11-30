@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { describe, expect, it } from 'vitest'
 
 import { REVEAL_RATE_LIMITED } from '@/accounts/messages'
@@ -29,7 +30,7 @@ import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectPasswordToggle } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -108,13 +109,19 @@ describe('the application databases of an instance', () => {
       expectIconButton(section().getByRole('button', { name: 'Delete user app1' }), 'Delete user', IconTrash)
     })
 
-    it('shows each user with whether a password is stored, and a Reveal button for a stored one only', async () => {
+    it('shows each user with whether a password is stored, and its password field: masked, or saying there is none', async () => {
       await open({ appDatabases: [SHOP] })
 
-      expect(within(userCard('app1')).getByText('Password stored')).toBeInTheDocument()
-      expect(within(userCard('app1')).getByRole('button', { name: 'Reveal password of app1' })).toBeInTheDocument()
-      expect(within(userCard('app2')).getByText('No password')).toBeInTheDocument()
-      expect(within(userCard('app2')).queryByRole('button', { name: /Reveal password/ })).not.toBeInTheDocument()
+      const stored = within(userCard('app1'))
+      expect(stored.getByText('Password stored')).toBeInTheDocument()
+      expect(stored.getByRole('textbox', { name: 'Password of app1' })).toHaveValue(MASK)
+      expectOn(stored.getByRole('button', { name: 'Show password of app1' }))
+      expectOn(stored.getByRole('button', { name: 'Copy password of app1' }))
+      const none = within(userCard('app2'))
+      expect(none.getByText('No password')).toBeInTheDocument()
+      expect(none.getByRole('textbox', { name: 'Password of app2' })).toHaveValue('No password stored')
+      expectOff(none.getByRole('button', { name: 'Show password of app2' }))
+      expectOff(none.getByRole('button', { name: 'Copy password of app2' }))
     })
 
     it('shows nothing for the parts a user does not have: no host part, roles, notes or authentication database', async () => {
@@ -164,16 +171,18 @@ describe('the application databases of an instance', () => {
     it('reveals the password of a user on request, with the secret of that user', async () => {
       const { stub } = await open({ appDatabases: [SHOP] }, { RevealSecret: { data: { revealSecret: FAKE_PASSWORD } } })
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Reveal password of app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Show password of app1' }))
 
-      expect(await within(userCard('app1')).findByText(FAKE_PASSWORD)).toBeInTheDocument()
+      await waitFor(() => {
+        expect(within(userCard('app1')).getByRole('textbox', { name: 'Password of app1' })).toHaveValue(FAKE_PASSWORD)
+      })
       expect(callsOf(stub.calls, 'RevealSecret')[0]).toMatchObject({ variables: { id: 'usec-1' } })
     })
 
     it('hides the reveal rate limit in the one sentence', async () => {
       await open({ appDatabases: [SHOP] }, { RevealSecret: refusedWithCode('RATE_LIMITED', 'x') })
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Reveal password of app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Show password of app1' }))
 
       expect(await within(userCard('app1')).findByRole('alert')).toHaveTextContent(REVEAL_RATE_LIMITED)
     })
@@ -644,7 +653,7 @@ describe('the application databases of an instance', () => {
       expect(screen.getByLabelText('Notes')).toHaveValue('The shop.')
       expect(screen.getByLabelText('Password')).toHaveValue('')
       expect(screen.getByRole('button', { name: 'Save user' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Reveal password of app1' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Show password of app1' })).not.toBeInTheDocument()
     })
 
     it('keeps the stored password by sending no password key, and sends no authentication database', async () => {

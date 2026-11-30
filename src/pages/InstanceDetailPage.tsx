@@ -29,7 +29,7 @@ const route = getRouteApi('/app/instances/$id')
  * The delete is asked first, and says what goes with the instance: its nodes and its accounts, passwords included. An application database
  * that still uses the instance refuses it (`CONFLICT`). Below the details hang the accounts (`InstanceAccounts`) and the databases with
  * their users (`AppDatabases`), added, rewritten and deleted in place; every change is followed by a new read of the instance. No password
- * is ever read here: `hasPassword`, the "Reveal" button and the "Connection" panel of each account and user are all there is.
+ * is ever read here: `hasPassword`, and of each account and user its masked password field and its "Connection" panel, are all there is.
  */
 export const InstanceDetailPage = () => {
   const { id } = route.useParams()

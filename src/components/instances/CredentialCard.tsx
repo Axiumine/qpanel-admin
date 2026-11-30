@@ -1,7 +1,7 @@
 import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
 import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
-import { RevealPassword } from '@/components/instances/RevealPassword'
 import { RoleChips } from '@/components/instances/RoleChips'
+import { StoredPassword } from '@/components/instances/StoredPassword'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { IconButton } from '@/components/ui/IconButton'
@@ -45,8 +45,8 @@ interface CredentialCardProps {
 
 /**
  * What a credential shows when it is not being edited: its username and whether a password is stored, its parts, its roles (each with a
- * warning when the catalogue does not know it), its notes, a "Reveal" button for the password and a "Connection" button for its
- * connection strings. Never a password: the two buttons are the only way to one.
+ * warning when the catalogue does not know it), its notes, its password as a masked field (`StoredPassword`) and a "Connection" button for
+ * its connection strings. It is given no password: the field and the panel are the only ways to one.
  */
 export const CredentialCard = ({ kind, credential, onEdit, onDelete }: CredentialCardProps) => {
   const { heading: Heading, deleteTitle, deleteDescription } = KIND[kind]
@@ -85,7 +85,7 @@ export const CredentialCard = ({ kind, credential, onEdit, onDelete }: Credentia
         <RoleChips label={`Roles of ${credential.username}`} roles={credential.roles} unknown={credential.unknownRoles} />
       )}
       {credential.notes ? <p className="text-sm whitespace-pre-wrap">{credential.notes}</p> : null}
-      {credential.secretId ? <RevealPassword secretId={credential.secretId} username={credential.username} /> : null}
+      <StoredPassword secretId={credential.secretId} owner={credential.username} />
       <ConnectionDisclosure kind={kind} id={credential.id} label={credential.username} />
     </>
   )
