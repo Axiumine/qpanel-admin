@@ -550,9 +550,9 @@ Errors are one fixed sentence each (`src/stats/messages.ts`).
 ## GraphQL schemas and codegen
 
 `schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on
-2026-11-30, from the service's branch `feat/servers`); codegen reads them instead of a running service, so it works offline and in CI. Documents live in
-`src/api/operations/<service>/`. `yarn codegen` writes one
-directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
+2026-11-30 from service `2f0ef1c`, branch `feat/servers`); codegen reads them instead of a running service, so it works offline and in CI.
+Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one directory per service under `src/gql/` (`gql.ts`, `graphql.ts`,
+`index.ts`), all committed.
 
 ## Gates
 

@@ -116,7 +116,7 @@ describe('useConnectionDisclosure', () => {
       toggle()
 
       const text = (await screen.findAllByText(/^mongodb:\/\//)).map((element) => element.textContent).join(' ')
-      expect(text).toContain('a.example.test:27017,b.example.test:27018')
+      expect(text).toContain('@a.example.test,b.example.test:27018/')
       expect(text).toContain('replicaSet=rs0')
     })
 
@@ -139,7 +139,7 @@ describe('useConnectionDisclosure', () => {
       toggle()
 
       const text = (await screen.findAllByText(/^mongodb:\/\//)).map((element) => element.textContent).join(' ')
-      expect(text).toContain('router.example.test:27017')
+      expect(text).toContain('@router.example.test/')
       expect(text).not.toContain('config.example.test')
     })
   })
@@ -158,7 +158,7 @@ describe('useConnectionDisclosure', () => {
       expect(stub.calls).toHaveLength(1)
       expect(stub.calls[0]).toMatchObject({ operationName: 'DbAccountConnection', variables: { id: 'acc-3' } })
       expect(within(panel).getAllByRole('code')[0]?.textContent).toBe(
-        `mongodb://root:${MASK}@db1.example.test:27017/?authSource=admin`
+        `mongodb://root:${MASK}@db1.example.test/?authSource=admin`
       )
     })
 

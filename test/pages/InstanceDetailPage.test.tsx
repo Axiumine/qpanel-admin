@@ -176,7 +176,7 @@ describe('the instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Show connection of user1' }))
 
       const strings = await screen.findByRole('region', { name: 'Connection strings' })
-      expect(strings.textContent).toContain('db10.example.test:27017,db2.example.test:27017')
+      expect(strings.textContent).toContain('db10.example.test,db2.example.test/')
     })
 
     it('asks the service for nothing', async () => {

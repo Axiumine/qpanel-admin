@@ -42,7 +42,8 @@ const SRV_IDS = [
   'mongodb.env.srv'
 ]
 
-const HOSTS = 'db1.example.test:27017,db2.example.test:27018'
+/** The two nodes as written: MongoDB's default port, the first one's, is left out. */
+const HOSTS = 'db1.example.test,db2.example.test:27018'
 
 describe('connectionOutputs of an instance with an SRV host', () => {
   it('lists the connection through the nodes first, and what the SRV host adds after it', () => {
@@ -130,6 +131,33 @@ describe('connectionOutputs of an instance with an SRV host', () => {
 
   it('writes none when it can write neither', () => {
     expect(connectionOutputs(describing({ nodes: [], srvHost: 'not a host' }), null)).toBeNull()
+  })
+})
+
+describe('connectionOutputs of MongoDB nodes on the default port', () => {
+  const nodes = [
+    connectionNode({ host: 'db1.example.test', port: 27_017, position: 0 }),
+    connectionNode({ host: '::1', port: 27_017, position: 1 }),
+    connectionNode({ host: 'db2.example.test', port: 27_018, position: 2 })
+  ]
+  const hosts = 'db1.example.test,[::1],db2.example.test:27018'
+  const instance = { nodes, srvHost: null }
+
+  it('writes a node on port 27017 as its host alone, an IPv6 one in brackets, and any other port with its host', () => {
+    expect(textOf('mongodb.uri', instance)).toContain(`@${hosts}/shop?`)
+    expect(textOf('mongodb.mongosh-flags', instance)).toContain(`mongosh --host 'rs0/${hosts}'`)
+    expect(textOf('mongodb.env', instance)).toContain(hosts)
+    expect(
+      written(instance)
+        .map((output) => output.text)
+        .join('\n')
+    ).not.toContain(':27017')
+  })
+
+  it('keeps the port 27017 of another engine', () => {
+    const postgres = { engine: 'POSTGRES', srvHost: null, nodes: [connectionNode({ port: 27_017 })] } as const
+
+    expect(textOf('postgres.uri', postgres)).toContain(':27017/')
   })
 })
 

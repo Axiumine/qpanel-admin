@@ -1,7 +1,7 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-30 (the service's branch feat/servers) and
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-30 (service 2f0ef1c, branch feat/servers) and
 # pasted below the header.
 # Today the service has fifteen modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
