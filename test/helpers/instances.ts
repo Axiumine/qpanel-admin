@@ -38,7 +38,7 @@ export const instance = (number: number, overrides: Record<string, unknown> = {}
   version: '16.4',
   topology: 'STANDALONE',
   environments: ['PRODUCTION'],
-  nodes: [{ id: `node-${String(number)}` }],
+  nodes: [{ id: `node-${String(number)}`, idDatacenter: 'dc-1', datacenterName: 'Hetzner FSN1' }],
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
 })

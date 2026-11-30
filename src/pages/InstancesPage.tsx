@@ -17,7 +17,7 @@ import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL, environmentOf, ENVIRONMENTS } from '@/domains/environment'
 import type { EngineName, TopologyName } from '@/instances/engines'
 import { ENGINE_LABEL, engineOf, ENGINES, topologyLabel } from '@/instances/engines'
-import { environmentsText, nodesText } from '@/instances/labels'
+import { datacentersText, environmentsText, nodesText } from '@/instances/labels'
 import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 import { dayOf } from '@/lib/format'
 import type { ListSort } from '@/lists/listState'
@@ -30,13 +30,16 @@ interface Row {
   readonly version?: string | null
   readonly topology: TopologyName
   readonly environments: readonly EnvironmentName[]
-  readonly nodes: readonly { readonly id: string }[]
+  readonly nodes: readonly { readonly id: string; readonly idDatacenter: string; readonly datacenterName: string }[]
   readonly createdAt: string
 }
 
 const column = columnHelper<Row>()
 
-/** The columns the service can sort instances by, by column id. The engine, the topology, the environments and the nodes have no sort. */
+/**
+ * The columns the service can sort instances by, by column id. The engine, the topology, the datacenters, the environments and the
+ * nodes have no sort.
+ */
 const SORT_FIELDS: Readonly<Partial<Record<string, DbInstanceSortField>>> = { name: 'NAME', createdAt: 'CREATED_AT' }
 
 const INITIAL_SORT: ListSort<DbInstanceSortField> = { field: 'NAME', direction: 'ASC' }
@@ -54,6 +57,12 @@ const columns = column.columns([
   column.accessor('topology', {
     header: 'Topology',
     cell: (info) => topologyLabel(info.row.original.engine, info.getValue())
+  }),
+  column.display({
+    id: 'datacenter',
+    header: 'Datacenter',
+    // A list of names can be long: it wraps inside its column, which keeps a width to be read in, and so can a name with no space.
+    cell: (info) => <span className="block min-w-32 wrap-anywhere">{datacentersText(info.row.original.nodes)}</span>
   }),
   column.accessor('environments', { header: 'Environments', cell: (info) => environmentsText(info.getValue()) }),
   column.accessor('nodes', { header: 'Nodes', cell: (info) => nodesText(info.getValue().length) }),

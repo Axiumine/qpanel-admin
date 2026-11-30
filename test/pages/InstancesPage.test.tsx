@@ -75,20 +75,21 @@ describe('the instances page', () => {
     })
   })
 
-  it('shows each instance with its engine, topology, every environment, nodes and created day', async () => {
+  it('shows each instance with its engine, topology, datacenters, every environment, nodes and created day', async () => {
+    const at = (id: string, idDatacenter: string, datacenterName: string) => ({ id, idDatacenter, datacenterName })
     await open({
       DbInstances: instancesPage([
         instance(1, {
           engine: 'MONGODB',
           topology: 'REPLICA_SET',
           environments: ['PRODUCTION'],
-          nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+          nodes: [at('a', 'dc-2', 'Home rack'), at('b', 'dc-1', 'Hetzner FSN1'), at('c', 'dc-2', 'Home rack')]
         }),
         instance(2, {
           engine: 'REDIS',
           topology: 'SENTINEL',
           environments: ['DEVELOPMENT', 'TESTING', 'PRODUCTION'],
-          nodes: [{ id: 'a' }]
+          nodes: [at('a', 'dc-1', 'Hetzner FSN1')]
         })
       ])
     })
@@ -97,16 +98,35 @@ describe('the instances page', () => {
       within(rowOf(name))
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    expect(cells('Instance 1')).toEqual(['Instance 1', 'MongoDB', 'Replica set', 'Production', '3 nodes', '2026-11-28'])
+    expect(cells('Instance 1')).toEqual([
+      'Instance 1',
+      'MongoDB',
+      'Replica set',
+      'Home rack, Hetzner FSN1',
+      'Production',
+      '3 nodes',
+      '2026-11-28'
+    ])
     expect(cells('Instance 2')).toEqual([
       'Instance 2',
       'Redis',
       'Sentinel',
+      'Hetzner FSN1',
       'Development, Testing, Production',
       '1 node',
       '2026-11-28'
     ])
-    expect(header('Environments')).toBeInTheDocument()
+    expect(
+      within(table())
+        .getAllByRole('columnheader')
+        .map((cell) => cell.textContent)
+    ).toEqual(['Name▲', 'Engine', 'Topology', 'Datacenter', 'Environments', 'Nodes', 'Created'])
+  })
+
+  it('wraps a long list of datacenters inside its column', async () => {
+    await open()
+
+    expect(within(rowOf('Instance 1')).getByText('Hetzner FSN1')).toHaveClass('block', 'min-w-32', 'wrap-anywhere')
   })
 
   it('calls each topology by the name its engine gives it', async () => {
@@ -309,7 +329,10 @@ describe('the instances page', () => {
 
       expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
       expect(header('Created')).toHaveAttribute('aria-sort', 'none')
-      for (const name of ['Engine', 'Topology', 'Environments', 'Nodes']) expect(header(name)).not.toHaveAttribute('aria-sort')
+      for (const name of ['Engine', 'Topology', 'Datacenter', 'Environments', 'Nodes']) {
+        expect(header(name)).not.toHaveAttribute('aria-sort')
+        expect(within(header(name)).queryByRole('button')).not.toBeInTheDocument()
+      }
 
       fireEvent.click(within(header('Name')).getByRole('button'))
       await waitForCalls(stub.calls, 2)

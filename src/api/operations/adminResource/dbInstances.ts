@@ -38,6 +38,8 @@ export const DbInstancesDocument = graphql(`
         environments
         nodes {
           id
+          idDatacenter
+          datacenterName
         }
         createdAt
       }

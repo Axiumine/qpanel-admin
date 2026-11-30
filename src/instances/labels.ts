@@ -5,5 +5,18 @@ import { ENVIRONMENT_LABEL } from '@/domains/environment'
 export const environmentsText = (environments: readonly EnvironmentName[]): string =>
   environments.map((name) => ENVIRONMENT_LABEL[name]).join(', ')
 
+/** The datacenter of a node, as the service answers it. */
+interface NodeDatacenter {
+  readonly idDatacenter: string
+  readonly datacenterName: string
+}
+
+/**
+ * The datacenters an instance runs in, by name, each once, in the order of the nodes that are first in them. They are told apart by id:
+ * two that share a name are two, and the name is said twice.
+ */
+export const datacentersText = (nodes: readonly NodeDatacenter[]): string =>
+  [...new Map(nodes.map((node) => [node.idDatacenter, node.datacenterName])).values()].join(', ')
+
 /** How many nodes an instance has, for a table cell. */
 export const nodesText = (count: number): string => `${String(count)} ${count === 1 ? 'node' : 'nodes'}`

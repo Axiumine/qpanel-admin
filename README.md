@@ -255,6 +255,9 @@ The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` m
 is `CONFLICT`: "This datacenter still hosts instance nodes." Deleting an instance asks first and says its nodes and its accounts, passwords included, go
 with it; an application database that still uses it is `CONFLICT`.
 
+- **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
+  with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
+  twice. A long list wraps inside its column. The service sorts instances by name and by created day only.
 - **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
   the engine's (`src/instances/engines.ts`, the service's table), each under the engine's own name for it (the form, the list and the instance page):
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { environmentOf } from '@/domains/environment'
-import { environmentsText, nodesText } from '@/instances/labels'
+import { datacentersText, environmentsText, nodesText } from '@/instances/labels'
 
 describe('environmentsText', () => {
   it('names the one environment of an instance', () => {
@@ -14,6 +14,31 @@ describe('environmentsText', () => {
       'Development, Testing, Staging, Production'
     )
     expect(environmentsText(['STAGING', 'PRODUCTION'])).toBe('Staging, Production')
+  })
+})
+
+describe('datacentersText', () => {
+  const at = (idDatacenter: string, datacenterName: string) => ({ idDatacenter, datacenterName })
+
+  it('names the one datacenter of an instance, however many of its nodes are there', () => {
+    expect(datacentersText([at('dc-1', 'Hetzner FSN1')])).toBe('Hetzner FSN1')
+    expect(datacentersText([at('dc-1', 'Hetzner FSN1'), at('dc-1', 'Hetzner FSN1'), at('dc-1', 'Hetzner FSN1')])).toBe(
+      'Hetzner FSN1'
+    )
+  })
+
+  it('names each datacenter once, with a comma between them, in the order of the nodes', () => {
+    const nodes = [at('dc-2', 'Home rack'), at('dc-1', 'Hetzner FSN1'), at('dc-2', 'Home rack'), at('dc-3', 'Aruba')]
+
+    expect(datacentersText(nodes)).toBe('Home rack, Hetzner FSN1, Aruba')
+  })
+
+  it('tells two datacenters apart by id, whatever their names', () => {
+    expect(datacentersText([at('dc-1', 'Rack'), at('dc-2', 'Rack'), at('dc-1', 'Rack')])).toBe('Rack, Rack')
+  })
+
+  it('is empty for no node', () => {
+    expect(datacentersText([])).toBe('')
   })
 })
 
