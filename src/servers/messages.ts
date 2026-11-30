@@ -12,7 +12,7 @@ export const SERVER_GONE = 'This server no longer exists.'
 export const SERVER_REFUSED = 'The server was refused: check the fields.'
 export const SERVER_NAME_TAKEN = 'This datacenter already has a server of that name.'
 export const SERVER_SAVE_UNAVAILABLE = 'Could not save the server. Try again in a moment.'
-export const SERVER_IN_USE = 'A service still runs on this server.'
+export const SERVER_IN_USE = 'A service still runs on this server, or another server is reached through it.'
 export const SERVER_DELETE_UNAVAILABLE = 'Could not delete the server. Try again in a moment.'
 export const SERVER_OPTIONS_UNAVAILABLE = 'Could not load the servers to choose from. Try again in a moment.'
 
@@ -44,7 +44,7 @@ export const serverUpdateFailure = (error: CombinedError | undefined): string =>
   }
 }
 
-/** Why `deleteServer` refused. `CONFLICT` is a service that still runs on it: it has to move first. */
+/** Why `deleteServer` refused. `CONFLICT` is a service that still runs on it, or a route through it: either has to change first. */
 export const serverDeleteFailure = (error: CombinedError | undefined): string => {
   switch (codeOf(error)) {
     case ERROR_CODE.conflict:

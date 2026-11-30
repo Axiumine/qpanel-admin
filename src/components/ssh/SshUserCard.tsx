@@ -1,0 +1,127 @@
+import { useState } from 'react'
+
+import { StoredPassword } from '@/components/instances/StoredPassword'
+import { SshCommands } from '@/components/ssh/SshCommands'
+import { SshKeys } from '@/components/ssh/SshKeys'
+import type { SshUserSaveValues } from '@/components/ssh/SshUserForm'
+import { SshUserForm } from '@/components/ssh/SshUserForm'
+import { StoredSecret } from '@/components/ssh/StoredSecret'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconChevronUp, IconPen, IconPlug, IconTrash } from '@/components/ui/icons'
+import { NoteText } from '@/components/ui/NoteText'
+import { sshUserToFormInput } from '@/ssh/form'
+import { describeLogin } from '@/ssh/logins'
+import type { SshServer, SshUser } from '@/ssh/outputs'
+
+interface SshUserCardProps {
+  server: SshServer
+  user: SshUser
+  editing: boolean
+  /** Why the last delete of this user was refused, or `null`. */
+  refusal: string | null
+  onEdit: () => void
+  onSave: (values: SshUserSaveValues) => Promise<string | null>
+  onCancel: () => void
+  /** Called once the admin has confirmed the delete. */
+  onDelete: () => void
+  onChanged: () => void
+}
+
+/**
+ * One SSH user of a server: how they log in, their stored secrets, their keys, and the commands that log them in, which open and close
+ * with their button. Editing gives the card to the form, which drops a revealed value with it.
+ */
+export const SshUserCard = ({
+  server,
+  user,
+  editing,
+  refusal,
+  onEdit,
+  onSave,
+  onCancel,
+  onDelete,
+  onChanged
+}: SshUserCardProps) => {
+  const [commands, setCommands] = useState(false)
+
+  return (
+    <article
+      aria-label={`SSH user ${user.username}`}
+      className="flex flex-col gap-4 rounded-box border border-line bg-surface p-4"
+    >
+      {editing ? (
+        <SshUserForm
+          initial={sshUserToFormInput(user)}
+          initialLogins={user.logins}
+          hasPassword={Boolean(user.passwordSecretId)}
+          hasOtp={Boolean(user.otpSecretId)}
+          submitLabel="Save SSH user"
+          onSave={onSave}
+          onCancel={onCancel}
+        />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-mono text-base font-semibold break-all">{user.username}</h3>
+            <div className="flex gap-2">
+              <IconButton
+                aria-expanded={commands}
+                label={`${commands ? 'Hide' : 'Show'} commands of ${user.username}`}
+                tooltip={commands ? 'Hide commands' : 'Show commands'}
+                onClick={() => {
+                  setCommands((open) => !open)
+                }}
+              >
+                {commands ? <IconChevronUp /> : <IconPlug />}
+              </IconButton>
+              <IconButton label={`Edit SSH user ${user.username}`} tooltip="Edit user" onClick={onEdit}>
+                <IconPen />
+              </IconButton>
+              <ConfirmDialog
+                trigger={
+                  <IconButton variant="danger" label={`Delete SSH user ${user.username}`} tooltip="Delete user">
+                    <IconTrash />
+                  </IconButton>
+                }
+                title="Delete this SSH user?"
+                description={`${user.username}, their keys and their stored secrets will be deleted. This cannot be undone.`}
+                confirmText="Delete"
+                confirmLabel="Delete SSH user"
+                confirmIcon={<IconTrash />}
+                cancelLabel="Cancel deletion"
+                onConfirm={onDelete}
+              />
+            </div>
+          </div>
+          {refusal === null ? null : <FormError message={refusal} />}
+          {commands ? (
+            <section aria-label={`Commands of ${user.username}`} className="rounded-box border border-line bg-canvas p-3">
+              <SshCommands serverName={server.name} endpoint={server.sshEndpoint ?? null} user={user} />
+            </section>
+          ) : null}
+          <div>
+            <p className="text-xs text-ink-muted">Ways to log in (any one)</p>
+            <ul aria-label={`Ways ${user.username} logs in`} className="list-inside list-disc text-sm">
+              {user.logins.map((steps) => {
+                const way = describeLogin(steps)
+
+                return <li key={way}>{way}</li>
+              })}
+            </ul>
+          </div>
+          <div>
+            <p className="text-xs text-ink-muted">Password</p>
+            <StoredPassword secretId={user.passwordSecretId ?? null} owner={user.username} />
+          </div>
+          {user.otpSecretId ? (
+            <StoredSecret secretId={user.otpSecretId} noun="one-time code secret" owner={user.username} />
+          ) : null}
+          {user.notes ? <NoteText>{user.notes}</NoteText> : null}
+        </>
+      )}
+      <SshKeys user={user} onChanged={onChanged} />
+    </article>
+  )
+}

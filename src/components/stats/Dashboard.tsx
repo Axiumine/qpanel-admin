@@ -15,7 +15,12 @@ type Stats = GlobalStatsQuery['globalStats']
 /** Whose password it is, in the admin's words. */
 const PASSWORD_OWNER: Record<SecretPurpose, string> = {
   DB_ACCOUNT_PASSWORD: 'Management accounts',
-  APP_DATABASE_USER_PASSWORD: 'Application database users'
+  APP_DATABASE_USER_PASSWORD: 'Application database users',
+  SSH_USER_PASSWORD: 'SSH users',
+  SSH_USER_OTP: 'SSH one-time code secrets',
+  SSH_KEY_PRIVATE_KEY: 'SSH private keys',
+  SSH_KEY_PASSPHRASE: 'SSH key passphrases',
+  SSH_KEY_PIN: 'SSH security key PINs'
 }
 
 /** The name of the last line of the old passwords, the sum of the others. */

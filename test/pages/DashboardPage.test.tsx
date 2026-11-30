@@ -131,6 +131,35 @@ describe('the dashboard', () => {
     )
   })
 
+  it('names the owner of every kind of stored secret', async () => {
+    const purposes = [
+      'DB_ACCOUNT_PASSWORD',
+      'APP_DATABASE_USER_PASSWORD',
+      'SSH_USER_PASSWORD',
+      'SSH_USER_OTP',
+      'SSH_KEY_PRIVATE_KEY',
+      'SSH_KEY_PASSPHRASE',
+      'SSH_KEY_PIN'
+    ]
+    await open({
+      GlobalStats: globalStats({ staleCredentials: { total: 7, byPurpose: purposes.map((purpose) => ({ purpose, count: 1 })) } })
+    })
+
+    expect(
+      rowsOf('Old passwords by owner')
+        .slice(1, -1)
+        .map((cells) => cells[0])
+    ).toEqual([
+      'Management accounts',
+      'Application database users',
+      'SSH users',
+      'SSH one-time code secrets',
+      'SSH private keys',
+      'SSH key passphrases',
+      'SSH security key PINs'
+    ])
+  })
+
   describe('the revenue', () => {
     it('shows the yearly and the one-off money, in euro', async () => {
       await open()

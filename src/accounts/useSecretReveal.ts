@@ -32,11 +32,12 @@ export interface SecretReveal {
  *   a mutation is not cached by urql's document cache, so it leaves no entry behind;
  * - the value lives in this state only: it goes with the component when the page changes, when the account is opened for editing, and
  *   after 30 seconds, and it is never in a log, an error, a URL or an attribute;
- * - a failure says one fixed sentence (`revealFailure`), never the service's text.
+ * - a failure says one fixed sentence (`revealFailure`, or what `failureOf` answers for another kind of secret), never the
+ *   service's text.
  *
  * Every successful reveal is written to the audit trail by the service, and is rate-limited there.
  */
-export const useSecretReveal = (secretId: string): SecretReveal => {
+export const useSecretReveal = (secretId: string, failureOf: typeof revealFailure = revealFailure): SecretReveal => {
   const client = useClient()
   const [revealed, setRevealed] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -59,7 +60,7 @@ export const useSecretReveal = (secretId: string): SecretReveal => {
     const result = await client.mutation(RevealSecretDocument, { id: secretId }, CTX_ADMIN_RESOURCE).toPromise()
     const value = result.data?.revealSecret
 
-    return value === undefined ? { problem: revealFailure(result.error) } : { value }
+    return value === undefined ? { problem: failureOf(result.error) } : { value }
   }
 
   const reveal = async () => {

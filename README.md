@@ -30,6 +30,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/datacenters/new` | New datacenter: name, provider, region, notes; saved, it opens the datacenter's page | the same guard as `/` |
 | `/datacenters/$id` | One datacenter: its fields, edit, and its servers (add, edit, delete in place) | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
+| `/servers/$id` | One server: its SSH address (port knocking, jump host), its SSH users with their ways to log in, passwords, keys and ready-to-copy commands | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
 | `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
@@ -419,8 +420,9 @@ passwords included, go with it; an application database that still uses it is `C
   goes back to it.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
   A table (name with its note in italics, the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
-  form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on cannot be
-  deleted. Sentences: `src/servers/messages.ts`.
+  form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that
+  another server is reached through, cannot be deleted. The name and the key button of a row open the server's page
+  ([SSH access](#ssh-access-of-a-server)). Sentences: `src/servers/messages.ts`.
 
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
   with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
@@ -503,6 +505,24 @@ passwords included, go with it; an application database that still uses it is `C
   `test/restrictedImports.test.ts`.
 - **Errors** are one fixed sentence per code (`src/datacenters/messages.ts`, `src/instances/messages.ts`, `src/accounts/messages.ts`), never the service's text.
 
+## SSH access of a server
+
+`ServerDetailPage` (`/servers/$id`, parent ADR-039) reads one query, `SshServer`, `network-only`, and asks it again after every change.
+Components are in `src/components/ssh/`, the rules, sentences and command inputs in `src/ssh/`.
+
+- **SSH address** (`SshEndpointCard`, `SshEndpointForm`): host, port, "Reached through" (directly, or an SSH user of another server, asked
+  from `SshJumpUsers` each time the form opens), and the port knock: ordered ports with their protocol, an optional closing sequence, the pause
+  between knocks and how long the port stays open. The closing sequence and the times exist only with a knock, and go with its last port.
+- **Ways to log in** (`LoginsEditor`): any one way is enough, and the steps of a way are asked in order (public key, password, one-time
+  code), as sshd's `AuthenticationMethods`. The rules are qpanel-common's (`catalogues/ssh`), checked before the save.
+- **Users and keys** (`SshUsers`, `SshUserCard`, `SshKeys`): any number of users, each with any number of keys (key file, security key
+  or passkey, certificate). One form at a time in each list; a user's keys stay in reach while its form is open.
+- **Secrets** (password, one-time code secret, private key, passphrase, PIN) behave as every stored password: masked, revealed or copied by
+  `revealSecret` alone (`StoredSecret`, `useSecretReveal`), write-only in the forms, emptied after every attempt, and removed only by
+  asking ("Remove …", sent as `null`).
+- **Commands** (`SshCommands`, `src/ssh/outputs.ts`): the knock of each host, one `ssh` command per way to log in and an `~/.ssh/config`
+  block, built in the browser by qpanel-common's `connection/ssh`. They hold no secret.
+
 ## Application databases, their users and connection panels
 
 The resource service's `appDatabase` module. `AppDatabases` (on `/instances/$id`, under the management accounts) lists the instance's databases, each with
@@ -579,7 +599,7 @@ Errors are one fixed sentence each (`src/stats/messages.ts`).
 ## GraphQL schemas and codegen
 
 `schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on
-2026-11-30 from service `2f0ef1c`, branch `feat/servers`); codegen reads them instead of a running service, so it works offline and in CI.
+2026-11-30 from the service's commit `e159339`); codegen reads them instead of a running service, so it works offline and in CI.
 Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one directory per service under `src/gql/` (`gql.ts`, `graphql.ts`,
 `index.ts`), all committed.
 

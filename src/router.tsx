@@ -31,6 +31,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegistrarCreatePage } from '@/pages/RegistrarCreatePage'
 import { RegistrarEditPage } from '@/pages/RegistrarEditPage'
 import { RegistrarsPage } from '@/pages/RegistrarsPage'
+import { ServerDetailPage } from '@/pages/ServerDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SetupPage } from '@/pages/SetupPage'
 
@@ -180,6 +181,8 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     component: DatacenterEditPage
   })
 
+  const serverDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/servers/$id', component: ServerDetailPage })
+
   const instancesRoute = createRoute({ getParentRoute: () => appRoute, path: '/instances', component: InstancesPage })
   const instanceCreateRoute = createRoute({
     getParentRoute: () => appRoute,
@@ -222,6 +225,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       datacenterCreateRoute,
       datacenterDetailRoute,
       datacenterEditRoute,
+      serverDetailRoute,
       instancesRoute,
       instanceCreateRoute,
       instanceDetailRoute,

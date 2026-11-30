@@ -33,7 +33,7 @@ describe('the server sentences', () => {
     expect(SERVER_REFUSED).toBe('The server was refused: check the fields.')
     expect(SERVER_NAME_TAKEN).toBe('This datacenter already has a server of that name.')
     expect(SERVER_SAVE_UNAVAILABLE).toBe('Could not save the server. Try again in a moment.')
-    expect(SERVER_IN_USE).toBe('A service still runs on this server.')
+    expect(SERVER_IN_USE).toBe('A service still runs on this server, or another server is reached through it.')
     expect(SERVER_DELETE_UNAVAILABLE).toBe('Could not delete the server. Try again in a moment.')
     expect(SERVER_OPTIONS_UNAVAILABLE).toBe('Could not load the servers to choose from. Try again in a moment.')
   })

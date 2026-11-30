@@ -1,0 +1,71 @@
+import { getRouteApi, Link } from '@tanstack/react-router'
+import { useQuery } from 'urql'
+
+import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { codeOf, ERROR_CODE } from '@/api/errors'
+import { SshServerDocument } from '@/api/operations/adminResource/sshServer'
+import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
+import { SshUsers } from '@/components/ssh/SshUsers'
+import { FormError } from '@/components/ui/FormError'
+import { Loading } from '@/components/ui/Loading'
+import { NoteText } from '@/components/ui/NoteText'
+import { SERVER_GONE } from '@/servers/messages'
+import { SERVER_LOAD_UNAVAILABLE } from '@/ssh/messages'
+
+/** The route of this page, for its params. */
+const route = getRouteApi('/app/servers/$id')
+
+/**
+ * `/servers/$id`: one server and how it is reached over SSH: its address, the knock and the route (`SshEndpointCard`), and the users who
+ * log in with their secrets, keys and commands (`SshUsers`). Always asked of the service (`network-only`), and asked again after every
+ * change. A server that is gone (`NOT_FOUND`) says so and shows nothing else.
+ */
+export const ServerDetailPage = () => {
+  const { id } = route.useParams()
+  const [{ data, error }, reexecute] = useQuery({
+    query: SshServerDocument,
+    variables: { id },
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const server = data?.server
+
+  if (server === undefined) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-2xl font-semibold">Server</h1>
+        {error === undefined ? (
+          <Loading label="Loading the server…" />
+        ) : (
+          <FormError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVER_LOAD_UNAVAILABLE} />
+        )}
+      </div>
+    )
+  }
+
+  const reload = () => {
+    reexecute()
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">{server.name}</h1>
+        <p className="text-sm text-ink-muted">
+          {'Server of '}
+          <Link to="/datacenters/$id" params={{ id: server.idDatacenter }} className="text-brand underline">
+            {server.datacenterName}
+          </Link>
+        </p>
+        {server.notes ? (
+          <div className="text-sm">
+            <NoteText>{server.notes}</NoteText>
+          </div>
+        ) : null}
+      </div>
+
+      <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
+      <SshUsers server={server} onChanged={reload} />
+    </div>
+  )
+}

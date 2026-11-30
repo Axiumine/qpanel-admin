@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconKey, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
 import { DATACENTER_GONE } from '@/datacenters/messages'
 import {
   SERVER_DELETE_UNAVAILABLE,
@@ -87,6 +87,15 @@ describe('the servers of a datacenter', () => {
       expectIconButton(section().getByRole('button', { name: 'Add server' }), 'Add server', IconPlus, 'primary')
       expectIconButton(section().getByRole('button', { name: 'Edit server server-2' }), 'Edit server', IconPen)
       expectIconButton(section().getByRole('button', { name: 'Delete server server-2' }), 'Delete server', IconTrash)
+      expectIconButton(section().getByRole('link', { name: 'SSH access of server-2' }), 'SSH access', IconKey)
+    })
+
+    it('links each server to its page, by its name and by its key', async () => {
+      await open()
+      await findTable()
+
+      expect(section().getByRole('link', { name: 'server-2' })).toHaveAttribute('href', '/servers/srv-2')
+      expect(section().getByRole('link', { name: 'SSH access of server-2' })).toHaveAttribute('href', '/servers/srv-2')
     })
 
     it('asks for the first page of the servers of this datacenter, in the order of the service', async () => {

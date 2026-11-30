@@ -3132,14 +3132,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@thedoctorweb_agency/qpanel-common@npm:^0.7.0":
-  version: 0.7.0
-  resolution: "@thedoctorweb_agency/qpanel-common@npm:0.7.0"
+"@thedoctorweb_agency/qpanel-common@npm:^0.8.0":
+  version: 0.8.0
+  resolution: "@thedoctorweb_agency/qpanel-common@npm:0.8.0"
   dependencies:
     "@types/pg": "npm:^8.23.1"
     kysely: "npm:^0.29.9"
     pg: "npm:^8.23.1"
-  checksum: 10c0/05a68bede5569cbe9e9a57e3c0170499511d62a55623d20ffd3e74d2163e477c160c39c4760aec52b4486aeee7c0de32644eb185bfbab5d5097b1890c8bc1e9d
+  checksum: 10c0/35c8feaf716545e141621dfe09de554dfb493675459aca0d387b302044feca40133a1ebb20accad8f65515241ad5ac7764cfb4270be8f43d0a9a22c66969ad7c
   languageName: node
   linkType: hard
 
@@ -6159,7 +6159,7 @@ __metadata:
     "@testing-library/dom": "npm:^10.4.1"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.2"
-    "@thedoctorweb_agency/qpanel-common": "npm:^0.7.0"
+    "@thedoctorweb_agency/qpanel-common": "npm:^0.8.0"
     "@types/node": "npm:^26.6.6"
     "@types/react": "npm:^19.2.7"
     "@types/react-dom": "npm:^19.2.3"

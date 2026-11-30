@@ -1,4 +1,5 @@
 import type { ServerSortField } from '@gql/adminResource/graphql'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
@@ -12,7 +13,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconKey, IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { Pagination } from '@/components/ui/Pagination'
@@ -44,8 +45,9 @@ type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly serve
 
 /**
  * The servers of one datacenter: the machines a service can run on. A table, a page at a time, sorted by the service; a server is added,
- * edited or deleted in place, with one form open at a time. A server that still runs a service cannot be deleted. Every change is
- * followed by a new read, which always asks the service (`network-only`).
+ * edited or deleted in place, with one form open at a time. A server that still runs a service, or that another server is reached
+ * through, cannot be deleted. A server's name, and its key button, open its page (`/servers/$id`: SSH access). Every change is followed
+ * by a new read, which always asks the service (`network-only`).
  */
 export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) => {
   const client = useClient()
@@ -116,7 +118,9 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
 
         return (
           <div className="flex flex-col">
-            <span>{info.getValue()}</span>
+            <Link to="/servers/$id" params={{ id: info.row.original.id }} className="text-brand underline">
+              {info.getValue()}
+            </Link>
             {notes ? <NoteText>{notes}</NoteText> : null}
           </div>
         )
@@ -131,6 +135,11 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
 
         return (
           <div className="flex gap-2">
+            <IconButton asChild label={`SSH access of ${row.name}`} tooltip="SSH access">
+              <Link to="/servers/$id" params={{ id: row.id }}>
+                <IconKey />
+              </Link>
+            </IconButton>
             <IconButton
               label={`Edit server ${row.name}`}
               tooltip="Edit server"

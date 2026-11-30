@@ -1,0 +1,272 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  CERTIFICATE_MESSAGE,
+  DELAY_MESSAGE,
+  type EndpointFormInput,
+  endpointSchema,
+  HOST_MESSAGE,
+  KEY_KIND_LABEL,
+  KEY_KINDS,
+  LOCATION_MESSAGE,
+  OPEN_MESSAGE,
+  PROTOCOLS,
+  PUBLIC_KEY_MESSAGE,
+  SECRET_TOO_LONG,
+  secretVariables,
+  SSH_DEFAULT_PORT,
+  SSH_KEY_LABEL_MAX,
+  SSH_KEY_LOCATION_MAX,
+  SSH_PUBLIC_KEY_MAX,
+  type SshKeyFormInput,
+  sshKeySchema,
+  sshUserSchema,
+  USERNAME_MESSAGE
+} from '@/ssh/schemas'
+
+const PORT_MESSAGE = 'Enter a port from 1 to 65535.'
+const PUBLIC_KEY = 'ssh-ed25519 AAAAmadeup+/09== ada@laptop of ada'
+const CERTIFICATE = 'sk-ssh-ed25519-cert-v01@openssh.com AAAAmadeup'
+
+const issuesOf = (result: { error?: { issues: readonly { path: PropertyKey[]; message: string }[] } }) =>
+  result.error?.issues.map((issue) => [issue.path.join('.'), issue.message])
+
+const EMPTY_ENDPOINT: EndpointFormInput = {
+  host: 'web1',
+  port: '22',
+  knockSequence: [],
+  knockCloseSequence: [],
+  knockDelayMs: '',
+  knockOpenSeconds: '',
+  idJumpUser: ''
+}
+const endpoint = (input: Partial<EndpointFormInput> = {}) => endpointSchema.safeParse({ ...EMPTY_ENDPOINT, ...input })
+const knock = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({ port: String(index + 1), protocol: 'TCP' }) as const)
+
+describe('the choices', () => {
+  it('are the protocols and the kinds of the service', () => {
+    expect(PROTOCOLS).toStrictEqual(['TCP', 'UDP'])
+    expect(KEY_KINDS).toStrictEqual(['KEY', 'SECURITY_KEY', 'CERTIFICATE'])
+    expect(KEY_KIND_LABEL).toStrictEqual({
+      KEY: 'Key file',
+      SECURITY_KEY: 'Security key (passkey)',
+      CERTIFICATE: 'Certificate'
+    })
+    expect([SSH_DEFAULT_PORT, SSH_KEY_LABEL_MAX, SSH_KEY_LOCATION_MAX, SSH_PUBLIC_KEY_MAX]).toStrictEqual([22, 100, 512, 16_384])
+  })
+})
+
+describe('the endpoint form', () => {
+  it('reads the least an endpoint is', () => {
+    expect(endpoint().data).toStrictEqual({
+      host: 'web1',
+      port: 22,
+      knockSequence: [],
+      knockCloseSequence: [],
+      knockDelayMs: null,
+      knockOpenSeconds: null,
+      idJumpUser: null
+    })
+  })
+
+  it('reads every field, trimmed, at its bounds', () => {
+    expect(
+      endpoint({
+        host: ' WEB1.Example.Test. ',
+        port: ' 65535 ',
+        knockSequence: [{ port: ' 1 ', protocol: 'UDP' }],
+        knockCloseSequence: [{ port: '65535', protocol: 'TCP' }],
+        knockDelayMs: ' 60000 ',
+        knockOpenSeconds: '86400',
+        idJumpUser: 'usr-9'
+      }).data
+    ).toStrictEqual({
+      host: 'web1.example.test',
+      port: 65_535,
+      knockSequence: [{ port: 1, protocol: 'UDP' }],
+      knockCloseSequence: [{ port: 65_535, protocol: 'TCP' }],
+      knockDelayMs: 60_000,
+      knockOpenSeconds: 86_400,
+      idJumpUser: 'usr-9'
+    })
+    expect(endpoint({ knockSequence: knock(16), knockDelayMs: '0', knockOpenSeconds: '1' }).data).toMatchObject({
+      knockDelayMs: 0,
+      knockOpenSeconds: 1
+    })
+  })
+
+  it('reads a blank port as 22', () => {
+    expect(endpoint({ port: ' ' }).data?.port).toBe(22)
+  })
+
+  it('drops the closing sequence and the times of a server that does not knock', () => {
+    expect(endpoint({ knockCloseSequence: knock(1), knockDelayMs: '5', knockOpenSeconds: '5' }).data).toMatchObject({
+      knockCloseSequence: [],
+      knockDelayMs: null,
+      knockOpenSeconds: null
+    })
+  })
+
+  it.each<[string, Partial<EndpointFormInput>, string, string]>([
+    ['a host with a user', { host: 'root@web1' }, 'host', HOST_MESSAGE],
+    ['no host', { host: ' ' }, 'host', HOST_MESSAGE],
+    ['port 0', { port: '0' }, 'port', PORT_MESSAGE],
+    ['port 65536', { port: '65536' }, 'port', PORT_MESSAGE],
+    ['an empty knock port', { knockSequence: [{ port: '', protocol: 'TCP' }] }, 'knockSequence.0.port', PORT_MESSAGE],
+    [
+      'a closing port that is no number',
+      { knockSequence: knock(1), knockCloseSequence: [{ port: 'x', protocol: 'TCP' }] },
+      'knockCloseSequence.0.port',
+      PORT_MESSAGE
+    ],
+    ['a pause over a minute', { knockSequence: knock(1), knockDelayMs: '60001' }, 'knockDelayMs', DELAY_MESSAGE],
+    ['an open time of 0', { knockSequence: knock(1), knockOpenSeconds: '0' }, 'knockOpenSeconds', OPEN_MESSAGE],
+    ['an open time over a day', { knockSequence: knock(1), knockOpenSeconds: '86401' }, 'knockOpenSeconds', OPEN_MESSAGE]
+  ])('refuses %s', (_label, input, path, message) => {
+    expect(issuesOf(endpoint(input))).toStrictEqual([[path, message]])
+  })
+
+  it('refuses a seventeenth knock port, in either sequence', () => {
+    expect(endpoint({ knockSequence: knock(17) }).success).toBe(false)
+    expect(endpoint({ knockSequence: knock(1), knockCloseSequence: knock(17) }).success).toBe(false)
+    expect(endpoint({ knockSequence: knock(1), knockCloseSequence: knock(16) }).success).toBe(true)
+  })
+
+  it('says what its sentences are', () => {
+    expect(HOST_MESSAGE).toBe('Enter a host name or an IP address, with no user, port or scheme.')
+    expect(DELAY_MESSAGE).toBe('Enter milliseconds from 0 to 60000, or leave it empty.')
+    expect(OPEN_MESSAGE).toBe('Enter seconds from 1 to 86400, or leave it empty.')
+    expect(USERNAME_MESSAGE).toBe('Use letters, digits and . - _ @ \\ $, starting with a letter, a digit or _ (at most 128).')
+    expect(PUBLIC_KEY_MESSAGE).toBe('Paste one public key line, as in a .pub file.')
+    expect(CERTIFICATE_MESSAGE).toBe('Paste one certificate line, as in a -cert.pub file.')
+    expect(LOCATION_MESSAGE).toBe('One line with no quote, not starting with -.')
+    expect(SECRET_TOO_LONG).toBe('This is at most 64 KB.')
+  })
+})
+
+describe('the user form', () => {
+  const user = (input: Record<string, string> = {}) =>
+    sshUserSchema.safeParse({ username: 'ada', password: '', otp: '', notes: '', ...input })
+
+  it('reads the name and the notes trimmed, and the secrets as typed', () => {
+    expect(user({ username: ' CORP\\ada$ ', password: ' p ', otp: ' o ', notes: ' n ' }).data).toStrictEqual({
+      username: 'CORP\\ada$',
+      password: ' p ',
+      otp: ' o ',
+      notes: 'n'
+    })
+    expect(user().data?.notes).toBeNull()
+  })
+
+  it('takes a secret of 64 KB, counted in bytes', () => {
+    expect(user({ password: 'é'.repeat(32_768), otp: 'o'.repeat(65_536) }).success).toBe(true)
+    expect(issuesOf(user({ password: `${'é'.repeat(32_768)}a` }))).toStrictEqual([['password', SECRET_TOO_LONG]])
+    expect(issuesOf(user({ otp: 'o'.repeat(65_537) }))).toStrictEqual([['otp', SECRET_TOO_LONG]])
+  })
+
+  it.each(['', '-a', 'a b', 'a'.repeat(129)])('refuses the name %j', (username) => {
+    expect(issuesOf(user({ username }))).toStrictEqual([['username', USERNAME_MESSAGE]])
+  })
+
+  it('refuses notes that are too long', () => {
+    expect(user({ notes: 'n'.repeat(10_001) }).success).toBe(false)
+  })
+})
+
+describe('the key form', () => {
+  const EMPTY_KEY: SshKeyFormInput = {
+    kind: 'KEY',
+    label: 'laptop',
+    publicKey: '',
+    certificate: '',
+    location: '',
+    privateKey: '',
+    passphrase: '',
+    pin: ''
+  }
+  const key = (input: Partial<SshKeyFormInput> = {}) => sshKeySchema.safeParse({ ...EMPTY_KEY, ...input })
+
+  it('reads a blank text as none', () => {
+    expect(key().data).toStrictEqual({ ...EMPTY_KEY, publicKey: null, certificate: null, location: null })
+  })
+
+  it('reads the texts trimmed and the secrets as typed', () => {
+    expect(
+      key({
+        kind: 'CERTIFICATE',
+        label: ' l ',
+        publicKey: ` ${PUBLIC_KEY}\n`,
+        certificate: ` ${CERTIFICATE} `,
+        location: ' C:\\keys\\my key ',
+        privateKey: ' line\nline ',
+        passphrase: ' p ',
+        pin: ' 1 '
+      }).data
+    ).toStrictEqual({
+      kind: 'CERTIFICATE',
+      label: 'l',
+      publicKey: PUBLIC_KEY,
+      certificate: CERTIFICATE,
+      location: 'C:\\keys\\my key',
+      privateKey: ' line\nline ',
+      passphrase: ' p ',
+      pin: ' 1 '
+    })
+  })
+
+  it('takes every length at its cap', () => {
+    const line = `ssh-ed25519 ${'A'.repeat(SSH_PUBLIC_KEY_MAX - 'ssh-ed25519 '.length)}`
+
+    expect(key({ label: 'l'.repeat(100), publicKey: line, location: 'p'.repeat(512) }).success).toBe(true)
+    expect(issuesOf(key({ label: 'l'.repeat(101) }))).toStrictEqual([['label', 'The label is at most 100 characters.']])
+    expect(issuesOf(key({ publicKey: `${line}A` }))).toStrictEqual([['publicKey', 'Use at most 16384 characters.']])
+    expect(issuesOf(key({ location: 'p'.repeat(513) }))).toStrictEqual([['location', 'Use at most 512 characters.']])
+  })
+
+  it.each<[string, Partial<SshKeyFormInput>, string, string]>([
+    ['no label', { label: ' ' }, 'label', 'Enter a label.'],
+    ['a public key of one word', { publicKey: 'ssh-ed25519' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['a private key as the public one', { publicKey: '-----BEGIN MADE UP-----' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['two lines', { publicKey: 'ssh-ed25519 AAAA\nssh-ed25519 BBBB' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['a comment with a tab', { publicKey: 'ssh-ed25519 AAAA a\tb' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['text before the type', { publicKey: 'restrict,pty ssh-ed25519 AAAA' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['three padding signs', { publicKey: 'ssh-ed25519 AAAA===' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['base64 with another character', { publicKey: 'ssh-ed25519 AAAAA-A' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['base64 that opens no key', { publicKey: 'ssh-ed25519 BBBBAAAA' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    ['a type that opens with a dash', { publicKey: '-ssh AAAA' }, 'publicKey', PUBLIC_KEY_MESSAGE],
+    [
+      'a private key flattened into one line',
+      { publicKey: '---- BEGIN MADE UP ---- bWFkZSB1cA== ---- END ----' },
+      'publicKey',
+      PUBLIC_KEY_MESSAGE
+    ],
+    ['a certificate that is a plain key', { certificate: PUBLIC_KEY }, 'certificate', CERTIFICATE_MESSAGE],
+    [
+      'a certificate with the mark in its comment',
+      { certificate: `ssh-ed25519 AAAA ${CERTIFICATE}` },
+      'certificate',
+      CERTIFICATE_MESSAGE
+    ],
+    ['a certificate of one word', { certificate: 'x-cert-v01@openssh.com' }, 'certificate', CERTIFICATE_MESSAGE],
+    ['a location that reads as an option', { location: '-oX=y' }, 'location', LOCATION_MESSAGE],
+    ['a location starting with a quote', { location: '"a' }, 'location', LOCATION_MESSAGE],
+    ['a location with a quote', { location: 'a"b' }, 'location', LOCATION_MESSAGE],
+    ['a location of two lines', { location: 'a\nb' }, 'location', LOCATION_MESSAGE],
+    ['a blank private key', { privateKey: ' \n ' }, 'privateKey', 'The private key is blank.'],
+    ['a private key over 64 KB', { privateKey: 'k'.repeat(65_537) }, 'privateKey', SECRET_TOO_LONG],
+    ['a passphrase over 64 KB', { passphrase: 'k'.repeat(65_537) }, 'passphrase', SECRET_TOO_LONG],
+    ['a PIN over 64 KB', { pin: 'k'.repeat(65_537) }, 'pin', SECRET_TOO_LONG]
+  ])('refuses %s', (_label, input, path, message) => {
+    expect(issuesOf(key(input))).toStrictEqual([[path, message]])
+  })
+})
+
+describe('secretVariables', () => {
+  it('sends a typed value, nothing for an empty field, and null for a removal whatever the field holds', () => {
+    expect(secretVariables('password', ' p ', false)).toStrictEqual({ password: ' p ' })
+    expect(secretVariables('password', '', false)).toStrictEqual({})
+    expect(secretVariables('otp', 'typed', true)).toStrictEqual({ otp: null })
+    expect(secretVariables('pin', '', true)).toStrictEqual({ pin: null })
+  })
+})

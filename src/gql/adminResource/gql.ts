@@ -34,6 +34,8 @@ type Documents = {
     "\n  mutation CreateRegistrar($input: RegistrarInput!) {\n    createRegistrar(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateRegistrarDocument,
     "\n  mutation CreateServer($input: ServerInput!) {\n    createServer(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateServerDocument,
     "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateServiceDocument,
+    "\n  mutation CreateSshKey($idSshUser: ID!, $input: SshKeyInput!) {\n    createSshKey(idSshUser: $idSshUser, input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSshKeyDocument,
+    "\n  mutation CreateSshUser($input: SshUserInput!) {\n    createSshUser(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSshUserDocument,
     "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSubdomainDocument,
     "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.DatacenterDocument,
     "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": typeof types.DatacenterOptionsDocument,
@@ -53,6 +55,9 @@ type Documents = {
     "\n  mutation DeleteRegistrar($id: ID!) {\n    deleteRegistrar(id: $id)\n  }\n": typeof types.DeleteRegistrarDocument,
     "\n  mutation DeleteServer($id: ID!) {\n    deleteServer(id: $id)\n  }\n": typeof types.DeleteServerDocument,
     "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n": typeof types.DeleteServiceDocument,
+    "\n  mutation DeleteSshEndpoint($idServer: ID!) {\n    deleteSshEndpoint(idServer: $idServer)\n  }\n": typeof types.DeleteSshEndpointDocument,
+    "\n  mutation DeleteSshKey($id: ID!) {\n    deleteSshKey(id: $id)\n  }\n": typeof types.DeleteSshKeyDocument,
+    "\n  mutation DeleteSshUser($id: ID!) {\n    deleteSshUser(id: $id)\n  }\n": typeof types.DeleteSshUserDocument,
     "\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n": typeof types.DeleteSubdomainDocument,
     "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n      subdomains {\n        id\n        idDomain\n        label\n        fqdn\n        unicodeFqdn\n        environment\n        notes\n        services {\n          id\n          idSubdomain\n          name\n          port\n          idServer\n          server {\n            id\n            name\n            datacenterName\n          }\n          host\n          priceCents\n          invoiceFrequency\n          paymentTermsDays\n          notes\n        }\n        databaseUsers {\n          id\n          idAppDatabase\n          databaseName\n          idDbInstance\n          instanceName\n          engine\n          username\n          roles\n          unknownRoles\n          secretId\n        }\n      }\n    }\n  }\n": typeof types.DomainDocument,
     "\n  query Domains(\n    $search: String\n    $sort: [DomainSort!]\n    $limit: Int\n    $offset: Int\n    $idClient: ID\n    $idRegistrar: ID\n    $expiringWithinDays: Int\n  ) {\n    domains(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      idClient: $idClient\n      idRegistrar: $idRegistrar\n      expiringWithinDays: $expiringWithinDays\n    ) {\n      total\n      items {\n        id\n        name\n        unicodeName\n        idRegistrar\n        registrarName\n        idClient\n        clientName\n        expiresOn\n        daysToExpiry\n        priceCents\n        invoiceFrequency\n      }\n    }\n  }\n": typeof types.DomainsDocument,
@@ -69,6 +74,9 @@ type Documents = {
     "\n  query ServerOptions {\n    servers(sort: [{ field: DATACENTER_NAME }, { field: NAME }], limit: 100) {\n      items {\n        id\n        name\n        datacenterName\n      }\n      total\n    }\n  }\n": typeof types.ServerOptionsDocument,
     "\n  query Servers($idDatacenter: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenter: $idDatacenter, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        createdAt\n      }\n      total\n    }\n  }\n": typeof types.ServersDocument,
     "\n  query Session {\n    session {\n      expiresAt\n    }\n  }\n": typeof types.SessionDocument,
+    "\n  mutation SetSshEndpoint($idServer: ID!, $input: SshEndpointInput!) {\n    setSshEndpoint(idServer: $idServer, input: $input) {\n      idServer\n    }\n  }\n": typeof types.SetSshEndpointDocument,
+    "\n  query SshJumpUsers($idServer: ID!) {\n    sshJumpUsers(idServer: $idServer) {\n      idUser\n      username\n      serverName\n      datacenterName\n    }\n  }\n": typeof types.SshJumpUsersDocument,
+    "\n  query SshServer($id: ID!) {\n    server(id: $id) {\n      id\n      idDatacenter\n      datacenterName\n      name\n      notes\n      sshEndpoint {\n        host\n        port\n        knockSequence {\n          port\n          protocol\n        }\n        knockCloseSequence {\n          port\n          protocol\n        }\n        knockDelayMs\n        knockOpenSeconds\n        idJumpUser\n        jumps {\n          idServer\n          serverName\n          idUser\n          username\n          host\n          port\n          keyLocations\n          knockSequence {\n            port\n            protocol\n          }\n          knockCloseSequence {\n            port\n            protocol\n          }\n          knockDelayMs\n        }\n      }\n      sshUsers {\n        id\n        username\n        logins\n        passwordSecretId\n        otpSecretId\n        notes\n        keys {\n          id\n          kind\n          label\n          publicKey\n          certificate\n          location\n          privateKeySecretId\n          passphraseSecretId\n          pinSecretId\n        }\n      }\n    }\n  }\n": typeof types.SshServerDocument,
     "\n  mutation UnarchiveClient($id: ID!) {\n    unarchiveClient(id: $id) {\n      id\n      archivedAt\n    }\n  }\n": typeof types.UnarchiveClientDocument,
     "\n  mutation UnlinkSubdomainDatabaseUser($idSubdomain: ID!, $idAppDatabaseUser: ID!) {\n    unlinkSubdomainDatabaseUser(idSubdomain: $idSubdomain, idAppDatabaseUser: $idAppDatabaseUser)\n  }\n": typeof types.UnlinkSubdomainDatabaseUserDocument,
     "\n  mutation UpdateAppDatabase($id: ID!, $input: AppDatabaseUpdateInput!) {\n    updateAppDatabase(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateAppDatabaseDocument,
@@ -82,6 +90,8 @@ type Documents = {
     "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateRegistrarDocument,
     "\n  mutation UpdateServer($id: ID!, $input: ServerUpdateInput!) {\n    updateServer(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateServerDocument,
     "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateServiceDocument,
+    "\n  mutation UpdateSshKey($id: ID!, $input: SshKeyUpdateInput!) {\n    updateSshKey(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateSshKeyDocument,
+    "\n  mutation UpdateSshUser($id: ID!, $input: SshUserUpdateInput!) {\n    updateSshUser(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateSshUserDocument,
     "\n  mutation UpdateSubdomain($id: ID!, $input: SubdomainUpdateInput!) {\n    updateSubdomain(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateSubdomainDocument,
 };
 const documents: Documents = {
@@ -105,6 +115,8 @@ const documents: Documents = {
     "\n  mutation CreateRegistrar($input: RegistrarInput!) {\n    createRegistrar(input: $input) {\n      id\n    }\n  }\n": types.CreateRegistrarDocument,
     "\n  mutation CreateServer($input: ServerInput!) {\n    createServer(input: $input) {\n      id\n    }\n  }\n": types.CreateServerDocument,
     "\n  mutation CreateService($input: ServiceInput!) {\n    createService(input: $input) {\n      id\n    }\n  }\n": types.CreateServiceDocument,
+    "\n  mutation CreateSshKey($idSshUser: ID!, $input: SshKeyInput!) {\n    createSshKey(idSshUser: $idSshUser, input: $input) {\n      id\n    }\n  }\n": types.CreateSshKeyDocument,
+    "\n  mutation CreateSshUser($input: SshUserInput!) {\n    createSshUser(input: $input) {\n      id\n    }\n  }\n": types.CreateSshUserDocument,
     "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": types.CreateSubdomainDocument,
     "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": types.DatacenterDocument,
     "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": types.DatacenterOptionsDocument,
@@ -124,6 +136,9 @@ const documents: Documents = {
     "\n  mutation DeleteRegistrar($id: ID!) {\n    deleteRegistrar(id: $id)\n  }\n": types.DeleteRegistrarDocument,
     "\n  mutation DeleteServer($id: ID!) {\n    deleteServer(id: $id)\n  }\n": types.DeleteServerDocument,
     "\n  mutation DeleteService($id: ID!) {\n    deleteService(id: $id)\n  }\n": types.DeleteServiceDocument,
+    "\n  mutation DeleteSshEndpoint($idServer: ID!) {\n    deleteSshEndpoint(idServer: $idServer)\n  }\n": types.DeleteSshEndpointDocument,
+    "\n  mutation DeleteSshKey($id: ID!) {\n    deleteSshKey(id: $id)\n  }\n": types.DeleteSshKeyDocument,
+    "\n  mutation DeleteSshUser($id: ID!) {\n    deleteSshUser(id: $id)\n  }\n": types.DeleteSshUserDocument,
     "\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n": types.DeleteSubdomainDocument,
     "\n  query Domain($id: ID!) {\n    domain(id: $id) {\n      id\n      name\n      unicodeName\n      idRegistrar\n      registrarName\n      idClient\n      clientName\n      expiresOn\n      daysToExpiry\n      priceCents\n      invoiceFrequency\n      paymentTermsDays\n      autoRenew\n      notes\n      createdAt\n      updatedAt\n      subdomains {\n        id\n        idDomain\n        label\n        fqdn\n        unicodeFqdn\n        environment\n        notes\n        services {\n          id\n          idSubdomain\n          name\n          port\n          idServer\n          server {\n            id\n            name\n            datacenterName\n          }\n          host\n          priceCents\n          invoiceFrequency\n          paymentTermsDays\n          notes\n        }\n        databaseUsers {\n          id\n          idAppDatabase\n          databaseName\n          idDbInstance\n          instanceName\n          engine\n          username\n          roles\n          unknownRoles\n          secretId\n        }\n      }\n    }\n  }\n": types.DomainDocument,
     "\n  query Domains(\n    $search: String\n    $sort: [DomainSort!]\n    $limit: Int\n    $offset: Int\n    $idClient: ID\n    $idRegistrar: ID\n    $expiringWithinDays: Int\n  ) {\n    domains(\n      search: $search\n      sort: $sort\n      limit: $limit\n      offset: $offset\n      idClient: $idClient\n      idRegistrar: $idRegistrar\n      expiringWithinDays: $expiringWithinDays\n    ) {\n      total\n      items {\n        id\n        name\n        unicodeName\n        idRegistrar\n        registrarName\n        idClient\n        clientName\n        expiresOn\n        daysToExpiry\n        priceCents\n        invoiceFrequency\n      }\n    }\n  }\n": types.DomainsDocument,
@@ -140,6 +155,9 @@ const documents: Documents = {
     "\n  query ServerOptions {\n    servers(sort: [{ field: DATACENTER_NAME }, { field: NAME }], limit: 100) {\n      items {\n        id\n        name\n        datacenterName\n      }\n      total\n    }\n  }\n": types.ServerOptionsDocument,
     "\n  query Servers($idDatacenter: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenter: $idDatacenter, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        createdAt\n      }\n      total\n    }\n  }\n": types.ServersDocument,
     "\n  query Session {\n    session {\n      expiresAt\n    }\n  }\n": types.SessionDocument,
+    "\n  mutation SetSshEndpoint($idServer: ID!, $input: SshEndpointInput!) {\n    setSshEndpoint(idServer: $idServer, input: $input) {\n      idServer\n    }\n  }\n": types.SetSshEndpointDocument,
+    "\n  query SshJumpUsers($idServer: ID!) {\n    sshJumpUsers(idServer: $idServer) {\n      idUser\n      username\n      serverName\n      datacenterName\n    }\n  }\n": types.SshJumpUsersDocument,
+    "\n  query SshServer($id: ID!) {\n    server(id: $id) {\n      id\n      idDatacenter\n      datacenterName\n      name\n      notes\n      sshEndpoint {\n        host\n        port\n        knockSequence {\n          port\n          protocol\n        }\n        knockCloseSequence {\n          port\n          protocol\n        }\n        knockDelayMs\n        knockOpenSeconds\n        idJumpUser\n        jumps {\n          idServer\n          serverName\n          idUser\n          username\n          host\n          port\n          keyLocations\n          knockSequence {\n            port\n            protocol\n          }\n          knockCloseSequence {\n            port\n            protocol\n          }\n          knockDelayMs\n        }\n      }\n      sshUsers {\n        id\n        username\n        logins\n        passwordSecretId\n        otpSecretId\n        notes\n        keys {\n          id\n          kind\n          label\n          publicKey\n          certificate\n          location\n          privateKeySecretId\n          passphraseSecretId\n          pinSecretId\n        }\n      }\n    }\n  }\n": types.SshServerDocument,
     "\n  mutation UnarchiveClient($id: ID!) {\n    unarchiveClient(id: $id) {\n      id\n      archivedAt\n    }\n  }\n": types.UnarchiveClientDocument,
     "\n  mutation UnlinkSubdomainDatabaseUser($idSubdomain: ID!, $idAppDatabaseUser: ID!) {\n    unlinkSubdomainDatabaseUser(idSubdomain: $idSubdomain, idAppDatabaseUser: $idAppDatabaseUser)\n  }\n": types.UnlinkSubdomainDatabaseUserDocument,
     "\n  mutation UpdateAppDatabase($id: ID!, $input: AppDatabaseUpdateInput!) {\n    updateAppDatabase(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateAppDatabaseDocument,
@@ -153,6 +171,8 @@ const documents: Documents = {
     "\n  mutation UpdateRegistrar($id: ID!, $input: RegistrarUpdateInput!) {\n    updateRegistrar(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateRegistrarDocument,
     "\n  mutation UpdateServer($id: ID!, $input: ServerUpdateInput!) {\n    updateServer(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateServerDocument,
     "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateServiceDocument,
+    "\n  mutation UpdateSshKey($id: ID!, $input: SshKeyUpdateInput!) {\n    updateSshKey(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateSshKeyDocument,
+    "\n  mutation UpdateSshUser($id: ID!, $input: SshUserUpdateInput!) {\n    updateSshUser(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateSshUserDocument,
     "\n  mutation UpdateSubdomain($id: ID!, $input: SubdomainUpdateInput!) {\n    updateSubdomain(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateSubdomainDocument,
 };
 
@@ -253,6 +273,14 @@ export function graphql(source: "\n  mutation CreateService($input: ServiceInput
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation CreateSshKey($idSshUser: ID!, $input: SshKeyInput!) {\n    createSshKey(idSshUser: $idSshUser, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateSshKey($idSshUser: ID!, $input: SshKeyInput!) {\n    createSshKey(idSshUser: $idSshUser, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateSshUser($input: SshUserInput!) {\n    createSshUser(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateSshUser($input: SshUserInput!) {\n    createSshUser(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -329,6 +357,18 @@ export function graphql(source: "\n  mutation DeleteService($id: ID!) {\n    del
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation DeleteSshEndpoint($idServer: ID!) {\n    deleteSshEndpoint(idServer: $idServer)\n  }\n"): (typeof documents)["\n  mutation DeleteSshEndpoint($idServer: ID!) {\n    deleteSshEndpoint(idServer: $idServer)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteSshKey($id: ID!) {\n    deleteSshKey(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteSshKey($id: ID!) {\n    deleteSshKey(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteSshUser($id: ID!) {\n    deleteSshUser(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteSshUser($id: ID!) {\n    deleteSshUser(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteSubdomain($id: ID!) {\n    deleteSubdomain(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -393,6 +433,18 @@ export function graphql(source: "\n  query Session {\n    session {\n      expir
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation SetSshEndpoint($idServer: ID!, $input: SshEndpointInput!) {\n    setSshEndpoint(idServer: $idServer, input: $input) {\n      idServer\n    }\n  }\n"): (typeof documents)["\n  mutation SetSshEndpoint($idServer: ID!, $input: SshEndpointInput!) {\n    setSshEndpoint(idServer: $idServer, input: $input) {\n      idServer\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SshJumpUsers($idServer: ID!) {\n    sshJumpUsers(idServer: $idServer) {\n      idUser\n      username\n      serverName\n      datacenterName\n    }\n  }\n"): (typeof documents)["\n  query SshJumpUsers($idServer: ID!) {\n    sshJumpUsers(idServer: $idServer) {\n      idUser\n      username\n      serverName\n      datacenterName\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SshServer($id: ID!) {\n    server(id: $id) {\n      id\n      idDatacenter\n      datacenterName\n      name\n      notes\n      sshEndpoint {\n        host\n        port\n        knockSequence {\n          port\n          protocol\n        }\n        knockCloseSequence {\n          port\n          protocol\n        }\n        knockDelayMs\n        knockOpenSeconds\n        idJumpUser\n        jumps {\n          idServer\n          serverName\n          idUser\n          username\n          host\n          port\n          keyLocations\n          knockSequence {\n            port\n            protocol\n          }\n          knockCloseSequence {\n            port\n            protocol\n          }\n          knockDelayMs\n        }\n      }\n      sshUsers {\n        id\n        username\n        logins\n        passwordSecretId\n        otpSecretId\n        notes\n        keys {\n          id\n          kind\n          label\n          publicKey\n          certificate\n          location\n          privateKeySecretId\n          passphraseSecretId\n          pinSecretId\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query SshServer($id: ID!) {\n    server(id: $id) {\n      id\n      idDatacenter\n      datacenterName\n      name\n      notes\n      sshEndpoint {\n        host\n        port\n        knockSequence {\n          port\n          protocol\n        }\n        knockCloseSequence {\n          port\n          protocol\n        }\n        knockDelayMs\n        knockOpenSeconds\n        idJumpUser\n        jumps {\n          idServer\n          serverName\n          idUser\n          username\n          host\n          port\n          keyLocations\n          knockSequence {\n            port\n            protocol\n          }\n          knockCloseSequence {\n            port\n            protocol\n          }\n          knockDelayMs\n        }\n      }\n      sshUsers {\n        id\n        username\n        logins\n        passwordSecretId\n        otpSecretId\n        notes\n        keys {\n          id\n          kind\n          label\n          publicKey\n          certificate\n          location\n          privateKeySecretId\n          passphraseSecretId\n          pinSecretId\n        }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation UnarchiveClient($id: ID!) {\n    unarchiveClient(id: $id) {\n      id\n      archivedAt\n    }\n  }\n"): (typeof documents)["\n  mutation UnarchiveClient($id: ID!) {\n    unarchiveClient(id: $id) {\n      id\n      archivedAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -442,6 +494,14 @@ export function graphql(source: "\n  mutation UpdateServer($id: ID!, $input: Ser
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateService($id: ID!, $input: ServiceUpdateInput!) {\n    updateService(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateSshKey($id: ID!, $input: SshKeyUpdateInput!) {\n    updateSshKey(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateSshKey($id: ID!, $input: SshKeyUpdateInput!) {\n    updateSshKey(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateSshUser($id: ID!, $input: SshUserUpdateInput!) {\n    updateSshUser(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateSshUser($id: ID!, $input: SshUserUpdateInput!) {\n    updateSshUser(id: $id, input: $input) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

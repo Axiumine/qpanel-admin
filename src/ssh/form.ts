@@ -1,0 +1,49 @@
+import type { SshEndpoint, SshKey, SshUser } from '@/ssh/outputs'
+import { type EndpointFormInput, SSH_DEFAULT_PORT, type SshKeyFormInput, type SshUserFormInput } from '@/ssh/schemas'
+
+const text = (value: number | null | undefined): string => (value === null || value === undefined ? '' : String(value))
+
+const knockRows = (ports: SshEndpoint['knockSequence']) => ports.map(({ port, protocol }) => ({ port: String(port), protocol }))
+
+/** The form of an endpoint: a new one's, or what is saved. */
+export const endpointToFormInput = (endpoint: SshEndpoint | null): EndpointFormInput => ({
+  host: endpoint?.host ?? '',
+  port: String(endpoint?.port ?? SSH_DEFAULT_PORT),
+  knockSequence: knockRows(endpoint?.knockSequence ?? []),
+  knockCloseSequence: knockRows(endpoint?.knockCloseSequence ?? []),
+  knockDelayMs: text(endpoint?.knockDelayMs),
+  knockOpenSeconds: text(endpoint?.knockOpenSeconds),
+  idJumpUser: endpoint?.idJumpUser ?? ''
+})
+
+/** The form of a user who does not exist yet. */
+export const EMPTY_SSH_USER: SshUserFormInput = { username: '', password: '', otp: '', notes: '' }
+
+/** What a saved user puts in the form. ⚠️ Never a secret: no operation answers one. */
+export const sshUserToFormInput = (user: SshUser): SshUserFormInput => ({
+  ...EMPTY_SSH_USER,
+  username: user.username,
+  notes: user.notes ?? ''
+})
+
+/** The form of a key that does not exist yet. */
+export const EMPTY_SSH_KEY: SshKeyFormInput = {
+  kind: 'KEY',
+  label: '',
+  publicKey: '',
+  certificate: '',
+  location: '',
+  privateKey: '',
+  passphrase: '',
+  pin: ''
+}
+
+/** What a saved key puts in the form. ⚠️ Never a private key, a passphrase or a PIN. */
+export const sshKeyToFormInput = (key: SshKey): SshKeyFormInput => ({
+  ...EMPTY_SSH_KEY,
+  kind: key.kind,
+  label: key.label,
+  publicKey: key.publicKey ?? '',
+  certificate: key.certificate ?? '',
+  location: key.location ?? ''
+})

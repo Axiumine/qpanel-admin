@@ -1,0 +1,69 @@
+import { graphql } from '@gql/adminResource'
+
+/**
+ * A server with everything its page shows: where it is, how it is reached over SSH (the knock and the hosts passed through) and who
+ * logs in there. Never a stored secret: a user and a key answer only the ids that `revealSecret` takes.
+ */
+export const SshServerDocument = graphql(`
+  query SshServer($id: ID!) {
+    server(id: $id) {
+      id
+      idDatacenter
+      datacenterName
+      name
+      notes
+      sshEndpoint {
+        host
+        port
+        knockSequence {
+          port
+          protocol
+        }
+        knockCloseSequence {
+          port
+          protocol
+        }
+        knockDelayMs
+        knockOpenSeconds
+        idJumpUser
+        jumps {
+          idServer
+          serverName
+          idUser
+          username
+          host
+          port
+          keyLocations
+          knockSequence {
+            port
+            protocol
+          }
+          knockCloseSequence {
+            port
+            protocol
+          }
+          knockDelayMs
+        }
+      }
+      sshUsers {
+        id
+        username
+        logins
+        passwordSecretId
+        otpSecretId
+        notes
+        keys {
+          id
+          kind
+          label
+          publicKey
+          certificate
+          location
+          privateKeySecretId
+          passphraseSecretId
+          pinSecretId
+        }
+      }
+    }
+  }
+`)
