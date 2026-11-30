@@ -82,7 +82,8 @@ const AuditRow = ({ event }: { event: AuditEvent }) => {
  * sort to offer, and its rows open to show their details.
  */
 export const AuditTable = ({ events }: { events: readonly AuditEvent[] }) => (
-  <div className="overflow-x-auto rounded-box border border-line bg-surface">
+  // `relative`: the hidden header text stays in the table's own scrolling area.
+  <div className="relative overflow-x-auto rounded-box border border-line bg-surface">
     <table aria-label="Audit log events" className="w-full text-left text-sm">
       <thead>
         <tr className="border-b border-line">

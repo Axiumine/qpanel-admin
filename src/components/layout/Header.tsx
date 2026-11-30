@@ -25,11 +25,15 @@ export const Header = ({ onLogout, onLogoutAll, pending = false }: HeaderProps) 
   const session = useSession()
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6">
-      <p className="text-sm font-medium text-ink-muted">Admin panel</p>
+    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6">
+      {/* A narrow page has no room for it beside the address and the buttons. */}
+      <p className="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden">Admin panel</p>
 
-      <div className="flex items-center gap-4">
-        {session === null || session.email === null ? null : <p className="text-sm text-ink-muted">{session.email}</p>}
+      <div className="ml-auto flex min-w-0 items-center gap-4">
+        {session === null || session.email === null ? null : (
+          // A long address is cut short: the buttons beside it never leave the page.
+          <p className="truncate text-sm text-ink-muted">{session.email}</p>
+        )}
         {onLogoutAll === undefined ? (
           <IconButton label="Sign out everywhere" disabled>
             <IconMonitorX />

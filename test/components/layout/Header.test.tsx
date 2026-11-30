@@ -114,6 +114,16 @@ describe('Header', () => {
     expect(container).toMatchSnapshot()
   })
 
+  // jsdom lays nothing out, so the classes are what there is to look at: without them the buttons leave a narrow page.
+  it('makes room for the buttons on a narrow page: the title goes and a long address is cut short', () => {
+    setSession({ email: 'a.very.long.address.of.the.admin@example.test' })
+    render(<Header />)
+
+    expect(screen.getByText('Admin panel')).toHaveClass('max-sm:hidden', 'shrink-0')
+    expect(screen.getByText('a.very.long.address.of.the.admin@example.test')).toHaveClass('truncate')
+    expect(screen.getByText('a.very.long.address.of.the.admin@example.test').parentElement).toHaveClass('min-w-0', 'ml-auto')
+  })
+
   it('shows no identity when nobody is signed in', () => {
     const { container } = render(<Header />)
 

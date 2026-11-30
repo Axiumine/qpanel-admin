@@ -89,18 +89,18 @@ exports[`the edit domain page > reads the domain named in the address and fills 
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
       >
         <p
-          class="text-sm font-medium text-ink-muted"
+          class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
           Admin panel
         </p>
         <div
-          class="flex items-center gap-4"
+          class="ml-auto flex min-w-0 items-center gap-4"
         >
           <p
-            class="text-sm text-ink-muted"
+            class="truncate text-sm text-ink-muted"
           >
             admin@example.test
           </p>
@@ -175,7 +175,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
         </div>
       </header>
       <main
-        class="flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6"
       >
         <div
           class="flex flex-col gap-6"
@@ -578,18 +578,18 @@ exports[`the new domain page > shows the form with the service defaults, inside 
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
       >
         <p
-          class="text-sm font-medium text-ink-muted"
+          class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
           Admin panel
         </p>
         <div
-          class="flex items-center gap-4"
+          class="ml-auto flex min-w-0 items-center gap-4"
         >
           <p
-            class="text-sm text-ink-muted"
+            class="truncate text-sm text-ink-muted"
           >
             admin@example.test
           </p>
@@ -664,7 +664,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
         </div>
       </header>
       <main
-        class="flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6"
       >
         <div
           class="flex flex-col gap-6"

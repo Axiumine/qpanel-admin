@@ -23,6 +23,14 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Dashboard' }))
   })
 
+  // Without `relative` a screen reader's hidden text is placed against the document, which then scrolls a second time.
+  it('keeps what a page places absolutely inside the area that scrolls', async () => {
+    stubGraphQL({ GlobalStats: { pending: true } })
+    await renderRoute('/')
+
+    expect(screen.getByRole('main')).toHaveClass('relative', 'overflow-auto')
+  })
+
   it('shows who is signed in, and both ways out, ready to use', async () => {
     stubGraphQL({ GlobalStats: { pending: true } })
     await renderRoute('/')

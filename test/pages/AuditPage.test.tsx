@@ -129,6 +129,12 @@ describe('the audit log page', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 
+  it('keeps the hidden text of a header inside the area the table scrolls in', async () => {
+    await open()
+
+    expect(table().parentElement).toHaveClass('relative', 'overflow-x-auto')
+  })
+
   it('offers each action of the service, none chosen', async () => {
     await open({ AuditActions: auditActions('admin_setup', 'password_changed', 'secret_revealed') })
 

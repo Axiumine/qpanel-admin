@@ -3,15 +3,15 @@
 exports[`Header > shows both ways out, disabled until something is wired to them 1`] = `
 <div>
   <header
-    class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+    class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
   >
     <p
-      class="text-sm font-medium text-ink-muted"
+      class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
     >
       Admin panel
     </p>
     <div
-      class="flex items-center gap-4"
+      class="ml-auto flex min-w-0 items-center gap-4"
     >
       <button
         aria-disabled="true"
@@ -89,18 +89,18 @@ exports[`Header > shows both ways out, disabled until something is wired to them
 exports[`Header > shows who is signed in 1`] = `
 <div>
   <header
-    class="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-6"
+    class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
   >
     <p
-      class="text-sm font-medium text-ink-muted"
+      class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
     >
       Admin panel
     </p>
     <div
-      class="flex items-center gap-4"
+      class="ml-auto flex min-w-0 items-center gap-4"
     >
       <p
-        class="text-sm text-ink-muted"
+        class="truncate text-sm text-ink-muted"
       >
         admin@example.test
       </p>

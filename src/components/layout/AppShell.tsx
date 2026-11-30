@@ -19,7 +19,9 @@ export const AppShell = () => {
       <SideMenu pathname={pathname} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header onLogout={signOut} onLogoutAll={signOutEverywhere} pending={pending} />
-        <main className="flex-1 overflow-auto p-6">
+        {/* `relative`: what a page places absolutely, such as text for a screen reader, stays in this scrolling area. Without it that
+            text widens or lengthens the whole document, which then scrolls a second time. */}
+        <main className="relative flex-1 overflow-auto p-6">
           <Outlet />
         </main>
       </div>
