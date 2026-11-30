@@ -186,15 +186,49 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
         >
           Setup token
         </label>
-        <input
-          aria-describedby=":id-3:-message"
-          aria-invalid="true"
-          autocomplete="off"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-3:"
-          name="setupToken"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-3:-message"
+            aria-invalid="true"
+            autocapitalize="none"
+            autocomplete="off"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-3:"
+            name="setupToken"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show setup token"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-danger"
           id=":id-3:-message"
@@ -408,15 +442,49 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
         >
           Setup token
         </label>
-        <input
-          aria-describedby=":id-3:-message"
-          aria-invalid="false"
-          autocomplete="off"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-3:"
-          name="setupToken"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-3:-message"
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="off"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-3:"
+            name="setupToken"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show setup token"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-ink-muted"
           id=":id-3:-message"
@@ -635,15 +703,49 @@ exports[`the setup page > when the service refuses > says the account exists, an
         >
           Setup token
         </label>
-        <input
-          aria-describedby=":id-3:-message"
-          aria-invalid="false"
-          autocomplete="off"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-3:"
-          name="setupToken"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-3:-message"
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="off"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-3:"
+            name="setupToken"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show setup token"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-ink-muted"
           id=":id-3:-message"
@@ -850,15 +952,49 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
         >
           Setup token
         </label>
-        <input
-          aria-describedby=":id-3:-message"
-          aria-invalid="false"
-          autocomplete="off"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-3:"
-          name="setupToken"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-3:-message"
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="off"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-3:"
+            name="setupToken"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show setup token"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-ink-muted"
           id=":id-3:-message"

@@ -8,6 +8,7 @@ import { RoleEditor } from '@/components/instances/RoleEditor'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconKeyOff, IconSave, IconUndo, IconX } from '@/components/ui/icons'
+import { PasswordField } from '@/components/ui/PasswordField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { EngineName } from '@/instances/engines'
@@ -109,9 +110,9 @@ export const AccountForm = ({
       ) : null}
       <RoleEditor engine={engine} roles={roles} onChange={setRoles} />
       {removing ? null : (
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
+          subject={`${variant} password`}
           autoComplete="new-password"
           hint={
             hasPassword

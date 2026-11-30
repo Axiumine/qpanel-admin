@@ -1,9 +1,9 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect } from 'vitest'
 
-import { IconTrash, IconX } from '@/components/ui/icons'
+import { IconEye, IconEyeOff, IconTrash, IconX } from '@/components/ui/icons'
 
 /** The class that tells one look of an icon button from the other two. */
 const LOOK_CLASS = { ghost: 'text-ink', primary: 'bg-brand', danger: 'text-danger' } as const
@@ -53,6 +53,28 @@ export const expectIconButton = (
 export const expectDeleteAnswers = (dialog: HTMLElement, confirm: string) => {
   expectIconButton(within(dialog).getByRole('button', { name: 'Cancel deletion' }), 'Cancel deletion', IconX)
   expectIconButton(within(dialog).getByRole('button', { name: confirm }), confirm, IconTrash, 'primary')
+}
+
+/**
+ * A password input and its toggle: hidden at first, shown by "Show <subject>" (the eye) and hidden again by "Hide <subject>" (the eye
+ * struck through), each button saying its name in its tooltip. It leaves the input hidden, as it found it.
+ */
+export const expectPasswordToggle = (input: HTMLElement, subject: string) => {
+  const toggle = (name: string, Icon: () => ReactElement) => {
+    const button = screen.getByRole('button', { name })
+
+    expect(button.innerHTML).toBe(markupOf(Icon))
+    expect(button).toHaveAttribute('type', 'button')
+    expect(button).not.toHaveAttribute('title')
+    expect(tooltipOf(button)).toBe(name)
+    fireEvent.click(button)
+  }
+
+  expect(input).toHaveAttribute('type', 'password')
+  toggle(`Show ${subject}`, IconEye)
+  expect(input).toHaveAttribute('type', 'text')
+  toggle(`Hide ${subject}`, IconEyeOff)
+  expect(input).toHaveAttribute('type', 'password')
 }
 
 /** An icon button that is switched off says so, and stays an enabled element: a disabled one gets no focus and shows no tooltip. */

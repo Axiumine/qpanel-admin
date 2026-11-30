@@ -86,6 +86,18 @@ const SHIPPED_ONLY = [
   { selector: 'MemberExpression[property.name=/^(localStorage|sessionStorage)$/]', message: WEB_STORAGE_MESSAGE }
 ]
 
+const PASSWORD_INPUT_MESSAGE =
+  'Every password input has a button that shows what was typed: use PasswordField (src/components/ui/PasswordField.tsx).'
+
+/** The one component that may make a password input, which no other file of the shipped code may. */
+const PASSWORD_FIELD = 'src/components/ui/PasswordField.tsx'
+
+const PASSWORD_INPUTS = [
+  { selector: "JSXAttribute[name.name='type'] Literal[value='password']", message: PASSWORD_INPUT_MESSAGE },
+  { selector: "JSXAttribute[name.name='type'] TemplateElement[value.raw='password']", message: PASSWORD_INPUT_MESSAGE },
+  { selector: "Property[key.name='type'] > Literal[value='password']", message: PASSWORD_INPUT_MESSAGE }
+]
+
 export default [
   {
     // Tool output. With every block scoped these are already outside the linted set, except `src/gql/**`, which the
@@ -155,8 +167,8 @@ export default [
       globals: { ...globals.node }
     }
   },
-  // The restricted syntax. Two blocks, because a later block replaces an earlier one's options for the same rule: the
-  // shipped code gets both lists, everything else gets the first.
+  // The restricted syntax. Three blocks, because a later block replaces an earlier one's options for the same rule: the
+  // shipped code gets every list, `PasswordField` all but the password one, everything else the first.
   //
   // Scoped like every other block in this file rather than bare, because a flat-config entry with no `files` key lints
   // every file eslint walks into. `test/restrictedSyntax.test.ts` is what makes the scoping safe to rely on: a rule
@@ -167,6 +179,10 @@ export default [
   },
   {
     files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', ...EVERYWHERE, ...SHIPPED_ONLY, ...PASSWORD_INPUTS] }
+  },
+  {
+    files: [PASSWORD_FIELD],
     rules: { 'no-restricted-syntax': ['error', ...EVERYWHERE, ...SHIPPED_ONLY] }
   },
   // Proved by `test/restrictedImports.test.ts`, like the blocks above, and scoped like them.

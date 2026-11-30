@@ -9,7 +9,7 @@ import { IconLogIn } from '@/components/ui/icons'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { loginAdminOk, refusedBy, setupStatus, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -69,6 +69,7 @@ describe('the login page', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(container).toMatchSnapshot()
       expectIconButton(screen.getByRole('button', { name: 'Log in' }), 'Log in', IconLogIn, 'primary')
+      expectPasswordToggle(screen.getByLabelText('Password'), 'password')
     })
 
     it('has no sidebar and no header', async () => {

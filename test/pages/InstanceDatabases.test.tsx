@@ -29,7 +29,7 @@ import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectPasswordToggle } from '../helpers/icons'
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -508,6 +508,7 @@ describe('the application databases of an instance', () => {
       expect(screen.getByLabelText('Username')).toHaveValue('')
       expect(screen.getByLabelText('Password')).toHaveValue('')
       expect(screen.getByLabelText('Notes')).toHaveValue('')
+      expectPasswordToggle(screen.getByLabelText('Password'), 'user password')
       expect(within(databaseCard('shop1')).getByRole('button', { name: 'Create user' })).toBeInTheDocument()
       expect(within(databaseCard('shop2')).queryByRole('button', { name: 'Create user' })).not.toBeInTheDocument()
       expect(within(databaseCard('shop2')).getByRole('button', { name: 'Add user to shop2' })).toBeInTheDocument()

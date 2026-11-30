@@ -11,7 +11,7 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOn } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOn, expectPasswordToggle } from '../helpers/icons'
 import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -372,6 +372,7 @@ describe('the management accounts of an instance', () => {
       expect(screen.queryByRole('button', { name: /Remove password|Keep password/ })).not.toBeInTheDocument()
       expect(screen.getByText('No roles.')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+      expectPasswordToggle(screen.getByLabelText('Password'), 'account password')
     })
 
     it('asks for the authentication database of a MongoDB instance only, and the host part of a MySQL one only', async () => {

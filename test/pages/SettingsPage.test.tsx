@@ -8,7 +8,7 @@ import { IconKey, IconMail } from '@/components/ui/icons'
 
 import type { GraphQLCall, GraphQLReply } from '../helpers/graphql'
 import { codedError, refusedBy, refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff } from '../helpers/icons'
+import { expectIconButton, expectOff, expectPasswordToggle } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
 import { renderRoute } from '../helpers/render'
 
@@ -82,6 +82,10 @@ describe('the settings page', () => {
       IconMail,
       'primary'
     )
+    expectPasswordToggle(passwordForm().getByLabelText('Current password'), 'current password')
+    expectPasswordToggle(passwordForm().getByLabelText('New password'), 'new password')
+    expectPasswordToggle(passwordForm().getByLabelText('Repeat the new password'), 'repeated new password')
+    expectPasswordToggle(emailForm().getByLabelText('Current password'), 'password for the email change')
   })
 
   it('is one click away from the sidebar', async () => {

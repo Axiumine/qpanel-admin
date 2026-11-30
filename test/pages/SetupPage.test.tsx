@@ -9,7 +9,7 @@ import { IconUserPlus } from '@/components/ui/icons'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedBy, setupAdminOk, setupStatus, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff } from '../helpers/icons'
+import { expectIconButton, expectOff, expectPasswordToggle } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -101,6 +101,9 @@ describe('the setup page', () => {
         IconUserPlus,
         'primary'
       )
+      expectPasswordToggle(screen.getByLabelText('Password'), 'password')
+      expectPasswordToggle(screen.getByLabelText('Repeat the password'), 'repeated password')
+      expectPasswordToggle(screen.getByLabelText('Setup token'), 'setup token')
     })
 
     it('has no sidebar and no header', async () => {

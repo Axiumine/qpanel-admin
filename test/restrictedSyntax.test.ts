@@ -30,9 +30,23 @@ const eslint = warmedLinter()
 const TLS_MESSAGE = 'Certificate verification stays on.'
 const RANDOM_MESSAGE = 'Never use Math.random'
 const STORAGE_MESSAGE = 'No web storage in the shipped code'
+const PASSWORD_MESSAGE = 'Every password input has a button that shows what was typed'
 
+/** The one file of the shipped code that may make a password input. */
+const PASSWORD_FIELD = 'src/components/ui/PasswordField.tsx'
+
+/** The shapes a password input can take. The JSX ones are linted as the `.tsx` files they would be written in. */
+const PASSWORD_INPUTS = [
+  ['password-input.tsx', 'src/restrictedSyntaxFixture.tsx'],
+  ['password-input-conditional.tsx', 'src/restrictedSyntaxFixture.tsx'],
+  ['password-input-template.tsx', 'src/restrictedSyntaxFixture.tsx'],
+  ['password-input-props.ts', 'src/restrictedSyntaxFixture.ts']
+] as const
+
+/** `name` is the fixture's file without `.fixture`; `.ts` may be left out. */
 const lintFixture = async (name: string, filePath = 'src/restrictedSyntaxFixture.ts') => {
-  const code = await readFile(join(FIXTURES, `${name}.ts.fixture`), 'utf8')
+  const file = /\.tsx?$/.test(name) ? name : `${name}.ts`
+  const code = await readFile(join(FIXTURES, `${file}.fixture`), 'utf8')
   const [result] = await eslint.lintText(code, { filePath })
 
   return (result?.messages ?? []).filter((message) => message.ruleId === 'no-restricted-syntax')
@@ -67,6 +81,26 @@ describe('the scoping', () => {
   // ...while the rules that hold everywhere still hold there.
   it.each(['assignment-reject-unauthorized', 'math-random'])('still reports %s under test/', async (fixture) => {
     expect(await lintFixture(fixture, 'test/restrictedSyntaxFixture.ts')).toHaveLength(1)
+  })
+})
+
+describe('password inputs', () => {
+  it.each(PASSWORD_INPUTS)('refuses %s in the shipped code', async (fixture, filePath) => {
+    const messages = await lintFixture(fixture, filePath)
+
+    expect(messages).toHaveLength(1)
+    expect(messages[0]?.message).toContain(PASSWORD_MESSAGE)
+    expect(messages[0]?.severity).toBe(2)
+  })
+
+  it.each(PASSWORD_INPUTS)('leaves %s alone in PasswordField and under test/', async (fixture) => {
+    expect(await lintFixture(fixture, PASSWORD_FIELD)).toStrictEqual([])
+    expect(await lintFixture(fixture, `test/${fixture}`)).toStrictEqual([])
+  })
+
+  it('still holds PasswordField to the other rules of the shipped code', async () => {
+    expect(await lintFixture('local-storage-direct', PASSWORD_FIELD)).toHaveLength(1)
+    expect(await lintFixture('math-random', PASSWORD_FIELD)).toHaveLength(1)
   })
 })
 

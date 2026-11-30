@@ -83,9 +83,9 @@ const SetupForm = () => {
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />
-      <TextField
+      <PasswordField
         label="Setup token"
-        type="password"
+        subject="setup token"
         autoComplete="off"
         hint="A code that only the person who runs the server can see. Copy it from the log of the public authorization service."
         error={errors.setupToken?.message}

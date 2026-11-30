@@ -48,14 +48,48 @@ exports[`the settings page > changing the email address > when it works > shows 
       >
         Current password
       </label>
-      <input
-        aria-invalid="false"
-        autocomplete="current-password"
-        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-        id=":id-2:"
-        name="currentPassword"
-        type="password"
-      />
+      <div
+        class="relative flex flex-col"
+      >
+        <input
+          aria-invalid="false"
+          autocapitalize="none"
+          autocomplete="current-password"
+          autocorrect="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+          id=":id-2:"
+          name="currentPassword"
+          spellcheck="false"
+          type="password"
+        />
+        <button
+          aria-label="Show password for the email change"
+          class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
     <div>
       <button
@@ -122,14 +156,48 @@ exports[`the settings page > changing the password > when it works > shows the a
       >
         Current password
       </label>
-      <input
-        aria-invalid="false"
-        autocomplete="current-password"
-        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-        id=":id-1:"
-        name="currentPassword"
-        type="password"
-      />
+      <div
+        class="relative flex flex-col"
+      >
+        <input
+          aria-invalid="false"
+          autocapitalize="none"
+          autocomplete="current-password"
+          autocorrect="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+          id=":id-1:"
+          name="currentPassword"
+          spellcheck="false"
+          type="password"
+        />
+        <button
+          aria-label="Show current password"
+          class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
     <div
       class="flex flex-col gap-1"
@@ -140,15 +208,49 @@ exports[`the settings page > changing the password > when it works > shows the a
       >
         New password
       </label>
-      <input
-        aria-describedby=":id-2:-message"
-        aria-invalid="false"
-        autocomplete="new-password"
-        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-        id=":id-2:"
-        name="newPassword"
-        type="password"
-      />
+      <div
+        class="relative flex flex-col"
+      >
+        <input
+          aria-describedby=":id-2:-message"
+          aria-invalid="false"
+          autocapitalize="none"
+          autocomplete="new-password"
+          autocorrect="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+          id=":id-2:"
+          name="newPassword"
+          spellcheck="false"
+          type="password"
+        />
+        <button
+          aria-label="Show new password"
+          class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+            />
+          </svg>
+        </button>
+      </div>
       <p
         class="text-xs text-ink-muted"
         id=":id-2:-message"
@@ -165,14 +267,48 @@ exports[`the settings page > changing the password > when it works > shows the a
       >
         Repeat the new password
       </label>
-      <input
-        aria-invalid="false"
-        autocomplete="new-password"
-        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-        id=":id-3:"
-        name="confirmPassword"
-        type="password"
-      />
+      <div
+        class="relative flex flex-col"
+      >
+        <input
+          aria-invalid="false"
+          autocapitalize="none"
+          autocomplete="new-password"
+          autocorrect="off"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+          id=":id-3:"
+          name="confirmPassword"
+          spellcheck="false"
+          type="password"
+        />
+        <button
+          aria-label="Show repeated new password"
+          class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
     <div>
       <button
@@ -418,14 +554,48 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                 >
                   Current password
                 </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="current-password"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-1:"
-                  name="currentPassword"
-                  type="password"
-                />
+                <div
+                  class="relative flex flex-col"
+                >
+                  <input
+                    aria-invalid="false"
+                    autocapitalize="none"
+                    autocomplete="current-password"
+                    autocorrect="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                    id=":id-1:"
+                    name="currentPassword"
+                    spellcheck="false"
+                    type="password"
+                  />
+                  <button
+                    aria-label="Show current password"
+                    class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                    data-state="closed"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div
                 class="flex flex-col gap-1"
@@ -436,15 +606,49 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                 >
                   New password
                 </label>
-                <input
-                  aria-describedby=":id-2:-message"
-                  aria-invalid="false"
-                  autocomplete="new-password"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-2:"
-                  name="newPassword"
-                  type="password"
-                />
+                <div
+                  class="relative flex flex-col"
+                >
+                  <input
+                    aria-describedby=":id-2:-message"
+                    aria-invalid="false"
+                    autocapitalize="none"
+                    autocomplete="new-password"
+                    autocorrect="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                    id=":id-2:"
+                    name="newPassword"
+                    spellcheck="false"
+                    type="password"
+                  />
+                  <button
+                    aria-label="Show new password"
+                    class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                    data-state="closed"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                      />
+                    </svg>
+                  </button>
+                </div>
                 <p
                   class="text-xs text-ink-muted"
                   id=":id-2:-message"
@@ -461,14 +665,48 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                 >
                   Repeat the new password
                 </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="new-password"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-3:"
-                  name="confirmPassword"
-                  type="password"
-                />
+                <div
+                  class="relative flex flex-col"
+                >
+                  <input
+                    aria-invalid="false"
+                    autocapitalize="none"
+                    autocomplete="new-password"
+                    autocorrect="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                    id=":id-3:"
+                    name="confirmPassword"
+                    spellcheck="false"
+                    type="password"
+                  />
+                  <button
+                    aria-label="Show repeated new password"
+                    class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                    data-state="closed"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div>
                 <button
@@ -545,14 +783,48 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                 >
                   Current password
                 </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="current-password"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-6:"
-                  name="currentPassword"
-                  type="password"
-                />
+                <div
+                  class="relative flex flex-col"
+                >
+                  <input
+                    aria-invalid="false"
+                    autocapitalize="none"
+                    autocomplete="current-password"
+                    autocorrect="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                    id=":id-6:"
+                    name="currentPassword"
+                    spellcheck="false"
+                    type="password"
+                  />
+                  <button
+                    aria-label="Show password for the email change"
+                    class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                    data-state="closed"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div>
                 <button

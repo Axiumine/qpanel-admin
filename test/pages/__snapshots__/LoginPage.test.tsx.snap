@@ -69,15 +69,49 @@ exports[`the login page > when the fields are not filled in > says what is missi
         >
           Password
         </label>
-        <input
-          aria-describedby=":id-1:-message"
-          aria-invalid="true"
-          autocomplete="current-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-1:-message"
+            aria-invalid="true"
+            autocapitalize="none"
+            autocomplete="current-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-danger"
           id=":id-1:-message"
@@ -180,14 +214,48 @@ exports[`the login page > when the service refuses > says one sentence for a wro
         >
           Password
         </label>
-        <input
-          aria-invalid="false"
-          autocomplete="current-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="current-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
       <label
         class="flex items-center gap-2 text-sm"
@@ -277,14 +345,48 @@ exports[`the login page > with an admin account > shows the form 1`] = `
         >
           Password
         </label>
-        <input
-          aria-invalid="false"
-          autocomplete="current-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="current-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
       <label
         class="flex items-center gap-2 text-sm"

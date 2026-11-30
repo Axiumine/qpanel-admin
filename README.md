@@ -52,8 +52,8 @@ confirm button calls `logoutAll`.
   the header shows no identity (never a placeholder) and nothing asks again.
 - **Setup** (`setupAdmin(email, password, setupToken)`). Zod checks the email shape, the password policy (12 characters, at most 72
   bytes, three of four classes), that the repeated password is the same and that the token is filled in, so a typo does not spend one of
-  the setup endpoint's few attempts, nor lock the only admin out. Only `password` is sent. Each password field has a toggle that shows
-  the text (`src/components/ui/PasswordField.tsx`), hidden at first and with the browser's spell checking off. The token proves that
+  the setup endpoint's few attempts, nor lock the only admin out. Only `password` is sent. The password fields, the setup token's too, are
+  hidden at first and have a toggle that shows the text (§Password fields). The token proves that
   whoever sets the instance up controls the server: the public authorization service prints it in its log at each start while there is
   no admin (parent ADR-008). The service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
   form shows. A wrong token is "The setup token is not valid." and nothing more. Setup also logs in: the token goes to the store and the
@@ -138,6 +138,13 @@ with no icon dependency), a square as high as a field. A new action is an `IconB
 **What keeps its words** is data or a label rather than an action: the side menu and a client's tabs (navigation), the sortable column headers, the names
 in lists, trees, details and statistics that link to their page, the other links inside a sentence (a website, "Back to the dashboard", the setup page's
 "Go to the login page"), and the expiry filter's "30 days", "60 days", "90 days" and "Any time", which are the values of a choice.
+
+## Password fields
+
+Every password input is a `PasswordField` (`src/components/ui/PasswordField.tsx`): login, setup (the password, its repetition and the setup token),
+the two settings forms and the account and user forms. It starts hidden; the eye shows what was typed and the eye struck through hides it, each with a
+tooltip that names the field ("Show setup token"). ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
+`test/restrictedSyntax.test.ts`).
 
 ## Registrars
 

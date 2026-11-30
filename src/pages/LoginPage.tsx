@@ -18,6 +18,7 @@ import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLogIn } from '@/components/ui/icons'
+import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 
 const LoginForm = () => {
@@ -63,9 +64,9 @@ const LoginForm = () => {
       {signOut === undefined ? null : <FormError message={SIGN_OUT_UNCONFIRMED} />}
       {failure === null ? null : <FormError message={failure} />}
       <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
+        subject="password"
         autoComplete="current-password"
         error={errors.password?.message}
         {...register('password')}

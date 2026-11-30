@@ -21,6 +21,7 @@ import { useSession } from '@/auth/session'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconKey, IconMail } from '@/components/ui/icons'
+import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 
 /**
@@ -96,24 +97,24 @@ const ChangePasswordForm = () => {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <AnswerLine answer={answer} />
-      <TextField
+      <PasswordField
         label="Current password"
-        type="password"
+        subject="current password"
         autoComplete="current-password"
         error={errors.currentPassword?.message}
         {...register('currentPassword')}
       />
-      <TextField
+      <PasswordField
         label="New password"
-        type="password"
+        subject="new password"
         autoComplete="new-password"
         hint={`At least ${String(PASSWORD_MIN_LENGTH)} characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.`}
         error={errors.newPassword?.message}
         {...register('newPassword')}
       />
-      <TextField
+      <PasswordField
         label="Repeat the new password"
-        type="password"
+        subject="repeated new password"
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
@@ -171,9 +172,9 @@ const ChangeEmailForm = () => {
         error={errors.newEmail?.message}
         {...register('newEmail')}
       />
-      <TextField
+      <PasswordField
         label="Current password"
-        type="password"
+        subject="password for the email change"
         autoComplete="current-password"
         error={errors.currentPassword?.message}
         {...register('currentPassword')}
