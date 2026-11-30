@@ -25,16 +25,21 @@ const Line = ({ owner, describedBy, children }: LineProps) => (
   </div>
 )
 
-/** The line of a credential with no password: it says so, and its two buttons are off. */
+/**
+ * The line of a credential with no password: it says so, and its two buttons are off. A narrow table leaves them out: there is nothing
+ * they could do, and the columns beside need the room.
+ */
 const NoPassword = ({ owner }: { owner: string }) => (
   <Line owner={owner}>
     <span className="mr-1 text-xs whitespace-nowrap text-ink-muted">{NO_PASSWORD_STORED}</span>
-    <IconButton variant="bare" label={`Show password of ${owner}`} tooltip={NO_PASSWORD_STORED} disabled>
-      <IconEye />
-    </IconButton>
-    <IconButton variant="bare" label={`Copy password of ${owner}`} tooltip={NO_PASSWORD_STORED} disabled>
-      <IconCopy />
-    </IconButton>
+    <span className="flex gap-1 @max-3xl:hidden">
+      <IconButton variant="bare" label={`Show password of ${owner}`} tooltip={NO_PASSWORD_STORED} disabled>
+        <IconEye />
+      </IconButton>
+      <IconButton variant="bare" label={`Copy password of ${owner}`} tooltip={NO_PASSWORD_STORED} disabled>
+        <IconCopy />
+      </IconButton>
+    </span>
   </Line>
 )
 
@@ -61,8 +66,15 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
     <div className="flex flex-col gap-1">
       <Line owner={owner} describedBy={hidden ? undefined : hintId}>
         {/* ⚠️ The password is a text of the page here and nowhere else: never in an attribute. No browser translates it away. */}
-        {/* Whole, on one line, its spaces as they are: the column grows to hold it, and a table too narrow for that scrolls. */}
-        <span translate="no" title={hidden ? undefined : hint} className="mr-1 font-mono whitespace-pre">
+        {/*
+          Whole, its spaces as they are: the cell grows to hold it on one line, up to the room a password may take of its table (the box
+          around the table is the measure), and a longer one goes on in the lines below.
+        */}
+        <span
+          translate="no"
+          title={hidden ? undefined : hint}
+          className="mr-1 w-max max-w-[max(8rem,calc(100cqw-44rem))] font-mono break-all whitespace-pre-wrap"
+        >
           {revealed ?? MASK}
         </span>
         <IconButton

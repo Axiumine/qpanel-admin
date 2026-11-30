@@ -42,22 +42,28 @@ const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
   {
     header: 'Database',
     value: (user) => user.databaseName,
-    cell: (user) => <OneLine className="max-w-28 @5xl:max-w-36 @7xl:max-w-64">{user.databaseName}</OneLine>
+    cell: (user) => <OneLine>{user.databaseName}</OneLine>
   },
   {
     header: 'Instance',
+    // The longest names, with the engine beside them: the largest share.
+    sizing: 'w-[30%] max-w-0',
     value: (user) => user.instanceName,
     cell: (user) => (
-      <span className="flex items-center gap-2">
+      // The cell is the measure of what stands in it: the engine shows beside the name only where the name keeps its room.
+      <span className="@container flex items-center gap-2">
         <Link
           to="/instances/$id"
           params={{ id: user.idDbInstance }}
-          title={user.instanceName}
-          className="block max-w-24 truncate text-brand underline @5xl:max-w-32 @7xl:max-w-64"
+          title={`${user.instanceName} (${ENGINE_LABEL[user.engine]})`}
+          className="min-w-0 truncate text-brand underline"
         >
           {user.instanceName}
         </Link>
-        <Badge tone="neutral">{ENGINE_LABEL[user.engine]}</Badge>
+        {/* Where there is no room beside the name, the engine is said by the name's tooltip, and to a screen reader. */}
+        <span className="shrink-0 @max-[15rem]:sr-only">
+          <Badge tone="neutral">{ENGINE_LABEL[user.engine]}</Badge>
+        </span>
       </span>
     )
   }

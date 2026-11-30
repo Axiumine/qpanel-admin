@@ -128,8 +128,15 @@ describe('the database users of a subdomain', () => {
       expect(cellsOf(userRow('sessions'))).toEqual(['sessions', '—', MASK, '3', 'CacheRedis', ''])
       // A name longer than its room is cut, and whole in its tooltip.
       expect(within(userRow('app1')).getByText('shop')).toHaveAttribute('title', 'shop')
-      expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute('title', 'Main PostgreSQL')
-      expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveClass('truncate')
+      const instance = within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })
+      // Its tooltip says the engine too, which a narrow cell does not show beside the name.
+      expect(instance).toHaveAttribute('title', 'Main PostgreSQL (PostgreSQL)')
+      expect(instance).toHaveClass('truncate', 'min-w-0')
+      expect(instance.parentElement).toHaveClass('@container')
+      expect(within(userRow('app1')).getByText('PostgreSQL').parentElement).toHaveClass('@max-[15rem]:sr-only')
+      // The instance takes the largest share of the width.
+      expect(instance.closest('td')).toHaveClass('w-[30%]', 'max-w-0')
+      expect(within(userRow('app1')).getByText('shop').closest('td')).toHaveClass('w-[18%]', 'max-w-0')
       expect(within(userRow('app1')).getByRole('link', { name: 'Main PostgreSQL' })).toHaveAttribute('href', '/instances/ins-1')
       expect(within(userRow('sessions')).getByRole('link', { name: 'Cache' })).toHaveAttribute('href', '/instances/ins-2')
       expect(buttonsOf(userRow('app1'))).toEqual([

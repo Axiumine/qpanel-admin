@@ -9,6 +9,12 @@ describe('OneLine', () => {
 
     const text = screen.getByText('A text longer than its room')
     expect(text).toHaveAttribute('title', 'A text longer than its room')
-    expect(text).toHaveClass('block', 'truncate', 'max-w-24')
+    expect(text).toHaveAttribute('class', 'block truncate max-w-24')
+  })
+
+  it('takes no other look where none is asked: its box says how wide it is', () => {
+    render(<OneLine>A text in a cell</OneLine>)
+
+    expect(screen.getByText('A text in a cell')).toHaveAttribute('class', 'block truncate')
   })
 })

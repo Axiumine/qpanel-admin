@@ -11,7 +11,7 @@ const textColumn = (header: string, textOf: (credential: Credential) => string |
   cell: (credential) => {
     const text = textOf(credential)
 
-    return text ? <OneLine className="max-w-28 @5xl:max-w-36 @7xl:max-w-64">{text}</OneLine> : EMPTY_CELL
+    return text ? <OneLine>{text}</OneLine> : EMPTY_CELL
   }
 })
 

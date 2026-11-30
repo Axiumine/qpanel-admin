@@ -92,10 +92,45 @@ describe('CredentialTable', () => {
     const [user, , , , notes] = [...credentialRow('a-rather-long-username').children]
 
     for (const cell of credentialRow('a-rather-long-username').children) expect(cell).toHaveClass('whitespace-nowrap')
-    expect(user?.firstElementChild).toHaveClass('truncate', 'max-w-24')
+    expect(user?.firstElementChild).toHaveClass('truncate')
     expect(user?.firstElementChild).toHaveAttribute('title', 'a-rather-long-username')
-    expect(notes?.firstElementChild).toHaveClass('truncate', 'italic', 'max-w-40')
+    expect(notes?.firstElementChild).toHaveClass('truncate', 'italic')
     expect(notes?.firstElementChild).toHaveAttribute('title', 'A note\nof two lines.')
+  })
+
+  it('shares its width between the columns of text, so that all are in sight, and gives the password and the buttons their own', () => {
+    mount([row(1, { notes: 'First.' })])
+    const [user, roles, password, place, notes, actions] = [...credentialRow('app1').children]
+
+    expect(screen.getByRole('table', { name: 'Credentials' })).toHaveClass('w-full', 'text-xs', '@3xl:text-sm')
+    // The username, which tells the lines apart, takes more than the others.
+    expect(user).toHaveClass('w-[26%]', 'max-w-0', 'px-2', 'font-semibold')
+    for (const cell of [roles, place, notes]) expect(cell).toHaveClass('w-[18%]', 'max-w-0', 'px-2', '@3xl:px-3')
+    expect(password).toHaveClass('px-2', '@3xl:px-3')
+    expect(password).not.toHaveClass('max-w-0')
+    expect(actions).toHaveClass('w-px')
+    expect(actions).not.toHaveClass('max-w-0')
+  })
+
+  it('gives a column the room it asks for', () => {
+    render(
+      <UrqlProvider value={clientWithSpy().client}>
+        <CredentialTable
+          label="Credentials"
+          kind="user"
+          rows={[row(1)]}
+          nameOf={(credential) => credential.username}
+          columns={[{ header: 'Place', sizing: 'w-[30%]', value: () => null, cell: (credential) => credential.place }]}
+          actions={() => null}
+          problem={null}
+        />
+      </UrqlProvider>,
+      { wrapper: ToastProvider }
+    )
+
+    const place = within(credentialRow('app1')).getByText('place 1')
+    expect(place).toHaveClass('w-[30%]')
+    expect(place).not.toHaveClass('max-w-0', 'w-[18%]')
   })
 
   it('keeps the buttons at the right edge of what is seen of the table, which scrolls sideways', () => {

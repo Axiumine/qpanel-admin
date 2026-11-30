@@ -35,6 +35,8 @@ export interface Credential extends ListedCredential {
 /** A column of one table, between the password and the notes. */
 export interface CredentialColumn<Row> {
   readonly header: string
+  /** The classes that size its cells, where an ordinary share of the width (`SHARE_CLASS`) is not what it takes. */
+  readonly sizing?: string
   /** What the column is sorted by, `null` where the row has no value. */
   readonly value: (row: Row) => SortValue
   /** What the cell shows. */
@@ -59,11 +61,14 @@ interface CredentialTableProps<Row extends ListedCredential> {
   problem: { readonly id: string; readonly message: string } | null
 }
 
-// A line is one line: no cell wraps, and each cell cuts a text longer than its room.
-const CELL_CLASS = 'px-2 py-2 align-middle whitespace-nowrap lg:px-3'
-const HEADER_CLASS = 'border-b border-line px-2 py-2 font-semibold lg:px-3'
-// The buttons stay at the right edge of what is seen, over the columns a narrow window has to scroll to.
-const ACTIONS_CLASS = 'sticky right-0 border-l border-line bg-surface'
+// A line is one line: no cell wraps, and each cell cuts a text longer than its room. A narrow table draws smaller and closer.
+const CELL_CLASS = 'px-2 py-2 align-middle whitespace-nowrap @3xl:px-3'
+const HEADER_CLASS = 'border-b border-line px-2 py-2 font-semibold @3xl:px-3'
+// A column of text takes a share of the width that the password and the buttons leave, whatever its longest text: that is what keeps
+// every column in sight. `max-w-0` is what lets a cell be narrower than its text.
+const SHARE_CLASS = 'w-[18%] max-w-0'
+// As wide as the buttons, at the right edge of what is seen: they stay there should a table ever be wider than its room.
+const ACTIONS_CLASS = 'sticky right-0 w-px border-l border-line bg-surface'
 
 /**
  * A line across the whole table, under or in the place of a row. What it holds is as wide as the part of the table that is seen, and
@@ -92,19 +97,19 @@ const CredentialRow = <Row extends ListedCredential>({ kind, row, name, columns,
   return (
     <>
       <tr className="border-b border-line last:border-b-0">
-        {columns.map(({ header, cell }, position) =>
+        {columns.map(({ header, cell, sizing = SHARE_CLASS }, position) =>
           position === 0 ? (
-            <th key={header} scope="row" className={`${CELL_CLASS} font-semibold`}>
+            <th key={header} scope="row" className={`${CELL_CLASS} ${sizing} font-semibold`}>
               {cell(row)}
             </th>
           ) : (
-            <td key={header} className={CELL_CLASS}>
+            <td key={header} className={`${CELL_CLASS} ${sizing}`}>
               {cell(row)}
             </td>
           )
         )}
         <td className={`${CELL_CLASS} ${ACTIONS_CLASS}`}>
-          <div className="flex gap-1 lg:gap-2">
+          <div className="flex gap-1">
             {button}
             {actions}
           </div>
@@ -118,9 +123,10 @@ const CredentialRow = <Row extends ListedCredential>({ kind, row, name, columns,
 /**
  * Management accounts or application database users, one line each: the username, the roles (marked when the catalogue does not know
  * one), the password as masked text with its eye and copy buttons (`StoredPassword`), what the table adds of its own, the notes where any
- * row has some, and the row's actions, the connection panel first. A text longer than its room is cut, and whole in its tooltip; a window
- * too narrow for the columns scrolls them sideways under the actions, which stay. Every column of data sorts the rows here, as every
- * table does. It is given no password: the password's buttons and the connection panel are the only ways to one.
+ * row has some, and the row's actions, the connection panel first. The columns share the width of the table, so that all of them are in
+ * sight: a text longer than its room is cut, and whole in its tooltip. The password and the buttons are as wide as what they hold, and a
+ * revealed password wraps inside its cell where it is longer than the room it may take. Every column of data sorts the rows here, as
+ * every table does. It is given no password: the password's buttons and the connection panel are the only ways to one.
  *
  * A row being edited gives its place to the form, which takes the password's line and the panel with it, and whatever they had revealed.
  */
@@ -137,8 +143,10 @@ export const CredentialTable = <Row extends ListedCredential>({
   const all: readonly CredentialColumn<Row>[] = [
     {
       header: 'User',
+      // What tells the lines apart: a larger share than the other columns.
+      sizing: 'w-[26%] max-w-0',
       value: (row) => row.username,
-      cell: (row) => <OneLine className="max-w-24 @4xl:max-w-32 @5xl:max-w-40 @7xl:max-w-64">{row.username}</OneLine>
+      cell: (row) => <OneLine>{row.username}</OneLine>
     },
     {
       header: 'Roles',
@@ -152,6 +160,8 @@ export const CredentialTable = <Row extends ListedCredential>({
     },
     {
       header: 'Password',
+      // No share and no cut: the cell is as wide as the line of the password.
+      sizing: '',
       // Those with none first, then those with a password stored.
       value: (row) => Number(row.secretId !== null),
       cell: (row) => <StoredPassword secretId={row.secretId} owner={nameOf(row)} />
@@ -162,8 +172,7 @@ export const CredentialTable = <Row extends ListedCredential>({
           {
             header: 'Notes',
             value: (row: Row) => row.notes || null,
-            cell: (row: Row) =>
-              row.notes ? <OneLine className="max-w-40 italic @7xl:max-w-80">{row.notes}</OneLine> : EMPTY_CELL
+            cell: (row: Row) => (row.notes ? <OneLine className="italic">{row.notes}</OneLine> : EMPTY_CELL)
           }
         ]
       : [])
@@ -177,7 +186,7 @@ export const CredentialTable = <Row extends ListedCredential>({
   return (
     // `relative`: the hidden header text stays in the table's own scrolling area.
     <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
-      <table aria-label={label} className="w-full text-left text-sm">
+      <table aria-label={label} className="w-full text-left text-xs @3xl:text-sm">
         <thead>
           <tr>
             {all.map(({ header }) => (

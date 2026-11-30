@@ -18,10 +18,7 @@ interface RoleLineProps {
  * there is one, which a cut line could hide.
  */
 export const RoleLine = ({ label, roles, unknown }: RoleLineProps) => (
-  <div
-    title={roles.map((role) => titleOf(role, unknown)).join(', ')}
-    className="flex max-w-24 items-center gap-1 @4xl:max-w-32 @5xl:max-w-44 @7xl:max-w-72"
-  >
+  <div title={roles.map((role) => titleOf(role, unknown)).join(', ')} className="flex items-center gap-1">
     {unknown.length === 0 ? null : (
       <span className="shrink-0">
         <IconWarning />

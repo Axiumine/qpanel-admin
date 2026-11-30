@@ -43,6 +43,9 @@ const mount = (secretId: string | null = 'sec-1') => {
 
 const line = () => screen.getByRole('group', { name: 'Password of app' })
 
+/** The look of the text of a password: what makes it grow with its length, then wrap, and keep every character in sight. */
+const TEXT_CLASS = 'mr-1 w-max max-w-[max(8rem,calc(100cqw-44rem))] font-mono break-all whitespace-pre-wrap'
+
 /** What the line says: the mask, the password once it is revealed, or that there is none. */
 const written = () => line().querySelector('span')?.textContent
 
@@ -120,8 +123,8 @@ describe('StoredPassword', () => {
 
       expect(written()).toBe(MASK)
       expect(container.querySelector('input, textarea')).toBeNull()
-      // One line, with the spaces of a password as they are. Nothing narrows it, cuts it or scrolls it inside the line.
-      expect(screen.getByText(MASK)).toHaveAttribute('class', 'mr-1 font-mono whitespace-pre')
+      // As wide as it is, up to the room a password may take of its table, with its spaces as they are; nothing cuts or hides it.
+      expect(screen.getByText(MASK)).toHaveAttribute('class', TEXT_CLASS)
       expect(screen.getByText(MASK)).not.toHaveAttribute('title')
       expect(screen.getByText(MASK)).toHaveAttribute('translate', 'no')
       expect(line()).not.toHaveAccessibleDescription()
@@ -161,7 +164,7 @@ describe('StoredPassword', () => {
       expect(container).toMatchSnapshot()
     })
 
-    it('writes a long password whole, on its line, however long it is', async () => {
+    it('writes a long password whole, however long it is: it goes on in the lines below, and none of it is cut', async () => {
       const long = [FAKE_PASSWORD, FAKE_PASSWORD, FAKE_PASSWORD, FAKE_PASSWORD].join('  ')
       stubGraphQL({ RevealSecret: revealed(long) })
       mount()
@@ -171,7 +174,7 @@ describe('StoredPassword', () => {
       await waitFor(() => {
         expect(written()).toBe(long)
       })
-      expect(line().querySelector('span')).toHaveAttribute('class', 'mr-1 font-mono whitespace-pre')
+      expect(line().querySelector('span')).toHaveAttribute('class', TEXT_CLASS)
     })
 
     it('keeps the eye off while the request is in flight, and clears an earlier problem when it starts', async () => {
@@ -451,6 +454,9 @@ describe('StoredPassword', () => {
       expectIconButton(button('Copy password of app'), 'No password stored', IconCopy, 'bare')
       expectOff(button('Show password of app'))
       expectOff(button('Copy password of app'))
+      // A narrow table leaves the two out: they could do nothing, and the columns beside need the room.
+      expect(button('Show password of app').parentElement).toHaveClass('@max-3xl:hidden')
+      expect(button('Copy password of app').parentElement).toBe(button('Show password of app').parentElement)
       expect(container).toMatchSnapshot()
     })
 
