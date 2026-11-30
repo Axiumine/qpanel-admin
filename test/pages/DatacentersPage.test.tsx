@@ -10,6 +10,7 @@ import {
   DATACENTERS_LOAD_UNAVAILABLE
 } from '@/datacenters/messages'
 
+import { columnsOf } from '../helpers/credentials'
 import { datacenter, datacenterDetail, datacenterRows, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
@@ -58,6 +59,7 @@ describe('the datacenters page', () => {
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
+    expect(columnsOf(table())).toEqual(['Name', 'Provider', 'Region', 'Created', 'Actions'])
     const [first, second] = [rowOf('Datacenter 1'), rowOf('Datacenter 2')] as [HTMLElement, HTMLElement]
     expect(
       within(first)

@@ -454,6 +454,32 @@ describe('the form of a new subdomain', () => {
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
     })
 
+    it('has no password to remove in the form of a user that is not made yet', async () => {
+      await open({ InstanceDatabases: MAIN })
+
+      await openNewUser('db-2')
+
+      expect(screen.getByLabelText('Password')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+    })
+
+    it('lists the linked users and the new ones together', async () => {
+      await open({ InstanceDatabases: MAIN })
+      await linkUser('usr-3')
+      await waitFor(() => {
+        expect(entriesOf(usersPart())).toHaveLength(1)
+      })
+      await openNewUser('db-2')
+
+      await addUser('editor')
+
+      expect(entriesOf(usersPart())).toEqual([
+        'writer of blog on Main PostgreSQLExisting user',
+        'editor of blog on Main PostgreSQLNew userNo roles.'
+      ])
+      expect(usersPart().queryByText('No database users.')).not.toBeInTheDocument()
+    })
+
     it('says the roles each new user will be given', async () => {
       await open({ InstanceDatabases: MAIN })
       await openNewUser('db-2')

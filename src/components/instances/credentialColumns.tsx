@@ -20,9 +20,12 @@ const textColumn = (header: string, textOf: (credential: Credential) => string |
  * management account has, and MySQL's host part. The other engines have neither.
  */
 export const credentialColumns = (engine: EngineName, kind: CredentialKind): CredentialColumn<Credential>[] => {
-  if (engine === 'MONGODB' && kind === 'account') {
-    return [textColumn('Authentication database', (credential) => credential.authDatabase ?? null)]
+  const authDatabase = textColumn('Authentication database', (credential) => credential.authDatabase ?? null)
+  const hostPart = textColumn('Host part', (credential) => credential.hostPattern)
+  const own: Record<CredentialKind, Partial<Record<EngineName, CredentialColumn<Credential>[]>>> = {
+    account: { MONGODB: [authDatabase], MYSQL: [hostPart] },
+    user: { MYSQL: [hostPart] }
   }
 
-  return engine === 'MYSQL' ? [textColumn('Host part', (credential) => credential.hostPattern)] : []
+  return own[kind][engine] ?? []
 }

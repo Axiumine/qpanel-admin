@@ -14,6 +14,7 @@ import {
   SERVERS_LOAD_UNAVAILABLE
 } from '@/servers/messages'
 
+import { columnsOf } from '../helpers/credentials'
 import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
@@ -66,6 +67,7 @@ describe('the servers of a datacenter', () => {
       await findTable()
 
       expect(section().getByRole('heading', { level: 2, name: 'Servers' })).toBeInTheDocument()
+      expect(columnsOf(table())).toEqual(['Name', 'Created', 'Actions'])
       expect(cells()).toEqual([
         ['server-1Rack 3.', '28/11/2026', ''],
         ['server-2', '29/11/2026', '']

@@ -369,6 +369,7 @@ describe('the tree of a domain', () => {
       expect(screen.getByRole('heading', { level: 3, name: 'münchen.müller.de' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Edit subdomain münchen.müller.de' })).toBeInTheDocument()
       expect(within(subdomainItem('münchen.müller.de')).queryByLabelText('Label')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('still shows the services of the subdomain being edited', async () => {

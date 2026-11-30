@@ -8,6 +8,7 @@ import { ToastProvider } from '@/components/ui/ToastProvider'
 
 import { cellsOf, columnsOf, credentialRow } from '../../helpers/credentials'
 import { clientWithSpy } from '../../helpers/render'
+import { pressHeader } from '../../helpers/sorting'
 
 interface Row extends ListedCredential {
   readonly place: string
@@ -71,6 +72,19 @@ describe('CredentialTable', () => {
       'Place',
       'Actions'
     ])
+  })
+
+  it('sorts by the roles as one text with its commas, in which "a, c" comes before "ab"', () => {
+    mount([row(4, { roles: ['ab'] }), row(5, { roles: ['a', 'c'] })])
+    const table = screen.getByRole('table', { name: 'Credentials' })
+
+    pressHeader(table, 'Roles')
+
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((header) => header.textContent)
+    ).toEqual(['app5', 'app4'])
   })
 
   it('keeps each line one line: no cell wraps, and a long username or note is cut, whole in its tooltip', () => {
