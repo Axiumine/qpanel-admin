@@ -12,7 +12,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 |---|---|---|
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
-| `/setup` | First-run setup: email, password, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
+| `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
 | `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address | the same guard as `/` |
 | `/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
@@ -51,8 +51,11 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
   resource service's `me` once (`src/auth/useIdentity.ts`) and the answer fills the session, so the header shows the email. If `me` fails
   the header shows no identity (never a placeholder) and nothing asks again.
 - **Setup** (`setupAdmin(email, password, setupToken)`). Zod checks the email shape, the password policy (12 characters, at most 72
-  bytes, three of four classes) and that the token is filled in, so a typo does not spend one of the setup endpoint's few attempts. The
-  service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
+  bytes, three of four classes), that the repeated password is the same and that the token is filled in, so a typo does not spend one of
+  the setup endpoint's few attempts, nor lock the only admin out. Only `password` is sent. Each password field has a toggle that shows
+  the text (`src/components/ui/PasswordField.tsx`), hidden at first and with the browser's spell checking off. The token proves that
+  whoever sets the instance up controls the server: the public authorization service prints it in its log at each start while there is
+  no admin (parent ADR-008). The service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
   form shows. A wrong token is "The setup token is not valid." and nothing more. Setup also logs in: the token goes to the store and the
   admin to the dashboard.
 - **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password.", which never

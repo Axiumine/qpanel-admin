@@ -50,12 +50,19 @@ const currentPasswordField = z.string().min(1, 'Enter your current password.')
 /**
  * The setup form checks the policy before it sends, so a typo does not spend one of the setup endpoint's few attempts per
  * address. The email is not passed on: the name rule is the one thing left to the service, which answers its own sentence for it.
+ * The confirmation is a typing check, as in the change-password form: a mistyped password would lock the only admin out.
  */
-export const setupSchema = z.object({
-  email: emailAddress,
-  password: policyPassword(null),
-  setupToken: z.string().trim().min(1, 'Enter the setup token.')
-})
+export const setupSchema = z
+  .object({
+    email: emailAddress,
+    password: policyPassword(null),
+    confirmPassword: z.string().min(1, 'Repeat the password.'),
+    setupToken: z.string().trim().min(1, 'Enter the setup token.')
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    error: 'The two passwords are not the same.',
+    path: ['confirmPassword']
+  })
 
 export type SetupFormInput = z.input<typeof setupSchema>
 export type SetupFormValues = z.output<typeof setupSchema>

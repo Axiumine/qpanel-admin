@@ -18,6 +18,7 @@ import { setupFailure } from '@/auth/signInMessages'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 
 const SetupForm = () => {
@@ -45,6 +46,7 @@ const SetupForm = () => {
       setFailure(setupFailure(result.error))
       // The password and the token are not kept for the next try: a refused token is spent as far as the form cares.
       resetField('password')
+      resetField('confirmPassword')
       resetField('setupToken')
       return
     }
@@ -57,10 +59,7 @@ const SetupForm = () => {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <p className="text-sm text-ink-muted">
-        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service
-        when it starts.
-      </p>
+      <p className="text-sm text-ink-muted">Create the one admin account of this instance.</p>
       {failure === null ? null : <FormError message={failure.message} />}
       {failure?.adminExists === true ? (
         <Link to="/login" className="text-sm text-brand underline">
@@ -68,18 +67,26 @@ const SetupForm = () => {
         </Link>
       ) : null}
       <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
+        subject="password"
         autoComplete="new-password"
         hint={`At least ${String(PASSWORD_MIN_LENGTH)} characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.`}
         error={errors.password?.message}
         {...register('password')}
       />
+      <PasswordField
+        label="Repeat the password"
+        subject="repeated password"
+        autoComplete="new-password"
+        error={errors.confirmPassword?.message}
+        {...register('confirmPassword')}
+      />
       <TextField
         label="Setup token"
         type="password"
         autoComplete="off"
+        hint="Proves that the server is yours. The public authorization service prints it in its log each time it starts."
         error={errors.setupToken?.message}
         {...register('setupToken')}
       />

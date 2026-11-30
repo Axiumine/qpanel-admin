@@ -37,7 +37,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
       <p
         class="text-sm text-ink-muted"
       >
-        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+        Create the one admin account of this instance.
       </p>
       <div
         class="flex flex-col gap-1"
@@ -74,15 +74,48 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
         >
           Password
         </label>
-        <input
-          aria-describedby=":id-1:-message"
-          aria-invalid="true"
-          autocomplete="new-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-1:-message"
+            aria-invalid="true"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-danger"
           id=":id-1:-message"
@@ -98,20 +131,71 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
           class="text-sm font-medium"
           for=":id-2:"
         >
+          Repeat the password
+        </label>
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-2:"
+            name="confirmPassword"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show repeated password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show repeated password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-3:"
+        >
           Setup token
         </label>
         <input
-          aria-describedby=":id-2:-message"
+          aria-describedby=":id-3:-message"
           aria-invalid="true"
           autocomplete="off"
           class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-2:"
+          id=":id-3:"
           name="setupToken"
           type="password"
         />
         <p
           class="text-xs text-danger"
-          id=":id-2:-message"
+          id=":id-3:-message"
           role="alert"
         >
           Enter the setup token.
@@ -145,7 +229,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
       <p
         class="text-sm text-ink-muted"
       >
-        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+        Create the one admin account of this instance.
       </p>
       <p
         class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
@@ -180,15 +264,48 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
         >
           Password
         </label>
-        <input
-          aria-describedby=":id-1:-message"
-          aria-invalid="false"
-          autocomplete="new-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-1:-message"
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-ink-muted"
           id=":id-1:-message"
@@ -203,16 +320,74 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
           class="text-sm font-medium"
           for=":id-2:"
         >
+          Repeat the password
+        </label>
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-2:"
+            name="confirmPassword"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show repeated password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show repeated password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-3:"
+        >
           Setup token
         </label>
         <input
+          aria-describedby=":id-3:-message"
           aria-invalid="false"
           autocomplete="off"
           class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-2:"
+          id=":id-3:"
           name="setupToken"
           type="password"
         />
+        <p
+          class="text-xs text-ink-muted"
+          id=":id-3:-message"
+        >
+          Proves that the server is yours. The public authorization service prints it in its log each time it starts.
+        </p>
       </div>
       <button
         class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
@@ -242,7 +417,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
       <p
         class="text-sm text-ink-muted"
       >
-        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+        Create the one admin account of this instance.
       </p>
       <p
         class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
@@ -283,15 +458,48 @@ exports[`the setup page > when the service refuses > says the account exists, an
         >
           Password
         </label>
-        <input
-          aria-describedby=":id-1:-message"
-          aria-invalid="false"
-          autocomplete="new-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-1:-message"
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-ink-muted"
           id=":id-1:-message"
@@ -306,16 +514,74 @@ exports[`the setup page > when the service refuses > says the account exists, an
           class="text-sm font-medium"
           for=":id-2:"
         >
+          Repeat the password
+        </label>
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-2:"
+            name="confirmPassword"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show repeated password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show repeated password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-3:"
+        >
           Setup token
         </label>
         <input
+          aria-describedby=":id-3:-message"
           aria-invalid="false"
           autocomplete="off"
           class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-2:"
+          id=":id-3:"
           name="setupToken"
           type="password"
         />
+        <p
+          class="text-xs text-ink-muted"
+          id=":id-3:-message"
+        >
+          Proves that the server is yours. The public authorization service prints it in its log each time it starts.
+        </p>
       </div>
       <button
         class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
@@ -345,7 +611,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
       <p
         class="text-sm text-ink-muted"
       >
-        Create the one admin account of this instance. The setup token is printed in the log of the public authorization service when it starts.
+        Create the one admin account of this instance.
       </p>
       <div
         class="flex flex-col gap-1"
@@ -374,15 +640,48 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
         >
           Password
         </label>
-        <input
-          aria-describedby=":id-1:-message"
-          aria-invalid="false"
-          autocomplete="new-password"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-1:"
-          name="password"
-          type="password"
-        />
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-describedby=":id-1:-message"
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-1:"
+            name="password"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="text-xs text-ink-muted"
           id=":id-1:-message"
@@ -397,16 +696,74 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
           class="text-sm font-medium"
           for=":id-2:"
         >
+          Repeat the password
+        </label>
+        <div
+          class="relative flex flex-col"
+        >
+          <input
+            aria-invalid="false"
+            autocapitalize="none"
+            autocomplete="new-password"
+            autocorrect="off"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            id=":id-2:"
+            name="confirmPassword"
+            spellcheck="false"
+            type="password"
+          />
+          <button
+            aria-label="Show repeated password"
+            class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+            title="Show repeated password"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-3:"
+        >
           Setup token
         </label>
         <input
+          aria-describedby=":id-3:-message"
           aria-invalid="false"
           autocomplete="off"
           class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-          id=":id-2:"
+          id=":id-3:"
           name="setupToken"
           type="password"
         />
+        <p
+          class="text-xs text-ink-muted"
+          id=":id-3:-message"
+        >
+          Proves that the server is yours. The public authorization service prints it in its log each time it starts.
+        </p>
       </div>
       <button
         class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"

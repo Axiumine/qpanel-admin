@@ -53,7 +53,12 @@ describe('loginSchema', () => {
 })
 
 describe('setupSchema', () => {
-  const valid = { email: 'admin@example.test', password: 'Correct-Horse-9', setupToken: 'a made-up token' }
+  const valid = {
+    email: 'admin@example.test',
+    password: 'Correct-Horse-9',
+    confirmPassword: 'Correct-Horse-9',
+    setupToken: 'a made-up token'
+  }
 
   it('accepts a filled-in form', () => {
     expect(setupSchema.safeParse(valid).success).toBe(true)
@@ -67,7 +72,9 @@ describe('setupSchema', () => {
   })
 
   it('does not touch the password', () => {
-    expect(setupSchema.parse({ ...valid, password: ' Correct-Horse-9 ' }).password).toBe(' Correct-Horse-9 ')
+    const password = ' Correct-Horse-9 '
+
+    expect(setupSchema.parse({ ...valid, password, confirmPassword: password }).password).toBe(password)
   })
 
   describe('the email', () => {
@@ -101,7 +108,7 @@ describe('setupSchema', () => {
   })
 
   describe('the password', () => {
-    const message = (password: string) => messagesOf(setupSchema.safeParse({ ...valid, password }))
+    const message = (password: string) => messagesOf(setupSchema.safeParse({ ...valid, password, confirmPassword: password }))
 
     it('has the same limits as the service', () => {
       expect([PASSWORD_MIN_LENGTH, PASSWORD_MAX_BYTES, PASSWORD_MIN_CLASSES]).toEqual([12, 72, 3])
@@ -169,7 +176,28 @@ describe('setupSchema', () => {
     })
 
     it('does not take an empty password', () => {
-      expect(message('')).toEqual(['password: The password must be at least 12 characters long.'])
+      expect(message('')).toEqual([
+        'password: The password must be at least 12 characters long.',
+        'confirmPassword: Repeat the password.'
+      ])
+    })
+  })
+
+  describe('the repeated password', () => {
+    it('is required', () => {
+      expect(messagesOf(setupSchema.safeParse({ ...valid, confirmPassword: '' }))).toContain(
+        'confirmPassword: Repeat the password.'
+      )
+    })
+
+    it.each([
+      ['another password', 'Correct-Horse-8'],
+      ['the same with a space after it', 'Correct-Horse-9 '],
+      ['the same in other letters', 'correct-horse-9']
+    ])('must be the same: %s is refused', (_label, confirmPassword) => {
+      expect(messagesOf(setupSchema.safeParse({ ...valid, confirmPassword }))).toEqual([
+        'confirmPassword: The two passwords are not the same.'
+      ])
     })
   })
 
@@ -180,9 +208,10 @@ describe('setupSchema', () => {
   })
 
   it('reports every field that is wrong, in the order of the form', () => {
-    expect(messagesOf(setupSchema.safeParse({ email: '', password: '', setupToken: '' }))).toEqual([
+    expect(messagesOf(setupSchema.safeParse({ email: '', password: '', confirmPassword: '', setupToken: '' }))).toEqual([
       'email: Enter a valid email address.',
       'password: The password must be at least 12 characters long.',
+      'confirmPassword: Repeat the password.',
       'setupToken: Enter the setup token.'
     ])
   })

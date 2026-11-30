@@ -16,9 +16,12 @@ const SIGNED_OUT = { token: null, session: null } as const
 const PASSWORD = 'A made-up password 1!'
 const SETUP_TOKEN = 'a made-up setup token'
 
-const fillIn = (overrides: Partial<Record<'Email' | 'Password' | 'Setup token', string>> = {}) => {
+const fillIn = (overrides: Partial<Record<'Email' | 'Password' | 'Repeat the password' | 'Setup token', string>> = {}) => {
+  const password = overrides.Password ?? PASSWORD
+
   fill('Email', overrides.Email ?? 'admin@example.test')
-  fill('Password', overrides.Password ?? PASSWORD)
+  fill('Password', password)
+  fill('Repeat the password', overrides['Repeat the password'] ?? password)
   fill('Setup token', overrides['Setup token'] ?? SETUP_TOKEN)
 }
 
@@ -83,6 +86,8 @@ describe('the setup page', () => {
       expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
       expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
       expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password')
+      expect(screen.getByLabelText('Repeat the password')).toHaveAttribute('type', 'password')
+      expect(screen.getByLabelText('Repeat the password')).toHaveAttribute('autocomplete', 'new-password')
       expect(screen.getByLabelText('Setup token')).toHaveAttribute('type', 'password')
       expect(screen.getByLabelText('Setup token')).toHaveAttribute('autocomplete', 'off')
       expect(screen.getByRole('button', { name: 'Create the admin account' })).toHaveAttribute('type', 'submit')
@@ -109,6 +114,35 @@ describe('the setup page', () => {
 
       await screen.findByText('The password must be at least 12 characters long.')
       expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('The password must be at least 12 characters long.')
+    })
+
+    it('says what the setup token is for and where it is', async () => {
+      await openSetup({})
+
+      expect(screen.getByLabelText('Setup token')).toHaveAccessibleDescription(
+        'Proves that the server is yours. The public authorization service prints it in its log each time it starts.'
+      )
+    })
+
+    it('shows each password on its own, and hides it again, without sending anything', async () => {
+      const { stub } = await openSetup({})
+      fillIn()
+
+      press('Show password')
+
+      expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
+      expect(screen.getByLabelText('Password')).toHaveValue(PASSWORD)
+      expect(screen.getByLabelText('Repeat the password')).toHaveAttribute('type', 'password')
+      expect(screen.getByLabelText('Setup token')).toHaveAttribute('type', 'password')
+
+      press('Show repeated password')
+      press('Hide password')
+
+      expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+      expect(screen.getByLabelText('Repeat the password')).toHaveAttribute('type', 'text')
+      expect(screen.getByLabelText('Repeat the password')).toHaveValue(PASSWORD)
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(setupCalls(stub.calls)).toEqual([])
     })
   })
 
@@ -219,6 +253,28 @@ describe('the setup page', () => {
       expect(container).toMatchSnapshot()
     })
 
+    it('refuses two passwords that are not the same, without asking the service', async () => {
+      const { stub } = await openSetup({})
+
+      fillIn({ 'Repeat the password': `${PASSWORD}?` })
+      press('Create the admin account')
+
+      expect(await screen.findByText('The two passwords are not the same.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Repeat the password')).toBeInvalid()
+      expect(screen.getByLabelText('Password')).toBeValid()
+      expect(setupCalls(stub.calls)).toEqual([])
+    })
+
+    it('asks for the password to be repeated', async () => {
+      const { stub } = await openSetup({})
+
+      fillIn({ 'Repeat the password': '' })
+      press('Create the admin account')
+
+      expect(await screen.findByText('Repeat the password.')).toBeInTheDocument()
+      expect(setupCalls(stub.calls)).toEqual([])
+    })
+
     it('does not mark a field that is fine', async () => {
       await openSetup({})
 
@@ -227,6 +283,7 @@ describe('the setup page', () => {
       await screen.findByText('Enter a valid email address.')
 
       expect(screen.getByLabelText('Password')).toBeValid()
+      expect(screen.getByLabelText('Repeat the password')).toBeValid()
       expect(screen.getByLabelText('Setup token')).toBeValid()
     })
 
@@ -259,6 +316,7 @@ describe('the setup page', () => {
       expect(onSessionLost).not.toHaveBeenCalled()
       expect(screen.getByLabelText('Email')).toHaveValue('administrator@example.test')
       expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.getByLabelText('Repeat the password')).toHaveValue('')
       expect(screen.getByLabelText('Setup token')).toHaveValue('')
       expect(document.body.innerHTML).not.toContain('Administrator-1234')
       expect(document.body.innerHTML).not.toContain(SETUP_TOKEN)
@@ -347,6 +405,7 @@ describe('the setup page', () => {
       await screen.findByRole('alert')
 
       fill('Password', PASSWORD)
+      fill('Repeat the password', PASSWORD)
       fill('Setup token', SETUP_TOKEN)
       press('Create the admin account')
       await screen.findByRole('heading', { name: 'Dashboard' })

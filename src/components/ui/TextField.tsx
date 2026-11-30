@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 
 export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
@@ -7,7 +7,11 @@ export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   hint?: string | undefined
   /** The reason the field was refused, in words. Announced to a screen reader the moment it appears. */
   error?: string | undefined
+  /** A control that sits inside the right end of the input, such as the toggle of `PasswordField`. It places itself there. */
+  action?: ReactNode
 }
+
+const INPUT_CLASS = 'rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger'
 
 /**
  * A labelled text input, built to be spread with react-hook-form's `register(...)`: `ref` is a plain prop in React 19, so
@@ -17,23 +21,34 @@ export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
  * hint or the error is tied to the input with `aria-describedby`, and the error is a `role="alert"` so that it is read out
  * when validation puts it there.
  */
-export const TextField = ({ label, hint, error, ...input }: TextFieldProps) => {
+export const TextField = ({ label, hint, error, action, ...input }: TextFieldProps) => {
   const id = useId()
   const messageId = `${id}-message`
   const message = error ?? hint
+  const control = (
+    <input
+      {...input}
+      id={id}
+      aria-invalid={error !== undefined}
+      aria-describedby={message === undefined ? undefined : messageId}
+      // `pr-10` keeps the text clear of the action: Tailwind emits the one-side utility after `px-3`, so it wins.
+      className={action === undefined ? INPUT_CLASS : `${INPUT_CLASS} pr-10`}
+    />
+  )
 
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input
-        {...input}
-        id={id}
-        aria-invalid={error !== undefined}
-        aria-describedby={message === undefined ? undefined : messageId}
-        className="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-      />
+      {action === undefined ? (
+        control
+      ) : (
+        <div className="relative flex flex-col">
+          {control}
+          {action}
+        </div>
+      )}
       {message === undefined ? null : (
         <p
           id={messageId}
