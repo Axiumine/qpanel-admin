@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { CONFIRM_EMAIL_PATH } from '@/auth/confirmEmail'
 import { AppShell } from '@/components/layout/AppShell'
+import { RootLayout } from '@/components/layout/RootLayout'
 import { AuditPage } from '@/pages/AuditPage'
 import { ClientCreatePage } from '@/pages/ClientCreatePage'
 import { ClientDetailPage } from '@/pages/ClientDetailPage'
@@ -92,8 +93,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     search: Record<string, unknown> & SearchSchemaInput
   ): z.infer<typeof confirmEmailSearchSchema> => confirmEmailSearchSchema.parse(search)
 
-  // No `component`: a route without one renders an `<Outlet/>`, which is all the root has to do.
-  const rootRoute = createRootRoute()
+  const rootRoute = createRootRoute({ component: RootLayout })
 
   const setupRoute = createRoute({ getParentRoute: () => rootRoute, path: '/setup', component: SetupPage })
 

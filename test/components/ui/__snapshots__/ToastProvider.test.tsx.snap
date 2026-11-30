@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ToastProvider > draws a notice and an error in their own colours, in the corner of the window 1`] = `
+<div
+  aria-label="Notifications (F8)"
+  role="region"
+  style=""
+  tabindex="-1"
+>
+  <span
+    style="position: fixed; border: 0px; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; overflow-wrap: normal;"
+    tabindex="0"
+  />
+  <ol
+    class="fixed right-4 bottom-4 z-50 flex w-96 max-w-[calc(100%-2rem)] flex-col gap-2"
+    tabindex="-1"
+  >
+    <li
+      class="flex items-center justify-between gap-3 rounded-box border bg-surface p-3 text-sm shadow-lg border-line text-ink"
+      data-radix-collection-item=""
+      data-state="open"
+      data-swipe-direction="right"
+      style="user-select: none; touch-action: none;"
+      tabindex="0"
+    >
+      <div>
+        Done.
+      </div>
+      <button
+        aria-label="Close notification"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        data-radix-toast-announce-exclude=""
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M6 6 18 18"
+          />
+          <path
+            d="M18 6 6 18"
+          />
+        </svg>
+      </button>
+    </li>
+    <li
+      class="flex items-center justify-between gap-3 rounded-box border bg-surface p-3 text-sm shadow-lg border-danger text-danger"
+      data-radix-collection-item=""
+      data-state="open"
+      data-swipe-direction="right"
+      style="user-select: none; touch-action: none;"
+      tabindex="0"
+    >
+      <div>
+        Not done.
+      </div>
+      <button
+        aria-label="Close notification"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        data-radix-toast-announce-exclude=""
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M6 6 18 18"
+          />
+          <path
+            d="M18 6 6 18"
+          />
+        </svg>
+      </button>
+    </li>
+  </ol>
+  <span
+    style="position: fixed; border: 0px; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; overflow-wrap: normal;"
+    tabindex="0"
+  />
+</div>
+`;

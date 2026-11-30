@@ -16,6 +16,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { datacenterDeleteFailure, DATACENTERS_LOAD_UNAVAILABLE } from '@/datacenters/messages'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import { useToasts } from '@/lib/toasts'
 import type { ListSort } from '@/lists/listState'
 import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
 
@@ -34,12 +35,6 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = { na
 
 const INITIAL_SORT: ListSort<DatacenterSortField> = { field: 'NAME', direction: 'ASC' }
 
-/** What the page says after a delete: a failure in the red box, a success in plain text. */
-interface Answer {
-  readonly message: string
-  readonly failed: boolean
-}
-
 /**
  * `/datacenters`: the datacenters, a page at a time. Search, sort and page are the service's work (the table registers none of the
  * features that would do them here), and any of the three starts again from the first page.
@@ -52,7 +47,9 @@ export const DatacentersPage = () => {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState(INITIAL_SORT)
   const [page, setPage] = useState(1)
-  const [answer, setAnswer] = useState<Answer | null>(null)
+  /** Why the last delete was refused. One that worked is said in a toast. */
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const toasts = useToasts()
 
   const [{ data, error }, reexecute] = useQuery({
     query: DatacentersDocument,
@@ -65,11 +62,12 @@ export const DatacentersPage = () => {
     const result = await client.mutation(DeleteDatacenterDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteDatacenter !== true) {
-      setAnswer({ message: datacenterDeleteFailure(result.error), failed: true })
+      setRefusal(datacenterDeleteFailure(result.error))
       return
     }
 
-    setAnswer({ message: `Deleted ${row.name}.`, failed: false })
+    setRefusal(null)
+    toasts.show({ message: `Deleted ${row.name}.` })
     reexecute()
   }
 
@@ -132,13 +130,7 @@ export const DatacentersPage = () => {
         }}
       />
 
-      {answer === null ? null : answer.failed ? (
-        <FormError message={answer.message} />
-      ) : (
-        <p role="status" className="text-sm">
-          {answer.message}
-        </p>
-      )}
+      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : <FormError message={DATACENTERS_LOAD_UNAVAILABLE} />}
 
       {datacenters === undefined && error === undefined ? <Loading label="Loading the datacenters…" /> : null}

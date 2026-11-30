@@ -1,6 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import { expect } from 'vitest'
 
+import { notToasts } from './toasts'
+
 /** The headline figures of a region, or of the whole page: each name with its value. */
 export const figures = (container: HTMLElement = screen.getByRole('main')) =>
   within(container)
@@ -26,7 +28,7 @@ export const barsOf = (name: string) =>
 /** A statistics page that could not be read says its own sentence, and shows no figure, no loading line and nothing the service said. */
 export const expectLoadFailure = async (sentence: string, serviceMessage: string) => {
   expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-  expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: notToasts })).not.toBeInTheDocument()
   expect(screen.queryByRole('term')).not.toBeInTheDocument()
   expect(screen.queryByText('Loading the statistics…')).not.toBeInTheDocument()
   expect(screen.queryByText(new RegExp(serviceMessage, 'u'))).not.toBeInTheDocument()

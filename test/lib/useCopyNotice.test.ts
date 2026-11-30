@@ -1,11 +1,15 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, render, renderHook } from '@testing-library/react'
+import { createElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { COPIED, COPY_UNAVAILABLE, COPYING } from '@/accounts/messages'
-import type { CopyText } from '@/lib/useCopyNotice'
+import { ToastProvider } from '@/components/ui/ToastProvider'
+import { useToasts } from '@/lib/toasts'
+import type { CopyNotice, CopyText } from '@/lib/useCopyNotice'
 import { useCopyNotice } from '@/lib/useCopyNotice'
 
 import { stubClipboard } from '../helpers/clipboard'
+import { shownToasts } from '../helpers/toasts'
 
 /** A `prepare` that answers when the test says so. */
 const asked = () => {
@@ -23,20 +27,33 @@ const asked = () => {
 /** Lets everything that waits for no more than promises and a `FileReader` end. */
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
-const mount = () => renderHook(() => useCopyNotice())
+const mount = () => renderHook(() => useCopyNotice(), { wrapper: ToastProvider })
+
+/** The hook in a component of its own, which `remove` takes away while the toasts stay. */
+const mountRemovable = () => {
+  let hook: CopyNotice | undefined
+  const Copier = () => {
+    hook = useCopyNotice()
+
+    return null
+  }
+  const view = render(createElement(ToastProvider, null, createElement(Copier)))
+
+  return { copier: () => hook!, remove: () => view.rerender(createElement(ToastProvider, null)) }
+}
 
 describe('useCopyNotice', () => {
   describe('copy', () => {
     it('writes the text and says that it did, or the sentence it was given for that', async () => {
       const clipboard = stubClipboard()
       const { result } = mount()
-      expect(result.current.notice).toBeNull()
+      expect(shownToasts()).toStrictEqual([])
 
       await act(() => result.current.copy('one'))
-      expect(result.current.notice).toBe(COPIED)
+      expect(shownToasts()).toStrictEqual([[COPIED, 'notice']])
 
       await act(() => result.current.copy('two', 'Copied, but.'))
-      expect(result.current.notice).toBe('Copied, but.')
+      expect(shownToasts()).toStrictEqual([['Copied, but.', 'notice']])
       expect(clipboard.written).toEqual(['one', 'two'])
     })
 
@@ -47,7 +64,23 @@ describe('useCopyNotice', () => {
 
       await act(() => result.current.copy('one', 'Copied, but.'))
 
-      expect(result.current.notice).toBe(COPY_UNAVAILABLE)
+      expect(shownToasts()).toStrictEqual([[COPY_UNAVAILABLE, 'error']])
+    })
+
+    it('takes the place of any toast about the clipboard, and of no other', async () => {
+      stubClipboard()
+      const { result } = renderHook(() => ({ ...useCopyNotice(), toasts: useToasts() }), { wrapper: ToastProvider })
+      act(() => {
+        result.current.toasts.show({ message: 'About something else.' })
+        result.current.toasts.show({ message: 'About the clipboard.', channel: 'clipboard' })
+      })
+
+      await act(() => result.current.copy('one'))
+
+      expect(shownToasts()).toStrictEqual([
+        ['About something else.', 'notice'],
+        [COPIED, 'notice']
+      ])
     })
 
     it('says nothing when it ends after another copy was asked for', async () => {
@@ -73,21 +106,7 @@ describe('useCopyNotice', () => {
         await Promise.resolve()
       })
 
-      expect(result.current.notice).toBe(COPYING)
-    })
-
-    it('forgets the sentence on clear, which is one function for the life of the component', async () => {
-      stubClipboard()
-      const { result } = mount()
-      const { clear } = result.current
-      await act(() => result.current.copy('one'))
-
-      act(() => {
-        result.current.clear()
-      })
-
-      expect(result.current.notice).toBeNull()
-      expect(result.current.clear).toBe(clear)
+      expect(shownToasts()).toStrictEqual([[COPYING, 'notice']])
     })
   })
 
@@ -107,13 +126,13 @@ describe('useCopyNotice', () => {
       expect(prepare).toHaveBeenCalledTimes(1)
       // From inside the click, for the browser that takes a write only there.
       expect(clipboard.write).toHaveBeenCalledTimes(items ? 1 : 0)
-      expect(result.current.notice).toBe(COPYING)
+      expect(shownToasts()).toStrictEqual([[COPYING, 'notice']])
 
       answer({ text: 'the text' })
       await settle()
 
       expect(clipboard.written).toEqual(['the text'])
-      expect(result.current.notice).toBe(COPIED)
+      expect(shownToasts()).toStrictEqual([[COPIED, 'notice']])
     })
 
     it('writes nothing and says why when there is no text', async () => {
@@ -123,7 +142,7 @@ describe('useCopyNotice', () => {
       await act(() => result.current.copyWhenReady(() => Promise.resolve({ problem: 'Not this time.' })))
 
       expect(clipboard.written).toEqual([])
-      expect(result.current.notice).toBe('Not this time.')
+      expect(shownToasts()).toStrictEqual([['Not this time.', 'error']])
     })
 
     it('says it could not when asking for the text fails', async () => {
@@ -133,7 +152,7 @@ describe('useCopyNotice', () => {
       await act(() => result.current.copyWhenReady(() => Promise.reject(new Error('broken'))))
 
       expect(clipboard.written).toEqual([])
-      expect(result.current.notice).toBe(COPY_UNAVAILABLE)
+      expect(shownToasts()).toStrictEqual([[COPY_UNAVAILABLE, 'error']])
     })
 
     it('writes only the text of the last one asked for, and says only how that one went', async () => {
@@ -154,7 +173,7 @@ describe('useCopyNotice', () => {
       await settle()
 
       expect(clipboard.written).toEqual(['second'])
-      expect(result.current.notice).toBe(COPIED)
+      expect(shownToasts()).toStrictEqual([[COPIED, 'notice']])
     })
 
     it('goes on saying it is copying when an earlier one ends while the last is asked for', async () => {
@@ -173,7 +192,7 @@ describe('useCopyNotice', () => {
       await settle()
 
       expect(clipboard.written).toEqual([])
-      expect(result.current.notice).toBe(COPYING)
+      expect(shownToasts()).toStrictEqual([[COPYING, 'notice']])
     })
 
     it('writes nothing late over a copy made meanwhile', async () => {
@@ -189,7 +208,7 @@ describe('useCopyNotice', () => {
       await settle()
 
       expect(clipboard.written).toEqual(['now'])
-      expect(result.current.notice).toBe('Copied now.')
+      expect(shownToasts()).toStrictEqual([['Copied now.', 'notice']])
     })
 
     it('writes nothing when the component is gone before the text is ready', async () => {
@@ -209,6 +228,31 @@ describe('useCopyNotice', () => {
     })
   })
 
+  describe('when the component goes', () => {
+    it('takes away the sentence that it is copying, for nothing will end that copy', async () => {
+      stubClipboard()
+      const { copier, remove } = mountRemovable()
+      act(() => {
+        void copier().copyWhenReady(asked().prepare)
+      })
+      expect(shownToasts()).toStrictEqual([[COPYING, 'notice']])
+
+      remove()
+
+      expect(shownToasts()).toStrictEqual([])
+    })
+
+    it('leaves what it said about a copy that ended', async () => {
+      stubClipboard()
+      const { copier, remove } = mountRemovable()
+      await act(() => copier().copyWhenReady(() => Promise.resolve({ text: 'the text' })))
+
+      remove()
+
+      expect(shownToasts()).toStrictEqual([[COPIED, 'notice']])
+    })
+  })
+
   it('asks for nothing, and says it could not, in a browser with no clipboard', async () => {
     const { result } = mount()
     const { prepare } = asked()
@@ -216,6 +260,6 @@ describe('useCopyNotice', () => {
     await act(() => result.current.copyWhenReady(prepare))
 
     expect(prepare).not.toHaveBeenCalled()
-    expect(result.current.notice).toBe(COPY_UNAVAILABLE)
+    expect(shownToasts()).toStrictEqual([[COPY_UNAVAILABLE, 'error']])
   })
 })

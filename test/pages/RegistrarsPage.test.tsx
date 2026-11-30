@@ -16,6 +16,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { ICON_DATA_URL, registrar, registrarRows, registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
+import { findToast, shownToasts } from '../helpers/toasts'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Registrars')
 
@@ -286,7 +287,7 @@ describe('the registrars page', () => {
 
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
-      expect(await screen.findByText('Deleted Registrar 1.')).toBeInTheDocument()
+      await findToast('Deleted Registrar 1.')
       await waitFor(() => {
         expect(names()).toEqual(['Registrar 2'])
       })
@@ -316,6 +317,7 @@ describe('the registrars page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(shownToasts()).toStrictEqual([])
     })
 
     it('replaces an earlier failure with the success that follows it', async () => {
@@ -328,7 +330,7 @@ describe('the registrars page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete registrar Registrar 1' }))
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
-      expect(await screen.findByText('Deleted Registrar 1.')).toBeInTheDocument()
+      await findToast('Deleted Registrar 1.')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })

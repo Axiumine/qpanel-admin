@@ -9,6 +9,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
 import { engineStats, globalStats } from '../helpers/stats'
 import { expectLoadFailure, figures, rowsOf } from '../helpers/statsPage'
+import { notToasts } from '../helpers/toasts'
 
 const PATH = '/engines/postgres'
 
@@ -70,7 +71,7 @@ describe('the engine page', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the statistics…')
     expect(screen.getByRole('heading', { level: 1, name: 'PostgreSQL' })).toBeInTheDocument()
-    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: notToasts })).not.toBeInTheDocument()
     expect(screen.queryByRole('term')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })

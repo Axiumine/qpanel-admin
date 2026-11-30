@@ -16,6 +16,7 @@ import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { findToast, shownToasts } from '../helpers/toasts'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Datacenters')
 
@@ -272,12 +273,23 @@ describe('the datacenters page', () => {
 
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
-      expect(await screen.findByText('Deleted Datacenter 1.')).toBeInTheDocument()
+      await findToast('Deleted Datacenter 1.')
       await waitFor(() => {
         expect(names()).toEqual(['Datacenter 2'])
       })
       expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenters', 'DeleteDatacenter', 'Datacenters'])
       expect(stub.calls[1]).toMatchObject({ variables: { id: 'dc-1' }, authorization: 'Bearer access:tok-1' })
+    })
+
+    it('goes on saying so on the page the admin goes to next', async () => {
+      await open({ DeleteDatacenter: { data: { deleteDatacenter: true } }, Registrars: { pending: true } })
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
+      await findToast('Deleted Datacenter 1.')
+
+      fireEvent.click(screen.getByRole('link', { name: 'Registrars' }))
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Registrars' })).toBeInTheDocument()
+      expect(shownToasts()).toStrictEqual([['Deleted Datacenter 1.', 'notice']])
     })
 
     it('says a datacenter that still hosts instance nodes cannot be deleted, and leaves the list alone', async () => {
@@ -302,6 +314,7 @@ describe('the datacenters page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(shownToasts()).toStrictEqual([])
     })
 
     it('replaces an earlier failure with the success that follows it', async () => {
@@ -312,7 +325,7 @@ describe('the datacenters page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete datacenter Datacenter 1' }))
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
-      expect(await screen.findByText('Deleted Datacenter 1.')).toBeInTheDocument()
+      await findToast('Deleted Datacenter 1.')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })

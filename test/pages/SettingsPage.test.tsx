@@ -11,6 +11,7 @@ import { codedError, refusedBy, refusedWithCode, stubGraphQL } from '../helpers/
 import { expectIconButton, expectOff, expectPasswordToggle } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
 import { renderRoute } from '../helpers/render'
+import { findAnyToast, findToast, shownToasts } from '../helpers/toasts'
 
 /** Made-up passwords: obvious sentences, not the shape of any vendor's key. */
 const OLD_PASSWORD = 'the made-up old password'
@@ -158,7 +159,7 @@ describe('the settings page', () => {
         fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
         press(passwordForm(), 'Change password')
 
-        await passwordForm().findByRole('status')
+        await findAnyToast()
         expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
       })
 
@@ -171,7 +172,7 @@ describe('the settings page', () => {
         fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
         press(passwordForm(), 'Change password')
 
-        expect(await passwordForm().findByRole('status')).toHaveTextContent('Password changed. Your other session has ended.')
+        await findToast('Password changed. Your other session has ended.')
         expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
       })
 
@@ -197,7 +198,7 @@ describe('the settings page', () => {
 
         fillPassword()
         press(passwordForm(), 'Change password')
-        await passwordForm().findByRole('status')
+        await findAnyToast()
 
         expect(stub.calls).toEqual([
           {
@@ -209,17 +210,6 @@ describe('the settings page', () => {
             credentials: 'include'
           }
         ])
-      })
-
-      it('shows the answer under its heading, in the form it is read in', async () => {
-        stubGraphQL({ ChangePassword: changed(2) })
-        await renderRoute('/settings')
-
-        fillPassword()
-        press(passwordForm(), 'Change password')
-        await passwordForm().findByRole('status')
-
-        expect(screen.getByRole('region', { name: 'Change password' })).toMatchSnapshot()
       })
 
       it.each([
@@ -234,7 +224,7 @@ describe('the settings page', () => {
         fillPassword()
         press(passwordForm(), 'Change password')
 
-        expect(await passwordForm().findByRole('status')).toHaveTextContent(sentence)
+        await findToast(sentence)
         expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
         expect(assign).not.toHaveBeenCalled()
         expect(getAccessToken()).toBe('tok-1')
@@ -247,7 +237,7 @@ describe('the settings page', () => {
 
         fillPassword()
         press(passwordForm(), 'Change password')
-        await passwordForm().findByRole('status')
+        await findAnyToast()
 
         expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
         expect(document.body.innerHTML).not.toContain(NEW_PASSWORD)
@@ -271,7 +261,7 @@ describe('the settings page', () => {
         expect(getAccessToken()).toBeNull()
         expect(getSession()).toBeNull()
         expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
-        expect(passwordForm().queryByRole('status')).not.toBeInTheDocument()
+        expect(shownToasts()).toStrictEqual([])
         expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
       })
     })
@@ -312,7 +302,7 @@ describe('the settings page', () => {
           press(passwordForm(), 'Change password')
 
           expect(await passwordForm().findByRole('alert')).toHaveTextContent(sentence)
-          expect(passwordForm().queryByRole('status')).not.toBeInTheDocument()
+          expect(shownToasts()).toStrictEqual([])
           expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
           expect(assign).not.toHaveBeenCalled()
           expect(getAccessToken()).toBe('tok-1')
@@ -346,11 +336,11 @@ describe('the settings page', () => {
         await waitFor(() => {
           expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
         })
-        expect(passwordForm().queryByRole('status')).not.toBeInTheDocument()
+        expect(shownToasts()).toStrictEqual([])
 
         release()
 
-        expect(await passwordForm().findByRole('status')).toBeInTheDocument()
+        await findToast('Password changed. You had no other sessions.')
         expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
       })
 
@@ -416,7 +406,7 @@ describe('the settings page', () => {
 
         fillEmail('  New@Example.TEST ')
         press(emailForm(), 'Send the confirmation link')
-        await emailForm().findByRole('status')
+        await findAnyToast()
 
         expect(stub.calls).toEqual([
           {
@@ -438,7 +428,7 @@ describe('the settings page', () => {
         fillEmail()
         press(emailForm(), 'Send the confirmation link')
 
-        expect(await emailForm().findByRole('status')).toHaveTextContent(
+        await findToast(
           'Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.'
         )
         expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -449,24 +439,13 @@ describe('the settings page', () => {
         expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
       })
 
-      it('shows the answer under its heading, in the form it is read in', async () => {
-        stubGraphQL({ RequestEmailChange: requested })
-        await renderRoute('/settings')
-
-        fillEmail()
-        press(emailForm(), 'Send the confirmation link')
-        await emailForm().findByRole('status')
-
-        expect(screen.getByRole('region', { name: 'Change email address' })).toMatchSnapshot()
-      })
-
       it('empties the whole form, and keeps no password in the page', async () => {
         stubGraphQL({ RequestEmailChange: requested })
         await renderRoute('/settings')
 
         fillEmail()
         press(emailForm(), 'Send the confirmation link')
-        await emailForm().findByRole('status')
+        await findAnyToast()
 
         expectPasswordFieldsEmpty(emailForm(), ['New email address', 'Current password'])
         expect(document.body.innerHTML).not.toContain(OLD_PASSWORD)
@@ -520,7 +499,7 @@ describe('the settings page', () => {
           press(emailForm(), 'Send the confirmation link')
 
           expect(await emailForm().findByRole('alert')).toHaveTextContent(sentence)
-          expect(emailForm().queryByRole('status')).not.toBeInTheDocument()
+          expect(shownToasts()).toStrictEqual([])
           expect(emailForm().getByLabelText('Current password')).toHaveValue('')
           expect(emailForm().getByLabelText('New email address')).toHaveValue('new@example.test')
           expect(assign).not.toHaveBeenCalled()
@@ -543,11 +522,13 @@ describe('the settings page', () => {
         await waitFor(() => {
           expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
         })
-        expect(emailForm().queryByRole('status')).not.toBeInTheDocument()
+        expect(shownToasts()).toStrictEqual([])
 
         release()
 
-        expect(await emailForm().findByRole('status')).toBeInTheDocument()
+        await findToast(
+          'Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.'
+        )
         expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
       })
 

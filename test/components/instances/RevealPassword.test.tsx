@@ -2,17 +2,19 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Provider as UrqlProvider } from 'urql'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { COPY_UNAVAILABLE, REVEAL_GONE, REVEAL_RATE_LIMITED, REVEAL_UNAVAILABLE } from '@/accounts/messages'
+import { COPIED, COPY_UNAVAILABLE, REVEAL_GONE, REVEAL_RATE_LIMITED, REVEAL_UNAVAILABLE } from '@/accounts/messages'
 import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import { RevealPassword } from '@/components/instances/RevealPassword'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
 import { expectIconButton, expectOff, expectOn } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
+import { findToast } from '../../helpers/toasts'
 
 const revealed = (value: string = FAKE_PASSWORD) => ({ data: { revealSecret: value } })
 
@@ -23,7 +25,8 @@ const mount = () => {
   return render(
     <UrqlProvider value={client}>
       <RevealPassword secretId="sec-1" username="app" />
-    </UrqlProvider>
+    </UrqlProvider>,
+    { wrapper: ToastProvider }
   )
 }
 
@@ -208,7 +211,7 @@ describe('RevealPassword', () => {
       wait(REVEAL_VISIBLE_MS - 10_000)
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
-      await screen.findByText('Copied.')
+      await findToast(COPIED)
       await settle()
       wait(REVEAL_VISIBLE_MS - 10_000)
 
@@ -231,29 +234,6 @@ describe('RevealPassword', () => {
       expect(container).toBeEmptyDOMElement()
       expect(document.body.textContent).not.toContain(FAKE_PASSWORD)
     })
-
-    it('clears the note about copying together with the value', async () => {
-      stubGraphQL({ RevealSecret: revealed() })
-      stubClipboard(() => Promise.resolve())
-      mount()
-      reveal()
-      await screen.findByText(FAKE_PASSWORD)
-      fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
-      await screen.findByText('Copied.')
-
-      await settle()
-      wait(REVEAL_VISIBLE_MS + 1000)
-
-      expect(screen.queryByText('Copied.')).not.toBeInTheDocument()
-
-      reveal()
-      await screen.findByText(FAKE_PASSWORD)
-      expect(screen.queryByText('Copied.')).not.toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
-      await screen.findByText('Copied.')
-      fireEvent.click(screen.getByRole('button', { name: 'Hide password of app' }))
-      expect(screen.queryByText('Copied.')).not.toBeInTheDocument()
-    })
   })
 
   describe('copying', () => {
@@ -267,7 +247,7 @@ describe('RevealPassword', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent('Copied.')
+      await findToast(COPIED)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(FAKE_PASSWORD)
       expect(screen.getByText(FAKE_PASSWORD)).toBeInTheDocument()
     })
@@ -281,8 +261,8 @@ describe('RevealPassword', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPY_UNAVAILABLE)
-      expect(screen.getByRole('status').textContent).not.toContain('refused')
+      await findToast(COPY_UNAVAILABLE, 'error')
+      expect(document.body.textContent).not.toContain('refused')
     })
 
     it('says the same sentence when the browser has no clipboard', async () => {
@@ -293,7 +273,7 @@ describe('RevealPassword', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy password of app' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPY_UNAVAILABLE)
+      await findToast(COPY_UNAVAILABLE, 'error')
     })
   })
 

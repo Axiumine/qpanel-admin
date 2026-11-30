@@ -4,7 +4,6 @@ import { useClient } from 'urql'
 import { revealFailure } from '@/accounts/messages'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
-import { useCopyNotice } from '@/lib/useCopyNotice'
 
 /** How long a revealed password stays on the screen. */
 export const REVEAL_VISIBLE_MS = 30_000
@@ -19,14 +18,10 @@ export interface SecretReveal {
   readonly pending: boolean
   /** The fixed sentence for why the last reveal failed, or `null`. */
   readonly problem: string | null
-  /** What the last copy said (`Copied.` or why it could not), or `null`; it goes with the revealed value. */
-  readonly notice: string | null
   readonly reveal: () => Promise<void>
   /** The plaintext for one use that does not show it: the caller keeps it no longer than that use, and this hook not at all. */
   readonly read: () => Promise<SecretAnswer>
   readonly hide: () => void
-  /** Puts a text on the clipboard and says whether it could. */
-  readonly copy: (text: string) => Promise<void>
 }
 
 /**
@@ -46,7 +41,6 @@ export const useSecretReveal = (secretId: string): SecretReveal => {
   const [revealed, setRevealed] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
-  const { notice, copy, clear } = useCopyNotice()
 
   // The hide timer belongs to the value it was started for: a cleanup clears it when the value goes, and on unmount.
   useEffect(() => {
@@ -54,13 +48,12 @@ export const useSecretReveal = (secretId: string): SecretReveal => {
 
     const timer = setTimeout(() => {
       setRevealed(null)
-      clear()
     }, REVEAL_VISIBLE_MS)
 
     return () => {
       clearTimeout(timer)
     }
-  }, [revealed, clear])
+  }, [revealed])
 
   const read = async (): Promise<SecretAnswer> => {
     const result = await client.mutation(RevealSecretDocument, { id: secretId }, CTX_ADMIN_RESOURCE).toPromise()
@@ -87,8 +80,7 @@ export const useSecretReveal = (secretId: string): SecretReveal => {
 
   const hide = () => {
     setRevealed(null)
-    clear()
   }
 
-  return { revealed, pending, problem, notice, reveal, read, hide, copy }
+  return { revealed, pending, problem, reveal, read, hide }
 }

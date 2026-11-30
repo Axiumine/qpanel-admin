@@ -8,6 +8,7 @@ import { setAccessToken } from '@/api/tokenStore'
 import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
 import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { IconChevronUp, IconPlug } from '@/components/ui/icons'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import { CONNECTION_GONE, CONNECTION_LOAD_UNAVAILABLE, CONNECTION_UNWRITABLE } from '@/databases/messages'
 
 import { accountConnectionReply, connectionNode, MONGODB, userConnectionReply } from '../../helpers/connection'
@@ -23,7 +24,8 @@ const mount = (kind: CredentialKind = 'user', id = 'usr-1', label = 'app') => {
   return render(
     <UrqlProvider value={client}>
       <ConnectionDisclosure kind={kind} id={id} label={label} />
-    </UrqlProvider>
+    </UrqlProvider>,
+    { wrapper: ToastProvider }
   )
 }
 

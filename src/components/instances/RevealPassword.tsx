@@ -2,6 +2,7 @@ import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
+import { useCopyNotice } from '@/lib/useCopyNotice'
 
 interface RevealPasswordProps {
   /** The `secretId` of the account or the user: what `revealSecret` takes. */
@@ -15,7 +16,8 @@ interface RevealPasswordProps {
  * keeps it from leaking are `useSecretReveal`'s.
  */
 export const RevealPassword = ({ secretId, username }: RevealPasswordProps) => {
-  const { revealed, pending, problem, notice, reveal, hide, copy } = useSecretReveal(secretId)
+  const { revealed, pending, problem, reveal, hide } = useSecretReveal(secretId)
+  const { copy } = useCopyNotice()
 
   return (
     <div className="flex flex-col gap-2">
@@ -43,11 +45,6 @@ export const RevealPassword = ({ secretId, username }: RevealPasswordProps) => {
           </IconButton>
           <span className="text-xs text-ink-muted">Hidden again after {String(REVEAL_VISIBLE_MS / 1000)} seconds.</span>
         </div>
-      )}
-      {notice === null ? null : (
-        <p role="status" className="text-xs text-ink-muted">
-          {notice}
-        </p>
       )}
       {problem === null ? null : <FormError message={problem} />}
     </div>

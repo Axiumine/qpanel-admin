@@ -15,6 +15,7 @@ import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import { useToasts } from '@/lib/toasts'
 import type { ListSort } from '@/lists/listState'
 import { offsetOf, PAGE_SIZE, toggleSort } from '@/lists/listState'
 import { registrarDeleteFailure, REGISTRARS_LOAD_UNAVAILABLE } from '@/registrars/messages'
@@ -34,12 +35,6 @@ const SORT_FIELDS: Readonly<Partial<Record<string, RegistrarSortField>>> = { nam
 
 const INITIAL_SORT: ListSort<RegistrarSortField> = { field: 'NAME', direction: 'ASC' }
 
-/** What the page says after a delete: a failure in the red box, a success in plain text. */
-interface Answer {
-  readonly message: string
-  readonly failed: boolean
-}
-
 /**
  * `/registrars`: the registrars, a page at a time. Search, sort and page are the service's work (the table registers none of the
  * features that would do them here), and any of the three starts again from the first page.
@@ -52,7 +47,9 @@ export const RegistrarsPage = () => {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState(INITIAL_SORT)
   const [page, setPage] = useState(1)
-  const [answer, setAnswer] = useState<Answer | null>(null)
+  /** Why the last delete was refused. One that worked is said in a toast. */
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const toasts = useToasts()
 
   const [{ data, error }, reexecute] = useQuery({
     query: RegistrarsDocument,
@@ -65,11 +62,12 @@ export const RegistrarsPage = () => {
     const result = await client.mutation(DeleteRegistrarDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteRegistrar !== true) {
-      setAnswer({ message: registrarDeleteFailure(result.error), failed: true })
+      setRefusal(registrarDeleteFailure(result.error))
       return
     }
 
-    setAnswer({ message: `Deleted ${row.name}.`, failed: false })
+    setRefusal(null)
+    toasts.show({ message: `Deleted ${row.name}.` })
     reexecute()
   }
 
@@ -153,13 +151,7 @@ export const RegistrarsPage = () => {
         }}
       />
 
-      {answer === null ? null : answer.failed ? (
-        <FormError message={answer.message} />
-      ) : (
-        <p role="status" className="text-sm">
-          {answer.message}
-        </p>
-      )}
+      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : <FormError message={REGISTRARS_LOAD_UNAVAILABLE} />}
 
       {registrars === undefined && error === undefined ? <Loading label="Loading the registrars…" /> : null}

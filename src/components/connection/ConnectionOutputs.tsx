@@ -42,7 +42,7 @@ interface ConnectionOutputsProps {
  * moment the caller stops passing the password.
  */
 export const ConnectionOutputs = ({ description, password, readPassword }: ConnectionOutputsProps) => {
-  const { notice, copy, copyWhenReady } = useCopyNotice()
+  const { copy, copyWhenReady } = useCopyNotice()
   const outputs = connectionOutputs(description, password)
 
   /** The text of the output with this id, with the stored password in it. */
@@ -92,11 +92,6 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
           </section>
         )
       })}
-      {notice === null ? null : (
-        <p role="status" className="text-xs text-ink-muted">
-          {notice}
-        </p>
-      )}
     </div>
   )
 }

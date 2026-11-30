@@ -9,6 +9,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
 import { appDatabaseRows, engineStats, globalStats, noRevenue } from '../helpers/stats'
 import { barsOf, expectLoadFailure, figures, rowsOf } from '../helpers/statsPage'
+import { notToasts } from '../helpers/toasts'
 
 /** The dashboard with the figures in. */
 const open = async (replies: GraphQLReplies = {}) => {
@@ -55,7 +56,7 @@ describe('the dashboard', () => {
     await renderRoute('/')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the statistics…')
-    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: notToasts })).not.toBeInTheDocument()
     expect(screen.queryByRole('term')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })

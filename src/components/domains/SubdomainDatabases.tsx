@@ -15,6 +15,7 @@ import { IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
+import { useToasts } from '@/lib/toasts'
 
 interface LinkedUser {
   readonly id: string
@@ -46,7 +47,9 @@ type Editor = 'link' | 'create'
 export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDatabasesProps) => {
   const client = useClient()
   const [editor, setEditor] = useState<Editor | null>(null)
-  const [problem, setProblem] = useState<{ readonly id: string | null; readonly message: string } | null>(null)
+  /** Why the user with this id could not be unlinked. */
+  const [problem, setProblem] = useState<{ readonly id: string; readonly message: string } | null>(null)
+  const toasts = useToasts()
 
   const open = (next: Editor) => {
     setProblem(null)
@@ -68,12 +71,12 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
     return null
   }
 
-  // The user exists now, so a form that stayed open would make it twice: when the link fails the form goes, the sentence says where the user is.
+  // The user exists now, so a form that stayed open would make it twice: when the link fails the form goes, a toast says where the user is.
   const created = async (idAppDatabaseUser: string) => {
     if ((await link(idAppDatabaseUser)) === null) return
 
     setEditor(null)
-    setProblem({ id: null, message: CREATED_NOT_LINKED })
+    toasts.show({ message: CREATED_NOT_LINKED, tone: 'error' })
     onChanged()
   }
 
@@ -118,7 +121,6 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
 
       {editor === 'link' ? <LinkUserForm onLink={link} onCancel={close} /> : null}
       {editor === 'create' ? <CreateUserForm onCreated={created} onCancel={close} /> : null}
-      {problem?.id === null ? <FormError message={problem.message} /> : null}
 
       {users.length === 0 ? (
         <p className="text-sm text-ink-muted">No database users.</p>

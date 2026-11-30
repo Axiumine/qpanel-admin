@@ -23,6 +23,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { IconKey, IconMail } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
+import { useToasts } from '@/lib/toasts'
 
 /**
  * ⚠️ A reset **with values**, never a bare `reset()`. The bare one empties the inputs through `form.reset()`, which React does not
@@ -31,24 +32,6 @@ import { TextField } from '@/components/ui/TextField'
  */
 const EMPTY_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' }
 const EMPTY_EMAIL_CHANGE = { newEmail: '', currentPassword: '' }
-
-/** What a form says after the service answered: a failure in the red box, a success in plain text. */
-interface Answer {
-  readonly message: string
-  readonly failed: boolean
-}
-
-const AnswerLine = ({ answer }: { answer: Answer | null }) => {
-  if (answer === null) return null
-
-  return answer.failed ? (
-    <FormError message={answer.message} />
-  ) : (
-    <p role="status" className="text-sm">
-      {answer.message}
-    </p>
-  )
-}
 
 /**
  * Three password fields, and every answer empties all three, the right answer and the wrong one alike: a password does not stay
@@ -61,7 +44,9 @@ const AnswerLine = ({ answer }: { answer: Answer | null }) => {
 const ChangePasswordForm = () => {
   const client = useClient()
   const session = useSession()
-  const [answer, setAnswer] = useState<Answer | null>(null)
+  /** Why the service refused the last try. A change that worked is said in a toast. */
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const toasts = useToasts()
 
   const {
     register,
@@ -73,7 +58,7 @@ const ChangePasswordForm = () => {
   })
 
   const submit = handleSubmit(async ({ currentPassword, newPassword }) => {
-    setAnswer(null)
+    setRefusal(null)
 
     const result = await client
       .mutation(ChangePasswordDocument, { currentPassword, newPassword }, CTX_ADMIN_RESOURCE)
@@ -82,7 +67,7 @@ const ChangePasswordForm = () => {
     reset(EMPTY_PASSWORDS)
 
     if (change === undefined) {
-      setAnswer({ message: changePasswordFailure(result.error), failed: true })
+      setRefusal(changePasswordFailure(result.error))
       return
     }
 
@@ -91,12 +76,12 @@ const ChangePasswordForm = () => {
       return
     }
 
-    setAnswer({ message: passwordChanged(change.endedSessions), failed: false })
+    toasts.show({ message: passwordChanged(change.endedSessions) })
   })
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <AnswerLine answer={answer} />
+      {refusal === null ? null : <FormError message={refusal} />}
       <PasswordField
         label="Current password"
         subject="current password"
@@ -135,7 +120,9 @@ const ChangePasswordForm = () => {
  */
 const ChangeEmailForm = () => {
   const client = useClient()
-  const [answer, setAnswer] = useState<Answer | null>(null)
+  /** Why the service refused the last try. A request that worked is said in a toast. */
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const toasts = useToasts()
 
   const {
     register,
@@ -146,7 +133,7 @@ const ChangeEmailForm = () => {
   } = useForm<ChangeEmailFormInput, unknown, ChangeEmailFormValues>({ resolver: zodResolver(changeEmailSchema) })
 
   const submit = handleSubmit(async ({ newEmail, currentPassword }) => {
-    setAnswer(null)
+    setRefusal(null)
 
     const result = await client
       .mutation(RequestEmailChangeDocument, { newEmail, currentPassword }, CTX_ADMIN_RESOURCE)
@@ -154,17 +141,17 @@ const ChangeEmailForm = () => {
 
     if (result.data?.requestEmailChange !== true) {
       resetField('currentPassword')
-      setAnswer({ message: emailChangeFailure(result.error), failed: true })
+      setRefusal(emailChangeFailure(result.error))
       return
     }
 
     reset(EMPTY_EMAIL_CHANGE)
-    setAnswer({ message: emailChangeRequested(newEmail), failed: false })
+    toasts.show({ message: emailChangeRequested(newEmail) })
   })
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <AnswerLine answer={answer} />
+      {refusal === null ? null : <FormError message={refusal} />}
       <TextField
         label="New email address"
         type="email"

@@ -6,18 +6,23 @@ import { COPIED, COPIED_WITHOUT_PASSWORD, COPY_UNAVAILABLE, nothingCopied } from
 import type { SecretAnswer } from '@/accounts/useSecretReveal'
 import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
 import { IconCopy } from '@/components/ui/icons'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import { describeConnection } from '@/connection/describe'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
 
 import { connectionInstance, connectionNode, connectionSource, MONGODB, SRV_MONGODB } from '../../helpers/connection'
 import { expectIconButton } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
+import { findToast, notToasts, shownToasts } from '../../helpers/toasts'
 
 const mount = (
   source = connectionSource(),
   password: string | null = null,
   readPassword: (() => Promise<SecretAnswer>) | null = null
-) => render(<ConnectionOutputs description={describeConnection(source)} password={password} readPassword={readPassword} />)
+) =>
+  render(<ConnectionOutputs description={describeConnection(source)} password={password} readPassword={readPassword} />, {
+    wrapper: ToastProvider
+  })
 
 const mongo = () => connectionSource({ instance: connectionInstance(MONGODB) })
 
@@ -33,7 +38,7 @@ describe('ConnectionOutputs', () => {
   it('groups the outputs by kind, in a fixed order, each group with its title', () => {
     mount(mongo())
 
-    const groups = screen.getAllByRole('region')
+    const groups = screen.getAllByRole('region', { name: notToasts })
 
     expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
       'Connection strings',
@@ -86,7 +91,7 @@ describe('ConnectionOutputs', () => {
       })
     )
 
-    expect(screen.getAllByRole('region').map((group) => group.getAttribute('aria-label'))).toEqual([
+    expect(screen.getAllByRole('region', { name: notToasts }).map((group) => group.getAttribute('aria-label'))).toEqual([
       'Connection strings',
       'Commands',
       'Code',
@@ -130,7 +135,7 @@ describe('ConnectionOutputs', () => {
     )
 
     expect(screen.getByRole('alert')).toHaveTextContent(CONNECTION_UNWRITABLE)
-    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: notToasts })).not.toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(container.textContent).not.toContain('app-user-name')
     expect(container.textContent).not.toContain('no nodes')
@@ -211,7 +216,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string (SRV)' }))
 
-      await screen.findByRole('status')
+      await findToast(COPIED)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(
         `mongodb+srv://app:${FAKE_PASSWORD}@cluster0.example.test/shop?replicaSet=rs0&authSource=shop`
       )
@@ -226,7 +231,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPIED)
+      await findToast(COPIED)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(
         `postgresql://app:${FAKE_PASSWORD}@db1.example.test:5432/shop?sslmode=disable`
       )
@@ -240,7 +245,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy psql' }))
 
-      await screen.findByRole('status')
+      await findToast(COPIED_WITHOUT_PASSWORD)
       expect(command).toContain('psql')
       expect(writeText).toHaveBeenCalledExactlyOnceWith(command)
     })
@@ -252,7 +257,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPIED_WITHOUT_PASSWORD)
+      await findToast(COPIED_WITHOUT_PASSWORD)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(`postgresql://app:${MASK}@db1.example.test:5432/shop?sslmode=disable`)
     })
 
@@ -262,7 +267,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy mongosh, asking for the password' }))
 
-      expect((await screen.findByRole('status')).textContent).toBe(COPIED)
+      await findToast(COPIED)
     })
 
     it('copies what is shown while the password is revealed, and asks for nothing', async () => {
@@ -273,7 +278,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      expect((await screen.findByRole('status')).textContent).toBe(COPIED)
+      await findToast(COPIED)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(
         `postgresql://app:${FAKE_PASSWORD}@db1.example.test:5432/shop?sslmode=disable`
       )
@@ -289,7 +294,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy mongosh, asking for the password' }))
 
-      expect((await screen.findByRole('status')).textContent).toBe(COPIED)
+      await findToast(COPIED)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(flags)
       expect(read).not.toHaveBeenCalled()
     })
@@ -301,7 +306,7 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      expect(await screen.findByText(nothingCopied(CONNECTION_UNWRITABLE))).toBeInTheDocument()
+      await findToast(nothingCopied(CONNECTION_UNWRITABLE), 'error')
       expect(writeText).not.toHaveBeenCalled()
     })
 
@@ -311,8 +316,8 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPY_UNAVAILABLE)
-      expect(screen.getByRole('status').textContent).not.toContain('refused')
+      await findToast(COPY_UNAVAILABLE, 'error')
+      expect(document.body.textContent).not.toContain('refused')
     })
 
     it('says the same sentence when the browser has no clipboard', async () => {
@@ -320,13 +325,13 @@ describe('ConnectionOutputs', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string' }))
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPY_UNAVAILABLE)
+      await findToast(COPY_UNAVAILABLE, 'error')
     })
 
     it('says nothing before the first copy', () => {
       mount()
 
-      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+      expect(shownToasts()).toStrictEqual([])
     })
   })
 })

@@ -26,6 +26,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
+import { findToast, shownToasts } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -671,7 +672,7 @@ describe('the database users of a subdomain', () => {
         expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(0)
         expect(await databases().findByText('fresh')).toBeInTheDocument()
         expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
-        expect(screen.queryByText(CREATED_NOT_LINKED)).not.toBeInTheDocument()
+        expect(shownToasts()).toStrictEqual([])
       })
 
       it('sends the host part of a MySQL user', async () => {
@@ -728,31 +729,13 @@ describe('the database users of a subdomain', () => {
 
         press('Create user')
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(CREATED_NOT_LINKED)
+        await findToast(CREATED_NOT_LINKED, 'error')
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
         expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(1)
         await waitForCalls(stub.calls, 'Domain', 2)
-        expect(screen.getByText(CREATED_NOT_LINKED)).toBeInTheDocument()
-      })
-
-      it('drops that sentence when another form is opened', async () => {
-        await openUser(
-          {
-            CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-7' } } },
-            LinkSubdomainDatabaseUser: refusedWithCode('INTERNAL', 'x')
-          },
-          POSTGRES,
-          'ins-1',
-          withUsers(linkedUser(9))
-        )
-        fill('Username', 'fresh')
-        press('Create user')
-        await screen.findByText(CREATED_NOT_LINKED)
-
-        fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
-
-        expect(screen.queryByText(CREATED_NOT_LINKED)).not.toBeInTheDocument()
+        expect(shownToasts()).toStrictEqual([[CREATED_NOT_LINKED, 'error']])
       })
     })
 

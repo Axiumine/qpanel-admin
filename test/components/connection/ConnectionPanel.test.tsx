@@ -17,10 +17,12 @@ import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import { ConnectionPanel, MASKED_NOTE, NO_PASSWORD_NOTE, REVEALED_NOTE } from '@/components/connection/ConnectionPanel'
 import { IconEye, IconEyeOff } from '@/components/ui/icons'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import type { ConnectionSource } from '@/connection/describe'
 import { describeConnection } from '@/connection/describe'
 import { connectionOutputs } from '@/connection/outputs'
 import { ENGINE_TOPOLOGIES, ENGINES } from '@/instances/engines'
+import { TOAST_MS } from '@/lib/toasts'
 
 import { stubClipboard } from '../../helpers/clipboard'
 import { connectionInstance, connectionNode, connectionSource, SRV_MONGODB } from '../../helpers/connection'
@@ -28,6 +30,7 @@ import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
 import { expectIconButton, expectOff, expectOn } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
+import { findToast, shownToasts } from '../../helpers/toasts'
 
 const URI = `postgresql://app:${FAKE_PASSWORD}@db1.example.test:5432/shop?sslmode=disable`
 const MASKED_URI = `postgresql://app:${MASK}@db1.example.test:5432/shop?sslmode=disable`
@@ -41,7 +44,8 @@ const mount = (source: ConnectionSource = connectionSource()) => {
   return render(
     <UrqlProvider value={client}>
       <ConnectionPanel source={source} />
-    </UrqlProvider>
+    </UrqlProvider>,
+    { wrapper: ToastProvider }
   )
 }
 
@@ -275,7 +279,6 @@ describe('ConnectionPanel', () => {
 
   describe('copying', () => {
     const copyButton = (label: string) => screen.getByRole('button', { name: `Copy ${label}` })
-    const notice = () => screen.queryByRole('status')?.textContent
 
     /** What the library writes for this source with the password, which is what a Copy button has to put on the clipboard. */
     const usable = (source: ConnectionSource) => connectionOutputs(describeConnection(source), FAKE_PASSWORD) ?? []
@@ -348,13 +351,11 @@ describe('ConnectionPanel', () => {
 
       // The write is asked of the browser inside the click, where it is allowed.
       expect(clipboard.write).toHaveBeenCalledTimes(items ? 1 : 0)
-      expect(notice()).toBe(COPYING)
+      expect(shownToasts()).toStrictEqual([[COPYING, 'notice']])
       expect(clipboard.written).toEqual([])
 
       release()
-      await waitFor(() => {
-        expect(notice()).toBe(COPIED)
-      })
+      await findToast(COPIED)
       expect(clipboard.written).toEqual([URI])
       expect(stub.calls).toHaveLength(1)
       expect(stub.calls[0]).toMatchObject({
@@ -364,6 +365,8 @@ describe('ConnectionPanel', () => {
         variables: { id: 'sec-1' }
       })
       expect(uri()).toBe(MASKED_URI)
+      // Once the toast has gone nothing is counting: a copy starts no timer of its own, such as the one that hides a revealed password.
+      await act(() => vi.advanceTimersByTimeAsync(TOAST_MS.notice + 1_000))
       expect(vi.getTimerCount()).toBe(0)
     })
 
@@ -378,9 +381,7 @@ describe('ConnectionPanel', () => {
 
       fireEvent.click(copyButton('Connection string'))
 
-      await waitFor(() => {
-        expect(notice()).toBe(COPIED)
-      })
+      await findToast(COPIED)
       expect(clipboard.writeText).toHaveBeenCalledExactlyOnceWith(URI)
       expect(clipboard.write).not.toHaveBeenCalled()
       expect(stub.calls).toHaveLength(1)
@@ -403,9 +404,7 @@ describe('ConnectionPanel', () => {
 
         fireEvent.click(copyButton('Connection string'))
 
-        await waitFor(() => {
-          expect(notice()).toBe(nothingCopied(sentence))
-        })
+        await findToast(nothingCopied(sentence), 'error')
         expect(clipboard.written).toEqual([])
         expect(clipboard.writeText).not.toHaveBeenCalled()
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -427,16 +426,14 @@ describe('ConnectionPanel', () => {
         expect(stub.calls).toHaveLength(1)
       })
       fireEvent.click(copyButton('psql'))
-      await waitFor(() => {
-        expect(notice()).toBe(COPIED)
-      })
+      await findToast(COPIED)
       release()
       await act(() => vi.advanceTimersByTimeAsync(100))
 
       expect(clipboard.written).toHaveLength(1)
       expect(clipboard.written[0]).toContain('psql')
       expect(clipboard.written[0]).toContain(FAKE_PASSWORD)
-      expect(notice()).toBe(COPIED)
+      expect(shownToasts()).toStrictEqual([[COPIED, 'notice']])
     })
 
     it('writes nothing once the panel is gone', async () => {
@@ -466,9 +463,7 @@ describe('ConnectionPanel', () => {
       mount()
 
       fireEvent.click(copyButton('Connection string'))
-      await waitFor(() => {
-        expect(notice()).toBe(COPIED)
-      })
+      await findToast(COPIED)
 
       for (const log of logs) expect(JSON.stringify(log.mock.calls)).not.toContain(FAKE_PASSWORD)
       expect(window.location.href).not.toContain(FAKE_PASSWORD)
@@ -483,9 +478,7 @@ describe('ConnectionPanel', () => {
 
       fireEvent.click(copyButton('Connection string'))
 
-      await waitFor(() => {
-        expect(notice()).toBe(COPIED_WITHOUT_PASSWORD)
-      })
+      await findToast(COPIED_WITHOUT_PASSWORD)
       expect(clipboard.written).toEqual([MASKED_URI])
       expect(stub.calls).toEqual([])
     })

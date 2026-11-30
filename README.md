@@ -70,11 +70,11 @@ confirm button calls `logoutAll`.
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
     to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once
-    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy." The answer says how many other
+    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy." A toast says how many other
     sessions ended ("Password changed. Your other 2 sessions have ended."); when `signedOut` is true the service ended this one too and the
     admin leaves as for any sign-out, with a full page load to `/login`.
   - *Change email address* (`requestEmailChange(newEmail, currentPassword)`): a notice goes to the current address and a link to the new one.
-    The page says "Check <address> for a confirmation link. It expires in 24 hours. Your current address stays until you confirm." and
+    A toast says "Check <address> for a confirmation link. It expires in 24 hours. Your current address stays until you confirm." and the page
     changes nothing else: the address changes when the link is opened (`/confirm-email`).
   - Errors arrive as `extensions.code` in a 200 and end no session. Each has a sentence of the SPA's own (`src/auth/accountMessages.ts`):
     `INVALID_PASSWORD`, `WEAK_PASSWORD`, `BAD_USER_INPUT`, `MAIL_UNAVAILABLE`, `MAIL_FAILED`, `RATE_LIMITED`, and "could not, try again" for the rest.
@@ -145,6 +145,24 @@ Every password input is a `PasswordField` (`src/components/ui/PasswordField.tsx`
 the two settings forms and the account and user forms. It starts hidden; the eye shows what was typed and the eye struck through hides it, each with a
 tooltip that names the field ("Show setup token"). ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
 `test/restrictedSyntax.test.ts`).
+
+## Notices: toasts
+
+What was done, or could not be, is said in a toast: a copy ("Copied.", "Password copied.", "Nothing was copied." with why), a password changed, an
+email change requested, a registrar or a datacenter deleted, a user made and not linked. `ToastProvider` (`src/components/ui/ToastProvider.tsx`,
+Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed in or not, and a toast stays while the admin moves between pages.
+A component calls `useToasts().show({ message, tone, channel })` (`src/lib/toasts.ts`).
+
+- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button; Escape closes one while the
+  keyboard is among them (F8 takes it there), and the clock stops while the pointer or the keyboard rests on them. A screen reader is told of each.
+- There is one toast about the clipboard at a time (`channel`): the last copy asked for.
+- A message is one of the app's own sentences, with names at most: never a password, a token or the service's text. Toasts live in memory only, so a
+  full page load drops them.
+
+What stays on the page instead, because the admin has to act on it or it has to outlive a page load: the refusal of a form or of an action (`FormError`,
+next to what was refused), the message under a field, "Loading…" lines, the login page's `?signout=unconfirmed` sentence, the confirm-email page's
+answer with its link to the login page, "The password will be removed when you save." and "The icon will be removed when you save.", and the
+connection panel's notes about the mask.
 
 ## Registrars
 
@@ -232,7 +250,7 @@ search, sort or filter starts again from the first page.
   engine, its database, a link to the instance, "No password" when none is stored, an unlink button and a connection button. "Link existing user" chooses an
   instance, then one of its users (listed under their database); "New database user" chooses an instance, then a database of it or "New database", which
   is made as soon as its name is saved and then chosen, then makes the user and links it. A user made and not linked (the link was refused) closes the
-  form and says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed
+  form and a toast says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed
   by a new read of the domain. Sentences: `src/databases/messages.ts`.
 
 ## How the client talks to the services
@@ -402,7 +420,7 @@ Deleting a database says its users, their passwords and their subdomain links go
 - **Copy gives what works, revealed or not.** An output that carries the password (the library's `secret` flag) is copied with it. While the panel is
   masked, Copy calls `revealSecret` (each press is one reveal: audited, and counted against the rate limit), puts the value in that one output and
   writes it to the clipboard; the screen stays masked. When the password is shown, Copy takes what is shown and asks for nothing. When it cannot be had,
-  **nothing is copied**, never the masked text, and the panel says "Nothing was copied." with why. A credential with no stored password copies the mask and
+  **nothing is copied**, never the masked text, and a toast says "Nothing was copied." with why. A credential with no stored password copies the mask and
   says to replace it. An output without a password is copied as it is. The browser takes a clipboard write only from inside a click, so the write starts at
   once and is handed the text as a promise (`ClipboardItem`, `src/lib/clipboard.ts`; a browser without it gets `writeText` when the text is ready). The
   last Copy pressed is the one that counts: an earlier one that ends late, or one still waiting when the panel closes, writes nothing
