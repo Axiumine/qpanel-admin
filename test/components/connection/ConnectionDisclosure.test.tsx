@@ -9,7 +9,7 @@ import type { CredentialKind } from '@/components/connection/ConnectionDisclosur
 import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { CONNECTION_GONE, CONNECTION_LOAD_UNAVAILABLE, CONNECTION_UNWRITABLE } from '@/databases/messages'
 
-import { accountConnectionReply, MONGODB, userConnectionReply } from '../../helpers/connection'
+import { accountConnectionReply, connectionNode, MONGODB, userConnectionReply } from '../../helpers/connection'
 import { refusedWithCode, stubGraphQL } from '../../helpers/graphql'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
@@ -69,7 +69,7 @@ describe('ConnectionDisclosure', () => {
       stubGraphQL({
         AppDatabaseUserConnection: userConnectionReply(
           {},
-          { engine: 'MYSQL', nodes: [{ host: 'my.example.test', port: 3306, position: 0 }] },
+          { engine: 'MYSQL', nodes: [connectionNode({ host: 'my.example.test', port: 3306 })] },
           'orders'
         )
       })
@@ -89,8 +89,8 @@ describe('ConnectionDisclosure', () => {
             topology: 'REPLICA_SET',
             replicaSetName: 'rs0',
             nodes: [
-              { host: 'a.example.test', port: 27_017, position: 0 },
-              { host: 'b.example.test', port: 27_018, position: 1 }
+              connectionNode({ host: 'a.example.test', port: 27_017 }),
+              connectionNode({ host: 'b.example.test', port: 27_018, position: 1 })
             ]
           }
         )
@@ -102,6 +102,29 @@ describe('ConnectionDisclosure', () => {
       const text = (await screen.findAllByText(/^mongodb:\/\//)).map((element) => element.textContent).join(' ')
       expect(text).toContain('a.example.test:27017,b.example.test:27018')
       expect(text).toContain('replicaSet=rs0')
+    })
+
+    it('points a sharded cluster at its mongos routers, by the role the service answers for each node', async () => {
+      stubGraphQL({
+        AppDatabaseUserConnection: userConnectionReply(
+          {},
+          {
+            ...MONGODB,
+            topology: 'SHARDED',
+            nodes: [
+              connectionNode({ host: 'config.example.test', port: 27_019, nodeRole: 'config' }),
+              connectionNode({ host: 'router.example.test', port: 27_017, position: 1, nodeRole: 'mongos' })
+            ]
+          }
+        )
+      })
+      mount()
+
+      toggle()
+
+      const text = (await screen.findAllByText(/^mongodb:\/\//)).map((element) => element.textContent).join(' ')
+      expect(text).toContain('router.example.test:27017')
+      expect(text).not.toContain('config.example.test')
     })
   })
 

@@ -35,13 +35,26 @@ const optionsOf = (label: string) =>
     .getAllByRole('option')
     .map((option) => option.textContent)
 
-/** Fills a node, the first one being the one the form starts with. The role is a value of the engine's list. */
+/** Fills a node, the first one being the one the form starts with. A role is a value of the layout's list: give one only where it is. */
 const fillNode = (number: number, datacenter: string, host: string, port: string, role = '') => {
   choose(`Node ${String(number)} datacenter`, datacenter)
   fill(`Node ${String(number)} host`, host)
   fill(`Node ${String(number)} port`, port)
-  choose(`Node ${String(number)} role`, role)
+  if (role !== '') choose(`Node ${String(number)} role`, role)
 }
+
+const noRoleChoice = (number: number) => {
+  expect(screen.queryByLabelText(`Node ${String(number)} role`)).not.toBeInTheDocument()
+}
+
+/** What the last request of this operation sent as its input. */
+const sentInput = (stub: ReturnType<typeof stubGraphQL>, operationName = 'CreateDbInstance') =>
+  stub.calls.filter((call) => call.operationName === operationName).at(-1)?.variables.input as {
+    readonly topology: string
+    readonly replicaSetName: string | null
+    readonly srvHost: string | null
+    readonly nodes: readonly { readonly nodeRole: string | null }[]
+  }
 
 const ENVIRONMENT_NAMES = ['Development', 'Testing', 'Staging', 'Production']
 
@@ -78,11 +91,12 @@ describe('the new instance page', () => {
       'Choose every environment the instance serves.'
     )
     expect(ticked()).toEqual([])
-    expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
+    noRoleChoice(1)
     expect(screen.getByLabelText('Uses TLS')).not.toBeChecked()
-    expect(screen.getByLabelText('SRV host')).toHaveValue('')
+    expect(screen.queryByLabelText('SRV host')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Notes')).toHaveValue('')
     expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Master name')).not.toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Node 1' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Node 2' })).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: /Parameter/ })).not.toBeInTheDocument()
@@ -101,7 +115,7 @@ describe('the new instance page', () => {
         .getAllByRole('checkbox')
         .map((box) => box.closest('label')?.textContent)
     ).toEqual(ENVIRONMENT_NAMES)
-    expect(optionsOf('Topology')).toEqual(['Standalone', 'Replica set', 'Cluster'])
+    expect(optionsOf('Topology')).toEqual(['Standalone', 'Primary with standbys', 'High-availability cluster'])
     expect(optionsOf('Node 1 datacenter')).toEqual(['Choose a datacenter', 'Hetzner FSN1', 'Home rack'])
   })
 
@@ -139,25 +153,43 @@ describe('the new instance page', () => {
 
   describe('the engine and the topology', () => {
     it.each([
-      ['MONGODB', ['Standalone', 'Replica set', 'Sharded']],
-      ['REDIS', ['Standalone', 'Cluster', 'Sentinel']],
-      ['POSTGRES', ['Standalone', 'Replica set', 'Cluster']],
-      ['MYSQL', ['Standalone', 'Replica set', 'Cluster']]
-    ])('lists for %s only the topologies it has', async (engine, topologies) => {
+      ['MONGODB', ['Standalone', 'Replica set', 'Sharded cluster'], ['STANDALONE', 'REPLICA_SET', 'SHARDED']],
+      [
+        'REDIS',
+        ['Standalone', 'Master with replicas', 'Sentinel', 'Redis Cluster'],
+        ['STANDALONE', 'REPLICA_SET', 'SENTINEL', 'CLUSTER']
+      ],
+      [
+        'POSTGRES',
+        ['Standalone', 'Primary with standbys', 'High-availability cluster'],
+        ['STANDALONE', 'REPLICA_SET', 'CLUSTER']
+      ],
+      [
+        'MYSQL',
+        ['Standalone', 'Source with replicas', 'Cluster (InnoDB, Galera, NDB)'],
+        ['STANDALONE', 'REPLICA_SET', 'CLUSTER']
+      ]
+    ])('lists for %s only the topologies it has, by its own names', async (engine, labels, values) => {
       await openNew()
 
       choose('Engine', engine)
 
       await waitFor(() => {
-        expect(optionsOf('Topology')).toEqual(topologies)
+        expect(optionsOf('Topology')).toEqual(labels)
       })
+      expect(
+        within(screen.getByLabelText('Topology'))
+          .getAllByRole('option')
+          .map((option) => (option as HTMLOptionElement).value)
+      ).toEqual(values)
     })
 
     it('puts the topology back on standalone when the new engine does not have it', async () => {
       await openNew()
-      choose('Topology', 'REPLICA_SET')
+      choose('Engine', 'MONGODB')
+      choose('Topology', 'SHARDED')
 
-      choose('Engine', 'REDIS')
+      choose('Engine', 'POSTGRES')
 
       await waitFor(() => {
         expect(screen.getByLabelText('Topology')).toHaveValue('STANDALONE')
@@ -178,101 +210,253 @@ describe('the new instance page', () => {
       })
     })
 
-    it('keeps the topology when the new engine has it too', async () => {
-      await openNew()
+    it('keeps the topology when the new engine has it too, and sends it', async () => {
+      const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fillValid()
       choose('Topology', 'CLUSTER')
 
       choose('Engine', 'REDIS')
 
       await waitFor(() => {
-        expect(optionsOf('Topology')).toEqual(['Standalone', 'Cluster', 'Sentinel'])
+        expect(optionsOf('Topology')).toContain('Redis Cluster')
       })
       expect(screen.getByLabelText('Topology')).toHaveValue('CLUSTER')
+      press('Create instance')
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(sentInput(stub)).toMatchObject({ engine: 'REDIS', topology: 'CLUSTER' })
     })
 
-    it('asks for the replica set name of a MongoDB replica set only', async () => {
+    it.each([
+      ['MONGODB', 'REPLICA_SET', 'Replica set name', 'Optional. The name of the MongoDB replica set.'],
+      ['REDIS', 'SENTINEL', 'Master name', 'Optional. The name the Sentinels know the master by; mymaster is used when empty.']
+    ])('asks for the name of %s %s as "%s", and sends it', async (engine, topology, label, hint) => {
+      const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fillValid()
+      choose('Engine', engine)
+      choose('Topology', topology)
+
+      expect(await screen.findByLabelText(label)).toHaveAccessibleDescription(hint)
+      fill(label, ' main ')
+      press('Create instance')
+
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(sentInput(stub)).toMatchObject({ topology, replicaSetName: 'main' })
+    })
+
+    it.each([
+      ['MONGODB', 'STANDALONE'],
+      ['MONGODB', 'SHARDED'],
+      ['REDIS', 'STANDALONE'],
+      ['REDIS', 'REPLICA_SET'],
+      ['REDIS', 'CLUSTER'],
+      ['POSTGRES', 'REPLICA_SET'],
+      ['POSTGRES', 'CLUSTER'],
+      ['MYSQL', 'REPLICA_SET'],
+      ['MYSQL', 'CLUSTER']
+    ])('asks %s %s for no name', async (engine, topology) => {
+      await openNew()
+
+      choose('Engine', engine)
+      choose('Topology', topology)
+
+      await waitFor(() => {
+        expect(screen.getByLabelText('Topology')).toHaveValue(topology)
+      })
+      expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Master name')).not.toBeInTheDocument()
+    })
+
+    it('says beside the master name that it is too long', async () => {
+      await openNew()
+      fillValid()
+      choose('Engine', 'REDIS')
+      choose('Topology', 'SENTINEL')
+
+      fill('Master name', 'm'.repeat(101))
+      press('Create instance')
+
+      expect(await screen.findByText('The master name is at most 100 characters.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Master name')).toBeInvalid()
+    })
+
+    it('forgets the name when the engine changes, so that one engine never gets the name of another', async () => {
+      const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fillValid()
+      choose('Engine', 'MONGODB')
+      choose('Topology', 'REPLICA_SET')
+      fill('Replica set name', 'rs0')
+
+      choose('Engine', 'REDIS')
+      choose('Topology', 'SENTINEL')
+
+      expect(await screen.findByLabelText('Master name')).toHaveValue('')
+      press('Create instance')
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(sentInput(stub)).toMatchObject({ topology: 'SENTINEL', replicaSetName: null })
+    })
+
+    it('has an SRV host for MongoDB only, in each of its topologies', async () => {
       await openNew()
 
       choose('Engine', 'MONGODB')
-      expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
+      for (const topology of ['STANDALONE', 'REPLICA_SET', 'SHARDED']) {
+        choose('Topology', topology)
+        expect(await screen.findByLabelText('SRV host')).toHaveAccessibleDescription(
+          'Optional. The SRV record host of a mongodb+srv connection.'
+        )
+      }
 
-      choose('Topology', 'REPLICA_SET')
-      expect(await screen.findByLabelText('Replica set name')).toBeInTheDocument()
-
-      choose('Topology', 'SHARDED')
-      await waitFor(() => {
-        expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
-      })
-      choose('Topology', 'REPLICA_SET')
-      choose('Engine', 'POSTGRES')
-      expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
+      for (const engine of ['REDIS', 'POSTGRES', 'MYSQL']) {
+        choose('Engine', engine)
+        await waitFor(() => {
+          expect(screen.queryByLabelText('SRV host')).not.toBeInTheDocument()
+        })
+        choose('Engine', 'MONGODB')
+        await screen.findByLabelText('SRV host')
+      }
     })
+
+    it.each(['cluster0.example.test', 'cluster0:27017'])(
+      'sends no SRV host for another engine, whatever was typed for MongoDB: %s',
+      async (typed) => {
+        const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+        fillValid()
+        choose('Engine', 'MONGODB')
+        fill('SRV host', typed)
+
+        choose('Engine', 'MYSQL')
+        press('Create instance')
+
+        await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+        expect(sentInput(stub)).toMatchObject({ engine: 'MYSQL', srvHost: null })
+      }
+    )
   })
 
   describe('the role of a node', () => {
     it.each([
-      [
-        'MONGODB',
-        ['No role', 'Data node', 'Arbiter', 'Hidden member', 'Delayed member', 'mongos router', 'Config server', 'Shard member']
-      ],
-      ['POSTGRES', ['No role', 'Primary', 'Replica', 'Witness', 'Proxy']],
-      ['MYSQL', ['No role', 'Primary', 'Replica', 'Router', 'Arbitrator']],
-      ['REDIS', ['No role', 'Master', 'Replica', 'Sentinel']]
-    ])('is a choice among the roles of %s, or none, on every node', async (engine, roles) => {
+      ['MONGODB', 'REPLICA_SET', ['Data node', 'Arbiter', 'Hidden member', 'Delayed member']],
+      ['MONGODB', 'SHARDED', ['mongos router', 'Config server', 'Shard member', 'Arbiter', 'Hidden member', 'Delayed member']],
+      ['POSTGRES', 'REPLICA_SET', ['Primary', 'Standby', 'Proxy']],
+      ['POSTGRES', 'CLUSTER', ['Data node', 'Witness', 'Proxy']],
+      ['MYSQL', 'REPLICA_SET', ['Source', 'Replica', 'Router']],
+      ['MYSQL', 'CLUSTER', ['Data node', 'Arbitrator', 'Router']],
+      ['REDIS', 'REPLICA_SET', ['Master', 'Replica']],
+      ['REDIS', 'SENTINEL', ['Data node', 'Sentinel']]
+    ])('is a choice among the roles of %s %s, or none, on every node', async (engine, topology, roles) => {
       await openNew()
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
 
       choose('Engine', engine)
+      choose('Topology', topology)
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toEqual(roles)
+        expect(optionsOf('Node 1 role')).toEqual(['No role', ...roles])
       })
-      expect(optionsOf('Node 2 role')).toEqual(roles)
+      expect(optionsOf('Node 2 role')).toEqual(['No role', ...roles])
       expect(screen.getByLabelText('Node 1 role').tagName).toBe('SELECT')
+      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
       expect(screen.getByLabelText('Node 1 role')).toHaveAccessibleDescription('Optional. What this server does.')
+    })
+
+    it.each([
+      ['MONGODB', 'STANDALONE'],
+      ['POSTGRES', 'STANDALONE'],
+      ['MYSQL', 'STANDALONE'],
+      ['REDIS', 'STANDALONE'],
+      ['REDIS', 'CLUSTER']
+    ])('is not asked of %s %s, which has none to offer', async (engine, topology) => {
+      await openNew()
+      fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
+
+      choose('Engine', engine)
+      choose('Topology', topology)
+
+      await waitFor(() => {
+        expect(screen.getByLabelText('Topology')).toHaveValue(topology)
+      })
+      noRoleChoice(1)
+      noRoleChoice(2)
     })
 
     it('is sent as the value of the choice', async () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       fillValid()
       choose('Engine', 'MONGODB')
-      await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toContain('mongos router')
-      })
+      choose('Topology', 'SHARDED')
       choose('Node 1 role', 'mongos')
 
       press('Create instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
-      expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toMatchObject({
-        input: { nodes: [{ nodeRole: 'mongos' }] }
-      })
+      expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual(['mongos'])
     })
 
     it('is cleared on every node when the engine changes, even one both engines have', async () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       fillValid()
+      choose('Topology', 'REPLICA_SET')
       choose('Node 1 role', 'replica')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
-      fillNode(2, 'dc-2', 'db2.example.test', '5433', 'witness')
+      fillNode(2, 'dc-2', 'db2.example.test', '5433', 'primary')
 
       choose('Engine', 'MYSQL')
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toContain('Arbitrator')
+        expect(optionsOf('Node 1 role')).toContain('Source')
       })
+      expect(screen.getByLabelText('Topology')).toHaveValue('REPLICA_SET')
       expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
       press('Create instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
-      expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toMatchObject({
-        input: { engine: 'MYSQL', nodes: [{ nodeRole: null }, { nodeRole: null }] }
+      expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null, null])
+    })
+
+    it('is cleared by another topology only where that one does not offer it', async () => {
+      const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fillValid()
+      choose('Topology', 'REPLICA_SET')
+      choose('Node 1 role', 'primary')
+      fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
+      fillNode(2, 'dc-2', 'db2.example.test', '5433', 'proxy')
+
+      choose('Topology', 'CLUSTER')
+
+      await waitFor(() => {
+        expect(optionsOf('Node 1 role')).toEqual(['No role', 'Data node', 'Witness', 'Proxy'])
       })
+      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
+      expect(screen.getByLabelText('Node 2 role')).toHaveValue('proxy')
+      press('Create instance')
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null, 'proxy'])
+    })
+
+    it('is sent as none after a topology with no role, and is not remembered by the next one', async () => {
+      const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fillValid()
+      choose('Topology', 'REPLICA_SET')
+      choose('Node 1 role', 'primary')
+
+      choose('Topology', 'STANDALONE')
+
+      await waitFor(() => {
+        noRoleChoice(1)
+      })
+      choose('Topology', 'REPLICA_SET')
+      expect(await screen.findByLabelText('Node 1 role')).toHaveValue('')
+      choose('Node 1 role', 'replica')
+      choose('Topology', 'STANDALONE')
+      press('Create instance')
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null])
     })
 
     it('stays with its node when the node is moved', async () => {
       await openNew()
+      choose('Topology', 'REPLICA_SET')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       choose('Node 1 role', 'primary')
 
@@ -413,6 +597,7 @@ describe('the new instance page', () => {
     it('refuses an SRV host that is not a host', async () => {
       await openNew()
       fillValid()
+      choose('Engine', 'MONGODB')
 
       fill('SRV host', 'cluster0:27017')
       press('Create instance')
@@ -463,6 +648,7 @@ describe('the new instance page', () => {
 
     it('moves a node up or down, and cannot move the first one up or the last one down', async () => {
       await openNew()
+      choose('Topology', 'REPLICA_SET')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fillNode(1, 'dc-1', 'one.example.test', '1')
@@ -824,7 +1010,7 @@ describe('the edit instance page', () => {
     expect(screen.queryByLabelText('Engine')).not.toBeInTheDocument()
     expect(screen.getByText('MongoDB')).toBeInTheDocument()
     expect(screen.getByText('An instance keeps its engine.')).toBeInTheDocument()
-    expect(optionsOf('Topology')).toEqual(['Standalone', 'Replica set', 'Sharded'])
+    expect(optionsOf('Topology')).toEqual(['Standalone', 'Replica set', 'Sharded cluster'])
   })
 
   it('starts with blank fields where the instance has none, and ticks the environments it serves', async () => {
@@ -840,10 +1026,37 @@ describe('the edit instance page', () => {
 
     expect(screen.getByLabelText('Version')).toHaveValue('')
     expect(ticked()).toEqual(['Development'])
-    expect(screen.getByLabelText('SRV host')).toHaveValue('')
+    expect(screen.queryByLabelText('SRV host')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Notes')).toHaveValue('')
     expect(screen.getByLabelText('Uses TLS')).not.toBeChecked()
     expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
+  })
+
+  it('shows the master name of a Redis Sentinel and no SRV host, and sends the name and none for the host', async () => {
+    const { stub } = await openEdit({
+      DbInstance: saved({
+        engine: 'REDIS',
+        topology: 'SENTINEL',
+        replicaSetName: 'main',
+        srvHost: 'cluster0.example.test',
+        nodes: [node(1, { port: 26_379, nodeRole: 'sentinel' })]
+      }),
+      UpdateDbInstance: updated
+    })
+
+    expect(screen.getByLabelText('Master name')).toHaveValue('main')
+    expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('SRV host')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Node 1 role')).toHaveValue('sentinel')
+    press('Save instance')
+
+    await screen.findByRole('heading', { level: 1, name: 'Instance 1' })
+    expect(sentInput(stub, 'UpdateDbInstance')).toMatchObject({
+      topology: 'SENTINEL',
+      replicaSetName: 'main',
+      srvHost: null,
+      nodes: [{ nodeRole: 'sentinel' }]
+    })
   })
 
   it('lists a datacenter of the instance that the first hundred do not hold', async () => {
@@ -894,45 +1107,103 @@ describe('the edit instance page', () => {
     const withRoles = (...roles: readonly (string | null)[]) =>
       saved({ nodes: roles.map((nodeRole, index) => node(index + 1, { port: 27_017, nodeRole })) })
 
-    const MONGO_ROLES = [
-      'No role',
-      'Data node',
-      'Arbiter',
-      'Hidden member',
-      'Delayed member',
-      'mongos router',
-      'Config server',
-      'Shard member'
-    ]
+    const REPLICA_SET_ROLES = ['No role', 'Data node', 'Arbiter', 'Hidden member', 'Delayed member']
 
-    it('is chosen as saved, and a saved role the engine lacks is offered as itself, on that node only', async () => {
+    const rolesSent = (stub: ReturnType<typeof stubGraphQL>) =>
+      sentInput(stub, 'UpdateDbInstance').nodes.map((sent) => sent.nodeRole)
+
+    const save = async () => {
+      press('Save instance')
+      await screen.findByRole('heading', { level: 1, name: 'Instance 1' })
+    }
+
+    it('is chosen as saved, and a saved role the layout lacks is offered as itself, on that node only', async () => {
       await openEdit({ DbInstance: withRoles('primary', 'arbiter', null) })
 
       expect(screen.getByLabelText('Node 1 role')).toHaveValue('primary')
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('arbiter')
       expect(screen.getByLabelText('Node 3 role')).toHaveValue('')
-      expect(optionsOf('Node 1 role')).toEqual([...MONGO_ROLES, 'primary'])
-      expect(optionsOf('Node 2 role')).toEqual(MONGO_ROLES)
-      expect(optionsOf('Node 3 role')).toEqual(MONGO_ROLES)
+      expect(optionsOf('Node 1 role')).toEqual([...REPLICA_SET_ROLES, 'primary'])
+      expect(optionsOf('Node 2 role')).toEqual(REPLICA_SET_ROLES)
+      expect(optionsOf('Node 3 role')).toEqual(REPLICA_SET_ROLES)
     })
 
-    it('can be changed away from the saved role the engine lacks, and back to it, wherever the node is moved', async () => {
+    it('is saved as it was when nothing is changed, a role the layout lacks included', async () => {
+      const { stub } = await openEdit({ DbInstance: withRoles('primary', 'arbiter', null), UpdateDbInstance: updated })
+
+      await save()
+
+      expect(rolesSent(stub)).toEqual(['primary', 'arbiter', null])
+    })
+
+    it('can be changed away from the saved role the layout lacks, and back to it, wherever the node is moved', async () => {
       const { stub } = await openEdit({ DbInstance: withRoles('secondary', 'arbiter'), UpdateDbInstance: updated })
       choose('Node 1 role', 'data')
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 1 down' }))
 
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('data')
-      expect(optionsOf('Node 2 role')).toEqual([...MONGO_ROLES, 'secondary'])
-      expect(optionsOf('Node 1 role')).toEqual(MONGO_ROLES)
+      expect(optionsOf('Node 2 role')).toEqual([...REPLICA_SET_ROLES, 'secondary'])
+      expect(optionsOf('Node 1 role')).toEqual(REPLICA_SET_ROLES)
 
       choose('Node 2 role', 'secondary')
-      press('Save instance')
+      await save()
 
-      await screen.findByRole('heading', { level: 1, name: 'Instance 1' })
-      expect(stub.calls.find((call) => call.operationName === 'UpdateDbInstance')?.variables).toMatchObject({
-        input: { nodes: [{ nodeRole: 'arbiter' }, { nodeRole: 'secondary' }] }
+      expect(rolesSent(stub)).toEqual(['arbiter', 'secondary'])
+    })
+
+    it('loses a role another topology does not offer, which is offered again, unchosen, on the way back', async () => {
+      const { stub } = await openEdit({ DbInstance: withRoles('primary', 'arbiter', 'data'), UpdateDbInstance: updated })
+
+      choose('Topology', 'SHARDED')
+
+      await waitFor(() => {
+        expect(optionsOf('Node 1 role')).toContain('mongos router')
       })
+      expect(optionsOf('Node 1 role')).not.toContain('primary')
+      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
+      expect(screen.getByLabelText('Node 2 role')).toHaveValue('arbiter')
+      expect(screen.getByLabelText('Node 3 role')).toHaveValue('')
+
+      choose('Topology', 'REPLICA_SET')
+
+      await waitFor(() => {
+        expect(optionsOf('Node 1 role')).toEqual([...REPLICA_SET_ROLES, 'primary'])
+      })
+      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
+      await save()
+      expect(rolesSent(stub)).toEqual([null, 'arbiter', null])
+    })
+
+    it('is not asked, and is sent as none, once the topology has no role to offer', async () => {
+      const { stub } = await openEdit({ DbInstance: withRoles('primary', 'arbiter'), UpdateDbInstance: updated })
+
+      choose('Topology', 'STANDALONE')
+
+      await waitFor(() => {
+        noRoleChoice(1)
+      })
+      noRoleChoice(2)
+      await save()
+      expect(rolesSent(stub)).toEqual([null, null])
+    })
+
+    it('stays on offer, alone, on a layout with no role, on the node that was saved with it', async () => {
+      const { stub } = await openEdit({
+        DbInstance: saved({
+          engine: 'REDIS',
+          topology: 'CLUSTER',
+          replicaSetName: null,
+          nodes: [node(1, { nodeRole: 'master' }), node(2)]
+        }),
+        UpdateDbInstance: updated
+      })
+
+      expect(optionsOf('Node 1 role')).toEqual(['No role', 'Master'])
+      expect(screen.getByLabelText('Node 1 role')).toHaveValue('master')
+      noRoleChoice(2)
+      await save()
+      expect(rolesSent(stub)).toEqual(['master', null])
     })
 
     it('keeps the saved role with its node when another node is removed', async () => {
@@ -941,7 +1212,7 @@ describe('the edit instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remove node 1' }))
 
       expect(screen.getByLabelText('Node 1 role')).toHaveValue('primary')
-      expect(optionsOf('Node 1 role')).toEqual([...MONGO_ROLES, 'primary'])
+      expect(optionsOf('Node 1 role')).toEqual([...REPLICA_SET_ROLES, 'primary'])
     })
 
     it('offers nothing extra on a node that is added', async () => {
@@ -949,7 +1220,7 @@ describe('the edit instance page', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
 
-      expect(optionsOf('Node 2 role')).toEqual(MONGO_ROLES)
+      expect(optionsOf('Node 2 role')).toEqual(REPLICA_SET_ROLES)
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
     })
 

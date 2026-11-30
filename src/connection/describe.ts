@@ -12,7 +12,15 @@ export interface ConnectionInstance {
   readonly srvHost: string | null
   readonly params: { readonly [key: string]: string | number | boolean }
   /** In the order the instance lists them, which the service keeps and the builders read. */
-  readonly nodes: readonly { readonly host: string; readonly port: number; readonly position: number }[]
+  readonly nodes: readonly ConnectionNode[]
+}
+
+/** A node of that instance, with the role it was given: the builders know nothing of roles. */
+export interface ConnectionNode {
+  readonly host: string
+  readonly port: number
+  readonly position: number
+  readonly nodeRole: string | null
 }
 
 /**
@@ -36,8 +44,26 @@ export interface ConnectionSource {
 export type ConnectionDescription = Omit<ConnectionInput, 'password'>
 
 /**
- * The input of qpanel-common's connection builders, made of what the service answers: a one-to-one mapping, the enums in the lower case
- * the library spells them. Nothing is added, trimmed or reordered here: the builders decide what they can write.
+ * The layouts a client enters through nodes of one role: a MongoDB sharded cluster through its `mongos` routers, a Redis Sentinel
+ * deployment through its Sentinels.
+ */
+const ENTRY_ROLES: Readonly<Partial<Record<EngineName, Readonly<Partial<Record<TopologyName, string>>>>>> = {
+  MONGODB: { SHARDED: 'mongos' },
+  REDIS: { SENTINEL: 'sentinel' }
+}
+
+/** The nodes a client is pointed at: those of the entry role where the layout has one and a node is marked with it, otherwise all. */
+const clientNodes = ({ engine, topology, nodes }: ConnectionInstance): readonly ConnectionNode[] => {
+  const role = ENTRY_ROLES[engine]?.[topology]
+  const entries = nodes.filter((node) => node.nodeRole === role)
+
+  return entries.length === 0 ? nodes : entries
+}
+
+/**
+ * The input of qpanel-common's connection builders, made of what the service answers: the enums in the lower case the library spells
+ * them, and the nodes a client is pointed at, in the order the service gave them. Nothing else is added, trimmed or reordered here: the
+ * builders decide what they can write.
  */
 export const describeConnection = ({ instance, database, user }: ConnectionSource): ConnectionDescription => ({
   instance: {
@@ -48,7 +74,7 @@ export const describeConnection = ({ instance, database, user }: ConnectionSourc
     srvHost: instance.srvHost,
     params: instance.params
   },
-  nodes: instance.nodes,
+  nodes: clientNodes(instance).map(({ host, port, position }) => ({ host, port, position })),
   database,
   user: { username: user.username, hostPattern: user.hostPattern, roles: user.roles, authDatabase: user.authDatabase }
 })

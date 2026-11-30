@@ -7,11 +7,12 @@ import {
   engineBySlug,
   engineOf,
   ENGINES,
-  hasReplicaSetName,
+  hasSrvHost,
   hasTopology,
+  nameFieldOf,
   TOPOLOGIES,
   TOPOLOGY_KEY,
-  TOPOLOGY_LABEL
+  topologyLabel
 } from '@/instances/engines'
 
 describe('the engines and their topologies', () => {
@@ -19,22 +20,35 @@ describe('the engines and their topologies', () => {
     expect(ENGINES).toEqual(['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL'])
     expect(ENGINE_LABEL).toEqual({ MONGODB: 'MongoDB', REDIS: 'Redis', POSTGRES: 'PostgreSQL', MYSQL: 'MySQL' })
     expect(TOPOLOGIES).toEqual(['STANDALONE', 'REPLICA_SET', 'SHARDED', 'CLUSTER', 'SENTINEL'])
-    expect(TOPOLOGY_LABEL).toEqual({
-      STANDALONE: 'Standalone',
-      REPLICA_SET: 'Replica set',
-      SHARDED: 'Sharded',
-      CLUSTER: 'Cluster',
-      SENTINEL: 'Sentinel'
-    })
   })
 
   it('give each engine the topologies the service gives it, standalone first', () => {
     expect(ENGINE_TOPOLOGIES).toEqual({
       MONGODB: ['STANDALONE', 'REPLICA_SET', 'SHARDED'],
-      REDIS: ['STANDALONE', 'CLUSTER', 'SENTINEL'],
+      REDIS: ['STANDALONE', 'REPLICA_SET', 'SENTINEL', 'CLUSTER'],
       POSTGRES: ['STANDALONE', 'REPLICA_SET', 'CLUSTER'],
       MYSQL: ['STANDALONE', 'REPLICA_SET', 'CLUSTER']
     })
+  })
+})
+
+describe('topologyLabel', () => {
+  it.each([
+    ['MONGODB', ['Standalone', 'Replica set', 'Sharded cluster']],
+    ['REDIS', ['Standalone', 'Master with replicas', 'Sentinel', 'Redis Cluster']],
+    ['POSTGRES', ['Standalone', 'Primary with standbys', 'High-availability cluster']],
+    ['MYSQL', ['Standalone', 'Source with replicas', 'Cluster (InnoDB, Galera, NDB)']]
+  ] as const)('names the topologies of %s as that engine calls them', (engine, labels) => {
+    expect(ENGINE_TOPOLOGIES[engine].map((topology) => topologyLabel(engine, topology))).toEqual(labels)
+  })
+
+  it.each([
+    ['MONGODB', 'CLUSTER'],
+    ['POSTGRES', 'SENTINEL'],
+    ['MYSQL', 'SHARDED'],
+    ['REDIS', 'SHARDED']
+  ] as const)('shows %s a topology it lacks as it is stored: %s', (engine, topology) => {
+    expect(topologyLabel(engine, topology)).toBe(topology)
   })
 })
 
@@ -64,7 +78,7 @@ describe('hasTopology', () => {
     ['MONGODB', 'CLUSTER', false],
     ['MONGODB', 'SENTINEL', false],
     ['REDIS', 'SENTINEL', true],
-    ['REDIS', 'REPLICA_SET', false],
+    ['REDIS', 'REPLICA_SET', true],
     ['REDIS', 'SHARDED', false],
     ['POSTGRES', 'REPLICA_SET', true],
     ['POSTGRES', 'SHARDED', false],
@@ -76,14 +90,34 @@ describe('hasTopology', () => {
   })
 })
 
-describe('hasReplicaSetName', () => {
-  it('is true for a MongoDB replica set and for nothing else', () => {
-    expect(hasReplicaSetName('MONGODB', 'REPLICA_SET')).toBe(true)
-    expect(hasReplicaSetName('MONGODB', 'STANDALONE')).toBe(false)
-    expect(hasReplicaSetName('MONGODB', 'SHARDED')).toBe(false)
-    expect(hasReplicaSetName('POSTGRES', 'REPLICA_SET')).toBe(false)
-    expect(hasReplicaSetName('MYSQL', 'REPLICA_SET')).toBe(false)
-    expect(hasReplicaSetName('REDIS', 'SENTINEL')).toBe(false)
+describe('nameFieldOf', () => {
+  const layouts = ENGINES.flatMap((engine) => TOPOLOGIES.map((topology) => [engine, topology] as const))
+
+  it('asks a MongoDB replica set for its name', () => {
+    expect(nameFieldOf('MONGODB', 'REPLICA_SET')).toEqual({
+      label: 'Replica set name',
+      hint: 'Optional. The name of the MongoDB replica set.'
+    })
+  })
+
+  it('asks Redis Sentinel for the master name', () => {
+    expect(nameFieldOf('REDIS', 'SENTINEL')).toEqual({
+      label: 'Master name',
+      hint: 'Optional. The name the Sentinels know the master by; mymaster is used when empty.'
+    })
+  })
+
+  it('asks no other engine and topology for a name', () => {
+    expect(layouts.filter(([engine, topology]) => nameFieldOf(engine, topology) !== null)).toEqual([
+      ['MONGODB', 'REPLICA_SET'],
+      ['REDIS', 'SENTINEL']
+    ])
+  })
+})
+
+describe('hasSrvHost', () => {
+  it('is true for MongoDB and for no other engine', () => {
+    expect(ENGINES.filter(hasSrvHost)).toEqual(['MONGODB'])
   })
 })
 

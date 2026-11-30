@@ -30,7 +30,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/datacenters/new` | New datacenter: name, provider, region, notes | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
-| `/instances/new` | New instance: engine, topology, environments, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
+| `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
 | `/engines/$engine` | One database engine (`mongodb`, `redis`, `postgres`, `mysql`): counts, versions, application databases | the same guard as `/` |
@@ -249,17 +249,41 @@ is `CONFLICT`: "This datacenter still hosts instance nodes." Deleting an instanc
 with it; an application database that still uses it is `CONFLICT`.
 
 - **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
-  the engine's (`src/instances/engines.ts`, the service's table): MongoDB standalone, replica set, sharded; Redis standalone, cluster, sentinel; PostgreSQL and
-  MySQL standalone, replica set, cluster. Changing the engine puts a topology the new engine lacks back on standalone and clears the role of every node. The
-  replica set name exists for a MongoDB replica set only and is sent as `null` otherwise, whatever a hidden field holds.
+  the engine's (`src/instances/engines.ts`, the service's table), each under the engine's own name for it (the form, the list and the instance page):
+
+  | Engine | Topologies, in the order of the picker |
+  |---|---|
+  | MongoDB | Standalone, Replica set, Sharded cluster |
+  | PostgreSQL | Standalone, Primary with standbys, High-availability cluster |
+  | MySQL | Standalone, Source with replicas, Cluster (InnoDB, Galera, NDB) |
+  | Redis | Standalone, Master with replicas, Sentinel, Redis Cluster |
+
+  Changing the engine puts a topology the new engine lacks back on standalone, and clears the role of every node and the name.
+- **The name** (`replicaSetName`) exists for a MongoDB replica set ("Replica set name") and for Redis Sentinel ("Master name": the name the Sentinels
+  know the master by, `mymaster` in the connection outputs when empty). **The SRV host** is MongoDB's. Anywhere else the field is not shown, on the form
+  or on the instance page, and is sent as `null`, whatever a hidden field holds.
 - **The environments** are four checkboxes (`EnvironmentsField`): an instance serves one or more of them, and a new one starts with none ticked, so one
   has to be chosen ("Choose at least one environment."). They are sent in the order of the form. The list and the instance page name every environment of
   an instance, and the list's environment filter keeps each instance that serves the one chosen. In the statistics, "Shared" counts the databases and users
   of the instances that serve more than one environment.
-- **A node's role** is a choice, "No role" or one of the engine's (`src/instances/nodeRoles.ts`). The service keeps free text, so the list is the web
-  app's: MongoDB data, arbiter, hidden, delayed, mongos, config, shard (no primary and no secondary: a replica set elects them); PostgreSQL primary,
-  replica, witness, proxy; MySQL primary, replica, router, arbitrator; Redis master, replica, sentinel. A saved role the engine's list lacks stays on
-  offer, as itself, on its node in the edit form, so that saving keeps it; the instance page shows the label, or the saved text for such a role.
+- **A node's role** is a choice, "No role" or one of those of the engine and topology (`src/instances/nodeRoles.ts`). The service keeps free text, so the
+  list is the web app's. Where failover is automatic, which node is primary changes by itself, so no such role is offered there.
+
+  | Layout | Roles (with the saved value where the label does not say it) |
+  |---|---|
+  | MongoDB replica set | Data node (`data`), Arbiter, Hidden member (`hidden`), Delayed member (`delayed`) |
+  | MongoDB sharded cluster | mongos router (`mongos`), Config server (`config`), Shard member (`shard`), Arbiter, Hidden member, Delayed member |
+  | PostgreSQL primary with standbys | Primary, Standby (`replica`), Proxy |
+  | PostgreSQL high-availability cluster | Data node (`data`), Witness, Proxy |
+  | MySQL source with replicas | Source (`primary`), Replica, Router |
+  | MySQL cluster | Data node (`data`), Arbitrator, Router |
+  | Redis master with replicas | Master, Replica |
+  | Redis Sentinel | Data node (`data`), Sentinel |
+
+  Every standalone and a Redis Cluster have none, and the form then shows no role field. Changing the topology clears each role the new one does not
+  offer; changing the engine clears them all. A saved role the list lacks (an old one, or free text) is not lost: its node keeps offering it while the
+  engine and topology are the saved ones, even where there is no other role, so that saving keeps it. The instance page shows the engine's label for a
+  role, or the saved text for one the engine does not know.
 - **The nodes** are 1 to 50 rows (datacenter, host, port, role), added, removed (never the last one) and moved up or down; the order is kept. Hosts are
   written as the service writes them (`normalizeHost` in `src/domains/dns.ts`: lower case, an IPv4 or IPv6 literal as it is, else a host name of valid labels
   with one final dot dropped; no port, scheme or path). The datacenter pickers list the first 100 datacenters, and add the instance's own when it is
@@ -294,8 +318,10 @@ Deleting a database says its users, their passwords and their subdomain links go
   host part (MySQL), write-only password, notes. `CredentialCard` is the one card of an account and of a user.
 - **The connection panel** (`ConnectionDisclosure`, a "Connection" button on every account and user, on the instance page and in a subdomain's list)
   asks the service for the credential's connection data (`dbAccount(id)` or `appDatabaseUser(id)`: engine, topology, nodes in order, TLS, SRV host,
-  parameters, never a password), maps it one to one (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
-  qpanel-common's `buildConnectionOutputs`. Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
+  parameters, never a password), maps it (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
+  qpanel-common's `buildConnectionOutputs`. The library knows nothing of node roles, so the SPA chooses the nodes: of a MongoDB sharded cluster with a
+  node marked `mongos`, only those routers; of a Redis Sentinel deployment with a node marked `sentinel`, only those Sentinels; otherwise every node.
+  The order is the instance's. Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
   script), each with a "Copy" button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
   plain reveal does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
   component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.

@@ -209,6 +209,7 @@ describe('the operations the SPA sends', () => {
 
         expect(fields).toContain('secretId')
         expect(fields).toContain('nodes')
+        expect(fields).toContain('nodeRole')
         expect(fields).not.toContain('hasPassword')
         expect(fields).not.toContain('createdAt')
       }

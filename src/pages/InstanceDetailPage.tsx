@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
-import { ENGINE_LABEL, TOPOLOGY_LABEL } from '@/instances/engines'
+import { ENGINE_LABEL, hasSrvHost, nameFieldOf, topologyLabel } from '@/instances/engines'
 import { environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
 import { nodeRoleText } from '@/instances/nodeRoles'
@@ -72,14 +72,15 @@ export const InstanceDetailPage = () => {
     )
   }
 
+  const named = nameFieldOf(saved.engine, saved.topology)
   const lines: readonly (readonly [string, string])[] = [
     ['Engine', ENGINE_LABEL[saved.engine]],
     ['Version', saved.version ?? EMPTY_CELL],
-    ['Topology', TOPOLOGY_LABEL[saved.topology]],
-    ...(saved.replicaSetName == null ? [] : ([['Replica set name', saved.replicaSetName]] as const)),
+    ['Topology', topologyLabel(saved.engine, saved.topology)],
+    ...(named === null || saved.replicaSetName == null ? [] : ([[named.label, saved.replicaSetName]] as const)),
     ['Environments', environmentsText(saved.environments)],
     ['TLS', saved.tls ? 'Yes' : 'No'],
-    ['SRV host', saved.srvHost ?? EMPTY_CELL],
+    ...(hasSrvHost(saved.engine) ? ([['SRV host', saved.srvHost ?? EMPTY_CELL]] as const) : []),
     ['Notes', saved.notes ?? EMPTY_CELL]
   ]
   const params = Object.entries(saved.params)

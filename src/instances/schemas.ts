@@ -4,13 +4,14 @@ import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeHost } from '@/domains/dns'
 import { ENVIRONMENTS } from '@/domains/environment'
 import { PORT_MAX, wholeNumberBetween } from '@/domains/schemas'
-import { ENGINE_LABEL, ENGINES, hasReplicaSetName, hasTopology, TOPOLOGIES } from '@/instances/engines'
+import { ENGINE_LABEL, ENGINES, hasSrvHost, hasTopology, nameFieldOf, TOPOLOGIES } from '@/instances/engines'
 import { optionalText } from '@/lib/optional'
 
 /**
  * The database instance form, rule for rule what the service reads (its `src/modules/dbInstance/input.mts`): the name trimmed, 1 to
  * 100 characters; texts trimmed with a blank one as `null`; hosts in the service's own shape; 1 to 50 nodes; `params` a flat object of
- * at most 4096 bytes of JSON; a topology the engine has, and a replica set name only on a MongoDB replica set.
+ * at most 4096 bytes of JSON; a topology the engine has, a `replicaSetName` only on a MongoDB replica set (its name) and on Redis
+ * Sentinel (the master's name), and an SRV host only on MongoDB.
  *
  * ⚠️ A rule here is a courtesy: the service checks all of it again, and its answer is `BAD_USER_INPUT`. What this file adds is a
  * sentence beside the field instead of one sentence for the whole form.
@@ -105,8 +106,8 @@ export type ParamFormInput = z.input<typeof paramSchema>
 
 /**
  * The instance form. Every cross-field rule is judged together once each field is fine on its own: the topology against the engine, the
- * replica set name (typed only for a MongoDB replica set, `null` otherwise, whatever a hidden field holds), the SRV host, and the
- * parameters (no key twice, at most 4096 bytes). `environments` holds at least one, in the order of the checkboxes.
+ * replica set or master name and the SRV host (each read only where the layout has it, `null` otherwise, whatever a hidden field
+ * holds), and the parameters (no key twice, at most 4096 bytes). `environments` holds at least one, in the order of the checkboxes.
  */
 export const instanceSchema = z
   .object({
@@ -140,19 +141,20 @@ export const instanceSchema = z
       })
     }
 
-    const named = hasReplicaSetName(engine, topology)
+    const named = nameFieldOf(engine, topology)
 
-    if (named && replicaSetName.length > REPLICA_SET_NAME_MAX) {
+    if (named !== null && replicaSetName.length > REPLICA_SET_NAME_MAX) {
       context.addIssue({
         code: 'custom',
-        message: `The replica set name is at most ${String(REPLICA_SET_NAME_MAX)} characters.`,
+        message: `The ${named.label.toLowerCase()} is at most ${String(REPLICA_SET_NAME_MAX)} characters.`,
         path: ['replicaSetName']
       })
     }
 
-    const host = normalizeHost(srvHost)
+    const typedHost = hasSrvHost(engine) ? srvHost : ''
+    const host = normalizeHost(typedHost)
 
-    if (srvHost !== '' && host === null) context.addIssue({ code: 'custom', message: HOST_MESSAGE, path: ['srvHost'] })
+    if (typedHost !== '' && host === null) context.addIssue({ code: 'custom', message: HOST_MESSAGE, path: ['srvHost'] })
 
     const seen = new Set<string>()
 
@@ -176,7 +178,7 @@ export const instanceSchema = z
       ...rest,
       engine,
       topology,
-      replicaSetName: named && replicaSetName !== '' ? replicaSetName : null,
+      replicaSetName: named !== null && replicaSetName !== '' ? replicaSetName : null,
       srvHost: host,
       params: flat
     }

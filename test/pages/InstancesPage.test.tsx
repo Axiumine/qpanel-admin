@@ -109,6 +109,21 @@ describe('the instances page', () => {
     expect(header('Environments')).toBeInTheDocument()
   })
 
+  it('calls each topology by the name its engine gives it', async () => {
+    await open({
+      DbInstances: instancesPage([
+        instance(1, { engine: 'REDIS', topology: 'REPLICA_SET' }),
+        instance(2, { engine: 'POSTGRES', topology: 'REPLICA_SET' }),
+        instance(3, { engine: 'MYSQL', topology: 'CLUSTER' }),
+        instance(4, { engine: 'MONGODB', topology: 'SHARDED' })
+      ])
+    })
+
+    expect(
+      [1, 2, 3, 4].map((number) => within(rowOf(`Instance ${String(number)}`)).getAllByRole('cell')[2]?.textContent)
+    ).toEqual(['Master with replicas', 'Primary with standbys', 'Cluster (InnoDB, Galera, NDB)', 'Sharded cluster'])
+  })
+
   it('links each name to the page of the instance, and the new instance form', async () => {
     await open()
 

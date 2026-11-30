@@ -1,8 +1,26 @@
+import { buildConnectionOutputs } from '@thedoctorweb_agency/qpanel-common/connection/outputs'
 import { describe, expect, it } from 'vitest'
 
 import type { ConnectionSource } from '@/connection/describe'
 import { describeConnection } from '@/connection/describe'
-import { ENGINES, TOPOLOGIES } from '@/instances/engines'
+import type { EngineName, TopologyName } from '@/instances/engines'
+import { ENGINE_TOPOLOGIES, ENGINES, nameFieldOf, TOPOLOGIES } from '@/instances/engines'
+
+import { connectionNode, connectionSource } from '../helpers/connection'
+
+/** Three nodes in order, `a`, `b` and `c`, with the roles given. */
+const nodesWith = (...roles: readonly (string | null)[]) =>
+  roles.map((nodeRole, position) =>
+    connectionNode({ host: `${'abc'.charAt(position)}.example.test`, port: position + 1, position, nodeRole })
+  )
+
+/** The hosts, in order, that the builders are given for a layout whose nodes have these roles. */
+const hostsOf = (engine: EngineName, topology: TopologyName, ...roles: readonly (string | null)[]) =>
+  describeConnection(
+    connectionSource({
+      instance: { ...connectionSource().instance, engine, topology, nodes: nodesWith(...roles) }
+    })
+  ).nodes.map((node) => node.host.charAt(0))
 
 const source = (overrides: Partial<ConnectionSource> = {}): ConnectionSource => ({
   instance: {
@@ -13,8 +31,8 @@ const source = (overrides: Partial<ConnectionSource> = {}): ConnectionSource => 
     srvHost: 'cluster0.example.test',
     params: { authSource: 'admin', retryWrites: true, maxPoolSize: 20 },
     nodes: [
-      { host: 'db1.example.test', port: 27_017, position: 0 },
-      { host: 'db2.example.test', port: 27_018, position: 1 }
+      { host: 'db1.example.test', port: 27_017, position: 0, nodeRole: 'data' },
+      { host: 'db2.example.test', port: 27_018, position: 1, nodeRole: null }
     ]
   },
   database: 'shop',
@@ -24,8 +42,8 @@ const source = (overrides: Partial<ConnectionSource> = {}): ConnectionSource => 
 })
 
 describe('describeConnection', () => {
-  it('maps what the service answers one to one onto the input of the builders, without a password', () => {
-    expect(describeConnection(source())).toEqual({
+  it('maps what the service answers onto the input of the builders, without a password and without the roles', () => {
+    expect(describeConnection(source())).toStrictEqual({
       instance: {
         engine: 'mongodb',
         topology: 'replica_set',
@@ -45,11 +63,14 @@ describe('describeConnection', () => {
 
   it('keeps the nodes in the order the service gave them', () => {
     const nodes = [
-      { host: 'b.example.test', port: 1, position: 0 },
-      { host: 'a.example.test', port: 2, position: 1 }
+      connectionNode({ host: 'b.example.test', port: 1, position: 0 }),
+      connectionNode({ host: 'a.example.test', port: 2, position: 1 })
     ]
 
-    expect(describeConnection(source({ instance: { ...source().instance, nodes } })).nodes).toEqual(nodes)
+    expect(describeConnection(source({ instance: { ...source().instance, nodes } })).nodes).toEqual([
+      { host: 'b.example.test', port: 1, position: 0 },
+      { host: 'a.example.test', port: 2, position: 1 }
+    ])
   })
 
   it('keeps the nulls: no database for a management account, no replica set, no SRV host, no host part, no authentication database', () => {
@@ -77,5 +98,76 @@ describe('describeConnection', () => {
 
   it.each(TOPOLOGIES.map((topology) => [topology, topology.toLowerCase()]))('writes the topology %s as %s', (topology, key) => {
     expect(describeConnection(source({ instance: { ...source().instance, topology } })).instance.topology).toBe(key)
+  })
+})
+
+describe('the nodes a client is pointed at', () => {
+  it.each([
+    ['MONGODB', 'SHARDED', 'mongos'],
+    ['REDIS', 'SENTINEL', 'sentinel']
+  ] as const)('are, for %s %s, the %s nodes alone, in their order', (engine, topology, role) => {
+    expect(hostsOf(engine, topology, 'data', role, null)).toEqual(['b'])
+    expect(hostsOf(engine, topology, role, 'data', role)).toEqual(['a', 'c'])
+  })
+
+  it.each([
+    ['MONGODB', 'SHARDED', ['config', 'shard', null]],
+    ['REDIS', 'SENTINEL', ['data', 'Sentinel', null]],
+    ['MONGODB', 'SHARDED', [null, null, null]]
+  ] as const)('are all of them for %s %s when none is marked as the way in: %j', (engine, topology, roles) => {
+    expect(hostsOf(engine, topology, ...roles)).toEqual(['a', 'b', 'c'])
+  })
+
+  const others = ENGINES.flatMap((engine) => ENGINE_TOPOLOGIES[engine].map((topology) => [engine, topology] as const)).filter(
+    ([engine, topology]) => !(engine === 'MONGODB' && topology === 'SHARDED') && !(engine === 'REDIS' && topology === 'SENTINEL')
+  )
+
+  it.each(others)('are all of them for %s %s, whatever roles they have', (engine, topology) => {
+    expect(hostsOf(engine, topology, 'mongos', 'sentinel', 'router')).toEqual(['a', 'b', 'c'])
+  })
+
+  it('reach a MongoDB sharded cluster through its routers only', () => {
+    const outputs = buildConnectionOutputs({
+      ...describeConnection(
+        connectionSource({
+          instance: {
+            ...connectionSource().instance,
+            engine: 'MONGODB',
+            topology: 'SHARDED',
+            nodes: nodesWith('config', 'mongos', 'shard')
+          }
+        })
+      ),
+      password: null
+    })
+    const text = outputs.map((output) => output.text).join('\n')
+
+    expect(text).toContain('b.example.test:2')
+    expect(text).not.toContain('a.example.test')
+    expect(text).not.toContain('c.example.test')
+  })
+
+  it('give a Sentinel client the Sentinels, and the master name the form promises when none is saved', () => {
+    const outputs = buildConnectionOutputs({
+      ...describeConnection(
+        connectionSource({
+          instance: {
+            ...connectionSource().instance,
+            engine: 'REDIS',
+            topology: 'SENTINEL',
+            nodes: nodesWith('data', 'sentinel', 'sentinel')
+          },
+          database: null
+        })
+      ),
+      password: null
+    })
+    const snippet = outputs.find((output) => output.id === 'redis.sentinel')?.text
+
+    expect(snippet).not.toContain('a.example.test')
+    expect(snippet).toContain('b.example.test')
+    expect(snippet).toContain('c.example.test')
+    expect(snippet).toContain('name: "mymaster"')
+    expect(nameFieldOf('REDIS', 'SENTINEL')?.hint).toContain('mymaster')
   })
 })

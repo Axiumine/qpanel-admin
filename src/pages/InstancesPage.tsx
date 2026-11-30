@@ -16,7 +16,7 @@ import { useDatacenterOptions } from '@/datacenters/options'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL, environmentOf, ENVIRONMENTS } from '@/domains/environment'
 import type { EngineName, TopologyName } from '@/instances/engines'
-import { ENGINE_LABEL, engineOf, ENGINES, TOPOLOGY_LABEL } from '@/instances/engines'
+import { ENGINE_LABEL, engineOf, ENGINES, topologyLabel } from '@/instances/engines'
 import { environmentsText, nodesText } from '@/instances/labels'
 import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 import { dayOf } from '@/lib/format'
@@ -51,7 +51,10 @@ const columns = column.columns([
     )
   }),
   column.accessor('engine', { header: 'Engine', cell: (info) => ENGINE_LABEL[info.getValue()] }),
-  column.accessor('topology', { header: 'Topology', cell: (info) => TOPOLOGY_LABEL[info.getValue()] }),
+  column.accessor('topology', {
+    header: 'Topology',
+    cell: (info) => topologyLabel(info.row.original.engine, info.getValue())
+  }),
   column.accessor('environments', { header: 'Environments', cell: (info) => environmentsText(info.getValue()) }),
   column.accessor('nodes', { header: 'Nodes', cell: (info) => nodesText(info.getValue().length) }),
   column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) })

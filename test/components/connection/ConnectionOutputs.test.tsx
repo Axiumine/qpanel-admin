@@ -7,7 +7,7 @@ import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
 import { describeConnection } from '@/connection/describe'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
 
-import { connectionInstance, connectionSource, MONGODB } from '../../helpers/connection'
+import { connectionInstance, connectionNode, connectionSource, MONGODB } from '../../helpers/connection'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 
 const mount = (source = connectionSource(), password: string | null = null) =>
@@ -75,7 +75,7 @@ describe('ConnectionOutputs', () => {
   it('leaves out a group the engine has no output of', () => {
     mount(
       connectionSource({
-        instance: connectionInstance({ engine: 'REDIS', nodes: [{ host: 'r1.example.test', port: 6379, position: 0 }] }),
+        instance: connectionInstance({ engine: 'REDIS', nodes: [connectionNode({ host: 'r1.example.test', port: 6379 })] }),
         database: '3'
       })
     )
@@ -139,14 +139,14 @@ describe('ConnectionOutputs', () => {
         instance: connectionInstance({
           engine: 'MYSQL',
           params,
-          nodes: [{ host: 'db1.example.test', port: 3306, position: 0 }]
+          nodes: [connectionNode({ port: 3306 })]
         }),
         database: 'client_1',
         user: { username: 'app', hostPattern: null, authDatabase: null, roles: ['SELECT'] }
       })
 
     it('writes the outputs of an IPv6 node, the address in brackets where a port follows it', () => {
-      mount(connectionSource({ instance: connectionInstance({ nodes: [{ host: '2001:db8::5', port: 5432, position: 0 }] }) }))
+      mount(connectionSource({ instance: connectionInstance({ nodes: [connectionNode({ host: '2001:db8::5' })] }) }))
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.getByRole('region', { name: 'Connection strings' }).textContent).toContain(

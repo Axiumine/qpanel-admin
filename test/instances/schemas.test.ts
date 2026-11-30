@@ -141,7 +141,7 @@ describe('instanceSchema', () => {
 
     it.each([
       ['MONGODB', 'CLUSTER', 'MongoDB has no such topology.'],
-      ['REDIS', 'REPLICA_SET', 'Redis has no such topology.'],
+      ['REDIS', 'SHARDED', 'Redis has no such topology.'],
       ['POSTGRES', 'SENTINEL', 'PostgreSQL has no such topology.'],
       ['MYSQL', 'SHARDED', 'MySQL has no such topology.']
     ])('is refused beside the field when %s lacks %s', (engine, topology, message) => {
@@ -149,15 +149,40 @@ describe('instanceSchema', () => {
     })
   })
 
-  describe('the replica set name', () => {
-    it('is kept for a MongoDB replica set only', () => {
-      expect(instance({ engine: 'MONGODB', topology: 'REPLICA_SET', replicaSetName: 'rs0' }).data?.replicaSetName).toBe('rs0')
-      expect(instance({ engine: 'MONGODB', topology: 'STANDALONE', replicaSetName: 'rs0' }).data?.replicaSetName).toBeNull()
-      expect(instance({ engine: 'POSTGRES', topology: 'REPLICA_SET', replicaSetName: 'rs0' }).data?.replicaSetName).toBeNull()
+  describe('the replica set or master name', () => {
+    it.each([
+      ['MONGODB', 'REPLICA_SET'],
+      ['REDIS', 'SENTINEL']
+    ])('is kept, trimmed, for %s %s', (engine, topology) => {
+      expect(instance({ engine, topology, replicaSetName: ' rs0 ' }).data?.replicaSetName).toBe('rs0')
     })
 
-    it('is null when a MongoDB replica set has none', () => {
-      expect(instance({ engine: 'MONGODB', topology: 'REPLICA_SET', replicaSetName: '  ' }).data?.replicaSetName).toBeNull()
+    it.each([
+      ['MONGODB', 'STANDALONE'],
+      ['MONGODB', 'SHARDED'],
+      ['REDIS', 'STANDALONE'],
+      ['REDIS', 'REPLICA_SET'],
+      ['REDIS', 'CLUSTER'],
+      ['POSTGRES', 'REPLICA_SET'],
+      ['MYSQL', 'REPLICA_SET']
+    ])('is null for %s %s, whatever a hidden field holds', (engine, topology) => {
+      expect(instance({ engine, topology, replicaSetName: 'rs0' }).data?.replicaSetName).toBeNull()
+    })
+
+    it.each([
+      ['MONGODB', 'REPLICA_SET'],
+      ['REDIS', 'SENTINEL']
+    ])('is null when %s %s has none', (engine, topology) => {
+      expect(instance({ engine, topology, replicaSetName: '  ' }).data?.replicaSetName).toBeNull()
+    })
+
+    it('takes 100 characters as a Sentinel master name and refuses 101', () => {
+      const form = { engine: 'REDIS', topology: 'SENTINEL' }
+
+      expect(instance({ ...form, replicaSetName: 'm'.repeat(REPLICA_SET_NAME_MAX) }).success).toBe(true)
+      expect(issuesOf(instance({ ...form, replicaSetName: 'm'.repeat(REPLICA_SET_NAME_MAX + 1) }))).toEqual([
+        ['replicaSetName', 'The master name is at most 100 characters.']
+      ])
     })
 
     it('takes 100 characters on a MongoDB replica set and refuses 101', () => {
@@ -176,14 +201,22 @@ describe('instanceSchema', () => {
 
   describe('the SRV host', () => {
     it('is written as the service writes a host', () => {
-      expect(instance({ srvHost: 'Cluster0.Example.TEST' }).data?.srvHost).toBe('cluster0.example.test')
+      expect(instance({ engine: 'MONGODB', srvHost: 'Cluster0.Example.TEST' }).data?.srvHost).toBe('cluster0.example.test')
     })
 
     it.each(['cluster0:27017', 'mongodb+srv://cluster0', 'a b', '-bad'])('refuses %j beside the field', (srvHost) => {
-      expect(issuesOf(instance({ srvHost }))).toEqual([
+      expect(issuesOf(instance({ engine: 'MONGODB', srvHost }))).toEqual([
         ['srvHost', 'Enter a host name or an IP address, with no port or scheme.']
       ])
     })
+
+    it.each(['REDIS', 'POSTGRES', 'MYSQL'])(
+      'is null for %s, whatever a hidden field holds, and is not judged there',
+      (engine) => {
+        expect(instance({ engine, srvHost: 'cluster0.example.test' }).data?.srvHost).toBeNull()
+        expect(instance({ engine, srvHost: 'cluster0:27017' }).data?.srvHost).toBeNull()
+      }
+    )
   })
 
   describe('the parameters', () => {
@@ -372,7 +405,7 @@ describe('the issues the rules raise', () => {
     ['a number that is not one', { params: [{ key: 'k', type: 'number', value: 'x' }] }],
     ['a topology the engine lacks', { engine: 'MONGODB', topology: 'CLUSTER' }],
     ['a replica set name that is too long', { engine: 'MONGODB', topology: 'REPLICA_SET', replicaSetName: 'r'.repeat(101) }],
-    ['an SRV host that is not a host', { srvHost: 'cluster0:27017' }],
+    ['an SRV host that is not a host', { engine: 'MONGODB', srvHost: 'cluster0:27017' }],
     [
       'a key used twice',
       {

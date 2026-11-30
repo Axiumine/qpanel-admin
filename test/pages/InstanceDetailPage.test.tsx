@@ -61,18 +61,48 @@ describe('the instance page', () => {
     })
   })
 
+  const terms = () =>
+    Array.from(screen.getByRole('region', { name: 'Details' }).querySelectorAll('dt')).map((term) => term.textContent)
+
   it('says a dash where a field is empty, no TLS, and leaves out a replica set name that is not set', async () => {
-    await open({ version: null, srvHost: null, notes: null, replicaSetName: null })
+    await open({ engine: 'MONGODB', topology: 'REPLICA_SET', version: null, srvHost: null, notes: null, replicaSetName: null })
 
     expect(detail('Version')).toBe('—')
     expect(detail('SRV host')).toBe('—')
     expect(detail('Notes')).toBe('—')
     expect(detail('Environments')).toBe('Production')
     expect(detail('TLS')).toBe('No')
-    expect(within(screen.getByRole('region', { name: 'Details' })).queryByText('Replica set name')).not.toBeInTheDocument()
-    expect(
-      Array.from(screen.getByRole('region', { name: 'Details' }).querySelectorAll('dt')).map((term) => term.textContent)
-    ).toEqual(['Engine', 'Version', 'Topology', 'Environments', 'TLS', 'SRV host', 'Notes'])
+    expect(terms()).toEqual(['Engine', 'Version', 'Topology', 'Environments', 'TLS', 'SRV host', 'Notes'])
+  })
+
+  it.each(['REDIS', 'POSTGRES', 'MYSQL'])('has no SRV host line for %s, whatever was saved', async (engine) => {
+    await open({ engine, srvHost: 'cluster0.example.test', replicaSetName: 'rs0', topology: 'REPLICA_SET' })
+
+    expect(terms()).toEqual(['Engine', 'Version', 'Topology', 'Environments', 'TLS', 'Notes'])
+    expect(screen.queryByText('cluster0.example.test')).not.toBeInTheDocument()
+    expect(screen.queryByText('rs0')).not.toBeInTheDocument()
+  })
+
+  it('names the master of a Redis Sentinel as the master name', async () => {
+    await open({ engine: 'REDIS', topology: 'SENTINEL', replicaSetName: 'main' })
+
+    expect(detail('Topology')).toBe('Sentinel')
+    expect(detail('Master name')).toBe('main')
+    expect(terms()).toEqual(['Engine', 'Version', 'Topology', 'Master name', 'Environments', 'TLS', 'Notes'])
+  })
+
+  it.each([
+    ['MONGODB', 'SHARDED', 'Sharded cluster'],
+    ['REDIS', 'REPLICA_SET', 'Master with replicas'],
+    ['REDIS', 'CLUSTER', 'Redis Cluster'],
+    ['POSTGRES', 'REPLICA_SET', 'Primary with standbys'],
+    ['POSTGRES', 'CLUSTER', 'High-availability cluster'],
+    ['MYSQL', 'REPLICA_SET', 'Source with replicas'],
+    ['MYSQL', 'CLUSTER', 'Cluster (InnoDB, Galera, NDB)']
+  ])('calls the topology of %s %s by the name that engine gives it', async (engine, topology, label) => {
+    await open({ engine, topology })
+
+    expect(detail('Topology')).toBe(label)
   })
 
   it('lists the nodes in their order, with the datacenter, host, port and role', async () => {
@@ -99,6 +129,14 @@ describe('the instance page', () => {
       .slice(1)
       .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent)
     expect(roles).toEqual(['Delayed member', 'primary', 'witness'])
+  })
+
+  it('names the same saved role differently for another engine', async () => {
+    await open({ engine: 'MYSQL', nodes: [node(1, { nodeRole: 'primary' }), node(2, { nodeRole: 'replica' })] })
+
+    const table = within(screen.getByRole('table', { name: 'Instance nodes' }))
+    expect(table.getByRole('cell', { name: 'Source' })).toBeInTheDocument()
+    expect(table.getByRole('cell', { name: 'Replica' })).toBeInTheDocument()
   })
 
   it('lists the parameters as written, and no section for none', async () => {

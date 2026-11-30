@@ -10,7 +10,7 @@ const instance: ConnectionInstance = {
   tls: false,
   srvHost: null,
   params: { sslmode: 'require' },
-  nodes: [{ host: 'db1.example.test', port: 5432, position: 0 }]
+  nodes: [{ host: 'db1.example.test', port: 5432, position: 0, nodeRole: null }]
 }
 
 describe('accountSource', () => {

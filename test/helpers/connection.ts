@@ -1,4 +1,13 @@
-import type { ConnectionInstance, ConnectionSource } from '@/connection/describe'
+import type { ConnectionInstance, ConnectionNode, ConnectionSource } from '@/connection/describe'
+
+/** A node of a connection as the service answers it: the first one, with no role, unless told otherwise. */
+export const connectionNode = (overrides: Partial<ConnectionNode> = {}): ConnectionNode => ({
+  host: 'db1.example.test',
+  port: 5432,
+  position: 0,
+  nodeRole: null,
+  ...overrides
+})
 
 /** The instance of a connection as the service answers it: a standalone PostgreSQL on one node, unless told otherwise. */
 export const connectionInstance = (overrides: Partial<ConnectionInstance> = {}): ConnectionInstance => ({
@@ -8,7 +17,7 @@ export const connectionInstance = (overrides: Partial<ConnectionInstance> = {}):
   tls: false,
   srvHost: null,
   params: {},
-  nodes: [{ host: 'db1.example.test', port: 5432, position: 0 }],
+  nodes: [connectionNode()],
   ...overrides
 })
 
@@ -59,5 +68,5 @@ export const accountConnectionReply = (overrides: Record<string, unknown> = {}, 
 /** A MongoDB instance: the one engine whose builders write all five kinds of output. */
 export const MONGODB: Partial<ConnectionInstance> = {
   engine: 'MONGODB',
-  nodes: [{ host: 'db1.example.test', port: 27_017, position: 0 }]
+  nodes: [connectionNode({ port: 27_017 })]
 }

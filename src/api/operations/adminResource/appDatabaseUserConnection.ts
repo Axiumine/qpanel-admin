@@ -1,8 +1,8 @@
 import { graphql } from '@gql/adminResource'
 
 /**
- * What a connection panel needs of an application database user: who connects, the database, the instance with its nodes in order, and
- * the id of the stored password. Never the password: `revealSecret` is the only plaintext.
+ * What a connection panel needs of an application database user: who connects, the database, the instance with its nodes in order and
+ * their roles, and the id of the stored password. Never the password: `revealSecret` is the only plaintext.
  */
 export const AppDatabaseUserConnectionDocument = graphql(`
   query AppDatabaseUserConnection($id: ID!) {
@@ -25,6 +25,7 @@ export const AppDatabaseUserConnectionDocument = graphql(`
             host
             port
             position
+            nodeRole
           }
         }
       }

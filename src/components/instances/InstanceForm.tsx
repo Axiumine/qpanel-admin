@@ -17,7 +17,17 @@ import { DATACENTER_OPTIONS_UNAVAILABLE } from '@/datacenters/messages'
 import { useDatacenterOptions, withSaved } from '@/datacenters/options'
 import type { Option, OptionsPage } from '@/domains/options'
 import { moreThanListed } from '@/domains/options'
-import { ENGINE_LABEL, ENGINE_TOPOLOGIES, ENGINES, hasReplicaSetName, hasTopology, TOPOLOGY_LABEL } from '@/instances/engines'
+import {
+  ENGINE_LABEL,
+  ENGINE_TOPOLOGIES,
+  ENGINES,
+  hasSrvHost,
+  hasTopology,
+  nameFieldOf,
+  topologyLabel
+} from '@/instances/engines'
+import type { NodeRoleOption } from '@/instances/nodeRoles'
+import { nodeRolesOf } from '@/instances/nodeRoles'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
 import { instanceSchema } from '@/instances/schemas'
 
@@ -58,17 +68,29 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
 
   const engine = useWatch({ control, name: 'engine' })
   const topology = useWatch({ control, name: 'topology' })
+  const named = nameFieldOf(engine, topology)
 
   // A topology the engine does not have (the admin chose another engine) goes back to the one every engine has.
   useEffect(() => {
     if (!hasTopology(engine, topology)) setValue('topology', 'STANDALONE')
   }, [engine, topology, setValue])
 
-  // Each engine has roles of its own, so a role chosen for one engine means nothing on another.
-  const clearRoles = () => {
-    getValues('nodes').forEach((_node, index) => {
-      setValue(`nodes.${index}.nodeRole`, '')
+  // Clears the role of every node that has none of these: with no list, every role.
+  const clearRoles = (offered?: readonly NodeRoleOption[]) => {
+    getValues('nodes').forEach((node, index) => {
+      if (offered?.some((option) => option.value === node.nodeRole) !== true) setValue(`nodes.${index}.nodeRole`, '')
     })
+  }
+
+  // Each engine has roles and names of its own, so what was chosen for one engine means nothing on another.
+  const changeEngine = () => {
+    clearRoles()
+    setValue('replicaSetName', '')
+  }
+
+  // A role the new topology does not offer means nothing there.
+  const changeTopology = () => {
+    clearRoles(nodeRolesOf(getValues('engine'), getValues('topology')))
   }
 
   const submit = handleSubmit(async (values) => {
@@ -88,7 +110,7 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
               <p className="text-xs text-ink-muted">An instance keeps its engine.</p>
             </div>
           ) : (
-            <SelectField label="Engine" error={errors.engine?.message} {...register('engine', { onChange: clearRoles })}>
+            <SelectField label="Engine" error={errors.engine?.message} {...register('engine', { onChange: changeEngine })}>
               {ENGINES.map((name) => (
                 <option key={name} value={name}>
                   {ENGINE_LABEL[name]}
@@ -103,31 +125,33 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
             error={errors.version?.message}
             {...register('version')}
           />
-          <SelectField label="Topology" error={errors.topology?.message} {...register('topology')}>
+          <SelectField label="Topology" error={errors.topology?.message} {...register('topology', { onChange: changeTopology })}>
             {ENGINE_TOPOLOGIES[engine].map((name) => (
               <option key={name} value={name}>
-                {TOPOLOGY_LABEL[name]}
+                {topologyLabel(engine, name)}
               </option>
             ))}
           </SelectField>
-          {hasReplicaSetName(engine, topology) ? (
+          {named === null ? null : (
             <TextField
-              label="Replica set name"
+              label={named.label}
               autoComplete="off"
-              hint="Optional. The name of the MongoDB replica set."
+              hint={named.hint}
               error={errors.replicaSetName?.message}
               {...register('replicaSetName')}
             />
-          ) : null}
+          )}
           <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
           <CheckboxField label="Uses TLS" {...register('tls')} />
-          <TextField
-            label="SRV host"
-            autoComplete="off"
-            hint="Optional. The SRV record host of a mongodb+srv connection."
-            error={errors.srvHost?.message}
-            {...register('srvHost')}
-          />
+          {hasSrvHost(engine) ? (
+            <TextField
+              label="SRV host"
+              autoComplete="off"
+              hint="Optional. The SRV record host of a mongodb+srv connection."
+              error={errors.srvHost?.message}
+              {...register('srvHost')}
+            />
+          ) : null}
           <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
         </div>
         <NodeFields datacenters={withSaved(datacenters, saved)} datacentersHint={moreThanListed(datacenters)} />
@@ -150,8 +174,9 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
  * drawn once they are there, because a `<select>` that starts on a saved value needs its options in place when react-hook-form sets
  * it. The pickers list at most 100 and say so when there are more; the datacenters a saved instance's nodes name are always offered.
  *
- * Choosing another engine on a new instance clears the role of every node and puts the topology back on `Standalone` when the new
- * engine has not the one chosen; the replica set name is there only for a MongoDB replica set.
+ * Choosing another engine on a new instance clears the role of every node and the replica set or master name, and puts the topology back
+ * on `Standalone` when the new engine has not the one chosen. Choosing another topology clears the roles it does not offer. The name is
+ * there for a MongoDB replica set ("Replica set name") and Redis Sentinel ("Master name") only, the SRV host for MongoDB only.
  */
 export const InstanceForm = ({ current, ...props }: InstanceFormProps) => {
   const datacenters = useDatacenterOptions()
