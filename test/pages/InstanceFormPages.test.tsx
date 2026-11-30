@@ -465,6 +465,17 @@ describe('the new instance page', () => {
       expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('primary')
     })
+
+    it('stays valid, with its own hint, when another field of its node is refused', async () => {
+      await openNew()
+      choose('Topology', 'REPLICA_SET')
+
+      press('Create instance')
+
+      expect(await screen.findByText('Enter the host.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Node 1 role')).toBeValid()
+      expect(screen.getByLabelText('Node 1 role')).toHaveAccessibleDescription('Optional. What this server does.')
+    })
   })
 
   describe('the environments', () => {
