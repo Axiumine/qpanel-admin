@@ -386,7 +386,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
           class="text-xs text-ink-muted"
           id=":id-3:-message"
         >
-          Proves that the server is yours. The public authorization service prints it in its log each time it starts.
+          A code that only the person who runs the server can see. Copy it from the log of the public authorization service.
         </p>
       </div>
       <button
@@ -580,7 +580,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
           class="text-xs text-ink-muted"
           id=":id-3:-message"
         >
-          Proves that the server is yours. The public authorization service prints it in its log each time it starts.
+          A code that only the person who runs the server can see. Copy it from the log of the public authorization service.
         </p>
       </div>
       <button
@@ -762,7 +762,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
           class="text-xs text-ink-muted"
           id=":id-3:-message"
         >
-          Proves that the server is yours. The public authorization service prints it in its log each time it starts.
+          A code that only the person who runs the server can see. Copy it from the log of the public authorization service.
         </p>
       </div>
       <button

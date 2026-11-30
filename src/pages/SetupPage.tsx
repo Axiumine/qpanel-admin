@@ -86,7 +86,7 @@ const SetupForm = () => {
         label="Setup token"
         type="password"
         autoComplete="off"
-        hint="Proves that the server is yours. The public authorization service prints it in its log each time it starts."
+        hint="A code that only the person who runs the server can see. Copy it from the log of the public authorization service."
         error={errors.setupToken?.message}
         {...register('setupToken')}
       />

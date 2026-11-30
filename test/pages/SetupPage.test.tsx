@@ -120,7 +120,7 @@ describe('the setup page', () => {
       await openSetup({})
 
       expect(screen.getByLabelText('Setup token')).toHaveAccessibleDescription(
-        'Proves that the server is yours. The public authorization service prints it in its log each time it starts.'
+        'A code that only the person who runs the server can see. Copy it from the log of the public authorization service.'
       )
     })
 
