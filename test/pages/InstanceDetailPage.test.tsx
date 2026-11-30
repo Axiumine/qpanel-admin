@@ -35,7 +35,7 @@ describe('the instance page', () => {
       engine: 'MONGODB',
       topology: 'REPLICA_SET',
       replicaSetName: 'rs0',
-      environment: 'PRODUCTION',
+      environments: ['DEVELOPMENT', 'STAGING', 'PRODUCTION'],
       tls: true,
       srvHost: 'cluster0.example.test',
       notes: 'A note\nover two lines'
@@ -47,7 +47,7 @@ describe('the instance page', () => {
     expect(detail('Version')).toBe('16.4')
     expect(detail('Topology')).toBe('Replica set')
     expect(detail('Replica set name')).toBe('rs0')
-    expect(detail('Environment')).toBe('Production')
+    expect(detail('Environments')).toBe('Development, Staging, Production')
     expect(detail('TLS')).toBe('Yes')
     expect(detail('SRV host')).toBe('cluster0.example.test')
     expect(detail('Notes')).toBe('A note\nover two lines')
@@ -67,16 +67,16 @@ describe('the instance page', () => {
     expect(detail('Version')).toBe('—')
     expect(detail('SRV host')).toBe('—')
     expect(detail('Notes')).toBe('—')
-    expect(detail('Environment')).toBe('Shared by every environment')
+    expect(detail('Environments')).toBe('Production')
     expect(detail('TLS')).toBe('No')
     expect(within(screen.getByRole('region', { name: 'Details' })).queryByText('Replica set name')).not.toBeInTheDocument()
     expect(
       Array.from(screen.getByRole('region', { name: 'Details' }).querySelectorAll('dt')).map((term) => term.textContent)
-    ).toEqual(['Engine', 'Version', 'Topology', 'Environment', 'TLS', 'SRV host', 'Notes'])
+    ).toEqual(['Engine', 'Version', 'Topology', 'Environments', 'TLS', 'SRV host', 'Notes'])
   })
 
   it('lists the nodes in their order, with the datacenter, host, port and role', async () => {
-    await open({ nodes: [node(1, { nodeRole: 'primary', port: 27_017 }), node(2, { nodeRole: null })] })
+    await open({ nodes: [node(1, { nodeRole: 'witness', port: 27_017 }), node(2, { nodeRole: null })] })
 
     const rows = within(screen.getByRole('table', { name: 'Instance nodes' })).getAllByRole('row')
     expect(
@@ -85,7 +85,20 @@ describe('the instance page', () => {
           .queryAllByRole('cell')
           .map((cell) => cell.textContent)
       )
-    ).toEqual([[], ['Datacenter 1', 'db1.example.test', '27017', 'primary'], ['Datacenter 2', 'db2.example.test', '5432', '—']])
+    ).toEqual([[], ['Datacenter 1', 'db1.example.test', '27017', 'Witness'], ['Datacenter 2', 'db2.example.test', '5432', '—']])
+  })
+
+  it("names a role by its engine's label, and shows a role the engine lacks as it is saved", async () => {
+    await open({
+      engine: 'MONGODB',
+      nodes: [node(1, { nodeRole: 'delayed' }), node(2, { nodeRole: 'primary' }), node(3, { nodeRole: 'witness' })]
+    })
+
+    const roles = within(screen.getByRole('table', { name: 'Instance nodes' }))
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent)
+    expect(roles).toEqual(['Delayed member', 'primary', 'witness'])
   })
 
   it('lists the parameters as written, and no section for none', async () => {

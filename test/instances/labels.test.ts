@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
 import { environmentOf } from '@/domains/environment'
-import { environmentText, nodesText, SHARED_LABEL } from '@/instances/labels'
+import { environmentsText, nodesText } from '@/instances/labels'
 
-describe('environmentText', () => {
-  it('names each environment', () => {
-    expect(environmentText('DEVELOPMENT')).toBe('Development')
-    expect(environmentText('PRODUCTION')).toBe('Production')
+describe('environmentsText', () => {
+  it('names the one environment of an instance', () => {
+    expect(environmentsText(['DEVELOPMENT'])).toBe('Development')
+    expect(environmentsText(['PRODUCTION'])).toBe('Production')
   })
 
-  it.each([null, undefined])('says an instance with %s serves every environment', (environment) => {
-    expect(SHARED_LABEL).toBe('Shared by every environment')
-    expect(environmentText(environment)).toBe(SHARED_LABEL)
+  it('names every environment, in the order given, with a comma between them', () => {
+    expect(environmentsText(['DEVELOPMENT', 'TESTING', 'STAGING', 'PRODUCTION'])).toBe(
+      'Development, Testing, Staging, Production'
+    )
+    expect(environmentsText(['STAGING', 'PRODUCTION'])).toBe('Staging, Production')
   })
 })
 

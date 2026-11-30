@@ -2,7 +2,7 @@ import { ENVIRONMENT_LABEL, type EnvironmentName, ENVIRONMENTS } from '@/domains
 import { ENGINE_LABEL, type EngineName } from '@/instances/engines'
 import { EMPTY_CELL } from '@/lib/format'
 
-/** One of the service's rows: an engine's databases and users in one environment, `null` for the instances that serve them all. */
+/** One of the service's rows: an engine's databases and users in one environment, `null` for the instances that serve several. */
 export interface AppDatabaseRow {
   readonly engine: EngineName
   readonly environment: EnvironmentName | null
@@ -10,7 +10,7 @@ export interface AppDatabaseRow {
   readonly users: number
 }
 
-/** The columns: each environment, then the instances that have none and serve them all. */
+/** The columns: each environment, then the instances that serve more than one. */
 const COLUMNS = [...ENVIRONMENTS, null] as const
 
 const columnLabel = (environment: EnvironmentName | null): string =>
@@ -30,7 +30,9 @@ interface AppDatabaseGridProps {
 export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => (
   <div className="overflow-x-auto">
     <table aria-label="Application databases by engine and environment" className="w-full text-left text-sm">
-      <caption className="pb-2 text-left text-xs text-ink-muted">Databases / users</caption>
+      <caption className="pb-2 text-left text-xs text-ink-muted">
+        Databases / users. Shared: instances that serve more than one environment.
+      </caption>
       <thead>
         <tr className="border-b border-line">
           <th scope="col" className="px-3 py-2 font-semibold">

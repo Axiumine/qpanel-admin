@@ -30,7 +30,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/datacenters/new` | New datacenter: name, provider, region, notes | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
-| `/instances/new` | New instance: engine, topology, environment, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
+| `/instances/new` | New instance: engine, topology, environments, TLS, SRV host, parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
 | `/engines/$engine` | One database engine (`mongodb`, `redis`, `postgres`, `mysql`): counts, versions, application databases | the same guard as `/` |
@@ -250,9 +250,16 @@ with it; an application database that still uses it is `CONFLICT`.
 
 - **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
   the engine's (`src/instances/engines.ts`, the service's table): MongoDB standalone, replica set, sharded; Redis standalone, cluster, sentinel; PostgreSQL and
-  MySQL standalone, replica set, cluster. Changing the engine puts a topology the new engine lacks back on standalone. The replica set name exists for a
-  MongoDB replica set only and is sent as `null` otherwise, whatever a hidden field holds. An environment left empty is "shared by every environment"
-  (`null`); an instance with no environment never matches the list's environment filter, and the filter says so.
+  MySQL standalone, replica set, cluster. Changing the engine puts a topology the new engine lacks back on standalone and clears the role of every node. The
+  replica set name exists for a MongoDB replica set only and is sent as `null` otherwise, whatever a hidden field holds.
+- **The environments** are four checkboxes (`EnvironmentsField`): an instance serves one or more of them, and a new one starts with none ticked, so one
+  has to be chosen ("Choose at least one environment."). They are sent in the order of the form. The list and the instance page name every environment of
+  an instance, and the list's environment filter keeps each instance that serves the one chosen. In the statistics, "Shared" counts the databases and users
+  of the instances that serve more than one environment.
+- **A node's role** is a choice, "No role" or one of the engine's (`src/instances/nodeRoles.ts`). The service keeps free text, so the list is the web
+  app's: MongoDB data, arbiter, hidden, delayed, mongos, config, shard (no primary and no secondary: a replica set elects them); PostgreSQL primary,
+  replica, witness, proxy; MySQL primary, replica, router, arbitrator; Redis master, replica, sentinel. A saved role the engine's list lacks stays on
+  offer, as itself, on its node in the edit form, so that saving keeps it; the instance page shows the label, or the saved text for such a role.
 - **The nodes** are 1 to 50 rows (datacenter, host, port, role), added, removed (never the last one) and moved up or down; the order is kept. Hosts are
   written as the service writes them (`normalizeHost` in `src/domains/dns.ts`: lower case, an IPv4 or IPv6 literal as it is, else a host name of valid labels
   with one final dot dropped; no port, scheme or path). The datacenter pickers list the first 100 datacenters, and add the instance's own when it is
@@ -314,7 +321,7 @@ each call. Money is whole euro cents, shown in euro.
   includes the shorter ones and none includes an expired domain); the passwords unchanged for more than 12 months, of management accounts, of
   application database users and in all (counts only); yearly recurring and one-off revenue, per registrar (domains only) and for the
   top clients; the instances and nodes of each engine, which links to that engine's page; the application databases and users of each engine in each
-  environment, "Shared" being the instances that serve them all.
+  environment, "Shared" being the instances that serve more than one.
 - **A client's statistics** (`/clients/$id/statistics`, a tab beside "Details"): its counts and revenue, the domain that expires next, and the
   application databases linked to its subdomains.
 - **An engine** (`/engines/$engine`, the engine in lower case): instances, nodes, datacenters, management accounts and clients using it, the
@@ -326,8 +333,9 @@ Errors are one fixed sentence each (`src/stats/messages.ts`).
 
 ## GraphQL schemas and codegen
 
-`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on 2026-11-28, service 839798a); codegen reads them instead
-of a running service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
+`schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on
+2026-11-28, service 839798a, and edited by hand on 2026-11-30 for the instances' environments); codegen reads them instead of a running
+service, so it works offline and in CI. Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 
 ## Gates

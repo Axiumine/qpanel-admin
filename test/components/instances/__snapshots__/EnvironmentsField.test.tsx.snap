@@ -1,0 +1,140 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`EnvironmentsField > puts the error in the place of the hint, announced, and marks every box invalid 1`] = `
+<div>
+  <fieldset
+    aria-describedby=":id-0:"
+    class="flex flex-col gap-2"
+  >
+    <legend
+      class="mb-1 text-sm font-medium"
+    >
+      Environments
+    </legend>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="true"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="DEVELOPMENT"
+      />
+      Development
+    </label>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="true"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="TESTING"
+      />
+      Testing
+    </label>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="true"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="STAGING"
+      />
+      Staging
+    </label>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="true"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="PRODUCTION"
+      />
+      Production
+    </label>
+    <p
+      class="text-xs text-danger"
+      id=":id-0:"
+      role="alert"
+    >
+      Choose at least one environment.
+    </p>
+  </fieldset>
+</div>
+`;
+
+exports[`EnvironmentsField > says what to choose, calmly, while nothing is wrong 1`] = `
+<div>
+  <fieldset
+    aria-describedby=":id-0:"
+    class="flex flex-col gap-2"
+  >
+    <legend
+      class="mb-1 text-sm font-medium"
+    >
+      Environments
+    </legend>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="false"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="DEVELOPMENT"
+      />
+      Development
+    </label>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="false"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="TESTING"
+      />
+      Testing
+    </label>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="false"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="STAGING"
+      />
+      Staging
+    </label>
+    <label
+      class="flex items-center gap-2 text-sm"
+    >
+      <input
+        aria-invalid="false"
+        class="size-4 accent-brand"
+        name="environments"
+        type="checkbox"
+        value="PRODUCTION"
+      />
+      Production
+    </label>
+    <p
+      class="text-xs text-ink-muted"
+      id=":id-0:"
+    >
+      Choose every environment the instance serves.
+    </p>
+  </fieldset>
+</div>
+`;

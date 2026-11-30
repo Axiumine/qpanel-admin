@@ -211,7 +211,9 @@ describe('the dashboard', () => {
         ['PostgreSQL', '30 / 31', '31 / 32', '32 / 33', '33 / 34', '34 / 35'],
         ['MySQL', '40 / 41', '41 / 42', '42 / 43', '43 / 44', '44 / 45']
       ])
-      expect(region('Application databases')).toHaveTextContent('Databases / users')
+      expect(region('Application databases')).toHaveTextContent(
+        'Databases / users. Shared: instances that serve more than one environment.'
+      )
     })
 
     it('shows a dash where the service gave no row', async () => {

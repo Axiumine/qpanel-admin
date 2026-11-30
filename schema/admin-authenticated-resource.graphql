@@ -2,6 +2,7 @@
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
 # this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 839798a) and pasted below the header.
+# The environments of a database instance were edited in by hand on 2026-11-30.
 # Today the service has fourteen modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
@@ -88,10 +89,9 @@ type Query {
 
   """
   A page of database instances. search matches the name, the version, the replica set name, the SRV host and the host of any node
-  anywhere in them, ignoring case (% and _ match themselves). engine and environment keep exactly that engine or environment (a
-  shared instance has no environment, so an environment filter does not match it); idDatacenter keeps the instances that have a
-  node in that datacenter. sort defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors:
-  BAD_USER_INPUT.
+  anywhere in them, ignoring case (% and _ match themselves). engine keeps exactly that engine; environment keeps every instance
+  that serves that environment, alone or among others; idDatacenter keeps the instances that have a node in that datacenter. sort
+  defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
   """
   dbInstances(
     search: String
@@ -338,7 +338,7 @@ enum SortDirection {
 }
 
 """
-Where a piece of infrastructure runs. A subdomain and, later, a database instance carry one.
+Where a piece of infrastructure runs. A subdomain may carry one; a database instance serves one or more.
 """
 enum Environment {
   DEVELOPMENT
@@ -1255,9 +1255,9 @@ type DbInstance {
   replicaSetName: String
 
   """
-  Null means the instance is shared by every environment.
+  The environments the instance serves: at least one, none twice, in the order the enum declares them.
   """
-  environment: Environment
+  environments: [Environment!]!
   tls: Boolean!
 
   """
@@ -1335,8 +1335,9 @@ input DbInstanceNodeInput {
 A new instance. The topology must be one the engine has (MONGODB: STANDALONE, REPLICA_SET, SHARDED; REDIS: STANDALONE, CLUSTER,
 SENTINEL; POSTGRES and MYSQL: STANDALONE, REPLICA_SET, CLUSTER). replicaSetName goes with a MONGODB REPLICA_SET and with nothing
 else. nodes has 1 to 50 entries. params is a flat object: keys a letter followed by up to 63 letters, digits or underscores,
-values strings, numbers or booleans, 4096 bytes of JSON at most. A field left out takes the column's default: no environment,
-tls false, params {}. tls and params take no null.
+values strings, numbers or booleans, 4096 bytes of JSON at most. environments has at least one entry and names none twice; any
+order is taken and the enum's order is stored. A field left out takes the column's default: tls false, params {}. tls and params
+take no null.
 """
 input DbInstanceInput {
   engine: DbEngine!
@@ -1356,7 +1357,7 @@ input DbInstanceInput {
   Up to 100 characters.
   """
   replicaSetName: String
-  environment: Environment
+  environments: [Environment!]!
   tls: Boolean
 
   """
@@ -1374,16 +1375,17 @@ input DbInstanceInput {
 
 """
 What updateDbInstance changes. The engine is not here: an instance keeps its engine. A field that is absent stays as it is;
-version, replicaSetName, environment, srvHost and notes accept null to clear the value. nodes, when present, replaces the whole
-list (1 to 50 entries). The topology and the replica set name are checked as they would be after the update: moving a MongoDB
-replica set to another topology needs replicaSetName: null in the same call.
+version, replicaSetName, srvHost and notes accept null to clear the value. environments, when present, replaces the whole list
+(at least one entry, none twice; null and an empty list are refused). nodes, when present, replaces the whole list (1 to 50
+entries). The topology and the replica set name are checked as they would be after the update: moving a MongoDB replica set to
+another topology needs replicaSetName: null in the same call.
 """
 input DbInstanceUpdateInput {
   name: String
   version: String
   topology: DbTopology
   replicaSetName: String
-  environment: Environment
+  environments: [Environment!]
   tls: Boolean
   srvHost: String
   params: JSONObject
@@ -1675,9 +1677,10 @@ type EngineInstanceStats {
 }
 
 """
-The application databases of one engine in one environment, and the users of those databases. environment is null for the
-instances that have none: those serving every environment ("shared"). Every engine has a row for each of the four environments and
-for shared, 0 when there is none.
+The application databases of one engine in one environment, and the users of those databases. An instance that serves exactly one
+environment is counted under it; one that serves more than one is counted under shared, where environment is null, and under no
+environment, so nothing is counted twice. Every engine has a row for each of the four environments and for shared, 0 when there is
+none.
 """
 type AppDatabaseStats {
   engine: DbEngine!

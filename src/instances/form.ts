@@ -11,14 +11,14 @@ export const EMPTY_NODE: NodeFormInput = { idDatacenter: '', host: '', port: '',
 /** A parameter that is not filled in yet: a text. */
 export const EMPTY_PARAM: ParamFormInput = { key: '', type: 'text', value: '' }
 
-/** The form of an instance that does not exist yet: one empty node, no parameter, shared by every environment, no TLS. */
+/** The form of an instance that does not exist yet: one empty node, no parameter, no environment chosen, no TLS. */
 export const EMPTY_INSTANCE: InstanceFormInput = {
   engine: DEFAULT_ENGINE,
   name: '',
   version: '',
   topology: 'STANDALONE',
   replicaSetName: '',
-  environment: '',
+  environments: [],
   tls: false,
   srvHost: '',
   params: [],
@@ -39,14 +39,14 @@ export const paramsToRows = (params: { readonly [key: string]: string | number |
     return { key, type: 'text', value }
   })
 
-/** What a saved instance puts in the form: a blank where it has no version, replica set name, environment, SRV host or notes. */
+/** What a saved instance puts in the form: a blank where it has no version, replica set name, SRV host or notes. */
 export const instanceToFormInput = (instance: {
   readonly engine: EngineName
   readonly name: string
   readonly version?: string | null
   readonly topology: TopologyName
   readonly replicaSetName?: string | null
-  readonly environment?: EnvironmentName | null
+  readonly environments: readonly EnvironmentName[]
   readonly tls: boolean
   readonly srvHost?: string | null
   readonly params: { readonly [key: string]: string | number | boolean }
@@ -63,7 +63,7 @@ export const instanceToFormInput = (instance: {
   version: instance.version ?? '',
   topology: instance.topology,
   replicaSetName: instance.replicaSetName ?? '',
-  environment: instance.environment ?? '',
+  environments: [...instance.environments],
   tls: instance.tls,
   srvHost: instance.srvHost ?? '',
   params: paramsToRows(instance.params),

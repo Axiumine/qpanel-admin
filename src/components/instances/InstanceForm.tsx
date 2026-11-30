@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
+import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
 import { ParamFields } from '@/components/instances/ParamFields'
 import { Button } from '@/components/ui/Button'
@@ -14,7 +15,6 @@ import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { DATACENTER_OPTIONS_UNAVAILABLE } from '@/datacenters/messages'
 import { useDatacenterOptions, withSaved } from '@/datacenters/options'
-import { ENVIRONMENT_LABEL, ENVIRONMENTS } from '@/domains/environment'
 import type { Option, OptionsPage } from '@/domains/options'
 import { moreThanListed } from '@/domains/options'
 import { ENGINE_LABEL, ENGINE_TOPOLOGIES, ENGINES, hasReplicaSetName, hasTopology, TOPOLOGY_LABEL } from '@/instances/engines'
@@ -52,6 +52,7 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
     handleSubmit,
     control,
     setValue,
+    getValues,
     formState: { errors, isSubmitting }
   } = form
 
@@ -62,6 +63,13 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
   useEffect(() => {
     if (!hasTopology(engine, topology)) setValue('topology', 'STANDALONE')
   }, [engine, topology, setValue])
+
+  // Each engine has roles of its own, so a role chosen for one engine means nothing on another.
+  const clearRoles = () => {
+    getValues('nodes').forEach((_node, index) => {
+      setValue(`nodes.${index}.nodeRole`, '')
+    })
+  }
 
   const submit = handleSubmit(async (values) => {
     setFailure(await onSave(values))
@@ -80,7 +88,7 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
               <p className="text-xs text-ink-muted">An instance keeps its engine.</p>
             </div>
           ) : (
-            <SelectField label="Engine" error={errors.engine?.message} {...register('engine')}>
+            <SelectField label="Engine" error={errors.engine?.message} {...register('engine', { onChange: clearRoles })}>
               {ENGINES.map((name) => (
                 <option key={name} value={name}>
                   {ENGINE_LABEL[name]}
@@ -111,14 +119,7 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
               {...register('replicaSetName')}
             />
           ) : null}
-          <SelectField label="Environment" error={errors.environment?.message} {...register('environment')}>
-            <option value="">Shared by every environment</option>
-            {ENVIRONMENTS.map((name) => (
-              <option key={name} value={name}>
-                {ENVIRONMENT_LABEL[name]}
-              </option>
-            ))}
-          </SelectField>
+          <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
           <CheckboxField label="Uses TLS" {...register('tls')} />
           <TextField
             label="SRV host"
@@ -149,8 +150,8 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
  * drawn once they are there, because a `<select>` that starts on a saved value needs its options in place when react-hook-form sets
  * it. The pickers list at most 100 and say so when there are more; the datacenters a saved instance's nodes name are always offered.
  *
- * Choosing another engine on a new instance puts the topology back on `Standalone` when the new engine has not the one chosen; the
- * replica set name is there only for a MongoDB replica set.
+ * Choosing another engine on a new instance clears the role of every node and puts the topology back on `Standalone` when the new
+ * engine has not the one chosen; the replica set name is there only for a MongoDB replica set.
  */
 export const InstanceForm = ({ current, ...props }: InstanceFormProps) => {
   const datacenters = useDatacenterOptions()

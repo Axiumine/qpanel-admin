@@ -75,16 +75,21 @@ describe('the instances page', () => {
     })
   })
 
-  it('shows each instance with its engine, topology, environment, nodes and created day', async () => {
+  it('shows each instance with its engine, topology, every environment, nodes and created day', async () => {
     await open({
       DbInstances: instancesPage([
         instance(1, {
           engine: 'MONGODB',
           topology: 'REPLICA_SET',
-          environment: 'PRODUCTION',
+          environments: ['PRODUCTION'],
           nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
         }),
-        instance(2, { engine: 'REDIS', topology: 'SENTINEL', environment: null, nodes: [{ id: 'a' }] })
+        instance(2, {
+          engine: 'REDIS',
+          topology: 'SENTINEL',
+          environments: ['DEVELOPMENT', 'TESTING', 'PRODUCTION'],
+          nodes: [{ id: 'a' }]
+        })
       ])
     })
 
@@ -97,10 +102,11 @@ describe('the instances page', () => {
       'Instance 2',
       'Redis',
       'Sentinel',
-      'Shared by every environment',
+      'Development, Testing, Production',
       '1 node',
       '2026-11-28'
     ])
+    expect(header('Environments')).toBeInTheDocument()
   })
 
   it('links each name to the page of the instance, and the new instance form', async () => {
@@ -171,12 +177,10 @@ describe('the instances page', () => {
       ).toEqual(['All datacenters', 'Hetzner FSN1', 'Home rack'])
     })
 
-    it('explains why an instance shared by every environment is gone once one is chosen', async () => {
+    it('needs no warning on the environment filter: every instance that serves the one chosen is listed', async () => {
       await open()
 
-      expect(screen.getByLabelText('Environment')).toHaveAccessibleDescription(
-        'An instance shared by every environment is not listed once one is chosen.'
-      )
+      expect(screen.getByLabelText('Environment')).not.toHaveAccessibleDescription()
     })
 
     it.each([
@@ -290,7 +294,7 @@ describe('the instances page', () => {
 
       expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
       expect(header('Created')).toHaveAttribute('aria-sort', 'none')
-      for (const name of ['Engine', 'Topology', 'Environment', 'Nodes']) expect(header(name)).not.toHaveAttribute('aria-sort')
+      for (const name of ['Engine', 'Topology', 'Environments', 'Nodes']) expect(header(name)).not.toHaveAttribute('aria-sort')
 
       fireEvent.click(within(header('Name')).getByRole('button'))
       await waitForCalls(stub.calls, 2)

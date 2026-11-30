@@ -14,7 +14,7 @@ export const DbInstanceDocument = graphql(`
       version
       topology
       replicaSetName
-      environment
+      environments
       tls
       srvHost
       params

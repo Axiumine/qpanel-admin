@@ -13,8 +13,9 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { ENGINE_LABEL, TOPOLOGY_LABEL } from '@/instances/engines'
-import { environmentText } from '@/instances/labels'
+import { environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
+import { nodeRoleText } from '@/instances/nodeRoles'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 
 /** The route of this page, for its params. */
@@ -76,7 +77,7 @@ export const InstanceDetailPage = () => {
     ['Version', saved.version ?? EMPTY_CELL],
     ['Topology', TOPOLOGY_LABEL[saved.topology]],
     ...(saved.replicaSetName == null ? [] : ([['Replica set name', saved.replicaSetName]] as const)),
-    ['Environment', environmentText(saved.environment)],
+    ['Environments', environmentsText(saved.environments)],
     ['TLS', saved.tls ? 'Yes' : 'No'],
     ['SRV host', saved.srvHost ?? EMPTY_CELL],
     ['Notes', saved.notes ?? EMPTY_CELL]
@@ -146,7 +147,7 @@ export const InstanceDetailPage = () => {
                   <td className="px-3 py-2">{node.datacenterName}</td>
                   <td className="px-3 py-2">{node.host}</td>
                   <td className="px-3 py-2">{node.port}</td>
-                  <td className="px-3 py-2">{node.nodeRole ?? EMPTY_CELL}</td>
+                  <td className="px-3 py-2">{node.nodeRole == null ? EMPTY_CELL : nodeRoleText(saved.engine, node.nodeRole)}</td>
                 </tr>
               ))}
             </tbody>

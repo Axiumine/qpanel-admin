@@ -711,7 +711,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
           <caption
             class="pb-2 text-left text-xs text-ink-muted"
           >
-            Databases / users
+            Databases / users. Shared: instances that serve more than one environment.
           </caption>
           <thead>
             <tr

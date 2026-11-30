@@ -1,5 +1,6 @@
 import { useFieldArray, useFormContext } from 'react-hook-form'
 
+import { NodeRoleField } from '@/components/instances/NodeRoleField'
 import { Button } from '@/components/ui/Button'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
@@ -70,13 +71,7 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
               error={problems?.port?.message}
               {...register(`nodes.${index}.port`)}
             />
-            <TextField
-              label={`Node ${number} role`}
-              autoComplete="off"
-              hint="Optional. What it does: primary, secondary, arbiter, master, replica, sentinel, a shard."
-              error={problems?.nodeRole?.message}
-              {...register(`nodes.${index}.nodeRole`)}
-            />
+            <NodeRoleField index={index} initial={field.nodeRole} />
             <div className="flex gap-2">
               <Button
                 variant="ghost"

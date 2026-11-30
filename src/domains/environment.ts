@@ -1,4 +1,4 @@
-/** Where a subdomain runs: the service's `Environment`, in the order a picker lists it. */
+/** Where a subdomain or a database instance runs: the service's `Environment`, in the order a picker lists it. */
 export const ENVIRONMENTS = ['DEVELOPMENT', 'TESTING', 'STAGING', 'PRODUCTION'] as const
 
 export type EnvironmentName = (typeof ENVIRONMENTS)[number]

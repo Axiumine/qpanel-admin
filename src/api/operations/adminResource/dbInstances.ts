@@ -2,9 +2,9 @@ import { graphql } from '@gql/adminResource'
 
 /**
  * One page of database instances, with how many match in all: the columns of the list and nothing more (the page of one instance asks
- * for the rest). `$search` matches the name, the version, the replica set name, the SRV host and the host of any node; `$engine` and
- * `$environment` keep exactly that one (a shared instance has no environment, so an environment filter never matches it);
- * `$idDatacenter` keeps the instances that have a node there.
+ * for the rest). `$search` matches the name, the version, the replica set name, the SRV host and the host of any node; `$engine`
+ * keeps exactly that one; `$environment` keeps every instance that serves it; `$idDatacenter` keeps the instances that have a node
+ * there.
  *
  * `$sort` is `{ field, direction }`; the page always names it, as the service would (name ascending). Ties are broken by id on the
  * service's side, so a page is the same page when it is asked for again.
@@ -35,7 +35,7 @@ export const DbInstancesDocument = graphql(`
         name
         version
         topology
-        environment
+        environments
         nodes {
           id
         }

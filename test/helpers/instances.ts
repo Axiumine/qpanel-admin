@@ -37,7 +37,7 @@ export const instance = (number: number, overrides: Record<string, unknown> = {}
   name: `Instance ${String(number)}`,
   version: '16.4',
   topology: 'STANDALONE',
-  environment: null,
+  environments: ['PRODUCTION'],
   nodes: [{ id: `node-${String(number)}` }],
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
@@ -62,7 +62,7 @@ export const instanceDetail = (number: number, overrides: Record<string, unknown
       version: '16.4',
       topology: 'STANDALONE',
       replicaSetName: null,
-      environment: null,
+      environments: ['PRODUCTION'],
       tls: false,
       srvHost: null,
       params: {},

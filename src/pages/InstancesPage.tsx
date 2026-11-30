@@ -17,7 +17,7 @@ import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL, environmentOf, ENVIRONMENTS } from '@/domains/environment'
 import type { EngineName, TopologyName } from '@/instances/engines'
 import { ENGINE_LABEL, engineOf, ENGINES, TOPOLOGY_LABEL } from '@/instances/engines'
-import { environmentText, nodesText } from '@/instances/labels'
+import { environmentsText, nodesText } from '@/instances/labels'
 import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 import { dayOf } from '@/lib/format'
 import type { ListSort } from '@/lists/listState'
@@ -29,14 +29,14 @@ interface Row {
   readonly name: string
   readonly version?: string | null
   readonly topology: TopologyName
-  readonly environment?: EnvironmentName | null
+  readonly environments: readonly EnvironmentName[]
   readonly nodes: readonly { readonly id: string }[]
   readonly createdAt: string
 }
 
 const column = columnHelper<Row>()
 
-/** The columns the service can sort instances by, by column id. The engine, the topology, the environment and the nodes have no sort. */
+/** The columns the service can sort instances by, by column id. The engine, the topology, the environments and the nodes have no sort. */
 const SORT_FIELDS: Readonly<Partial<Record<string, DbInstanceSortField>>> = { name: 'NAME', createdAt: 'CREATED_AT' }
 
 const INITIAL_SORT: ListSort<DbInstanceSortField> = { field: 'NAME', direction: 'ASC' }
@@ -52,7 +52,7 @@ const columns = column.columns([
   }),
   column.accessor('engine', { header: 'Engine', cell: (info) => ENGINE_LABEL[info.getValue()] }),
   column.accessor('topology', { header: 'Topology', cell: (info) => TOPOLOGY_LABEL[info.getValue()] }),
-  column.accessor('environment', { header: 'Environment', cell: (info) => environmentText(info.getValue()) }),
+  column.accessor('environments', { header: 'Environments', cell: (info) => environmentsText(info.getValue()) }),
   column.accessor('nodes', { header: 'Nodes', cell: (info) => nodesText(info.getValue().length) }),
   column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) })
 ])
@@ -60,7 +60,7 @@ const columns = column.columns([
 /**
  * `/instances`: the database instances, a page at a time. Search, sort, page and every filter are the service's work and the page's state
  * (the table registers no feature that would do them here); any change but a page turn starts again from the first page. The filters are
- * the engine, the environment (an instance shared by every environment has none, so it never matches one) and the datacenter of a node.
+ * the engine, the environment (every instance that serves it, alone or with others) and the datacenter of a node.
  * Always asked of the service (`network-only`), for the reason the registrars list is.
  */
 export const InstancesPage = () => {
@@ -125,7 +125,6 @@ export const InstancesPage = () => {
         <SelectField
           label="Environment"
           value={environment}
-          hint="An instance shared by every environment is not listed once one is chosen."
           onChange={(event) => {
             setEnvironment(environmentOf(event.target.value))
             setPage(1)

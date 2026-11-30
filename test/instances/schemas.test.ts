@@ -22,7 +22,7 @@ import {
 
 const NODE = { idDatacenter: 'dc-1', host: 'db1.example.test', port: '5432', nodeRole: '' }
 
-const VALID = { ...EMPTY_INSTANCE, name: 'Main database', nodes: [NODE] }
+const VALID = { ...EMPTY_INSTANCE, name: 'Main database', environments: ['PRODUCTION'], nodes: [NODE] }
 
 const instance = (overrides: Record<string, unknown> = {}) => instanceSchema.safeParse({ ...VALID, ...overrides })
 
@@ -41,7 +41,7 @@ describe('instanceSchema', () => {
         version: ' 8.0 ',
         topology: 'REPLICA_SET',
         replicaSetName: ' rs0 ',
-        environment: 'PRODUCTION',
+        environments: ['STAGING', 'PRODUCTION'],
         tls: true,
         srvHost: ' Cluster0.Example.test. ',
         params: [
@@ -58,7 +58,7 @@ describe('instanceSchema', () => {
       version: '8.0',
       topology: 'REPLICA_SET',
       replicaSetName: 'rs0',
-      environment: 'PRODUCTION',
+      environments: ['STAGING', 'PRODUCTION'],
       tls: true,
       srvHost: 'cluster0.example.test',
       params: { retryWrites: true, maxPool: 20, appName: ' keep spaces ' },
@@ -67,14 +67,14 @@ describe('instanceSchema', () => {
     })
   })
 
-  it('reads the blank form of a shared instance: environment, version, SRV host, notes, role and replica set name are null', () => {
+  it('reads a form with one environment and the rest blank: version, SRV host, notes, role and replica set name are null', () => {
     expect(instance().data).toEqual({
       engine: DEFAULT_ENGINE,
       name: 'Main database',
       version: null,
       topology: 'STANDALONE',
       replicaSetName: null,
-      environment: null,
+      environments: ['PRODUCTION'],
       tls: false,
       srvHost: null,
       params: {},
@@ -111,7 +111,22 @@ describe('instanceSchema', () => {
   it('refuses an engine, a topology and an environment that are not in the lists', () => {
     expect(instance({ engine: 'ORACLE' }).success).toBe(false)
     expect(instance({ topology: 'RING' }).success).toBe(false)
-    expect(instance({ environment: 'QA' }).success).toBe(false)
+    expect(instance({ environments: ['QA'] }).success).toBe(false)
+    expect(instance({ environments: ['PRODUCTION', ''] }).success).toBe(false)
+  })
+
+  describe('the environments', () => {
+    it('are at least one', () => {
+      expect(issuesOf(instance({ environments: [] }))).toEqual([['environments', 'Choose at least one environment.']])
+    })
+
+    it.each([
+      [1, ['TESTING']],
+      [2, ['DEVELOPMENT', 'PRODUCTION']],
+      [4, ['DEVELOPMENT', 'TESTING', 'STAGING', 'PRODUCTION']]
+    ])('may be %i, kept as given', (_count, environments) => {
+      expect(instance({ environments }).data?.environments).toEqual(environments)
+    })
   })
 
   describe('the topology', () => {
@@ -374,7 +389,7 @@ describe('the issues the rules raise', () => {
 })
 
 describe('the instance form values', () => {
-  it('starts with PostgreSQL, a standalone, shared by every environment, without TLS and with one empty node', () => {
+  it('starts with PostgreSQL, a standalone, no environment chosen, without TLS and with one empty node', () => {
     expect(DEFAULT_ENGINE).toBe('POSTGRES')
     expect(EMPTY_NODE).toEqual({ idDatacenter: '', host: '', port: '', nodeRole: '' })
     expect(EMPTY_PARAM).toEqual({ key: '', type: 'text', value: '' })
@@ -384,7 +399,7 @@ describe('the instance form values', () => {
       version: '',
       topology: 'STANDALONE',
       replicaSetName: '',
-      environment: '',
+      environments: [],
       tls: false,
       srvHost: '',
       params: [],
@@ -417,7 +432,7 @@ describe('the instance form values', () => {
     version: '8.0',
     topology: 'REPLICA_SET',
     replicaSetName: 'rs0',
-    environment: 'STAGING',
+    environments: ['STAGING', 'PRODUCTION'],
     tls: true,
     srvHost: 'cluster0.example.test',
     params: { retryWrites: true },
@@ -432,7 +447,7 @@ describe('the instance form values', () => {
       version: '8.0',
       topology: 'REPLICA_SET',
       replicaSetName: 'rs0',
-      environment: 'STAGING',
+      environments: ['STAGING', 'PRODUCTION'],
       tls: true,
       srvHost: 'cluster0.example.test',
       params: [{ key: 'retryWrites', type: 'boolean', value: 'true' }],
@@ -441,28 +456,33 @@ describe('the instance form values', () => {
     })
   })
 
+  it('copies the saved environments, so that the form never edits the instance it read', () => {
+    const input = instanceToFormInput(SAVED)
+
+    expect(input.environments).toEqual(SAVED.environments)
+    expect(input.environments).not.toBe(SAVED.environments)
+  })
+
   it('puts a blank where a field is null', () => {
     expect(
       instanceToFormInput({
         ...SAVED,
         version: null,
         replicaSetName: null,
-        environment: null,
         srvHost: null,
         notes: null,
         nodes: [{ idDatacenter: 'dc-1', host: 'h', port: 1, nodeRole: null }]
       })
-    ).toMatchObject({ version: '', replicaSetName: '', environment: '', srvHost: '', notes: '', nodes: [{ nodeRole: '' }] })
+    ).toMatchObject({ version: '', replicaSetName: '', srvHost: '', notes: '', nodes: [{ nodeRole: '' }] })
   })
 
   it('puts a blank where a field is absent', () => {
-    const { version, replicaSetName, environment, srvHost, notes, ...bare } = SAVED
+    const { version, replicaSetName, srvHost, notes, ...bare } = SAVED
 
-    expect([version, replicaSetName, environment, srvHost, notes]).toHaveLength(5)
+    expect([version, replicaSetName, srvHost, notes]).toHaveLength(4)
     expect(instanceToFormInput({ ...bare, nodes: [{ idDatacenter: 'dc-1', host: 'h', port: 1 }] })).toMatchObject({
       version: '',
       replicaSetName: '',
-      environment: '',
       srvHost: '',
       notes: '',
       nodes: [{ nodeRole: '' }]
@@ -476,7 +496,7 @@ describe('the instance form values', () => {
       version: '8.0',
       topology: 'REPLICA_SET',
       replicaSetName: 'rs0',
-      environment: 'STAGING',
+      environments: ['STAGING', 'PRODUCTION'],
       tls: true,
       srvHost: 'cluster0.example.test',
       params: { retryWrites: true },

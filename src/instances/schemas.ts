@@ -106,7 +106,7 @@ export type ParamFormInput = z.input<typeof paramSchema>
 /**
  * The instance form. Every cross-field rule is judged together once each field is fine on its own: the topology against the engine, the
  * replica set name (typed only for a MongoDB replica set, `null` otherwise, whatever a hidden field holds), the SRV host, and the
- * parameters (no key twice, at most 4096 bytes). `environment` comes out as `null` for "shared by every environment".
+ * parameters (no key twice, at most 4096 bytes). `environments` holds at least one, in the order of the checkboxes.
  */
 export const instanceSchema = z
   .object({
@@ -119,7 +119,7 @@ export const instanceSchema = z
     version: optionalText(INSTANCE_VERSION_MAX),
     topology: z.enum(TOPOLOGIES),
     replicaSetName: z.string().trim(),
-    environment: z.enum(['', ...ENVIRONMENTS]),
+    environments: z.array(z.enum(ENVIRONMENTS)).min(1, 'Choose at least one environment.'),
     tls: z.boolean(),
     srvHost: z.string().trim(),
     params: z.array(paramSchema),
@@ -130,7 +130,7 @@ export const instanceSchema = z
       .max(NODES_MAX, `An instance has at most ${String(NODES_MAX)} nodes.`)
   })
   .transform((form, context) => {
-    const { engine, topology, replicaSetName, environment, srvHost, params, ...rest } = form
+    const { engine, topology, replicaSetName, srvHost, params, ...rest } = form
 
     if (!hasTopology(engine, topology)) {
       context.addIssue({
@@ -177,7 +177,6 @@ export const instanceSchema = z
       engine,
       topology,
       replicaSetName: named && replicaSetName !== '' ? replicaSetName : null,
-      environment: environment === '' ? null : environment,
       srvHost: host,
       params: flat
     }
