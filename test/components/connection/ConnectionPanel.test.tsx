@@ -10,7 +10,7 @@ import { setAccessToken } from '@/api/tokenStore'
 import { ConnectionPanel, MASKED_NOTE, NO_PASSWORD_NOTE, REVEALED_NOTE } from '@/components/connection/ConnectionPanel'
 import type { ConnectionSource } from '@/connection/describe'
 
-import { connectionSource } from '../../helpers/connection'
+import { connectionInstance, connectionSource, SRV_MONGODB } from '../../helpers/connection'
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
@@ -97,6 +97,29 @@ describe('ConnectionPanel', () => {
       expect(screen.queryByText(MASKED_NOTE)).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: HIDE })).toHaveTextContent('Hide password')
       expect(screen.queryByRole('button', { name: REVEAL })).not.toBeInTheDocument()
+    })
+
+    it('masks the plain and the SRV connection alike, and puts the password of one request in both', async () => {
+      const stub = stubGraphQL({ RevealSecret: revealed() })
+      mount(connectionSource({ instance: connectionInstance(SRV_MONGODB) }))
+      const strings = () =>
+        within(screen.getByRole('region', { name: 'Connection strings' }))
+          .getAllByRole('code')
+          .map((code) => code.textContent.split('@')[0])
+      const masked = [`mongodb://app:${MASK}`, `mongodb://app:${MASK}`, `mongodb+srv://app:${MASK}`, `mongodb+srv://app:${MASK}`]
+      expect(strings()).toEqual(masked)
+
+      reveal()
+
+      await waitFor(() => {
+        expect(strings()).toEqual(masked.map((text) => text.replace(MASK, FAKE_PASSWORD)))
+      })
+      expect(stub.calls).toHaveLength(1)
+
+      fireEvent.click(screen.getByRole('button', { name: HIDE }))
+
+      expect(strings()).toEqual(masked)
+      expect(stub.calls).toHaveLength(1)
     })
 
     it('says in the note that the password is hidden again after 30 seconds', async () => {

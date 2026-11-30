@@ -330,7 +330,13 @@ Deleting a database says its users, their passwords and their subdomain links go
   parameters, never a password), maps it (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
   qpanel-common's `buildConnectionOutputs`. The library knows nothing of node roles, so the SPA chooses the nodes: of a MongoDB sharded cluster with a
   node marked `mongos`, only those routers; of a Redis Sentinel deployment with a node marked `sentinel`, only those Sentinels; otherwise every node.
-  The order is the instance's. Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
+  The order is the instance's.
+- **A MongoDB SRV host** (`src/connection/outputs.ts`). The library writes `mongodb+srv` alone for an instance that has one, so the SPA asks it twice.
+  The connection through the nodes is always shown, first, exactly as for an instance with no SRV host (`mongodb://`, `tls=true` and `MONGODB_TLS`
+  when the instance uses TLS, `mongosh` with `--host`). When an SRV host is saved, what the library writes with it follows in each group, each
+  output labelled "(SRV)"; one whose text is already shown (the create script) is not listed again. One reveal puts the password in both. If the
+  library can write only one of the two, that one is shown.
+- **The outputs.** Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
   script), each with a "Copy" button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
   plain reveal does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
   component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.

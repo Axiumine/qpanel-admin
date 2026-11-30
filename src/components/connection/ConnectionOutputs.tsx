@@ -1,9 +1,9 @@
-import { buildConnectionOutputs } from '@thedoctorweb_agency/qpanel-common/connection/outputs'
-import type { ConnectionOutput, OutputKind } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import type { OutputKind } from '@thedoctorweb_agency/qpanel-common/connection/types'
 
 import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
 import type { ConnectionDescription } from '@/connection/describe'
+import { connectionOutputs } from '@/connection/outputs'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
 import { useCopyNotice } from '@/lib/useCopyNotice'
 
@@ -18,19 +18,6 @@ const KIND_TITLE: Readonly<Record<OutputKind, string>> = {
 
 const KIND_ORDER: readonly OutputKind[] = ['uri', 'command', 'env', 'snippet', 'script']
 
-/**
- * Every output of qpanel-common's `buildConnectionOutputs` for this credential, or `null` when the library cannot write them safely (no
- * node, a host or a port it refuses, a user name or a password it cannot carry). Its error never quotes a value, and neither does this:
- * the caller says one fixed sentence.
- */
-const build = (description: ConnectionDescription, password: string | null): readonly ConnectionOutput[] | null => {
-  try {
-    return buildConnectionOutputs({ ...description, password })
-  } catch {
-    return null
-  }
-}
-
 interface ConnectionOutputsProps {
   description: ConnectionDescription
   /** The revealed password, or `null`: then every output carries the library's fixed mask where the password goes. */
@@ -38,13 +25,13 @@ interface ConnectionOutputsProps {
 }
 
 /**
- * The connection strings, commands, environment blocks, driver snippets and create script of one credential, grouped by kind, each with
- * a Copy button. ⚠️ With a `password` the texts hold it: they are built on every render and kept nowhere (no state, no cache, no log),
+ * The connection strings, commands, environment blocks, driver snippets and create script of one credential (`connectionOutputs`),
+ * grouped by kind, each with a Copy button. When the library can write none, one fixed sentence says so, which quotes nothing. ⚠️ With a `password` the texts hold it: they are built on every render and kept nowhere (no state, no cache, no log),
  * so they go the moment the caller stops passing the password.
  */
 export const ConnectionOutputs = ({ description, password }: ConnectionOutputsProps) => {
   const { notice, copy } = useCopyNotice()
-  const outputs = build(description, password)
+  const outputs = connectionOutputs(description, password)
 
   if (outputs === null) return <FormError message={CONNECTION_UNWRITABLE} />
 

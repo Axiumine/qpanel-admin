@@ -7,7 +7,7 @@ import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
 import { describeConnection } from '@/connection/describe'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
 
-import { connectionInstance, connectionNode, connectionSource, MONGODB } from '../../helpers/connection'
+import { connectionInstance, connectionNode, connectionSource, MONGODB, SRV_MONGODB } from '../../helpers/connection'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 
 const mount = (source = connectionSource(), password: string | null = null) =>
@@ -164,6 +164,51 @@ describe('ConnectionOutputs', () => {
       mount(mysqlGrant({ partialRevokes: true }))
 
       expect(script()).toContain('GRANT SELECT ON `client_1`.*')
+    })
+  })
+
+  describe('an instance with an SRV host', () => {
+    const srv = () => connectionSource({ instance: connectionInstance(SRV_MONGODB) })
+
+    const labels = (group: string) =>
+      within(screen.getByRole('region', { name: group }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'))
+
+    it('shows in each group the connection through the nodes first, then the SRV one, titled as such', () => {
+      const error = vi.spyOn(console, 'error')
+      mount(srv())
+
+      expect(labels('Connection strings')).toEqual([
+        'Copy Connection string',
+        'Copy MongoDB Compass connection string',
+        'Copy Connection string (SRV)',
+        'Copy MongoDB Compass connection string (SRV)'
+      ])
+      expect(labels('Commands')).toEqual([
+        'Copy mongosh, with the connection string',
+        'Copy mongosh, asking for the password',
+        'Copy mongosh, with the connection string (SRV)'
+      ])
+      expect(labels('Environment variables')).toHaveLength(4)
+      expect(labels('Code')).toHaveLength(4)
+      expect(labels('Create script')).toEqual(['Copy Create script (mongosh)'])
+      expect(screen.getByText('Connection string (SRV)')).toBeInTheDocument()
+      // React says on the console that two children have the same key.
+      expect(error).not.toHaveBeenCalled()
+    })
+
+    it('copies the one that was pressed', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      stubClipboard(writeText)
+      mount(srv(), FAKE_PASSWORD)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy Connection string (SRV)' }))
+
+      await screen.findByRole('status')
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(
+        `mongodb+srv://app:${FAKE_PASSWORD}@cluster0.example.test/shop?replicaSet=rs0&authSource=shop`
+      )
     })
   })
 

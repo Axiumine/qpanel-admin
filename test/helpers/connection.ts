@@ -70,3 +70,15 @@ export const MONGODB: Partial<ConnectionInstance> = {
   engine: 'MONGODB',
   nodes: [connectionNode({ port: 27_017 })]
 }
+
+/** A MongoDB replica set of two nodes that has an SRV record too. */
+export const SRV_MONGODB: Partial<ConnectionInstance> = {
+  engine: 'MONGODB',
+  topology: 'REPLICA_SET',
+  replicaSetName: 'rs0',
+  srvHost: 'cluster0.example.test',
+  nodes: [
+    connectionNode({ host: 'db1.example.test', port: 27_017 }),
+    connectionNode({ host: 'db2.example.test', port: 27_018, position: 1 })
+  ]
+}
