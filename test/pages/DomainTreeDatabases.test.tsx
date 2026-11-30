@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconUnlink } from '@/components/ui/icons'
 import {
   CREATED_NOT_LINKED,
   DATABASE_NAME_TAKEN,
@@ -22,6 +23,7 @@ import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -187,6 +189,13 @@ describe('the database users of a subdomain', () => {
         expect(screen.queryByText('app1')).not.toBeInTheDocument()
       })
       expect(screen.getByText('app2')).toBeInTheDocument()
+    })
+
+    it('is an icon on the row of each user, named after the user, its database and the subdomain', async () => {
+      await openUnlink()
+
+      expectIconButton(unlinkButton('app1'), 'Unlink', IconUnlink)
+      expectIconButton(unlinkButton('app2'), 'Unlink', IconUnlink)
     })
 
     it('asks nothing of the admin first: unlinking deletes neither the user nor its password', async () => {

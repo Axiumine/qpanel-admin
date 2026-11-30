@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ACCOUNT_DELETE_UNAVAILABLE, ACCOUNT_GONE, ACCOUNT_REFUSED, ACCOUNT_SAVE_UNAVAILABLE } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconTrash, IconX } from '@/components/ui/icons'
 import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { accountConnectionReply } from '../helpers/connection'
@@ -10,6 +11,7 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -281,8 +283,8 @@ describe('the management accounts of an instance', () => {
     expect(within(first).getByText('Authentication database: admin')).toBeInTheDocument()
     expect(within(first).getByText('for the app')).toBeInTheDocument()
     expect(within(first).getByRole('button', { name: 'Reveal password of user1' })).toBeInTheDocument()
-    expect(within(first).getByRole('button', { name: 'Edit user1' })).toBeInTheDocument()
-    expect(within(first).getByRole('button', { name: 'Delete user1' })).toBeInTheDocument()
+    expectIconButton(within(first).getByRole('button', { name: 'Edit user1' }), 'Edit', IconPen)
+    expectIconButton(within(first).getByRole('button', { name: 'Delete user1' }), 'Delete', IconTrash)
 
     const second = accountCard('user2')
     expect(within(second).getByText('No password')).toBeInTheDocument()
@@ -520,7 +522,7 @@ describe('the management accounts of an instance', () => {
           roleList()
             .getAllByRole('listitem')
             .map((item) => item.textContent)
-        ).toEqual(['readWriteRemove'])
+        ).toEqual(['readWrite'])
         expect(
           within(screen.getByLabelText('Add a role from the catalogue')).queryByRole('option', { name: 'readWrite' })
         ).not.toBeInTheDocument()
@@ -557,7 +559,7 @@ describe('the management accounts of an instance', () => {
           roleList()
             .getAllByRole('listitem')
             .map((item) => item.textContent)
-        ).toEqual(['somethingNewNot in the catalogueRemove'])
+        ).toEqual(['somethingNewNot in the catalogue'])
         expect(screen.getByLabelText('Add another role')).toHaveValue('')
       })
 
@@ -571,7 +573,7 @@ describe('the management accounts of an instance', () => {
           roleList()
             .getAllByRole('listitem')
             .map((item) => item.textContent)
-        ).toEqual(['dbAdminRemove'])
+        ).toEqual(['dbAdmin'])
       })
 
       it('adds the role on Enter, and saves nothing', async () => {
@@ -619,6 +621,7 @@ describe('the management accounts of an instance', () => {
         press('Add role')
         expect(await screen.findByText('This role is already listed.')).toBeInTheDocument()
 
+        expectIconButton(screen.getByRole('button', { name: 'Remove role custom' }), 'Remove', IconX)
         fireEvent.click(screen.getByRole('button', { name: 'Remove role custom' }))
 
         expect(screen.queryByText('This role is already listed.')).not.toBeInTheDocument()
@@ -666,7 +669,7 @@ describe('the management accounts of an instance', () => {
           roleList()
             .getAllByRole('listitem')
             .map((item) => item.textContent)
-        ).toEqual(['a-roleNot in the catalogueRemove', 'c-roleNot in the catalogueRemove'])
+        ).toEqual(['a-roleNot in the catalogue', 'c-roleNot in the catalogue'])
       })
 
       it('sends the roles in order', async () => {

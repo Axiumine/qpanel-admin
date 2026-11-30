@@ -1,0 +1,263 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`icons > draws IconChevronDown 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="m6 9 6 6 6-6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconChevronUp 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="m6 15 6-6 6 6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconCopy 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="13"
+      rx="2"
+      width="13"
+      x="8"
+      y="8"
+    />
+    <path
+      d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconEye 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+    />
+    <circle
+      cx="12"
+      cy="12"
+      r="3"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconEyeOff 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+    />
+    <circle
+      cx="12"
+      cy="12"
+      r="3"
+    />
+    <path
+      d="M4 4l16 16"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconPen 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 20h9"
+    />
+    <path
+      d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconPlug 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 22v-5"
+    />
+    <path
+      d="M9 8V2"
+    />
+    <path
+      d="M15 8V2"
+    />
+    <path
+      d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconTrash 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M4 7h16"
+    />
+    <path
+      d="M9 7V4h6v3"
+    />
+    <path
+      d="m6 7 1 13h10l1-13"
+    />
+    <path
+      d="M10 11v6"
+    />
+    <path
+      d="M14 11v6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconUnlink 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="m18.8 12.3 1.7-1.7a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+    />
+    <path
+      d="m5.2 11.7-1.7 1.7a5 5 0 0 0 7.1 7.1l1.7-1.7"
+    />
+    <path
+      d="M8 2v3"
+    />
+    <path
+      d="M2 8h3"
+    />
+    <path
+      d="M16 19v3"
+    />
+    <path
+      d="M19 16h3"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconX 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M6 6 18 18"
+    />
+    <path
+      d="M18 6 6 18"
+    />
+  </svg>
+</div>
+`;

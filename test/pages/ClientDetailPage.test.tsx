@@ -14,15 +14,20 @@ import {
   NOTE_REFUSED,
   NOTE_SAVE_UNAVAILABLE
 } from '@/clients/messages'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, note } from '../helpers/clients'
 import { clientDomain } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
+/** The buttons of a note of the fixtures, which are all written on the same day. */
+const EDIT = 'Edit note of 2026-11-28'
+const DELETE = 'Delete note of 2026-11-28'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -463,6 +468,18 @@ describe('the client page', () => {
       })
     })
 
+    describe('the actions of a note', () => {
+      it('are icons, named after the day each note was written', async () => {
+        await open({ Client: clientReply({ notes: [note(2, { createdAt: '2026-11-29T10:00:00.000Z' }), note(1)] }) })
+        const notes = within(screen.getByRole('list', { name: 'Client notes' }))
+
+        expectIconButton(notes.getByRole('button', { name: 'Edit note of 2026-11-29' }), 'Edit', IconPen)
+        expectIconButton(notes.getByRole('button', { name: 'Delete note of 2026-11-29' }), 'Delete', IconTrash)
+        expectIconButton(notes.getByRole('button', { name: EDIT }), 'Edit', IconPen)
+        expectIconButton(notes.getByRole('button', { name: DELETE }), 'Delete', IconTrash)
+      })
+    })
+
     describe('editing one', () => {
       const withNotes = (...notes: unknown[]) => ({ Client: clientReply({ notes }) })
       const item = (index: number) =>
@@ -471,9 +488,9 @@ describe('the client page', () => {
       it('turns the text into a form, and back when the admin cancels, with what they typed dropped', async () => {
         const { stub } = await open(withNotes(note(2), note(1)))
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         expect(item(0).getByLabelText('Note')).toHaveValue('Note 2')
-        expect(item(0).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+        expect(item(0).queryByRole('button', { name: EDIT })).not.toBeInTheDocument()
         expect(item(1).queryByLabelText('Note')).not.toBeInTheDocument()
 
         fill('Note', 'Something else')
@@ -481,7 +498,7 @@ describe('the client page', () => {
         expect(item(0).getByText('Note 2')).toBeInTheDocument()
         expect(item(0).queryByLabelText('Note')).not.toBeInTheDocument()
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         expect(item(0).getByLabelText('Note')).toHaveValue('Note 2')
         expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
       })
@@ -501,7 +518,7 @@ describe('the client page', () => {
         press('Add note')
         await screen.findByText('Rewritten elsewhere')
 
-        fireEvent.click(item(1).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(1).getByRole('button', { name: EDIT }))
         expect(item(1).getByLabelText('Note')).toHaveValue('Rewritten elsewhere')
         fireEvent.click(item(1).getByRole('button', { name: 'Save note' }))
 
@@ -511,13 +528,13 @@ describe('the client page', () => {
 
       it('forgets what was missing when the admin cancels and edits again', async () => {
         await open(withNotes(note(1)))
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fill('Note', ' ')
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
         await item(0).findByText('Write something first.')
 
         fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
 
         expect(item(0).queryByText('Write something first.')).not.toBeInTheDocument()
         expect(item(0).getByLabelText('Note')).toHaveValue('Note 1')
@@ -530,7 +547,7 @@ describe('the client page', () => {
           UpdateClientNote: { data: { updateClientNote: { id: 'note-1' } } }
         })
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fill('Note', '  Rewritten  ')
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
 
@@ -547,7 +564,7 @@ describe('the client page', () => {
       it('asks for something to be written, and sends nothing', async () => {
         const { stub } = await open(withNotes(note(1)))
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fill('Note', ' ')
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
 
@@ -562,7 +579,7 @@ describe('the client page', () => {
       ])('says its own sentence for %s, under that note, and keeps the form open', async (_label, code, sentence) => {
         await open({ ...withNotes(note(2), note(1)), UpdateClientNote: refusedWithCode(code, 'a message of the service') })
 
-        fireEvent.click(item(1).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(1).getByRole('button', { name: EDIT }))
         fireEvent.click(item(1).getByRole('button', { name: 'Save note' }))
 
         expect(await item(1).findByRole('alert')).toHaveTextContent(sentence)
@@ -574,7 +591,7 @@ describe('the client page', () => {
       it('forgets the sentence of a refusal when the admin cancels', async () => {
         await open({ ...withNotes(note(1)), UpdateClientNote: refusedWithCode('INTERNAL', 'x') })
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
         await item(0).findByRole('alert')
         fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
@@ -588,7 +605,7 @@ describe('the client page', () => {
           UpdateClientNote: [refusedWithCode('INTERNAL', 'x'), { data: { updateClientNote: { id: 'note-1' } } }]
         })
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Edit' }))
+        fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
         await item(0).findByRole('alert')
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
@@ -605,7 +622,7 @@ describe('the client page', () => {
       it('asks first, and sends nothing when the admin cancels', async () => {
         const { stub } = await open({ Client: clientReply({ notes: [note(1)] }) })
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Delete' }))
+        fireEvent.click(item(0).getByRole('button', { name: DELETE }))
         const dialog = await screen.findByRole('alertdialog', { name: 'Delete this note?' })
         expect(dialog).toHaveTextContent('The note will be deleted. This cannot be undone.')
         fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
@@ -622,7 +639,7 @@ describe('the client page', () => {
           DeleteClientNote: { data: { deleteClientNote: true } }
         })
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Delete' }))
+        fireEvent.click(item(0).getByRole('button', { name: DELETE }))
         await confirm('Delete this note?')
 
         await waitFor(() => {
@@ -643,7 +660,7 @@ describe('the client page', () => {
           DeleteClientNote: { data: { deleteClientNote: true } }
         })
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Delete' }))
+        fireEvent.click(item(0).getByRole('button', { name: DELETE }))
         await confirm('Delete this note?')
 
         expect(await screen.findByText('No notes yet.')).toBeInTheDocument()
@@ -656,7 +673,7 @@ describe('the client page', () => {
       ])('says its own sentence for %s, under that note, and reads nothing again', async (_label, reply, sentence) => {
         const { stub } = await open({ Client: clientReply({ notes: [note(2), note(1)] }), DeleteClientNote: reply })
 
-        fireEvent.click(item(1).getByRole('button', { name: 'Delete' }))
+        fireEvent.click(item(1).getByRole('button', { name: DELETE }))
         await confirm('Delete this note?')
 
         expect(await item(1).findByRole('alert')).toHaveTextContent(sentence)

@@ -5,10 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { COPIED, COPIED_WITHOUT_PASSWORD, COPY_UNAVAILABLE, nothingCopied } from '@/accounts/messages'
 import type { SecretAnswer } from '@/accounts/useSecretReveal'
 import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
+import { IconCopy } from '@/components/ui/icons'
 import { describeConnection } from '@/connection/describe'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
 
 import { connectionInstance, connectionNode, connectionSource, MONGODB, SRV_MONGODB } from '../../helpers/connection'
+import { expectIconButton } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 
 const mount = (
@@ -55,7 +57,7 @@ describe('ConnectionOutputs', () => {
     const uris = within(screen.getByRole('region', { name: 'Connection strings' }))
     expect(uris.getByText('Connection string')).toBeInTheDocument()
     expect(uris.getByText('MongoDB Compass connection string')).toBeInTheDocument()
-    expect(uris.getByRole('button', { name: 'Copy Connection string' })).toHaveTextContent('Copy')
+    expectIconButton(uris.getByRole('button', { name: 'Copy Connection string' }), 'Copy', IconCopy)
     expect(uris.getAllByRole('button')).toHaveLength(2)
 
     const commands = within(screen.getByRole('region', { name: 'Commands' }))

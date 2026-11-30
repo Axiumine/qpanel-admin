@@ -13,6 +13,8 @@ import { noteSchema } from '@/clients/schemas'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { dayOf } from '@/lib/format'
 
@@ -77,6 +79,8 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
   const client = useClient()
   const [editing, setEditing] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  // A note has no name: the day it was written, which it shows, is what its buttons are named with.
+  const day = dayOf(note.createdAt)
 
   const {
     register,
@@ -140,13 +144,17 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
       ) : (
         <>
           <p className="text-sm whitespace-pre-wrap">{note.body}</p>
-          <p className="text-xs text-ink-muted">{dayOf(note.createdAt)}</p>
+          <p className="text-xs text-ink-muted">{day}</p>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={edit}>
-              Edit
-            </Button>
+            <IconButton label={`Edit note of ${day}`} tooltip="Edit" onClick={edit}>
+              <IconPen />
+            </IconButton>
             <ConfirmDialog
-              trigger={<Button variant="ghost">Delete</Button>}
+              trigger={
+                <IconButton variant="danger" label={`Delete note of ${day}`} tooltip="Delete">
+                  <IconTrash />
+                </IconButton>
+              }
               title="Delete this note?"
               description="The note will be deleted. This cannot be undone."
               confirmLabel="Delete"

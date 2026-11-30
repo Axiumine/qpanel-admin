@@ -2,8 +2,9 @@ import type { ConnectionOutput, OutputKind } from '@thedoctorweb_agency/qpanel-c
 
 import { COPIED_WITHOUT_PASSWORD, nothingCopied } from '@/accounts/messages'
 import type { SecretAnswer } from '@/accounts/useSecretReveal'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconCopy } from '@/components/ui/icons'
 import type { ConnectionDescription } from '@/connection/describe'
 import { connectionOutputs } from '@/connection/outputs'
 import { CONNECTION_UNWRITABLE } from '@/databases/messages'
@@ -79,9 +80,9 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
               <div key={output.id} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs text-ink-muted">{output.label}</span>
-                  <Button variant="ghost" aria-label={`Copy ${output.label}`} onClick={() => void copyOutput(output)}>
-                    Copy
-                  </Button>
+                  <IconButton label={`Copy ${output.label}`} tooltip="Copy" onClick={() => void copyOutput(output)}>
+                    <IconCopy />
+                  </IconButton>
                 </div>
                 <pre className="overflow-x-auto rounded-box border border-line bg-surface p-2 text-xs break-all whitespace-pre-wrap">
                   <code>{output.text}</code>

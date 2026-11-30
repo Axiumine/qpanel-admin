@@ -6,8 +6,9 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { AppDatabaseUserConnectionDocument } from '@/api/operations/adminResource/appDatabaseUserConnection'
 import { DbAccountConnectionDocument } from '@/api/operations/adminResource/dbAccountConnection'
 import { ConnectionPanel } from '@/components/connection/ConnectionPanel'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconChevronUp, IconPlug } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import type { ConnectionSource } from '@/connection/describe'
 import { accountSource, userSource } from '@/connection/sources'
@@ -78,16 +79,16 @@ export const ConnectionDisclosure = ({ kind, id, label }: ConnectionDisclosurePr
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <Button
-          variant="ghost"
+        <IconButton
           aria-expanded={open}
-          aria-label={`${open ? 'Hide' : 'Show'} connection of ${label}`}
+          label={`${open ? 'Hide' : 'Show'} connection of ${label}`}
+          tooltip={open ? 'Hide connection' : 'Connection'}
           onClick={() => {
             setOpen((value) => !value)
           }}
         >
-          {open ? 'Hide connection' : 'Connection'}
-        </Button>
+          {open ? <IconChevronUp /> : <IconPlug />}
+        </IconButton>
       </div>
       {open ? (
         <section aria-label={`Connection of ${label}`} className="rounded-box border border-line bg-canvas p-3">

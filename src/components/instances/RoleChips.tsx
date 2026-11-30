@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconX } from '@/components/ui/icons'
 
 interface RoleChipsProps {
   /** Names the list for a screen reader. */
@@ -19,15 +20,15 @@ export const RoleChips = ({ label, roles, unknown, onRemove }: RoleChipsProps) =
         <code className="rounded-box border border-line bg-canvas px-2 py-0.5 break-all">{role}</code>
         {unknown.includes(role) ? <Badge tone="warning">Not in the catalogue</Badge> : null}
         {onRemove === undefined ? null : (
-          <Button
-            variant="ghost"
-            aria-label={`Remove role ${role}`}
+          <IconButton
+            label={`Remove role ${role}`}
+            tooltip="Remove"
             onClick={() => {
               onRemove(index)
             }}
           >
-            Remove
-          </Button>
+            <IconX />
+          </IconButton>
         )}
       </li>
     ))}

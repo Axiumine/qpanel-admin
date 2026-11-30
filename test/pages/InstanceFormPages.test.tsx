@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconX } from '@/components/ui/icons'
 import { DATACENTER_OPTIONS_UNAVAILABLE } from '@/datacenters/messages'
 import {
   INSTANCE_GONE,
@@ -15,6 +16,7 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { instanceDetail, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -637,6 +639,7 @@ describe('the new instance page', () => {
       const remove = (number: number) => screen.getByRole('button', { name: `Remove node ${String(number)}` })
 
       expect(remove(1)).toBeDisabled()
+      expectIconButton(remove(1), 'Remove', IconX)
 
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
@@ -699,6 +702,7 @@ describe('the new instance page', () => {
       addParam()
 
       const remove = screen.getByRole('button', { name: 'Remove parameter 1' })
+      expectIconButton(remove, 'Remove', IconX)
       // The row starts its items at the top, and the button sits a label's height below it, whatever is written under a field.
       expect(remove.parentElement).toHaveClass('mt-6')
       expect(remove.parentElement?.parentElement).toHaveClass('items-start')

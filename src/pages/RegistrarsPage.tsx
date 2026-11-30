@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -106,16 +108,16 @@ export const RegistrarsPage = () => {
 
         return (
           <div className="flex gap-2">
-            <Button asChild variant="ghost">
-              <Link to="/registrars/$id/edit" params={{ id: row.id }} aria-label={`Edit ${row.name}`}>
-                Edit
+            <IconButton asChild label={`Edit ${row.name}`} tooltip="Edit">
+              <Link to="/registrars/$id/edit" params={{ id: row.id }}>
+                <IconPen />
               </Link>
-            </Button>
+            </IconButton>
             <ConfirmDialog
               trigger={
-                <Button variant="ghost" aria-label={`Delete ${row.name}`}>
-                  Delete
-                </Button>
+                <IconButton variant="danger" label={`Delete ${row.name}`} tooltip="Delete">
+                  <IconTrash />
+                </IconButton>
               }
               title="Delete this registrar?"
               description={`${row.name} will be deleted. This cannot be undone.`}

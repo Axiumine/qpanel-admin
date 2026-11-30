@@ -90,6 +90,27 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
   answer goes to the token store and nowhere else (the forms call `client.mutation(...).toPromise()` instead of `useMutation`, whose
   result would sit in component state). A refused password or token is emptied from its field.
 
+## Row actions
+
+An action on a row of a table or a list is an icon with no words (`src/components/ui/IconButton.tsx`; the icons are inline SVG in
+`src/components/ui/icons.tsx`, with no icon dependency): a square as high as the other buttons, named for a screen reader with the action and the row's
+item (`aria-label`; a client's note, which has no name, by the day it was written), and saying the action on hover (`title`). A row action that goes to
+a page stays a link (`asChild`).
+
+| Action | Icon |
+|---|---|
+| Edit, Rename | pencil |
+| Delete | trash, in the danger colour |
+| Remove (a role, a parameter, a node) | cross |
+| Unlink | broken chain |
+| Reveal password, Hide password | eye, eye struck through |
+| Copy | two sheets |
+| Connection, Hide connection | plug, chevron up |
+| Details, Hide details (audit log) | chevron down, chevron up |
+
+Everything else keeps its words: the buttons of a page's header, of a form (Save, Cancel, Add node, Move up, Move down, Remove password) and of a
+dialog, the "Add …" button of a list or of an item in it, "Link existing user", "New database user" and the pagination.
+
 ## Registrars
 
 The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and `deleteRegistrar` (the resource service, `src/modules/registrar/`).

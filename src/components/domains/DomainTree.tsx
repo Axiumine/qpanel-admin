@@ -16,6 +16,8 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL } from '@/domains/environment'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN, serviceToFormInput, subdomainToFormInput } from '@/domains/form'
@@ -210,20 +212,20 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                       {subdomain.environment ? <Badge tone="neutral">{ENVIRONMENT_LABEL[subdomain.environment]}</Badge> : null}
                     </div>
                     <div className="flex gap-2">
-                      <Button
-                        variant="ghost"
-                        aria-label={`Edit ${subdomain.unicodeFqdn}`}
+                      <IconButton
+                        label={`Edit ${subdomain.unicodeFqdn}`}
+                        tooltip="Edit"
                         onClick={() => {
                           open({ kind: 'editSubdomain', id: subdomain.id })
                         }}
                       >
-                        Edit
-                      </Button>
+                        <IconPen />
+                      </IconButton>
                       <ConfirmDialog
                         trigger={
-                          <Button variant="ghost" aria-label={`Delete ${subdomain.unicodeFqdn}`}>
-                            Delete
-                          </Button>
+                          <IconButton variant="danger" label={`Delete ${subdomain.unicodeFqdn}`} tooltip="Delete">
+                            <IconTrash />
+                          </IconButton>
                         }
                         title="Delete this subdomain?"
                         description="Deleting this subdomain also deletes its services. This cannot be undone."
@@ -266,20 +268,20 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                               {service.notes ? <span className="whitespace-pre-wrap">{service.notes}</span> : null}
                             </div>
                             <div className="flex gap-2">
-                              <Button
-                                variant="ghost"
-                                aria-label={`Edit ${service.name}`}
+                              <IconButton
+                                label={`Edit ${service.name}`}
+                                tooltip="Edit"
                                 onClick={() => {
                                   open({ kind: 'editService', id: service.id })
                                 }}
                               >
-                                Edit
-                              </Button>
+                                <IconPen />
+                              </IconButton>
                               <ConfirmDialog
                                 trigger={
-                                  <Button variant="ghost" aria-label={`Delete ${service.name}`}>
-                                    Delete
-                                  </Button>
+                                  <IconButton variant="danger" label={`Delete ${service.name}`} tooltip="Delete">
+                                    <IconTrash />
+                                  </IconButton>
                                 }
                                 title="Delete this service?"
                                 description="The service will be deleted. This cannot be undone."

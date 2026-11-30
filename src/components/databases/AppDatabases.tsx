@@ -17,6 +17,8 @@ import { CredentialCard } from '@/components/instances/CredentialCard'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import {
   databaseCreateFailure,
   databaseDeleteFailure,
@@ -62,7 +64,7 @@ interface Problem {
  * An instance's application databases and their users: the credentials an application connects with, as opposed to the management
  * accounts the agency administers the instance with. Add, rename, edit and delete work in place, one form at a time, and each is
  * followed by a new read of the instance (`onChanged`). A user is shown as a management account is (`CredentialCard`): a "Reveal" button
- * for its stored password, a "Connection" button for its connection strings.
+ * for its stored password, a "Connection" button for its connection strings, each an icon.
  */
 export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesProps) => {
   const client = useClient()
@@ -183,20 +185,20 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-semibold">{database.name}</h3>
                   <div className="flex gap-2">
-                    <Button
-                      variant="ghost"
-                      aria-label={`Rename ${database.name}`}
+                    <IconButton
+                      label={`Rename ${database.name}`}
+                      tooltip="Rename"
                       onClick={() => {
                         open({ kind: 'renameDatabase', id: database.id })
                       }}
                     >
-                      Rename
-                    </Button>
+                      <IconPen />
+                    </IconButton>
                     <ConfirmDialog
                       trigger={
-                        <Button variant="ghost" aria-label={`Delete database ${database.name}`}>
-                          Delete
-                        </Button>
+                        <IconButton variant="danger" label={`Delete database ${database.name}`} tooltip="Delete">
+                          <IconTrash />
+                        </IconButton>
                       }
                       title="Delete this database?"
                       description="Deleting this database also deletes its users, their stored passwords and their links to subdomains. This cannot be undone."

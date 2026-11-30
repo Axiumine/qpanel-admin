@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { REVEAL_RATE_LIMITED } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import {
   DATABASE_DELETE_UNAVAILABLE,
   DATABASE_GONE,
@@ -28,6 +29,7 @@ import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -88,6 +90,14 @@ describe('the application databases of an instance', () => {
       expect(within(databaseCard('shop1')).getByRole('list', { name: 'Users of shop1' })).toBeInTheDocument()
       expect(within(databaseCard('shop2')).getByText('No users.')).toBeInTheDocument()
       expect(within(databaseCard('shop2')).queryByRole('list')).not.toBeInTheDocument()
+    })
+
+    it('offers the actions of each database as icons, named after it', async () => {
+      await open({ appDatabases: [SHOP] })
+      const card = within(databaseCard('shop1'))
+
+      expectIconButton(card.getByRole('button', { name: 'Rename shop1' }), 'Rename', IconPen)
+      expectIconButton(card.getByRole('button', { name: 'Delete database shop1' }), 'Delete', IconTrash)
     })
 
     it('shows each user with whether a password is stored, and a Reveal button for a stored one only', async () => {

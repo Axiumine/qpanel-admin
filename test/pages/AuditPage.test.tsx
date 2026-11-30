@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { AUDIT_ACTIONS_UNAVAILABLE, AUDIT_LOAD_UNAVAILABLE, AUDIT_RANGE_REVERSED } from '@/audit/messages'
+import { IconChevronDown, IconChevronUp } from '@/components/ui/icons'
 
 import { auditActions, auditEvent, auditEvents, auditPage } from '../helpers/audit'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
@@ -154,9 +156,9 @@ describe('the audit log page', () => {
           .map((header) => header.textContent)
       ).toEqual(['When', 'Action', 'About', 'IP address', 'Details'])
       expect(cells()).toEqual([
-        ['2026-11-28 14:05:09 UTC', 'secret_revealed', 'secret sec-7', '192.0.2.3', 'Details'],
-        ['2026-11-28 09:30:02 UTC', 'master_key_rewrapped', 'secret', '—', 'Details'],
-        ['2026-11-28 09:30:01 UTC', 'login_failed', '—', '192.0.2.1', 'Details']
+        ['2026-11-28 14:05:09 UTC', 'secret_revealed', 'secret sec-7', '192.0.2.3', ''],
+        ['2026-11-28 09:30:02 UTC', 'master_key_rewrapped', 'secret', '—', ''],
+        ['2026-11-28 09:30:01 UTC', 'login_failed', '—', '192.0.2.1', '']
       ])
       expect(within(table()).getByText('2026-11-28 14:05:09 UTC')).toHaveAttribute('datetime', '2026-11-28T14:05:09.987Z')
     })
@@ -180,7 +182,7 @@ describe('the audit log page', () => {
 
       const button = screen.getByRole('button', { name: 'Show details of event 2' })
       expect(button).toHaveAttribute('aria-expanded', 'false')
-      expect(button).toHaveTextContent('Details')
+      expectIconButton(button, 'Details', IconChevronDown)
       expect(screen.queryByText(/User agent/)).not.toBeInTheDocument()
       expect(screen.queryByText('newEmail')).not.toBeInTheDocument()
     })
@@ -205,7 +207,7 @@ describe('the audit log page', () => {
       expect(screen.getByText('User agent: Browser 2')).toBeInTheDocument()
       expect(screen.queryByText('No further details.')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Hide details of event 2' })).toHaveAttribute('aria-expanded', 'true')
-      expect(screen.getByRole('button', { name: 'Hide details of event 2' })).toHaveTextContent('Hide')
+      expectIconButton(screen.getByRole('button', { name: 'Hide details of event 2' }), 'Hide details', IconChevronUp)
       expect(screen.getByRole('button', { name: 'Show details of event 1' })).toHaveAttribute('aria-expanded', 'false')
     })
 

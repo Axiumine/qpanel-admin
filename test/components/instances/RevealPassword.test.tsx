@@ -7,8 +7,10 @@ import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import { RevealPassword } from '@/components/instances/RevealPassword'
+import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
 
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
+import { expectIconButton } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
@@ -61,7 +63,7 @@ describe('RevealPassword', () => {
     const stub = stubGraphQL({})
     mount()
 
-    expect(screen.getByRole('button', { name: 'Reveal password of app' })).toHaveTextContent('Reveal')
+    expectIconButton(screen.getByRole('button', { name: 'Reveal password of app' }), 'Reveal password', IconEye)
     expect(screen.queryByRole('button', { name: /Copy|Hide/ })).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
   })
@@ -80,8 +82,8 @@ describe('RevealPassword', () => {
       authorization: 'Bearer access:tok-1',
       variables: { id: 'sec-1' }
     })
-    expect(screen.getByRole('button', { name: 'Copy password of app' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Hide password of app' })).toBeInTheDocument()
+    expectIconButton(screen.getByRole('button', { name: 'Copy password of app' }), 'Copy password', IconCopy)
+    expectIconButton(screen.getByRole('button', { name: 'Hide password of app' }), 'Hide password', IconEyeOff)
     expect(screen.queryByRole('button', { name: 'Reveal password of app' })).not.toBeInTheDocument()
     expect(screen.getByText('Hidden again after 30 seconds.')).toBeInTheDocument()
   })

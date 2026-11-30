@@ -1,6 +1,7 @@
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
 
 interface RevealPasswordProps {
   /** The `secretId` of the account or the user: what `revealSecret` takes. */
@@ -20,21 +21,26 @@ export const RevealPassword = ({ secretId, username }: RevealPasswordProps) => {
     <div className="flex flex-col gap-2">
       {revealed === null ? (
         <div>
-          <Button variant="ghost" aria-label={`Reveal password of ${username}`} disabled={pending} onClick={() => void reveal()}>
-            Reveal
-          </Button>
+          <IconButton
+            label={`Reveal password of ${username}`}
+            tooltip="Reveal password"
+            disabled={pending}
+            onClick={() => void reveal()}
+          >
+            <IconEye />
+          </IconButton>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <code className="rounded-box border border-line bg-canvas px-2 py-1 text-sm break-all whitespace-pre-wrap">
             {revealed}
           </code>
-          <Button variant="ghost" aria-label={`Copy password of ${username}`} onClick={() => void copy(revealed)}>
-            Copy
-          </Button>
-          <Button variant="ghost" aria-label={`Hide password of ${username}`} onClick={hide}>
-            Hide
-          </Button>
+          <IconButton label={`Copy password of ${username}`} tooltip="Copy password" onClick={() => void copy(revealed)}>
+            <IconCopy />
+          </IconButton>
+          <IconButton label={`Hide password of ${username}`} tooltip="Hide password" onClick={hide}>
+            <IconEyeOff />
+          </IconButton>
           <span className="text-xs text-ink-muted">Hidden again after {String(REVEAL_VISIBLE_MS / 1000)} seconds.</span>
         </div>
       )}

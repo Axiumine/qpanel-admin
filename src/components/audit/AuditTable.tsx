@@ -1,7 +1,8 @@
 import type { AuditEventsQuery } from '@gql/adminResource/graphql'
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconChevronDown, IconChevronUp } from '@/components/ui/icons'
 import { EMPTY_CELL, momentOf } from '@/lib/format'
 
 type AuditEvent = AuditEventsQuery['auditEvents']['items'][number]
@@ -53,16 +54,16 @@ const AuditRow = ({ event }: { event: AuditEvent }) => {
         <td className="px-3 py-2 break-all">{aboutOf(event)}</td>
         <td className="px-3 py-2">{event.ip ?? EMPTY_CELL}</td>
         <td className="px-3 py-2 text-right">
-          <Button
-            variant="ghost"
+          <IconButton
             aria-expanded={open}
-            aria-label={`${open ? 'Hide' : 'Show'} details of event ${event.id}`}
+            label={`${open ? 'Hide' : 'Show'} details of event ${event.id}`}
+            tooltip={open ? 'Hide details' : 'Details'}
             onClick={() => {
               setOpen((value) => !value)
             }}
           >
-            {open ? 'Hide' : 'Details'}
-          </Button>
+            {open ? <IconChevronUp /> : <IconChevronDown />}
+          </IconButton>
         </td>
       </tr>
       {open ? (

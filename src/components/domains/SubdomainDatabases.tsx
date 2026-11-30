@@ -11,6 +11,8 @@ import { LinkUserForm } from '@/components/domains/LinkUserForm'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconUnlink } from '@/components/ui/icons'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
@@ -139,13 +141,13 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
                     </Link>
                   </span>
                 </div>
-                <Button
-                  variant="ghost"
-                  aria-label={`Unlink ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
+                <IconButton
+                  label={`Unlink ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
+                  tooltip="Unlink"
                   onClick={() => void unlink(user.id)}
                 >
-                  Unlink
-                </Button>
+                  <IconUnlink />
+                </IconButton>
               </div>
               {problem?.id === user.id ? <FormError message={problem.message} /> : null}
               <ConnectionDisclosure kind="user" id={user.id} label={`${user.username} of ${user.databaseName}`} />

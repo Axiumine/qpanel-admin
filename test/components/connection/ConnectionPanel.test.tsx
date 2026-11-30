@@ -16,6 +16,7 @@ import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import { ConnectionPanel, MASKED_NOTE, NO_PASSWORD_NOTE, REVEALED_NOTE } from '@/components/connection/ConnectionPanel'
+import { IconEye, IconEyeOff } from '@/components/ui/icons'
 import type { ConnectionSource } from '@/connection/describe'
 import { describeConnection } from '@/connection/describe'
 import { connectionOutputs } from '@/connection/outputs'
@@ -24,6 +25,7 @@ import { ENGINE_TOPOLOGIES, ENGINES } from '@/instances/engines'
 import { stubClipboard } from '../../helpers/clipboard'
 import { connectionInstance, connectionNode, connectionSource, SRV_MONGODB } from '../../helpers/connection'
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
+import { expectIconButton } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
@@ -82,7 +84,7 @@ describe('ConnectionPanel', () => {
       expect(uri()).toBe(MASKED_URI)
       expect(container.textContent).not.toContain(FAKE_PASSWORD)
       expect(screen.getByText(MASKED_NOTE)).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: REVEAL })).toHaveTextContent('Reveal password')
+      expectIconButton(screen.getByRole('button', { name: REVEAL }), 'Reveal password', IconEye)
       expect(screen.queryByRole('button', { name: HIDE })).not.toBeInTheDocument()
       expect(screen.queryByText(NO_PASSWORD_NOTE)).not.toBeInTheDocument()
       expect(stub.calls).toEqual([])
@@ -107,7 +109,7 @@ describe('ConnectionPanel', () => {
       expect(container.textContent).not.toContain(MASK)
       expect(screen.getByText(REVEALED_NOTE)).toBeInTheDocument()
       expect(screen.queryByText(MASKED_NOTE)).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: HIDE })).toHaveTextContent('Hide password')
+      expectIconButton(screen.getByRole('button', { name: HIDE }), 'Hide password', IconEyeOff)
       expect(screen.queryByRole('button', { name: REVEAL })).not.toBeInTheDocument()
     })
 

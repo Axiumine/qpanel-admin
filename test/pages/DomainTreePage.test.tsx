@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import {
   DOMAIN_GONE,
   SERVICE_DELETE_UNAVAILABLE,
@@ -20,6 +21,7 @@ import { domainReply, serviceRow, subdomainRow } from '../helpers/domains'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
@@ -142,7 +144,16 @@ describe('the tree of a domain', () => {
       expect(within(web as HTMLElement).getByText('web')).toBeInTheDocument()
       expect(within(web as HTMLElement).queryByText(/Port/)).not.toBeInTheDocument()
       expect(within(web as HTMLElement).queryByText(/€/)).not.toBeInTheDocument()
-      expect(web?.textContent).toBe('webEditDelete')
+      expect(web?.textContent).toBe('web')
+    })
+
+    it('offers the actions of each subdomain and service as icons, named after it', async () => {
+      await open(TWO)
+
+      expectIconButton(tree().getByRole('button', { name: 'Edit label1.müller.de' }), 'Edit', IconPen)
+      expectIconButton(tree().getByRole('button', { name: 'Delete label1.müller.de' }), 'Delete', IconTrash)
+      expectIconButton(tree().getByRole('button', { name: 'Edit api' }), 'Edit', IconPen)
+      expectIconButton(tree().getByRole('button', { name: 'Delete api' }), 'Delete', IconTrash)
     })
 
     it('shows each of the four environments by its name', async () => {

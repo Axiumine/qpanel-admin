@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import {
   REGISTRAR_DELETE_UNAVAILABLE,
   REGISTRAR_GONE,
@@ -12,6 +13,7 @@ import {
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { ICON_DATA_URL, registrar, registrarRows, registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 
@@ -105,6 +107,15 @@ describe('the registrars page', () => {
 
     expect(screen.getByRole('link', { name: 'New registrar' })).toHaveAttribute('href', '/registrars/new')
     expect(screen.getByRole('link', { name: 'Edit Registrar 7' })).toHaveAttribute('href', '/registrars/reg-7/edit')
+  })
+
+  it('offers the actions of a row as icons: a link to edit it and a button to delete it', async () => {
+    stubGraphQL({ Registrars: registrarsPage([registrar(7)]) })
+    await renderRoute('/registrars')
+    await screen.findByRole('table')
+
+    expectIconButton(screen.getByRole('link', { name: 'Edit Registrar 7' }), 'Edit', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Delete Registrar 7' }), 'Delete', IconTrash)
   })
 
   it('asks the service again each time it is opened', async () => {

@@ -7,10 +7,12 @@ import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
 import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
 import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
+import { IconChevronUp, IconPlug } from '@/components/ui/icons'
 import { CONNECTION_GONE, CONNECTION_LOAD_UNAVAILABLE, CONNECTION_UNWRITABLE } from '@/databases/messages'
 
 import { accountConnectionReply, connectionNode, MONGODB, userConnectionReply } from '../../helpers/connection'
 import { refusedWithCode, stubGraphQL } from '../../helpers/graphql'
+import { expectIconButton } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
@@ -36,7 +38,7 @@ describe('ConnectionDisclosure', () => {
 
     const button = screen.getByRole('button', { name: 'Show connection of app' })
 
-    expect(button).toHaveTextContent('Connection')
+    expectIconButton(button, 'Connection', IconPlug)
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('region', { name: 'Connection of app' })).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
@@ -62,7 +64,7 @@ describe('ConnectionDisclosure', () => {
         `postgresql://app:${MASK}@db1.example.test:5432/shop?sslmode=disable`
       )
       expect(screen.getByRole('button', { name: 'Hide connection of app' })).toHaveAttribute('aria-expanded', 'true')
-      expect(screen.getByRole('button', { name: 'Hide connection of app' })).toHaveTextContent('Hide connection')
+      expectIconButton(screen.getByRole('button', { name: 'Hide connection of app' }), 'Hide connection', IconChevronUp)
     })
 
     it('connects to the database of the user, on the instance of that database', async () => {

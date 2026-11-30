@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import {
   DATACENTER_DELETE_UNAVAILABLE,
   DATACENTER_GONE,
@@ -13,6 +14,7 @@ import { datacenter, datacenterRows, datacentersPage } from '../helpers/datacent
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Datacenters')
@@ -58,7 +60,7 @@ describe('the datacenters page', () => {
       within(first)
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    ).toEqual(['Datacenter 1', 'Provider 1', 'region-1', '2026-11-28', 'EditDelete'])
+    ).toEqual(['Datacenter 1', 'Provider 1', 'region-1', '2026-11-28', ''])
     expect(
       within(second)
         .getAllByRole('cell')
@@ -100,6 +102,15 @@ describe('the datacenters page', () => {
 
     expect(screen.getByRole('link', { name: 'New datacenter' })).toHaveAttribute('href', '/datacenters/new')
     expect(screen.getByRole('link', { name: 'Edit Datacenter 7' })).toHaveAttribute('href', '/datacenters/dc-7/edit')
+  })
+
+  it('offers the actions of a row as icons: a link to edit it and a button to delete it', async () => {
+    stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]) })
+    await renderRoute('/datacenters')
+    await screen.findByRole('table')
+
+    expectIconButton(screen.getByRole('link', { name: 'Edit Datacenter 7' }), 'Edit', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Delete Datacenter 7' }), 'Delete', IconTrash)
   })
 
   it('asks the service again each time it is opened', async () => {

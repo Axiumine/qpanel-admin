@@ -599,19 +599,66 @@ exports[`the client page > shows the client with every field in its group, insid
                   class="flex gap-2"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    aria-label="Edit note of 2026-11-28"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    title="Edit"
                     type="button"
                   >
-                    Edit
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M12 20h9"
+                      />
+                      <path
+                        d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                      />
+                    </svg>
                   </button>
                   <button
                     aria-expanded="false"
                     aria-haspopup="dialog"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    aria-label="Delete note of 2026-11-28"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
+                    title="Delete"
                     type="button"
                   >
-                    Delete
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M4 7h16"
+                      />
+                      <path
+                        d="M9 7V4h6v3"
+                      />
+                      <path
+                        d="m6 7 1 13h10l1-13"
+                      />
+                      <path
+                        d="M10 11v6"
+                      />
+                      <path
+                        d="M14 11v6"
+                      />
+                    </svg>
                   </button>
                 </div>
               </li>
@@ -632,19 +679,66 @@ exports[`the client page > shows the client with every field in its group, insid
                   class="flex gap-2"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    aria-label="Edit note of 2026-11-28"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    title="Edit"
                     type="button"
                   >
-                    Edit
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M12 20h9"
+                      />
+                      <path
+                        d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                      />
+                    </svg>
                   </button>
                   <button
                     aria-expanded="false"
                     aria-haspopup="dialog"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    aria-label="Delete note of 2026-11-28"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
+                    title="Delete"
                     type="button"
                   >
-                    Delete
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M4 7h16"
+                      />
+                      <path
+                        d="M9 7V4h6v3"
+                      />
+                      <path
+                        d="m6 7 1 13h10l1-13"
+                      />
+                      <path
+                        d="M10 11v6"
+                      />
+                      <path
+                        d="M14 11v6"
+                      />
+                    </svg>
                   </button>
                 </div>
               </li>

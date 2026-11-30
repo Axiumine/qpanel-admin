@@ -2,6 +2,8 @@ import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
 import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { Option } from '@/domains/options'
@@ -93,16 +95,16 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
               >
                 Move down
               </Button>
-              <Button
-                variant="ghost"
-                aria-label={`Remove node ${number}`}
+              <IconButton
+                label={`Remove node ${number}`}
+                tooltip="Remove"
                 disabled={last === 0}
                 onClick={() => {
                   nodes.remove(index)
                 }}
               >
-                Remove
-              </Button>
+                <IconX />
+              </IconButton>
             </div>
           </div>
         )

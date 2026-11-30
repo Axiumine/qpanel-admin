@@ -3,8 +3,9 @@ import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosu
 import { RevealPassword } from '@/components/instances/RevealPassword'
 import { RoleChips } from '@/components/instances/RoleChips'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 
 /** A management account or an application database user, as the service answers it: never a password. */
 export interface Credential {
@@ -58,14 +59,14 @@ export const CredentialCard = ({ kind, credential, onEdit, onDelete }: Credentia
           <Badge tone="neutral">{credential.hasPassword ? 'Password stored' : 'No password'}</Badge>
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" aria-label={`Edit ${credential.username}`} onClick={onEdit}>
-            Edit
-          </Button>
+          <IconButton label={`Edit ${credential.username}`} tooltip="Edit" onClick={onEdit}>
+            <IconPen />
+          </IconButton>
           <ConfirmDialog
             trigger={
-              <Button variant="ghost" aria-label={`Delete ${credential.username}`}>
-                Delete
-              </Button>
+              <IconButton variant="danger" label={`Delete ${credential.username}`} tooltip="Delete">
+                <IconTrash />
+              </IconButton>
             }
             title={deleteTitle}
             description={deleteDescription}

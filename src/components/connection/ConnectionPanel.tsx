@@ -1,7 +1,8 @@
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
 import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconEye, IconEyeOff } from '@/components/ui/icons'
 import type { ConnectionDescription, ConnectionSource } from '@/connection/describe'
 import { describeConnection } from '@/connection/describe'
 
@@ -24,18 +25,18 @@ const RevealableConnection = ({ secretId, username, description }: RevealablePro
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {revealed === null ? (
-          <Button
-            variant="ghost"
-            aria-label={`Reveal password in the connection of ${username}`}
+          <IconButton
+            label={`Reveal password in the connection of ${username}`}
+            tooltip="Reveal password"
             disabled={pending}
             onClick={() => void reveal()}
           >
-            Reveal password
-          </Button>
+            <IconEye />
+          </IconButton>
         ) : (
-          <Button variant="ghost" aria-label={`Hide password from the connection of ${username}`} onClick={hide}>
-            Hide password
-          </Button>
+          <IconButton label={`Hide password from the connection of ${username}`} tooltip="Hide password" onClick={hide}>
+            <IconEyeOff />
+          </IconButton>
         )}
         <span className="text-xs text-ink-muted">{revealed === null ? MASKED_NOTE : REVEALED_NOTE}</span>
       </div>
