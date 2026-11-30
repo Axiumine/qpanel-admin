@@ -536,8 +536,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                         <span
                           class="text-ink-muted"
                         >
-                          Port 
-                          8080
+                          Port 8080
                         </span>
                         <span
                           class="text-ink-muted"

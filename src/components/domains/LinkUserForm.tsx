@@ -6,25 +6,30 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLink, IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
+import type { LinkedDraft } from '@/domains/drafts'
 import { useInstanceDatabases } from '@/instances/options'
 
-type Database = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>['appDatabases'][number]
+type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
+
+/** No user chosen: an id no user has, and no name, since nobody is never linked. */
+const NOBODY = { id: '' } as LinkedDraft
 
 interface LinkUserFormProps {
   /** Links the user and answers why it could not (a sentence for the form to show), or `null` when it worked. */
-  onLink: (idAppDatabaseUser: string) => Promise<string | null>
+  onLink: (user: LinkedDraft) => Promise<string | null>
   onCancel: () => void
 }
 
 interface UserChoiceProps {
-  databases: readonly Database[]
+  instance: Instance
   value: string
-  onChange: (idAppDatabaseUser: string) => void
+  /** Called with the user chosen, named with its database and instance, or with nobody. */
+  onChange: (user: LinkedDraft) => void
 }
 
 /** The users of an instance to choose from, listed under their database; a database with none is left out. */
-const UserChoice = ({ databases, value, onChange }: UserChoiceProps) => {
-  const withUsers = databases.filter((database) => database.users.length > 0)
+const UserChoice = ({ instance, value, onChange }: UserChoiceProps) => {
+  const withUsers = instance.appDatabases.filter((database) => database.users.length > 0)
 
   if (withUsers.length === 0) return <p className="text-sm text-ink-muted">This instance has no database users yet.</p>
 
@@ -33,7 +38,11 @@ const UserChoice = ({ databases, value, onChange }: UserChoiceProps) => {
       label="User"
       value={value}
       onChange={(event) => {
-        onChange(event.target.value)
+        const users = withUsers.flatMap((database) =>
+          database.users.map(({ id, username }) => ({ id, name: `${username} of ${database.name} on ${instance.name}` }))
+        )
+
+        onChange(users.find((user) => user.id === event.target.value) ?? NOBODY)
       }}
     >
       <option value="">Choose a user</option>
@@ -56,19 +65,19 @@ const UserChoice = ({ databases, value, onChange }: UserChoiceProps) => {
  */
 export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
   const [idInstance, setIdInstance] = useState('')
-  const [idUser, setIdUser] = useState('')
+  const [user, setUser] = useState(NOBODY)
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const { instance, failed } = useInstanceDatabases(idInstance)
 
   const chooseInstance = (id: string) => {
     setIdInstance(id)
-    setIdUser('')
+    setUser(NOBODY)
   }
 
   const link = async () => {
     setPending(true)
-    setFailure(await onLink(idUser))
+    setFailure(await onLink(user))
     setPending(false)
   }
 
@@ -79,10 +88,10 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
       {instance === undefined ? (
         <InstanceStatus idInstance={idInstance} failed={failed} />
       ) : (
-        <UserChoice databases={instance.appDatabases} value={idUser} onChange={setIdUser} />
+        <UserChoice instance={instance} value={user.id} onChange={setUser} />
       )}
       <div className="flex gap-2">
-        <IconButton variant="primary" label="Link user" disabled={idUser === '' || pending} onClick={() => void link()}>
+        <IconButton variant="primary" label="Link user" disabled={user.id === '' || pending} onClick={() => void link()}>
           <IconLink />
         </IconButton>
         <IconButton label="Cancel linking a user" onClick={onCancel}>

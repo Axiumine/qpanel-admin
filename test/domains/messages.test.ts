@@ -13,15 +13,20 @@ import {
   domainLoadFailure,
   DOMAINS_LOAD_UNAVAILABLE,
   domainSaveFailure,
+  LINKED_DRAFT_TWICE,
+  NEW_USER_DRAFT_TWICE,
   OPTIONS_UNAVAILABLE,
   SERVICE_DELETE_UNAVAILABLE,
-  SERVICE_EXISTS,
+  SERVICE_DRAFT_TWICE,
   SERVICE_GONE,
   SERVICE_REFUSED,
   SERVICE_SAVE_UNAVAILABLE,
+  SERVICE_TAKEN,
   serviceCreateFailure,
   serviceDeleteFailure,
   serviceUpdateFailure,
+  SUBDOMAIN_CONTENTS_REFUSED,
+  SUBDOMAIN_CONTENTS_TAKEN,
   SUBDOMAIN_DELETE_UNAVAILABLE,
   SUBDOMAIN_EXISTS,
   SUBDOMAIN_GONE,
@@ -53,7 +58,16 @@ describe('the domain, subdomain and service sentences', () => {
     expect(SUBDOMAIN_DELETE_UNAVAILABLE).toBe('Could not delete the subdomain. Try again in a moment.')
     expect(SERVICE_GONE).toBe('This service no longer exists.')
     expect(SERVICE_REFUSED).toBe('The service was refused: check the fields.')
-    expect(SERVICE_EXISTS).toBe('This subdomain already has a service with that name.')
+    expect(SERVICE_TAKEN).toBe(
+      'This subdomain already has a service with that name, or the server already has a service on that host and port.'
+    )
+    expect(SUBDOMAIN_CONTENTS_REFUSED).toBe('The subdomain was refused: check the label, the services and the database users.')
+    expect(SUBDOMAIN_CONTENTS_TAKEN).toBe(
+      'Something is already taken: the label, a service name, a host and port on a server, a database name or a username.'
+    )
+    expect(SERVICE_DRAFT_TWICE).toBe('Another service here already has that name.')
+    expect(LINKED_DRAFT_TWICE).toBe('This user is already in the list.')
+    expect(NEW_USER_DRAFT_TWICE).toBe('Another new user here already has that database, or that name on it.')
     expect(SERVICE_SAVE_UNAVAILABLE).toBe('Could not save the service. Try again in a moment.')
     expect(SERVICE_DELETE_UNAVAILABLE).toBe('Could not delete the service. Try again in a moment.')
   })
@@ -101,7 +115,16 @@ describe('the subdomain failures', () => {
     ['NOT_FOUND', DOMAIN_GONE],
     ['INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
   ])('say, for a subdomain that is created, %s as its own sentence: a NOT_FOUND is the domain', (code, sentence) => {
-    expect(subdomainCreateFailure(coded(code))).toBe(sentence)
+    expect(subdomainCreateFailure(coded(code), false)).toBe(sentence)
+  })
+
+  it.each([
+    ['BAD_USER_INPUT', SUBDOMAIN_CONTENTS_REFUSED],
+    ['CONFLICT', SUBDOMAIN_CONTENTS_TAKEN],
+    ['NOT_FOUND', DOMAIN_GONE],
+    ['INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
+  ])('say, for a subdomain created with services or users, %s as a sentence that names all of them', (code, sentence) => {
+    expect(subdomainCreateFailure(coded(code), true)).toBe(sentence)
   })
 
   it.each([
@@ -114,7 +137,7 @@ describe('the subdomain failures', () => {
   })
 
   it('say it could not save when the service cannot be reached', () => {
-    expect(subdomainCreateFailure(unreachable)).toBe(SUBDOMAIN_SAVE_UNAVAILABLE)
+    expect(subdomainCreateFailure(unreachable, false)).toBe(SUBDOMAIN_SAVE_UNAVAILABLE)
     expect(subdomainUpdateFailure(undefined)).toBe(SUBDOMAIN_SAVE_UNAVAILABLE)
   })
 
@@ -128,7 +151,7 @@ describe('the subdomain failures', () => {
 describe('the service failures', () => {
   it.each([
     ['BAD_USER_INPUT', SERVICE_REFUSED],
-    ['CONFLICT', SERVICE_EXISTS],
+    ['CONFLICT', SERVICE_TAKEN],
     ['NOT_FOUND', SUBDOMAIN_GONE],
     ['INTERNAL', SERVICE_SAVE_UNAVAILABLE]
   ])('say, for a service that is created, %s as its own sentence: a NOT_FOUND is the subdomain', (code, sentence) => {
@@ -137,7 +160,7 @@ describe('the service failures', () => {
 
   it.each([
     ['BAD_USER_INPUT', SERVICE_REFUSED],
-    ['CONFLICT', SERVICE_EXISTS],
+    ['CONFLICT', SERVICE_TAKEN],
     ['NOT_FOUND', SERVICE_GONE],
     ['INTERNAL', SERVICE_SAVE_UNAVAILABLE]
   ])('say, for a service that is changed, %s as its own sentence: a NOT_FOUND is the service', (code, sentence) => {

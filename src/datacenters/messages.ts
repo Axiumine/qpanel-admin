@@ -12,7 +12,7 @@ export const DATACENTER_GONE = 'This datacenter no longer exists.'
 export const DATACENTER_REFUSED = 'The datacenter was refused: check the fields.'
 export const DATACENTER_NAME_TAKEN = 'A datacenter with this name already exists.'
 export const DATACENTER_SAVE_UNAVAILABLE = 'Could not save the datacenter. Try again in a moment.'
-export const DATACENTER_HAS_NODES = 'This datacenter still hosts instance nodes.'
+export const DATACENTER_IN_USE = 'This datacenter still hosts instance nodes or servers.'
 export const DATACENTER_DELETE_UNAVAILABLE = 'Could not delete the datacenter. Try again in a moment.'
 export const DATACENTER_OPTIONS_UNAVAILABLE = 'Could not load the datacenters to choose from. Try again in a moment.'
 
@@ -34,11 +34,11 @@ export const datacenterSaveFailure = (error: CombinedError | undefined): string 
   }
 }
 
-/** Why `deleteDatacenter` refused. `CONFLICT` is an instance that still has a node here: its nodes have to move first. */
+/** Why `deleteDatacenter` refused. `CONFLICT` is an instance that still has a node here, or a server of its own: those go first. */
 export const datacenterDeleteFailure = (error: CombinedError | undefined): string => {
   switch (codeOf(error)) {
     case ERROR_CODE.conflict:
-      return DATACENTER_HAS_NODES
+      return DATACENTER_IN_USE
     case ERROR_CODE.notFound:
       return DATACENTER_GONE
     default:

@@ -20,10 +20,18 @@ export const SUBDOMAIN_REFUSED = 'The subdomain was refused: check the label.'
 export const SUBDOMAIN_EXISTS = 'This domain already has a subdomain with that label.'
 export const SUBDOMAIN_SAVE_UNAVAILABLE = 'Could not save the subdomain. Try again in a moment.'
 export const SUBDOMAIN_DELETE_UNAVAILABLE = 'Could not delete the subdomain. Try again in a moment.'
+export const SUBDOMAIN_CONTENTS_REFUSED = 'The subdomain was refused: check the label, the services and the database users.'
+export const SUBDOMAIN_CONTENTS_TAKEN =
+  'Something is already taken: the label, a service name, a host and port on a server, a database name or a username.'
+
+export const SERVICE_DRAFT_TWICE = 'Another service here already has that name.'
+export const LINKED_DRAFT_TWICE = 'This user is already in the list.'
+export const NEW_USER_DRAFT_TWICE = 'Another new user here already has that database, or that name on it.'
 
 export const SERVICE_GONE = 'This service no longer exists.'
 export const SERVICE_REFUSED = 'The service was refused: check the fields.'
-export const SERVICE_EXISTS = 'This subdomain already has a service with that name.'
+export const SERVICE_TAKEN =
+  'This subdomain already has a service with that name, or the server already has a service on that host and port.'
 export const SERVICE_SAVE_UNAVAILABLE = 'Could not save the service. Try again in a moment.'
 export const SERVICE_DELETE_UNAVAILABLE = 'Could not delete the service. Try again in a moment.'
 
@@ -49,13 +57,16 @@ export const domainSaveFailure = (error: CombinedError | undefined): string => {
 export const domainDeleteFailure = (error: CombinedError | undefined): string =>
   codeOf(error) === ERROR_CODE.notFound ? DOMAIN_GONE : DOMAIN_DELETE_UNAVAILABLE
 
-/** Why `createSubdomain` refused: a `NOT_FOUND` there is the domain it goes under. */
-export const subdomainCreateFailure = (error: CombinedError | undefined): string => {
+/**
+ * Why `createSubdomain` refused: a `NOT_FOUND` there is the domain it goes under. The service names no field, so with services or
+ * database users in the same save (`withContents`) the sentence names everything that may be refused or taken.
+ */
+export const subdomainCreateFailure = (error: CombinedError | undefined, withContents: boolean): string => {
   switch (codeOf(error)) {
     case ERROR_CODE.badUserInput:
-      return SUBDOMAIN_REFUSED
+      return withContents ? SUBDOMAIN_CONTENTS_REFUSED : SUBDOMAIN_REFUSED
     case ERROR_CODE.conflict:
-      return SUBDOMAIN_EXISTS
+      return withContents ? SUBDOMAIN_CONTENTS_TAKEN : SUBDOMAIN_EXISTS
     case ERROR_CODE.notFound:
       return DOMAIN_GONE
     default:
@@ -87,7 +98,7 @@ export const serviceCreateFailure = (error: CombinedError | undefined): string =
     case ERROR_CODE.badUserInput:
       return SERVICE_REFUSED
     case ERROR_CODE.conflict:
-      return SERVICE_EXISTS
+      return SERVICE_TAKEN
     case ERROR_CODE.notFound:
       return SUBDOMAIN_GONE
     default:
@@ -101,7 +112,7 @@ export const serviceUpdateFailure = (error: CombinedError | undefined): string =
     case ERROR_CODE.badUserInput:
       return SERVICE_REFUSED
     case ERROR_CODE.conflict:
-      return SERVICE_EXISTS
+      return SERVICE_TAKEN
     case ERROR_CODE.notFound:
       return SERVICE_GONE
     default:

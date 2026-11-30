@@ -71,11 +71,14 @@ export const clientDomain = (number: number, overrides: Record<string, unknown> 
   ...overrides
 })
 
-/** A service as `domain(id)` answers it inside a subdomain. Not invoiced on its own, no port, no notes, unless told otherwise. */
+/** A service as `domain(id)` answers it inside a subdomain. On no server, not invoiced on its own, no port, no notes, unless told otherwise. */
 export const serviceRow = (idSubdomain: string, number: number, overrides: Record<string, unknown> = {}) => ({
   id: `svc-${String(number)}`,
   idSubdomain,
   name: `service-${String(number)}`,
+  idServer: null,
+  server: null,
+  host: null,
   port: null,
   priceCents: null,
   invoiceFrequency: null,

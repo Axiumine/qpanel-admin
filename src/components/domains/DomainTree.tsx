@@ -10,6 +10,8 @@ import { DeleteSubdomainDocument } from '@/api/operations/adminResource/deleteSu
 import { UpdateServiceDocument } from '@/api/operations/adminResource/updateService'
 import { UpdateSubdomainDocument } from '@/api/operations/adminResource/updateSubdomain'
 import { ServiceForm } from '@/components/domains/ServiceForm'
+import { ServiceSummary } from '@/components/domains/ServiceSummary'
+import { SubdomainCreateForm } from '@/components/domains/SubdomainCreateForm'
 import { SubdomainDatabases } from '@/components/domains/SubdomainDatabases'
 import { SubdomainForm } from '@/components/domains/SubdomainForm'
 import { Badge } from '@/components/ui/Badge'
@@ -18,9 +20,12 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
+import { APEX_LABEL } from '@/domains/dns'
+import type { NewSubdomain } from '@/domains/drafts'
+import { hasContents } from '@/domains/drafts'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL } from '@/domains/environment'
-import { EMPTY_SERVICE, EMPTY_SUBDOMAIN, serviceToFormInput, subdomainToFormInput } from '@/domains/form'
+import { EMPTY_SERVICE, serviceToFormInput, subdomainToFormInput } from '@/domains/form'
 import type { InvoiceFrequencyName } from '@/domains/frequency'
 import {
   serviceCreateFailure,
@@ -31,12 +36,15 @@ import {
   subdomainUpdateFailure
 } from '@/domains/messages'
 import { aLabelTitle } from '@/domains/names'
-import { serviceBilling } from '@/domains/price'
 import type { ServiceFormValues, SubdomainFormValues } from '@/domains/schemas'
+import { serverLabel } from '@/servers/options'
 
 interface TreeService {
   readonly id: string
   readonly name: string
+  readonly idServer?: string | null
+  readonly server?: { readonly id: string; readonly name: string; readonly datacenterName: string } | null
+  readonly host?: string | null
   readonly port?: number | null
   readonly priceCents?: number | null
   readonly invoiceFrequency?: InvoiceFrequencyName | null
@@ -100,11 +108,11 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
     onChanged()
   }
 
-  const createSubdomain = async (values: SubdomainFormValues): Promise<string | null> => {
-    const input = { idDomain: domain.id, ...values }
+  const createSubdomain = async (subdomain: NewSubdomain): Promise<string | null> => {
+    const input = { idDomain: domain.id, ...subdomain }
     const result = await client.mutation(CreateSubdomainDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.createSubdomain === undefined) return subdomainCreateFailure(result.error)
+    if (result.data?.createSubdomain === undefined) return subdomainCreateFailure(result.error, hasContents(subdomain))
 
     done()
     return null
@@ -178,13 +186,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
 
       {editor?.kind === 'addSubdomain' ? (
         <div className="rounded-box border border-line bg-surface p-4">
-          <SubdomainForm
-            domainName={domain.name}
-            initial={EMPTY_SUBDOMAIN}
-            submitLabel="Create subdomain"
-            onSave={createSubdomain}
-            onCancel={close}
-          />
+          <SubdomainCreateForm domainName={domain.name} onSave={createSubdomain} onCancel={close} />
         </div>
       ) : null}
 
@@ -209,6 +211,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                       <h3 title={aLabelTitle(subdomain.unicodeFqdn, subdomain.fqdn)} className="font-semibold">
                         {subdomain.unicodeFqdn}
                       </h3>
+                      {subdomain.label === APEX_LABEL ? <Badge tone="neutral">@ (the domain itself)</Badge> : null}
                       {subdomain.environment ? <Badge tone="neutral">{ENVIRONMENT_LABEL[subdomain.environment]}</Badge> : null}
                     </div>
                     <div className="flex gap-2">
@@ -259,25 +262,21 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                   className="flex flex-col gap-2 border-l border-line pl-4"
                 >
                   {subdomain.services.map((service) => {
-                    const billing = serviceBilling(service)
+                    const server = service.server ? { id: service.server.id, label: serverLabel(service.server) } : undefined
 
                     return (
                       <li key={service.id} className="flex flex-col gap-2">
                         {editor?.kind === 'editService' && editor.id === service.id ? (
                           <ServiceForm
                             initial={serviceToFormInput(service)}
+                            savedServer={server}
                             submitLabel="Save service"
                             onSave={(values) => updateService(service.id, values)}
                             onCancel={close}
                           />
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-col text-sm">
-                              <span className="font-medium">{service.name}</span>
-                              {service.port ? <span className="text-ink-muted">Port {service.port}</span> : null}
-                              {billing === null ? null : <span className="text-ink-muted">{billing}</span>}
-                              {service.notes ? <NoteText>{service.notes}</NoteText> : null}
-                            </div>
+                            <ServiceSummary service={service} server={server?.label} />
                             <div className="flex gap-2">
                               <IconButton
                                 label={`Edit service ${service.name}`}

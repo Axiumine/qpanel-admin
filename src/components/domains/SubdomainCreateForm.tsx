@@ -1,0 +1,249 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import type { ReactNode } from 'react'
+import { useId, useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import { LinkUserForm } from '@/components/domains/LinkUserForm'
+import { NewUserDraftForm } from '@/components/domains/NewUserDraftForm'
+import { ServiceForm } from '@/components/domains/ServiceForm'
+import { ServiceSummary } from '@/components/domains/ServiceSummary'
+import { SubdomainFields } from '@/components/domains/SubdomainFields'
+import { Badge } from '@/components/ui/Badge'
+import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconLink, IconMinus, IconPlus, IconSave, IconUserPlus, IconX } from '@/components/ui/icons'
+import type { LinkedDraft, NewSubdomain, NewUserDraft } from '@/domains/drafts'
+import { newUserKey } from '@/domains/drafts'
+import { EMPTY_SERVICE, EMPTY_SUBDOMAIN } from '@/domains/form'
+import { LINKED_DRAFT_TWICE, NEW_USER_DRAFT_TWICE, SERVICE_DRAFT_TWICE } from '@/domains/messages'
+import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
+import { subdomainSchema } from '@/domains/schemas'
+import { useServerOptions } from '@/servers/options'
+
+interface SubdomainCreateFormProps {
+  /** The domain's name in its A-label form: the label is checked against it. */
+  domainName: string
+  /** Saves the subdomain with all it holds and answers why it could not (a sentence for the form to show), or `null`. */
+  onSave: (subdomain: NewSubdomain) => Promise<string | null>
+  onCancel: () => void
+}
+
+/** The one form open inside this one: a service, an existing database user to link, or a new one. */
+type Open = 'service' | 'link' | 'user'
+
+interface DraftSectionProps {
+  title: string
+  actions: ReactNode
+  children: ReactNode
+}
+
+/** A part of the new subdomain: its title with the buttons that add to it, then what it holds. */
+const DraftSection = ({ title, actions, children }: DraftSectionProps) => (
+  <section aria-label={title} className="flex flex-col gap-3 border-l border-line pl-4">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h4 className="text-sm font-medium">{title}</h4>
+      <div className="flex gap-2">{actions}</div>
+    </div>
+    {children}
+  </section>
+)
+
+/** One entry of a part, with the button that takes it out again. Nothing of it is saved yet, so nothing is asked first. */
+const DraftItem = ({ name, onRemove, children }: { name: string; onRemove: () => void; children: ReactNode }) => (
+  <li className="flex flex-wrap items-center justify-between gap-2">
+    {children}
+    <IconButton label={`Remove ${name} from the new subdomain`} tooltip="Remove" onClick={onRemove}>
+      <IconMinus />
+    </IconButton>
+  </li>
+)
+
+/**
+ * The form of a new subdomain, with all it can start with: its own fields, its services, and the database users it uses (existing ones to
+ * link, or new ones on a database that exists or on a new one). One save makes everything, or nothing. A service or a user is filled in a
+ * form of its own and listed; while such a form is open the subdomain cannot be saved, so that nothing typed there is left out unnoticed.
+ */
+export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainCreateFormProps) => {
+  const formId = useId()
+  const [failure, setFailure] = useState<string | null>(null)
+  const [open, setOpen] = useState<Open | null>(null)
+  const [services, setServices] = useState<readonly ServiceFormValues[]>([])
+  const [linked, setLinked] = useState<readonly LinkedDraft[]>([])
+  const [created, setCreated] = useState<readonly NewUserDraft[]>([])
+  /** The names of the servers, for the services listed here. */
+  const servers = useServerOptions()
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm<SubdomainFormInput, unknown, SubdomainFormValues>({
+    resolver: zodResolver(subdomainSchema(domainName)),
+    defaultValues: EMPTY_SUBDOMAIN
+  })
+
+  const submit = handleSubmit(async (values) => {
+    const subdomain = {
+      ...values,
+      services: [...services],
+      idAppDatabaseUsers: linked.map((user) => user.id),
+      newDatabaseUsers: created.map((user) => user.input)
+    }
+
+    setFailure(await onSave(subdomain))
+  })
+
+  const close = () => {
+    setOpen(null)
+  }
+
+  const addService = (service: ServiceFormValues): Promise<string | null> => {
+    if (services.some((other) => other.name === service.name)) return Promise.resolve(SERVICE_DRAFT_TWICE)
+
+    setServices([...services, service])
+    close()
+    return Promise.resolve(null)
+  }
+
+  const addLinked = (user: LinkedDraft): Promise<string | null> => {
+    if (linked.some((other) => other.id === user.id)) return Promise.resolve(LINKED_DRAFT_TWICE)
+
+    setLinked([...linked, user])
+    close()
+    return Promise.resolve(null)
+  }
+
+  const addCreated = (user: NewUserDraft): string | null => {
+    if (created.some((other) => newUserKey(other.input) === newUserKey(user.input))) return NEW_USER_DRAFT_TWICE
+
+    setCreated([...created, user])
+    close()
+    return null
+  }
+
+  return (
+    <div role="group" aria-label="New subdomain" className="flex flex-col gap-4">
+      <form id={formId} onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
+        <SubdomainFields register={register} errors={errors} />
+      </form>
+
+      <DraftSection
+        title="Services to create"
+        actions={
+          <IconButton
+            label="Add a service"
+            onClick={() => {
+              setOpen('service')
+            }}
+          >
+            <IconPlus />
+          </IconButton>
+        }
+      >
+        {services.length === 0 ? (
+          <p className="text-sm text-ink-muted">No services.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {services.map((service) => (
+              <DraftItem
+                key={service.name}
+                name={`service ${service.name}`}
+                onRemove={() => {
+                  setServices(services.filter((other) => other !== service))
+                }}
+              >
+                <ServiceSummary
+                  service={service}
+                  server={servers.page?.options.find((option) => option.id === service.idServer)?.label}
+                />
+              </DraftItem>
+            ))}
+          </ul>
+        )}
+        {open === 'service' ? (
+          <ServiceForm initial={EMPTY_SERVICE} submitLabel="Add this service" onSave={addService} onCancel={close} />
+        ) : null}
+      </DraftSection>
+
+      <DraftSection
+        title="Database users to add"
+        actions={
+          <>
+            <IconButton
+              label="Link an existing user"
+              onClick={() => {
+                setOpen('link')
+              }}
+            >
+              <IconLink />
+            </IconButton>
+            <IconButton
+              label="Add a new database user"
+              onClick={() => {
+                setOpen('user')
+              }}
+            >
+              <IconUserPlus />
+            </IconButton>
+          </>
+        }
+      >
+        {linked.length + created.length === 0 ? (
+          <p className="text-sm text-ink-muted">No database users.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {linked.map((user) => (
+              <DraftItem
+                key={user.id}
+                name={user.name}
+                onRemove={() => {
+                  setLinked(linked.filter((other) => other !== user))
+                }}
+              >
+                <span className="flex flex-wrap items-center gap-2 text-sm">
+                  {user.name}
+                  <Badge tone="neutral">Existing user</Badge>
+                </span>
+              </DraftItem>
+            ))}
+            {created.map((user) => (
+              <DraftItem
+                key={newUserKey(user.input)}
+                name={user.name}
+                onRemove={() => {
+                  setCreated(created.filter((other) => other !== user))
+                }}
+              >
+                <span className="flex flex-wrap items-center gap-2 text-sm">
+                  {user.name}
+                  <Badge tone="neutral">{user.input.newDatabase ? 'New user and database' : 'New user'}</Badge>
+                </span>
+              </DraftItem>
+            ))}
+          </ul>
+        )}
+        {open === 'link' ? <LinkUserForm onLink={addLinked} onCancel={close} /> : null}
+        {open === 'user' ? <NewUserDraftForm onAdd={addCreated} onCancel={close} /> : null}
+      </DraftSection>
+
+      {failure === null ? null : <FormError message={failure} />}
+      {open === null ? null : (
+        <p className="text-sm text-ink-muted">Add or cancel the open form before you create the subdomain.</p>
+      )}
+      <div className="flex gap-2">
+        <IconButton
+          type="submit"
+          form={formId}
+          variant="primary"
+          label="Create subdomain"
+          disabled={isSubmitting || open !== null}
+        >
+          <IconSave />
+        </IconButton>
+        <IconButton label="Cancel subdomain form" onClick={onCancel}>
+          <IconX />
+        </IconButton>
+      </div>
+    </div>
+  )
+}

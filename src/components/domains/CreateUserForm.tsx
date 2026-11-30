@@ -6,20 +6,16 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { CreateAppDatabaseDocument } from '@/api/operations/adminResource/createAppDatabase'
 import { CreateAppDatabaseUserDocument } from '@/api/operations/adminResource/createAppDatabaseUser'
 import { DatabaseNameForm } from '@/components/databases/DatabaseNameForm'
+import { DatabaseSelect } from '@/components/databases/DatabaseSelect'
 import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
-import { SelectField } from '@/components/ui/SelectField'
+import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
 import { databaseCreateFailure, userCreateFailure } from '@/databases/messages'
 import { useInstanceDatabases } from '@/instances/options'
-
-/** What the database picker answers before a database is chosen. */
-const NO_DATABASE = ''
-/** What the database picker answers for "make a new one": not an id, so no database can be mistaken for it. */
-const NEW_DATABASE = 'new'
 
 interface CreateUserFormProps {
   /** Called with the id of the user once it exists, to link it. The form is done with it then. */
@@ -84,21 +80,7 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
         </>
       ) : (
         <>
-          <SelectField
-            label="Database"
-            value={choice}
-            onChange={(event) => {
-              setChoice(event.target.value)
-            }}
-          >
-            <option value={NO_DATABASE}>Choose a database</option>
-            {instance.appDatabases.map((database) => (
-              <option key={database.id} value={database.id}>
-                {database.name}
-              </option>
-            ))}
-            <option value={NEW_DATABASE}>New database</option>
-          </SelectField>
+          <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={setChoice} />
           {choice === NO_DATABASE ? cancel : null}
           {choice === NEW_DATABASE ? (
             <DatabaseNameForm instance={instance} submitLabel="Create database" onSave={createDatabase} onCancel={onCancel} />

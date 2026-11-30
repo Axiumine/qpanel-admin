@@ -187,8 +187,12 @@ describe('subdomainSchema', () => {
 
   it('asks for the label, and says what it wants when the label is not one', () => {
     expect(issuesOf(subdomain({ label: '  ' }))).toEqual([['label', 'Enter the label.']])
-    expect(issuesOf(subdomain({ label: 'sta ging' }))).toEqual([['label', 'Enter a label such as staging or api.staging.']])
-    expect(issuesOf(subdomain({ label: '-staging' }))).toEqual([['label', 'Enter a label such as staging or api.staging.']])
+    expect(issuesOf(subdomain({ label: 'sta ging' }))).toEqual([
+      ['label', 'Enter a label such as staging or api.staging, or @ for the domain itself.']
+    ])
+    expect(issuesOf(subdomain({ label: '-staging' }))).toEqual([
+      ['label', 'Enter a label such as staging or api.staging, or @ for the domain itself.']
+    ])
   })
 
   it('checks the label against the domain it goes under: the whole name must fit', () => {
@@ -197,6 +201,11 @@ describe('subdomainSchema', () => {
 
     expect(long.safeParse({ ...EMPTY_SUBDOMAIN, label }).success).toBe(true)
     expect(long.safeParse({ ...EMPTY_SUBDOMAIN, label: `${label}e` }).success).toBe(false)
+  })
+
+  it('takes @, spaces around it aside, as the domain itself', () => {
+    expect(subdomain({ label: ' @ ' }).data).toMatchObject({ label: '@' })
+    expect(subdomainSchema(`${'a'.repeat(63)}.test`).safeParse({ ...EMPTY_SUBDOMAIN, label: '@' }).success).toBe(true)
   })
 
   it('writes an IDN label as its A-label', () => {
@@ -216,6 +225,8 @@ describe('serviceSchema', () => {
   it('is a name and nothing else for a service with no port and no price: the billing group is all null', () => {
     expect(service().data).toEqual({
       name: 'web',
+      idServer: null,
+      host: null,
       port: null,
       notes: null,
       priceCents: null,
@@ -235,7 +246,16 @@ describe('serviceSchema', () => {
         invoiceFrequency: 'MONTHLY',
         paymentTermsDays: '15'
       }).data
-    ).toEqual({ name: 'api', port: 8080, notes: 'n', priceCents: 999, invoiceFrequency: 'MONTHLY', paymentTermsDays: 15 })
+    ).toEqual({
+      name: 'api',
+      idServer: null,
+      host: null,
+      port: 8080,
+      notes: 'n',
+      priceCents: 999,
+      invoiceFrequency: 'MONTHLY',
+      paymentTermsDays: 15
+    })
   })
 
   it('reads the price and the terms of a service without the spaces around them', () => {
@@ -293,6 +313,35 @@ describe('serviceSchema', () => {
     expect(issuesOf(service({ name: ' ' }))).toEqual([['name', 'Enter the service name.']])
     expect(service({ name: 'n'.repeat(100) }).success).toBe(true)
     expect(issuesOf(service({ name: 'n'.repeat(101) }))).toEqual([['name', 'Use at most 100 characters.']])
+  })
+
+  it('takes a server and where it listens on it, the host in lower case and without the spaces around it', () => {
+    expect(service({ idServer: 'srv-1', host: ' LocalHost ' }).data).toMatchObject({ idServer: 'srv-1', host: 'localhost' })
+    expect(service({ idServer: 'srv-1', host: 'FD00::1' }).data).toMatchObject({ idServer: 'srv-1', host: 'fd00::1' })
+    expect(service({ idServer: 'srv-1', host: '10.0.0.5', invoiced: true, price: '1' }).data).toMatchObject({
+      idServer: 'srv-1',
+      host: '10.0.0.5',
+      priceCents: 100
+    })
+    expect(service({ idServer: 'srv-1', host: '  ' }).data).toMatchObject({ idServer: 'srv-1', host: null })
+    expect(service({ idServer: '', host: '' }).data).toMatchObject({ idServer: null, host: null })
+  })
+
+  it('refuses a host that is not localhost or an IP address, beside the field', () => {
+    for (const host of ['db1', 'example.com', '10.0.0.256', '[::1]', '10.0.0.5:80']) {
+      expect(issuesOf(service({ idServer: 'srv-1', host }))).toEqual([
+        ['host', 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.']
+      ])
+    }
+  })
+
+  it('wants a server for a host, billed or not, and says it beside the server', () => {
+    for (const overrides of [{}, { invoiced: true, price: '1' }]) {
+      const result = service({ host: 'localhost', ...overrides })
+
+      expect(issuesOf(result)).toEqual([['idServer', 'Choose the server this host is on.']])
+      expect(result.error?.issues[0]?.code).toBe('custom')
+    }
   })
 
   it('wants a port of 1 to 65535, or none', () => {

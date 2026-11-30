@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DATACENTER_DELETE_UNAVAILABLE,
   DATACENTER_GONE,
-  DATACENTER_HAS_NODES,
+  DATACENTER_IN_USE,
   DATACENTER_LOAD_UNAVAILABLE,
   DATACENTER_NAME_TAKEN,
   DATACENTER_OPTIONS_UNAVAILABLE,
@@ -29,7 +29,7 @@ describe('the datacenter sentences', () => {
     expect(DATACENTER_REFUSED).toBe('The datacenter was refused: check the fields.')
     expect(DATACENTER_NAME_TAKEN).toBe('A datacenter with this name already exists.')
     expect(DATACENTER_SAVE_UNAVAILABLE).toBe('Could not save the datacenter. Try again in a moment.')
-    expect(DATACENTER_HAS_NODES).toBe('This datacenter still hosts instance nodes.')
+    expect(DATACENTER_IN_USE).toBe('This datacenter still hosts instance nodes or servers.')
     expect(DATACENTER_DELETE_UNAVAILABLE).toBe('Could not delete the datacenter. Try again in a moment.')
     expect(DATACENTER_OPTIONS_UNAVAILABLE).toBe('Could not load the datacenters to choose from. Try again in a moment.')
   })
@@ -65,7 +65,7 @@ describe('datacenterSaveFailure', () => {
 
 describe('datacenterDeleteFailure', () => {
   it.each([
-    ['CONFLICT', DATACENTER_HAS_NODES],
+    ['CONFLICT', DATACENTER_IN_USE],
     ['NOT_FOUND', DATACENTER_GONE],
     ['BAD_USER_INPUT', DATACENTER_DELETE_UNAVAILABLE],
     ['INTERNAL', DATACENTER_DELETE_UNAVAILABLE]

@@ -1,0 +1,130 @@
+import { useState } from 'react'
+
+import { EMPTY_ACCOUNT } from '@/accounts/form'
+import { DatabaseSelect } from '@/components/databases/DatabaseSelect'
+import { InstancePicker } from '@/components/databases/InstancePicker'
+import { InstanceStatus } from '@/components/databases/InstanceStatus'
+import type { AccountSaveValues } from '@/components/instances/AccountForm'
+import { AccountForm } from '@/components/instances/AccountForm'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconX } from '@/components/ui/icons'
+import { TextField } from '@/components/ui/TextField'
+import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
+import { DATABASE_REFUSED } from '@/databases/messages'
+import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
+import type { NewUserDraft } from '@/domains/drafts'
+import { useInstanceDatabases } from '@/instances/options'
+
+type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
+type Database = Instance['appDatabases'][number]
+
+interface NewUserDraftFormProps {
+  /** Takes the user into the new subdomain's list and answers why it could not (a sentence for the form to show), or `null`. */
+  onAdd: (draft: NewUserDraft) => string | null
+  onCancel: () => void
+}
+
+/**
+ * A database user to be made with a new subdomain: the instance, then its database (one that exists, or a new one, named here), then the
+ * user. Nothing is sent to the service: the user, and the database if it is new, are made when the subdomain is saved. The password is
+ * held with the rest of the form until then, and is shown nowhere.
+ */
+export const NewUserDraftForm = ({ onAdd, onCancel }: NewUserDraftFormProps) => {
+  const [idInstance, setIdInstance] = useState('')
+  const [choice, setChoice] = useState(NO_DATABASE)
+  /** The name of the new database: set whenever "New database" is chosen, which is when its field is there. */
+  const [databaseName, setDatabaseName] = useState<string>()
+  /** Why the name of the new database was refused. */
+  const [nameProblem, setNameProblem] = useState<string>()
+  const { instance, failed } = useInstanceDatabases(idInstance)
+
+  const chooseInstance = (id: string) => {
+    setIdInstance(id)
+    setChoice(NO_DATABASE)
+  }
+
+  const chooseDatabase = (chosen: Instance, value: string) => {
+    setChoice(value)
+    setDatabaseName(newDatabaseInput(chosen).name ?? '')
+    setNameProblem(undefined)
+  }
+
+  /** The draft of the user `values` describes, on the database that exists (`database`) or on the new one. */
+  const add = (chosen: Instance, database: Database | undefined, values: AccountSaveValues): string | null => {
+    const nameOf = (name: string) => `${values.username} of ${name} on ${chosen.name}`
+
+    if (database !== undefined) return onAdd({ name: nameOf(database.name), input: { idAppDatabase: database.id, ...values } })
+
+    const parsed = databaseNameSchema(chosen).safeParse({ name: databaseName })
+
+    if (!parsed.success) {
+      // The one field has one rule broken at a time, so this is that sentence.
+      setNameProblem(parsed.error.issues.map((issue) => issue.message).join())
+      return DATABASE_REFUSED
+    }
+
+    const newDatabase = { idDbInstance: chosen.id, name: parsed.data.name }
+
+    return onAdd({ name: nameOf(newDatabase.name), input: { newDatabase, ...values } })
+  }
+
+  const cancel = (
+    <div>
+      <IconButton label="Cancel new database user" onClick={onCancel}>
+        <IconX />
+      </IconButton>
+    </div>
+  )
+
+  const database = instance?.appDatabases.find((candidate) => candidate.id === choice)
+
+  return (
+    <div role="group" aria-label="New database user" className="flex max-w-xl flex-col gap-3">
+      <InstancePicker value={idInstance} onChange={chooseInstance} />
+      {instance === undefined ? (
+        <>
+          <InstanceStatus idInstance={idInstance} failed={failed} />
+          {cancel}
+        </>
+      ) : (
+        <>
+          <DatabaseSelect
+            databases={instance.appDatabases}
+            value={choice}
+            onChange={(value) => {
+              chooseDatabase(instance, value)
+            }}
+          />
+          {choice === NEW_DATABASE ? (
+            <TextField
+              label="Database name"
+              autoComplete="off"
+              hint={databaseNameHint(instance)}
+              error={nameProblem}
+              value={databaseName}
+              onChange={(event) => {
+                setDatabaseName(event.target.value)
+                setNameProblem(undefined)
+              }}
+            />
+          ) : null}
+          {choice === NO_DATABASE ? (
+            cancel
+          ) : (
+            <AccountForm
+              key={choice}
+              variant="user"
+              engine={instance.engine}
+              initial={EMPTY_ACCOUNT}
+              initialRoles={[]}
+              hasPassword={false}
+              submitLabel="Add this user"
+              onSave={(values) => Promise.resolve(add(instance, database, values))}
+              onCancel={onCancel}
+            />
+          )}
+        </>
+      )}
+    </div>
+  )
+}

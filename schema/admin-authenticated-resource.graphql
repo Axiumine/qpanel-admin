@@ -1,14 +1,14 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-28 (service 839798a) and pasted below the header.
-# The environments of a database instance were edited in by hand on 2026-11-30, and the descriptions of its topologies, engine-only
-# fields and application database names the same day from service fd89a0d.
-# Today the service has fourteen modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-11-30 (the service's branch feat/servers) and
+# pasted below the header.
+# Today the service has fifteen modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
 # deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
-# `datacenter` (datacenters, datacenter, createDatacenter, updateDatacenter, deleteDatacenter), `dbInstance` (dbInstances, dbInstance, the three
+# `datacenter` (datacenters, datacenter, createDatacenter, updateDatacenter, deleteDatacenter), `server` (servers, server, createServer,
+# updateServer, deleteServer; Service.server), `dbInstance` (dbInstances, dbInstance, the three
 # mutations; nodes are part of the instance), `dbAccount` (DbInstance.accounts, createDbAccount, updateDbAccount, deleteDbAccount; the password is
 # written, never read) and `secret` (revealSecret, the one operation that answers a stored password) and `appDatabase` (appDatabaseUser, the application databases and their users, the subdomain links; DbInstance.appDatabases, Subdomain.databaseUsers, dbAccount and DbAccount.instance feed the connection panel);
 # `audit` (auditEvents, auditActions: the audit log, read only); `stats` (globalStats, clientStats, engineStats: counts and money, read only);
@@ -20,8 +20,8 @@
 # Errors on this endpoint carry `extensions.code` and a fixed message, nothing else (the service's README, "Errors"). `498`
 # `UNAUTHENTICATED` is the one the SPA refreshes on. The account operations add INVALID_PASSWORD, WEAK_PASSWORD, MAIL_UNAVAILABLE,
 # MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session; the registrar and client operations add
-# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain, a subdomain label or a service name already used, a datacenter that
-# still hosts instance nodes, an instance that still holds databases, a database name or user name already used) the same way; `revealSecret` adds RATE_LIMITED and answers INTERNAL_SERVER_ERROR for a secret it cannot decrypt.
+# NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain, a subdomain label or a service name already used, a server name or a server's host and
+# port already used, a server that still runs a service, a datacenter that still hosts instance nodes or servers, an instance that still holds databases, a database name or user name already used) the same way; `revealSecret` adds RATE_LIMITED and answers INTERNAL_SERVER_ERROR for a secret it cannot decrypt.
 type Query {
   """
   The current session. Read from the session data in Redis: no database read.
@@ -89,6 +89,19 @@ type Query {
   One datacenter. Errors: NOT_FOUND.
   """
   datacenter(id: ID!): Datacenter!
+
+  """
+  A page of the servers of one datacenter (idDatacenter) or of all of them, which is the picker of a service. search matches the
+  server's name and its datacenter's name anywhere in them, ignoring case (% and _ match themselves); sort defaults to
+  DATACENTER_NAME ASC, NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable. An
+  idDatacenter that names no datacenter answers an empty page. Errors: BAD_USER_INPUT.
+  """
+  servers(idDatacenter: ID, search: String, sort: [ServerSort!], limit: Int = 25, offset: Int = 0): ServerPage!
+
+  """
+  One server. Errors: NOT_FOUND.
+  """
+  server(id: ID!): Server!
 
   """
   A page of database instances. search matches the name, the version, the replica set name, the SRV host and the host of any node
@@ -223,6 +236,14 @@ type Mutation {
   Deletes the domain and, with it, its subdomains and their services.
   """
   deleteDomain(id: ID!): Boolean!
+
+  """
+  Makes the subdomain with everything the input gives it, all or nothing: a refusal leaves no subdomain, service, database, user,
+  password or link. Errors: NOT_FOUND (no such domain), BAD_USER_INPUT (a field is refused, a list over 50, a user that names both
+  or neither of idAppDatabase and newDatabase, a server, user, database or instance that names nothing, a database name or
+  hostPattern the engine does not accept), CONFLICT (the label, a service name, a server with that host and port, a database name
+  on the instance or a username on the database is taken).
+  """
   createSubdomain(input: SubdomainInput!): Subdomain!
   updateSubdomain(id: ID!, input: SubdomainUpdateInput!): Subdomain!
 
@@ -245,9 +266,24 @@ type Mutation {
   updateDatacenter(id: ID!, input: DatacenterUpdateInput!): Datacenter!
 
   """
-  Answers true. Errors: NOT_FOUND, CONFLICT (a database instance still has a node in this datacenter).
+  Answers true. Errors: NOT_FOUND, CONFLICT (a database instance still has a node in this datacenter, or it still has a server).
   """
   deleteDatacenter(id: ID!): Boolean!
+
+  """
+  Errors: NOT_FOUND (no such datacenter), BAD_USER_INPUT (a field is refused), CONFLICT (the name is taken in the datacenter).
+  """
+  createServer(input: ServerInput!): Server!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the name is taken in the datacenter).
+  """
+  updateServer(id: ID!, input: ServerUpdateInput!): Server!
+
+  """
+  Answers true. Errors: NOT_FOUND, CONFLICT (a service still runs on it).
+  """
+  deleteServer(id: ID!): Boolean!
 
   """
   Errors: BAD_USER_INPUT (a field, the engine and topology together, a node or a datacenter that does not exist is refused),
@@ -932,7 +968,7 @@ type Domain {
   updatedAt: String!
 
   """
-  The domain's subdomains by label, each with its services: the whole tree in two statements.
+  The domain's subdomains by label, each with its services: one statement per level of the tree.
   """
   subdomains: [Subdomain!]!
 }
@@ -1006,12 +1042,13 @@ type Subdomain {
   idDomain: ID!
 
   """
-  One or more DNS labels joined by dots (`staging`, `api.staging`), in the A-label form, lower case.
+  One or more DNS labels joined by dots (`staging`, `api.staging`), in the A-label form, lower case; or `@`, the domain itself.
   """
   label: String!
 
   """
-  The label and the domain's name (`staging.xn--mller-kva.de`), A-labels. What is stored and what DNS knows.
+  The label and the domain's name (`staging.xn--mller-kva.de`), A-labels; the domain's name alone for `@`. What is stored and
+  what DNS knows.
   """
   fqdn: String!
 
@@ -1048,15 +1085,59 @@ type Subdomain {
 }
 
 """
-A new subdomain. label is one or more labels joined by dots (staging, api.staging); an IDN label is accepted and stored as its
-A-label. The FQDN it makes with the domain's name is at most 253 characters. The domain must exist, else NOT_FOUND. A label
-already used under the domain is a CONFLICT.
+A service made with its subdomain: ServiceInput without idSubdomain, with the same rules.
+"""
+input SubdomainServiceInput {
+  name: String!
+  port: Int
+  idServer: ID
+  host: String
+  priceCents: Int
+  invoiceFrequency: InvoiceFrequency
+  paymentTermsDays: Int
+  notes: String
+}
+
+"""
+A database made with its first user, with the rules of AppDatabaseInput.
+"""
+input SubdomainNewDatabaseInput {
+  idDbInstance: ID!
+  name: String!
+}
+
+"""
+A new application database user the new subdomain uses. Exactly one of idAppDatabase (a database that exists) and newDatabase (one
+made for this user) is set. The other fields are those of AppDatabaseUserInput, with the same rules; password is written, never
+read.
+"""
+input SubdomainNewDatabaseUserInput {
+  idAppDatabase: ID
+  newDatabase: SubdomainNewDatabaseInput
+  username: String!
+  hostPattern: String
+  roles: [String!]
+  password: String
+  notes: String
+}
+
+"""
+A new subdomain. label is one or more labels joined by dots (staging, api.staging), or @ for the domain itself; an IDN label is
+accepted and stored as its A-label. The FQDN it makes with the domain's name is at most 253 characters. The domain must exist,
+else NOT_FOUND. A label already used under the domain is a CONFLICT.
+
+It can be given everything at once, each list up to 50 entries (left out or null for none): services; idAppDatabaseUsers, existing
+application database users to link (a repeated id counts once); newDatabaseUsers, users to make and link, each with newDatabase
+making a database of its own.
 """
 input SubdomainInput {
   idDomain: ID!
   label: String!
   environment: Environment
   notes: String
+  services: [SubdomainServiceInput!]
+  idAppDatabaseUsers: [ID!]
+  newDatabaseUsers: [SubdomainNewDatabaseUserInput!]
 }
 
 """
@@ -1070,7 +1151,8 @@ input SubdomainUpdateInput {
 }
 
 """
-A service a subdomain runs: a name, an optional port and, when it is invoiced on its own, a price.
+A service a subdomain runs: a name, an optional port, the server and address it listens on and, when it is invoiced on its own,
+a price.
 """
 type Service {
   id: ID!
@@ -1081,6 +1163,22 @@ type Service {
   1 to 65535, or null when the service has no port of its own.
   """
   port: Int
+
+  """
+  The id of the server it runs on, or null.
+  """
+  idServer: ID
+
+  """
+  The server it runs on, or null. Read through a domain's tree the servers cost one statement for all its services.
+  """
+  server: Server
+
+  """
+  The address it listens on there: localhost, an IPv4 or an IPv6 address in canonical form (lower case, zeros compressed), or
+  null. A service has a host only with a server.
+  """
+  host: String
 
   """
   The amount of each invoice, in euro cents (EUR is the only currency), or null when the service is not invoiced on its own.
@@ -1107,14 +1205,18 @@ type Service {
 }
 
 """
-A new service. name is 1 to 100 characters, unique within its subdomain (else CONFLICT). port is 1 to 65535. The three billing
-fields come together or not at all: all null (or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The
-subdomain must exist, else NOT_FOUND.
+A new service. name is 1 to 100 characters, unique within its subdomain (else CONFLICT). port is 1 to 65535. idServer names the
+server it runs on (else BAD_USER_INPUT). host is localhost, an IPv4 address or an IPv6 address (no brackets, zone or netmask),
+blank or null for none, and only with a server (else BAD_USER_INPUT). A server, host and port that are all set are unique among
+all services, localhost counting as 127.0.0.1 (else CONFLICT). The three billing fields come together or not at all: all null
+(or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The subdomain must exist, else NOT_FOUND.
 """
 input ServiceInput {
   idSubdomain: ID!
   name: String!
   port: Int
+  idServer: ID
+  host: String
   priceCents: Int
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
@@ -1122,13 +1224,16 @@ input ServiceInput {
 }
 
 """
-A patch: a field left out is unchanged; port and notes take null, which clears them. The billing fields are written as a group:
-when the input names any of the three, an absent one counts as null, and the three must be all null (the service is no longer
-invoiced on its own) or all set. A service does not move to another subdomain.
+A patch: a field left out is unchanged; port, idServer, host and notes take null, which clears them. The rules of ServiceInput
+hold for the service as the patch leaves it: removing the server of a service with a host takes host: null too. The billing
+fields are written as a group: when the input names any of the three, an absent one counts as null, and the three must be all
+null (the service is no longer invoiced on its own) or all set. A service does not move to another subdomain.
 """
 input ServiceUpdateInput {
   name: String
   port: Int
+  idServer: ID
+  host: String
   priceCents: Int
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
@@ -1136,8 +1241,8 @@ input ServiceUpdateInput {
 }
 
 """
-A place the agency's servers run in: a provider's datacenter, an office, a rack at home. A database instance names the
-datacenters its nodes are in.
+A place the agency's servers run in: a provider's datacenter, an office, a rack at home. Each server is in one (servers), and a
+database instance names the datacenters its nodes are in.
 """
 type Datacenter {
   id: ID!
@@ -1218,6 +1323,73 @@ input DatacenterUpdateInput {
   name: String
   provider: String
   region: String
+  notes: String
+}
+
+"""
+A machine in a datacenter that services run on.
+"""
+type Server {
+  id: ID!
+  idDatacenter: ID!
+  datacenterName: String!
+
+  """
+  1 to 100 characters, unique within its datacenter, ignoring case.
+  """
+  name: String!
+  notes: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+One page of servers and how many match in all.
+"""
+type ServerPage {
+  items: [Server!]!
+  total: Int!
+}
+
+"""
+What servers can be sorted by. Text is compared case-insensitively.
+"""
+enum ServerSortField {
+  NAME
+  DATACENTER_NAME
+  CREATED_AT
+  UPDATED_AT
+}
+
+input ServerSort {
+  field: ServerSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+A new server. name is 1 to 100 characters, unique within its datacenter ignoring case (else CONFLICT). notes is up to 10000
+characters, blank or null for none. The datacenter must exist, else NOT_FOUND.
+"""
+input ServerInput {
+  idDatacenter: ID!
+  name: String!
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged; notes takes null (or a blank text), which clears it. A server does not move to another
+datacenter.
+"""
+input ServerUpdateInput {
+  name: String
   notes: String
 }
 
@@ -1675,6 +1847,19 @@ type AuditEventPage {
 }
 
 """
+What auditEvents keeps. Every field is optional and a blank text is as absent as null. actions: one or more of auditActions, any
+other is BAD_USER_INPUT, none is every action. entityType (up to 64 characters) and entityId (up to 128) match exactly. from and to
+are YYYY-MM-DD dates in UTC, both days included; from after to is BAD_USER_INPUT.
+"""
+input AuditEventFilter {
+  actions: [String!]
+  entityType: String
+  entityId: String
+  from: String
+  to: String
+}
+
+"""
 What the audit log can be sorted by. ENTITY is the entity's type and then its id, both compared case-insensitively; IP is the order
 of the addresses. A row with no value comes last in either direction.
 """
@@ -1688,19 +1873,6 @@ enum AuditEventSortField {
 input AuditEventSort {
   field: AuditEventSortField!
   direction: SortDirection! = ASC
-}
-
-"""
-What auditEvents keeps. Every field is optional and a blank text is as absent as null. actions: one or more of auditActions, any
-other is BAD_USER_INPUT, none is every action. entityType (up to 64 characters) and entityId (up to 128) match exactly. from and to
-are YYYY-MM-DD dates in UTC, both days included; from after to is BAD_USER_INPUT.
-"""
-input AuditEventFilter {
-  actions: [String!]
-  entityType: String
-  entityId: String
-  from: String
-  to: String
 }
 
 """

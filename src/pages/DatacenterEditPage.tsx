@@ -5,6 +5,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { UpdateDatacenterDocument } from '@/api/operations/adminResource/updateDatacenter'
 import { DatacenterForm } from '@/components/datacenters/DatacenterForm'
+import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { datacenterToFormInput } from '@/datacenters/form'
@@ -15,7 +16,7 @@ import type { DatacenterFormValues } from '@/datacenters/schemas'
 const route = getRouteApi('/app/datacenters/$id/edit')
 
 /**
- * `/datacenters/$id/edit`: one datacenter, in the form. The form is built once the datacenter has been read, because it starts from what
+ * `/datacenters/$id/edit`: one datacenter, in the form, and its servers under it. The form is built once the datacenter has been read, because it starts from what
  * is saved; a row that is gone (`NOT_FOUND`) says so and offers no form. Always from the service (`network-only`): a form that started
  * from a cached copy would save the old values over what another tab has changed since.
  */
@@ -51,7 +52,10 @@ export const DatacenterEditPage = () => {
           <FormError message={datacenterLoadFailure(error)} />
         )
       ) : (
-        <DatacenterForm initial={datacenterToFormInput(saved)} submitLabel="Save datacenter" onSave={save} />
+        <>
+          <DatacenterForm initial={datacenterToFormInput(saved)} submitLabel="Save datacenter" onSave={save} />
+          <DatacenterServers idDatacenter={id} />
+        </>
       )}
     </div>
   )

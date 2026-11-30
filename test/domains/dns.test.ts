@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { FQDN_MAX, normalizeDomainName, normalizeHost, normalizeSubdomainLabel } from '@/domains/dns'
+import {
+  APEX_LABEL,
+  FQDN_MAX,
+  normalizeDomainName,
+  normalizeHost,
+  normalizeServiceHost,
+  normalizeSubdomainLabel
+} from '@/domains/dns'
 
 /** A name of exactly `length` characters in labels of at most 63, ending in `.test`. */
 const nameOfLength = (length: number): string => {
@@ -104,7 +111,8 @@ describe('normalizeSubdomainLabel', () => {
     ['a number between letters', 'web1', 'web1'],
     ['a hyphen inside', 'my-app', 'my-app'],
     ['a lone number', '1', '1'],
-    ['an IDN label, as its A-label', 'müller', 'xn--mller-kva']
+    ['an IDN label, as its A-label', 'müller', 'xn--mller-kva'],
+    ['@, the domain itself', '@', '@']
   ])('accepts %s', (_label, raw, expected) => {
     expect(normalizeSubdomainLabel(raw, DOMAIN)).toBe(expected)
   })
@@ -119,11 +127,18 @@ describe('normalizeSubdomainLabel', () => {
     ['a space', 'sta ging'],
     ['a slash', 'sta/ging'],
     ['an underscore', 'sta_ging'],
+    ['@ before a label', '@.api'],
+    ['@ inside a label', 'a@b'],
+    ['two of @', '@@'],
     ['a percent escape', 'sta%67ing'],
     ['a port', 'staging:80'],
     ['a label that starts with a combining mark, which the URL parser refuses', '\u0301']
   ])('refuses %s', (_label, raw) => {
     expect(normalizeSubdomainLabel(raw, DOMAIN)).toBeNull()
+  })
+
+  it('writes the domain itself as @', () => {
+    expect(APEX_LABEL).toBe('@')
   })
 
   it('holds each label to 63 characters', () => {
@@ -210,5 +225,35 @@ describe('normalizeHost', () => {
   it('accepts a name of exactly 253 characters and refuses one of 254', () => {
     expect(normalizeHost(nameOfLength(FQDN_MAX))).toBe(nameOfLength(FQDN_MAX))
     expect(normalizeHost(nameOfLength(FQDN_MAX + 1))).toBeNull()
+  })
+})
+
+describe('normalizeServiceHost', () => {
+  it.each([
+    ['localhost', 'localhost', 'localhost'],
+    ['localhost in upper case', 'LOCALHOST', 'localhost'],
+    ['an IPv4 address', '10.0.0.5', '10.0.0.5'],
+    ['the highest IPv4 address', '255.255.255.255', '255.255.255.255'],
+    ['an IPv6 address', '::1', '::1'],
+    ['an IPv6 address in upper case', 'FD00::A', 'fd00::a'],
+    ['an IPv4 address inside an IPv6 one', '::ffff:10.0.0.5', '::ffff:10.0.0.5']
+  ])('accepts %s', (_label, raw, expected) => {
+    expect(normalizeServiceHost(raw)).toBe(expected)
+  })
+
+  it.each([
+    ['nothing', ''],
+    ['a host name', 'db1'],
+    ['a domain name', 'example.com'],
+    ['localhost with a final dot', 'localhost.'],
+    ['a name that contains localhost', 'localhost2'],
+    ['an octet over 255', '10.0.0.256'],
+    ['three octets', '10.0.0'],
+    ['an IPv6 address in brackets', '[::1]'],
+    ['a zone', 'fe80::1%eth0'],
+    ['a netmask', '10.0.0.0/24'],
+    ['a port', '10.0.0.5:80']
+  ])('refuses %s', (_label, raw) => {
+    expect(normalizeServiceHost(raw)).toBeNull()
   })
 })

@@ -1,0 +1,16 @@
+import { graphql } from '@gql/adminResource'
+
+/** One page of the servers of one datacenter, sorted by the service. `BAD_USER_INPUT` for a page or a sort it does not take. */
+export const ServersDocument = graphql(`
+  query Servers($idDatacenter: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {
+    servers(idDatacenter: $idDatacenter, sort: $sort, limit: $limit, offset: $offset) {
+      items {
+        id
+        name
+        notes
+        createdAt
+      }
+      total
+    }
+  }
+`)

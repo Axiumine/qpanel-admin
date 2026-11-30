@@ -6,7 +6,7 @@ import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import {
   DATACENTER_DELETE_UNAVAILABLE,
   DATACENTER_GONE,
-  DATACENTER_HAS_NODES,
+  DATACENTER_IN_USE,
   DATACENTERS_LOAD_UNAVAILABLE
 } from '@/datacenters/messages'
 
@@ -272,8 +272,8 @@ describe('the datacenters page', () => {
 
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_HAS_NODES)
-      expect(screen.getByRole('alert')).toHaveTextContent('This datacenter still hosts instance nodes.')
+      expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_IN_USE)
+      expect(screen.getByRole('alert')).toHaveTextContent('This datacenter still hosts instance nodes or servers.')
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(listCalls(stub.calls)).toHaveLength(1)
     })

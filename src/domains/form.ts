@@ -67,6 +67,8 @@ export const subdomainToFormInput = (subdomain: {
 /** The form of a service that does not exist yet: no port, not invoiced on its own, the billing group on the service's defaults. */
 export const EMPTY_SERVICE: ServiceFormInput = {
   name: '',
+  idServer: '',
+  host: '',
   port: '',
   notes: '',
   invoiced: false,
@@ -81,6 +83,8 @@ export const EMPTY_SERVICE: ServiceFormInput = {
  */
 export const serviceToFormInput = (service: {
   readonly name: string
+  readonly idServer?: string | null
+  readonly host?: string | null
   readonly port?: number | null
   readonly notes?: string | null
   readonly priceCents?: number | null
@@ -88,6 +92,8 @@ export const serviceToFormInput = (service: {
   readonly paymentTermsDays?: number | null
 }): ServiceFormInput => ({
   name: service.name,
+  idServer: service.idServer ?? '',
+  host: service.host ?? '',
   port: service.port == null ? '' : String(service.port),
   notes: service.notes ?? '',
   invoiced: service.priceCents != null,

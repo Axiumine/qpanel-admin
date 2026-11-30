@@ -1,8 +1,8 @@
 import { graphql } from '@gql/adminResource'
 
 /**
- * One domain with every field and its tree: its subdomains, each with its services and the application database users it uses (the
- * database and the instance named, never a password). It is the detail page's query and the edit form's.
+ * One domain with every field and its tree: its subdomains, each with its services (and the server each runs on) and the application
+ * database users it uses (the database and the instance named, never a password). It is the detail page's query and the edit form's.
  */
 export const DomainDocument = graphql(`
   query Domain($id: ID!) {
@@ -36,6 +36,13 @@ export const DomainDocument = graphql(`
           idSubdomain
           name
           port
+          idServer
+          server {
+            id
+            name
+            datacenterName
+          }
+          host
           priceCents
           invoiceFrequency
           paymentTermsDays

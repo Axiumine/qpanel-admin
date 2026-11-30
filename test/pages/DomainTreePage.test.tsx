@@ -6,16 +6,17 @@ import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/i
 import {
   DOMAIN_GONE,
   SERVICE_DELETE_UNAVAILABLE,
-  SERVICE_EXISTS,
   SERVICE_GONE,
   SERVICE_REFUSED,
   SERVICE_SAVE_UNAVAILABLE,
+  SERVICE_TAKEN,
   SUBDOMAIN_DELETE_UNAVAILABLE,
   SUBDOMAIN_EXISTS,
   SUBDOMAIN_GONE,
   SUBDOMAIN_REFUSED,
   SUBDOMAIN_SAVE_UNAVAILABLE
 } from '@/domains/messages'
+import { SERVER_OPTIONS_UNAVAILABLE } from '@/servers/messages'
 
 import { domainReply, serviceRow, subdomainRow } from '../helpers/domains'
 import { fill, press, tick } from '../helpers/forms'
@@ -23,6 +24,7 @@ import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { serverOptions } from '../helpers/servers'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -31,6 +33,9 @@ const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count: 
     expect(callsOf(calls, name)).toHaveLength(count)
   })
 }
+
+/** Every request but the one the pickers of servers make. */
+const asked = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName !== 'ServerOptions')
 
 const choose = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -41,6 +46,7 @@ const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}
   const stub = stubGraphQL({
     Domain:
       after === undefined ? domainReply({ subdomains }) : [domainReply({ subdomains }), domainReply({ subdomains: after })],
+    ServerOptions: serverOptions(),
     ...replies
   })
   const rendered = await renderRoute('/domains/dom-1')
@@ -59,9 +65,14 @@ const confirm = async (title: string) => {
   )
 }
 
+/** What a subdomain made with its fields alone sends beside them. */
+const NOTHING_MORE = { services: [], idAppDatabaseUsers: [], newDatabaseUsers: [] }
+
 const SERVICES = [
   serviceRow('sub-1', 1, {
     name: 'api',
+    idServer: null,
+    host: null,
     port: 8080,
     priceCents: 550,
     invoiceFrequency: 'MONTHLY',
@@ -186,7 +197,7 @@ describe('the tree of a domain', () => {
     it('asks for the tree with the domain, in the same request', async () => {
       const { stub } = await open(TWO)
 
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
       expect(stub.calls[0]).toMatchObject({ operationName: 'Domain', variables: { id: 'dom-1' } })
     })
   })
@@ -201,7 +212,7 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('Environment')).toHaveValue('')
       expect(screen.getByLabelText('Notes')).toHaveValue('')
       expect(screen.getByLabelText('Label')).toHaveAccessibleDescription(
-        'Such as staging or api.staging: the name of the domain follows it.'
+        'Such as staging or api.staging: the name of the domain follows it. @ is the domain itself.'
       )
       expect(
         Array.from((screen.getByLabelText('Environment') as HTMLSelectElement).options).map((option) => option.textContent)
@@ -214,7 +225,7 @@ describe('the tree of a domain', () => {
       press('Cancel subdomain form')
 
       expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('says what is missing or wrong beside the label, and sends nothing', async () => {
@@ -226,7 +237,9 @@ describe('the tree of a domain', () => {
 
       fill('Label', 'not a label')
       press('Create subdomain')
-      expect(await screen.findByText('Enter a label such as staging or api.staging.')).toBeInTheDocument()
+      expect(
+        await screen.findByText('Enter a label such as staging or api.staging, or @ for the domain itself.')
+      ).toBeInTheDocument()
       expect(screen.getByLabelText('Label')).toBeInvalid()
       expect(callsOf(stub.calls, 'CreateSubdomain')).toHaveLength(0)
     })
@@ -238,7 +251,9 @@ describe('the tree of a domain', () => {
       fill('Label', [63, 63, 63, 50].map((length) => 'a'.repeat(length)).join('.'))
       press('Create subdomain')
 
-      expect(await screen.findByText('Enter a label such as staging or api.staging.')).toBeInTheDocument()
+      expect(
+        await screen.findByText('Enter a label such as staging or api.staging, or @ for the domain itself.')
+      ).toBeInTheDocument()
       expect(callsOf(stub.calls, 'CreateSubdomain')).toHaveLength(0)
     })
 
@@ -263,7 +278,7 @@ describe('the tree of a domain', () => {
         variables: { input: { idDomain: 'dom-1', label: 'api.staging', environment: 'STAGING', notes: 'A note.' } }
       })
       expect(callsOf(stub.calls, 'CreateSubdomain')[0]?.variables).toStrictEqual({
-        input: { idDomain: 'dom-1', label: 'api.staging', environment: 'STAGING', notes: 'A note.' }
+        input: { idDomain: 'dom-1', label: 'api.staging', environment: 'STAGING', notes: 'A note.', ...NOTHING_MORE }
       })
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
     })
@@ -277,7 +292,7 @@ describe('the tree of a domain', () => {
 
       await waitForCalls(stub.calls, 'CreateSubdomain', 1)
       expect(callsOf(stub.calls, 'CreateSubdomain')[0]?.variables).toStrictEqual({
-        input: { idDomain: 'dom-1', label: 'xn--mnchen-3ya', environment: null, notes: null }
+        input: { idDomain: 'dom-1', label: 'xn--mnchen-3ya', environment: null, notes: null, ...NOTHING_MORE }
       })
     })
 
@@ -361,7 +376,7 @@ describe('the tree of a domain', () => {
       press('Cancel subdomain form')
 
       expect(screen.getByRole('heading', { level: 3, name: 'label1.müller.de' })).toBeInTheDocument()
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('shows empty fields for the environment and the notes a subdomain does not have', async () => {
@@ -439,7 +454,7 @@ describe('the tree of a domain', () => {
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
       })
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('deletes on confirmation, then reads the domain again', async () => {
@@ -556,7 +571,7 @@ describe('the tree of a domain', () => {
 
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Add service to münchen.müller.de' })).toBeInTheDocument()
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('says what is missing or wrong beside each field, and sends nothing', async () => {
@@ -608,6 +623,8 @@ describe('the tree of a domain', () => {
         input: {
           idSubdomain: 'sub-2',
           name: 'Web',
+          idServer: null,
+          host: null,
           port: null,
           notes: null,
           priceCents: null,
@@ -639,6 +656,8 @@ describe('the tree of a domain', () => {
         input: {
           idSubdomain: 'sub-2',
           name: 'api',
+          idServer: null,
+          host: null,
           port: 8080,
           notes: 'A note.',
           priceCents: 550,
@@ -651,7 +670,7 @@ describe('the tree of a domain', () => {
 
     it.each([
       ['a field the service refused', 'BAD_USER_INPUT', SERVICE_REFUSED],
-      ['a name the subdomain already has', 'CONFLICT', SERVICE_EXISTS],
+      ['a name the subdomain already has', 'CONFLICT', SERVICE_TAKEN],
       ['a subdomain that is gone', 'NOT_FOUND', SUBDOMAIN_GONE],
       ['any other refusal', 'INTERNAL', SERVICE_SAVE_UNAVAILABLE]
     ])('says its own sentence for %s, and keeps the form with what was typed', async (_label, code, sentence) => {
@@ -734,7 +753,7 @@ describe('the tree of a domain', () => {
       press('Cancel service form')
 
       expect(screen.getByText('Port 8080')).toBeInTheDocument()
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('sends every field, then reads the domain again', async () => {
@@ -759,7 +778,16 @@ describe('the tree of a domain', () => {
       })
       expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toStrictEqual({
         id: 'svc-1',
-        input: { name: 'api2', port: null, notes: null, priceCents: 700, invoiceFrequency: 'QUARTERLY', paymentTermsDays: 0 }
+        input: {
+          name: 'api2',
+          idServer: null,
+          host: null,
+          port: null,
+          notes: null,
+          priceCents: 700,
+          invoiceFrequency: 'QUARTERLY',
+          paymentTermsDays: 0
+        }
       })
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
     })
@@ -776,6 +804,8 @@ describe('the tree of a domain', () => {
         id: 'svc-1',
         input: {
           name: 'api',
+          idServer: null,
+          host: null,
           port: 8080,
           notes: 'Behind the proxy.',
           priceCents: null,
@@ -796,7 +826,16 @@ describe('the tree of a domain', () => {
       await waitForCalls(stub.calls, 'UpdateService', 1)
       expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toStrictEqual({
         id: 'svc-2',
-        input: { name: 'web', port: null, notes: null, priceCents: 300, invoiceFrequency: 'ANNUAL', paymentTermsDays: 30 }
+        input: {
+          name: 'web',
+          idServer: null,
+          host: null,
+          port: null,
+          notes: null,
+          priceCents: 300,
+          invoiceFrequency: 'ANNUAL',
+          paymentTermsDays: 30
+        }
       })
     })
 
@@ -813,7 +852,7 @@ describe('the tree of a domain', () => {
 
     it.each([
       ['a field the service refused', 'BAD_USER_INPUT', SERVICE_REFUSED],
-      ['a name the subdomain already has', 'CONFLICT', SERVICE_EXISTS],
+      ['a name the subdomain already has', 'CONFLICT', SERVICE_TAKEN],
       ['a service that was deleted meanwhile', 'NOT_FOUND', SERVICE_GONE],
       ['any other refusal', 'INTERNAL', SERVICE_SAVE_UNAVAILABLE]
     ])('says its own sentence for %s, and keeps the form', async (_label, code, sentence) => {
@@ -841,7 +880,7 @@ describe('the tree of a domain', () => {
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
       })
-      expect(stub.calls).toHaveLength(1)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('deletes on confirmation, then reads the domain again', async () => {
@@ -916,6 +955,187 @@ describe('the tree of a domain', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
       expect(screen.getAllByLabelText('Label')).toHaveLength(1)
+    })
+  })
+
+  describe('the domain itself, as @', () => {
+    it('is named as the domain, and marked as it', async () => {
+      await open([subdomainRow(1), subdomainRow(2, [], { label: '@', fqdn: 'xn--mller-kva.de', unicodeFqdn: 'müller.de' })])
+
+      const apex = within(subdomainItem('müller.de'))
+      expect(apex.getByText('@ (the domain itself)')).toHaveClass('border-line')
+      expect(apex.getByRole('heading', { level: 3, name: 'müller.de' })).toHaveAttribute('title', 'xn--mller-kva.de')
+      expect(within(subdomainItem('label1.müller.de')).queryByText(/the domain itself/)).not.toBeInTheDocument()
+    })
+
+    it('keeps its label in the form, and saves it as it is', async () => {
+      const apex = subdomainRow(2, [], { label: '@', fqdn: 'xn--mller-kva.de', unicodeFqdn: 'müller.de' })
+      const { stub } = await open([apex], { UpdateSubdomain: { data: { updateSubdomain: { id: 'sub-2' } } } }, [apex])
+      press('Edit subdomain müller.de')
+
+      expect(screen.getByLabelText('Label')).toHaveValue('@')
+      press('Save subdomain')
+
+      await waitForCalls(stub.calls, 'UpdateSubdomain', 1)
+      expect(callsOf(stub.calls, 'UpdateSubdomain')[0]?.variables).toMatchObject({ input: { label: '@' } })
+    })
+  })
+
+  describe('a service on a server', () => {
+    const HOSTED = [
+      subdomainRow(1, [
+        serviceRow('sub-1', 1, {
+          name: 'db',
+          idServer: 'srv-2',
+          server: { id: 'srv-2', name: 'web-2', datacenterName: 'Falkenstein' },
+          host: 'fd00::1',
+          port: 5432
+        })
+      ])
+    ]
+    const SAVED = { data: { updateService: { id: 'svc-1' } } }
+    const optionsOf = (label: string) =>
+      Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map((option) => option.textContent)
+    const editDb = () => {
+      press('Edit service db')
+    }
+
+    it('says its server, and the address it listens on', async () => {
+      await open(HOSTED)
+      const item = within(screen.getByRole('list', { name: 'Services of label1.müller.de' }))
+
+      expect(item.getByText('Server web-2 (Falkenstein)')).toBeInTheDocument()
+      expect(item.getByText('[fd00::1]:5432')).toBeInTheDocument()
+    })
+
+    it('says nothing of a server for a service on none', async () => {
+      await open(TWO)
+
+      expect(tree().queryByText(/^Server /)).not.toBeInTheDocument()
+    })
+
+    it('offers the servers by datacenter, on the saved one, and sends it with the host', async () => {
+      const { stub } = await open(HOSTED, { UpdateService: SAVED }, HOSTED)
+
+      editDb()
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+
+      expect(screen.getByLabelText('Server')).toHaveValue('srv-2')
+      expect(optionsOf('Server')).toEqual(['No server', 'web-1 (Falkenstein)', 'web-2 (Falkenstein)'])
+      expect(screen.getByLabelText('Server')).not.toHaveAccessibleDescription()
+      expect(screen.getByLabelText('Host')).toHaveValue('fd00::1')
+      expect(screen.getByLabelText('Host')).toHaveAccessibleDescription(
+        'Optional. localhost or an IP address: where it listens on that server.'
+      )
+      press('Save service')
+
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({
+        input: { idServer: 'srv-2', host: 'fd00::1', port: 5432 }
+      })
+    })
+
+    it('offers the saved server even when it is not among the first listed, and says that there are more', async () => {
+      await open(HOSTED, { ServerOptions: serverOptions(['web-1'], 130) })
+
+      editDb()
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+
+      expect(optionsOf('Server')).toEqual(['No server', 'web-2 (Falkenstein)', 'web-1 (Falkenstein)'])
+      expect(screen.getByLabelText('Server')).toHaveValue('srv-2')
+      expect(screen.getByLabelText('Server')).toHaveAccessibleDescription('Only the first 1 of 130 are listed.')
+    })
+
+    it('takes it off its server and its host', async () => {
+      const { stub } = await open(HOSTED, { UpdateService: SAVED }, HOSTED)
+      editDb()
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+
+      choose('Server', '')
+      fill('Host', '')
+      press('Save service')
+
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({ input: { idServer: null, host: null } })
+    })
+
+    it('wants a server for a host, and says it beside the server', async () => {
+      const { stub } = await open(HOSTED)
+      editDb()
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+
+      choose('Server', '')
+      press('Save service')
+
+      expect(await screen.findByText('Choose the server this host is on.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Server')).toBeInvalid()
+      expect(callsOf(stub.calls, 'UpdateService')).toHaveLength(0)
+    })
+
+    it('says what a host must be beside the host', async () => {
+      const { stub } = await open(HOSTED)
+      editDb()
+
+      fill('Host', 'db.example.com')
+      press('Save service')
+
+      expect(await screen.findByText('Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Host')).toBeInvalid()
+      expect(callsOf(stub.calls, 'UpdateService')).toHaveLength(0)
+    })
+
+    it('keeps the saved server while the servers are on their way, and says they are', async () => {
+      const { stub } = await open(HOSTED, { ServerOptions: { pending: true }, UpdateService: SAVED }, HOSTED)
+
+      editDb()
+
+      expect(screen.getByText('Loading the servers…')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Server')).not.toBeInTheDocument()
+      press('Save service')
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({ input: { idServer: 'srv-2' } })
+    })
+
+    it('keeps the saved server when the servers cannot be listed, and says so', async () => {
+      const { stub } = await open(HOSTED, { ServerOptions: refusedWithCode('INTERNAL', 'x'), UpdateService: SAVED }, HOSTED)
+
+      editDb()
+      expect(await screen.findByRole('alert')).toHaveTextContent(SERVER_OPTIONS_UNAVAILABLE)
+
+      expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
+      press('Save service')
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({ input: { idServer: 'srv-2' } })
+    })
+
+    it('asks for the servers each time a form is opened', async () => {
+      const { stub } = await open(HOSTED)
+      editDb()
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+      press('Cancel service form')
+
+      editDb()
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+
+      await waitForCalls(stub.calls, 'ServerOptions', 2)
+      expect(callsOf(stub.calls, 'ServerOptions')[0]).toMatchObject({ url: ENDPOINT.adminResource, variables: {} })
+    })
+
+    it('puts a new service on a server', async () => {
+      const { stub } = await open(TWO, { CreateService: { data: { createService: { id: 'svc-9' } } } }, TWO)
+      press('Add service to münchen.müller.de')
+      await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
+      expect(screen.getByLabelText('Server')).toHaveValue('')
+
+      fill('Name', 'api')
+      choose('Server', 'srv-1')
+      fill('Host', 'localhost')
+      press('Create service')
+
+      await waitForCalls(stub.calls, 'CreateService', 1)
+      expect(callsOf(stub.calls, 'CreateService')[0]?.variables).toMatchObject({
+        input: { idSubdomain: 'sub-2', idServer: 'srv-1', host: 'localhost', port: null }
+      })
     })
   })
 })

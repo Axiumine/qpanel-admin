@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
 import { NOTE_BODY_MAX } from '@/clients/schemas'
-import { normalizeDomainName, normalizeSubdomainLabel } from '@/domains/dns'
+import { normalizeDomainName, normalizeServiceHost, normalizeSubdomainLabel } from '@/domains/dns'
 import { ENVIRONMENTS } from '@/domains/environment'
 import { INVOICE_FREQUENCIES } from '@/domains/frequency'
 import { centsToEuros, eurosToCents } from '@/domains/money'
-import { optionalText } from '@/lib/optional'
+import { blankToNull, optionalText } from '@/lib/optional'
 
 /**
  * The domain, subdomain and service forms, rule for rule what the service reads (its `src/modules/{domain,subdomain,service}/input.mts`):
@@ -29,6 +29,8 @@ const DOMAIN_NAME_MESSAGE = 'Enter a domain name such as example.com or müller.
 const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS_MAX)}.`
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
+const HOST_MESSAGE = 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.'
+const HOST_NEEDS_SERVER = 'Choose the server this host is on.'
 
 /** The first day a domain may expire on: PostgreSQL has no year 0, and no domain expires before the year 1000. */
 const FIRST_DATE = '1000-01-01'
@@ -111,6 +113,23 @@ const portField = z
     return port
   })
 
+/** The address a service listens on, typed: `localhost` or an IP address, or nothing. Anything else says why on the field. */
+const hostField = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    if (text === '') return null
+
+    const host = normalizeServiceHost(text)
+
+    if (host === null) {
+      context.addIssue(HOST_MESSAGE)
+      return z.NEVER
+    }
+
+    return host
+  })
+
 /**
  * The domain form. `name` comes out in its A-label form and `price` as `priceCents`, so that the output is what `DomainInput` takes
  * (the form's own names are for a person: they type euros, not cents).
@@ -165,7 +184,7 @@ export const subdomainSchema = (domainName: string) =>
         const label = normalizeSubdomainLabel(text, domainName)
 
         if (label === null) {
-          context.addIssue('Enter a label such as staging or api.staging.')
+          context.addIssue('Enter a label such as staging or api.staging, or @ for the domain itself.')
           return z.NEVER
         }
 
@@ -179,8 +198,9 @@ export type SubdomainFormInput = z.input<ReturnType<typeof subdomainSchema>>
 export type SubdomainFormValues = z.output<ReturnType<typeof subdomainSchema>>
 
 /**
- * The form of a service. The price, the frequency and the payment terms are one group (all set or none): `invoiced` says which, and
- * the three come out all `null` when it is off, whatever the hidden fields hold.
+ * The form of a service. The server and the host are each optional (`null` for none), and a host needs a server. The price, the
+ * frequency and the payment terms are one group (all set or none): `invoiced` says which, and the three come out all `null` when it is
+ * off, whatever the hidden fields hold.
  */
 export const serviceSchema = z
   .object({
@@ -189,6 +209,8 @@ export const serviceSchema = z
       .trim()
       .min(1, 'Enter the service name.')
       .max(SERVICE_NAME_MAX, `Use at most ${String(SERVICE_NAME_MAX)} characters.`),
+    idServer: z.string().transform(blankToNull),
+    host: hostField,
     port: portField,
     notes: optionalText(NOTE_BODY_MAX),
     invoiced: z.boolean(),
@@ -197,9 +219,12 @@ export const serviceSchema = z
     paymentTermsDays: z.string().trim()
   })
   .transform((form, context) => {
-    const { name, port, notes } = form
+    const { name, idServer, host, port, notes } = form
+    const service = { name, idServer, host, port, notes }
 
-    if (!form.invoiced) return { name, port, notes, priceCents: null, invoiceFrequency: null, paymentTermsDays: null }
+    if (host !== null && idServer === null) context.addIssue({ code: 'custom', message: HOST_NEEDS_SERVER, path: ['idServer'] })
+
+    if (!form.invoiced) return { ...service, priceCents: null, invoiceFrequency: null, paymentTermsDays: null }
 
     const priceCents = eurosToCents(form.price)
     const paymentTermsDays = termsOf(form.paymentTermsDays)
@@ -208,7 +233,7 @@ export const serviceSchema = z
 
     if (paymentTermsDays === null) context.addIssue({ code: 'custom', message: TERMS_MESSAGE, path: ['paymentTermsDays'] })
 
-    return { name, port, notes, priceCents, invoiceFrequency: form.invoiceFrequency, paymentTermsDays }
+    return { ...service, priceCents, invoiceFrequency: form.invoiceFrequency, paymentTermsDays }
   })
 
 export type ServiceFormInput = z.input<typeof serviceSchema>

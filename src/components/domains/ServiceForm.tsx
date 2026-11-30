@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
+import { ServerSelect } from '@/components/domains/ServerSelect'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -10,12 +11,15 @@ import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
+import type { Option } from '@/domains/options'
 import type { ServiceFormInput, ServiceFormValues } from '@/domains/schemas'
 import { priceHint, serviceSchema } from '@/domains/schemas'
 
 interface ServiceFormProps {
   /** What the form starts with: the service being edited, or an empty one. */
   initial: ServiceFormInput
+  /** The server of the service being edited, if it has one. */
+  savedServer?: Option | undefined
   submitLabel: string
   /** Saves the service and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: ServiceFormValues) => Promise<string | null>
@@ -23,10 +27,11 @@ interface ServiceFormProps {
 }
 
 /**
- * The form of a service, for a new one and for an existing one. The price, how often it is invoiced and the days to pay are one group
- * that is all there or not at all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
+ * The form of a service, for a new one and for an existing one: its name, where it listens (a server, a host and a port, a host only on
+ * a server), and what it is billed. The price, how often it is invoiced and the days to pay are one group that is all there or not at
+ * all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
  */
-export const ServiceForm = ({ initial, submitLabel, onSave, onCancel }: ServiceFormProps) => {
+export const ServiceForm = ({ initial, savedServer, submitLabel, onSave, onCancel }: ServiceFormProps) => {
   const [failure, setFailure] = useState<string | null>(null)
 
   const {
@@ -46,6 +51,14 @@ export const ServiceForm = ({ initial, submitLabel, onSave, onCancel }: ServiceF
     <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
       {failure === null ? null : <FormError message={failure} />}
       <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+      <ServerSelect saved={savedServer} error={errors.idServer?.message} {...register('idServer')} />
+      <TextField
+        label="Host"
+        autoComplete="off"
+        hint="Optional. localhost or an IP address: where it listens on that server."
+        error={errors.host?.message}
+        {...register('host')}
+      />
       <TextField
         label="Port"
         autoComplete="off"

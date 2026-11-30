@@ -1,4 +1,5 @@
 import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
@@ -69,7 +70,7 @@ export const DomainDetailPage = () => {
     )
   }
 
-  const lines: readonly (readonly [string, React.ReactNode])[] = [
+  const lines: readonly (readonly [string, ReactNode])[] = [
     ['Registrar', saved.registrarName],
     [
       'Client',

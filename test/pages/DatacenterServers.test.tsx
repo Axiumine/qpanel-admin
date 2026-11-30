@@ -1,0 +1,418 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { DATACENTER_GONE } from '@/datacenters/messages'
+import {
+  SERVER_DELETE_UNAVAILABLE,
+  SERVER_GONE,
+  SERVER_IN_USE,
+  SERVER_NAME_TAKEN,
+  SERVER_REFUSED,
+  SERVER_SAVE_UNAVAILABLE,
+  SERVERS_LOAD_UNAVAILABLE
+} from '@/servers/messages'
+
+import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
+import { fill, press } from '../helpers/forms'
+import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { renderRoute } from '../helpers/render'
+import { serverRow, serversPage } from '../helpers/servers'
+import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
+import { findToast } from '../helpers/toasts'
+
+const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
+
+const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count = 1) => {
+  await waitFor(() => {
+    expect(callsOf(calls, name)).toHaveLength(count)
+  })
+}
+
+const TWO = serversPage([serverRow(1, { notes: 'Rack 3.' }), serverRow(2, { createdAt: '2026-11-29T09:30:00.000Z' })])
+
+/** The edit page of `dc-1`, with its servers: two of them unless `replies` says otherwise. */
+const open = async (replies: GraphQLReplies = {}) => {
+  const stub = stubGraphQL({ Datacenter: datacenterDetail(1), Servers: TWO, ...replies })
+  const rendered = await renderRoute('/datacenters/dc-1/edit')
+  await screen.findByRole('region', { name: 'Servers' })
+
+  return { stub, ...rendered }
+}
+
+const section = () => within(screen.getByRole('region', { name: 'Servers' }))
+const table = () => section().getByRole('table', { name: 'Servers' })
+const findTable = () => section().findByRole('table', { name: 'Servers' })
+const cells = () =>
+  within(table())
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [...row.children].map((cell) => cell.textContent))
+/** Presses a button of the servers, not one of the datacenter's form above them. */
+const pressHere = (name: string) => {
+  fireEvent.click(section().getByRole('button', { name }))
+}
+const confirmDelete = async () => {
+  fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete server' }))
+}
+
+describe('the servers of a datacenter', () => {
+  describe('what they show', () => {
+    it('lists them under the form of the datacenter, a line each: the name with its note, and the day it was added', async () => {
+      await open()
+      await findTable()
+
+      expect(section().getByRole('heading', { level: 2, name: 'Servers' })).toBeInTheDocument()
+      expect(cells()).toEqual([
+        ['server-1Rack 3.', '28/11/2026', ''],
+        ['server-2', '29/11/2026', '']
+      ])
+      expect(section().getByText('Rack 3.')).toHaveClass('italic')
+      expect(within(table()).getByText('server-2').parentElement?.children).toHaveLength(1)
+      expect(section().queryByText('No servers yet.')).not.toBeInTheDocument()
+      expect(section().queryByText('Loading the servers…')).not.toBeInTheDocument()
+      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+      expect(section().queryByRole('textbox')).not.toBeInTheDocument()
+    })
+
+    it('offers the actions as icons, named after the server', async () => {
+      await open()
+      await findTable()
+
+      expectIconButton(section().getByRole('button', { name: 'Add server' }), 'Add server', IconPlus)
+      expectIconButton(section().getByRole('button', { name: 'Edit server server-2' }), 'Edit server', IconPen)
+      expectIconButton(section().getByRole('button', { name: 'Delete server server-2' }), 'Delete server', IconTrash)
+    })
+
+    it('asks for the first page of the servers of this datacenter, in the order of the service', async () => {
+      const { stub } = await open()
+      await findTable()
+
+      expect(callsOf(stub.calls, 'Servers')).toHaveLength(1)
+      expect(callsOf(stub.calls, 'Servers')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1'
+      })
+      expect(callsOf(stub.calls, 'Servers')[0]?.variables).toStrictEqual({
+        idDatacenter: 'dc-1',
+        sort: [],
+        limit: 25,
+        offset: 0
+      })
+    })
+
+    it('says it is loading until they are read', async () => {
+      await open({ Servers: { pending: true } })
+
+      expect(section().getByText('Loading the servers…')).toBeInTheDocument()
+      expect(section().queryByRole('table')).not.toBeInTheDocument()
+    })
+
+    it('says there are none yet', async () => {
+      await open({ Servers: serversPage([]) })
+
+      expect(await section().findByText('No servers yet.')).toBeInTheDocument()
+      expect(section().queryByText('Loading the servers…')).not.toBeInTheDocument()
+    })
+
+    it('says they could not be read', async () => {
+      await open({ Servers: refusedWithCode('INTERNAL', 'a message of the service') })
+
+      expect(await section().findByRole('alert')).toHaveTextContent(SERVERS_LOAD_UNAVAILABLE)
+      expect(section().queryByText('Loading the servers…')).not.toBeInTheDocument()
+      expect(section().queryByRole('table')).not.toBeInTheDocument()
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+    })
+
+    it('asks the service again each time the page is opened', async () => {
+      const { stub, router } = await open({ Datacenters: datacentersPage([]) })
+      await findTable()
+
+      fireEvent.click(screen.getByRole('link', { name: 'Datacenters' }))
+      await screen.findByRole('table', { name: 'Datacenters' })
+      await router.navigate({ to: '/datacenters/$id/edit', params: { id: 'dc-1' } })
+
+      await waitForCalls(stub.calls, 'Servers', 2)
+    })
+  })
+
+  describe('sorting and pages', () => {
+    it('asks the service for the order of the header pressed, and says it', async () => {
+      const { stub } = await open()
+      await findTable()
+      expect(sortableColumns(table())).toEqual(['Name', 'Created'])
+
+      pressHeader(table(), 'Created')
+      await waitForCalls(stub.calls, 'Servers', 2)
+      await waitFor(() => {
+        expect(sortedColumns(table())).toHaveLength(1)
+      })
+      pressHeader(table(), 'Name', true)
+      await waitForCalls(stub.calls, 'Servers', 3)
+
+      expect(callsOf(stub.calls, 'Servers')[2]?.variables).toMatchObject({
+        sort: [
+          { field: 'CREATED_AT', direction: 'ASC' },
+          { field: 'NAME', direction: 'ASC' }
+        ]
+      })
+    })
+
+    it('turns the page, and starts from the first one again for another order', async () => {
+      const { stub } = await open({ Servers: serversPage([serverRow(1)], 60) })
+      await findTable()
+
+      pressHere('Next page')
+      await waitForCalls(stub.calls, 'Servers', 2)
+      expect(callsOf(stub.calls, 'Servers')[1]?.variables).toMatchObject({ offset: 25 })
+      await waitFor(() => {
+        expect(section().getByText('26–26 of 60')).toBeInTheDocument()
+      })
+      await findTable()
+      pressHeader(table(), 'Name')
+
+      await waitForCalls(stub.calls, 'Servers', 3)
+      expect(callsOf(stub.calls, 'Servers')[2]?.variables).toMatchObject({ offset: 0 })
+    })
+  })
+
+  describe('adding a server', () => {
+    const CREATED = { data: { createServer: { id: 'srv-3' } } }
+
+    it('opens an empty form, and closes it on Cancel without sending anything', async () => {
+      const { stub } = await open()
+      await findTable()
+
+      pressHere('Add server')
+      const form = within(section().getByRole('group', { name: 'New server' }))
+      expect(form.getByLabelText('Server name')).toHaveValue('')
+      expect(form.getByLabelText('Server notes')).toHaveValue('')
+      expectIconButton(form.getByRole('button', { name: 'Create server' }), 'Create server', IconSave, 'primary')
+      expectIconButton(form.getByRole('button', { name: 'Cancel server form' }), 'Cancel server form', IconX)
+      press('Cancel server form')
+
+      expect(section().queryByRole('group', { name: 'New server' })).not.toBeInTheDocument()
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenter', 'Servers'])
+    })
+
+    it('asks for the name, and sends nothing', async () => {
+      const { stub } = await open()
+      pressHere('Add server')
+
+      press('Create server')
+
+      expect(await screen.findByText('Enter the server name.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Server name')).toBeInvalid()
+      expect(callsOf(stub.calls, 'CreateServer')).toHaveLength(0)
+    })
+
+    it('sends the server with this datacenter, closes the form and reads the servers again', async () => {
+      const { stub } = await open({ CreateServer: CREATED, Servers: [TWO, serversPage([serverRow(3, { name: 'db-1' })])] })
+      await findTable()
+      pressHere('Add server')
+
+      fill('Server name', ' db-1 ')
+      fill('Server notes', ' ')
+      press('Create server')
+
+      expect(await section().findByText('db-1')).toBeInTheDocument()
+      expect(section().queryByRole('group', { name: 'New server' })).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'CreateServer')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1'
+      })
+      expect(callsOf(stub.calls, 'CreateServer')[0]?.variables).toStrictEqual({
+        input: { idDatacenter: 'dc-1', name: 'db-1', notes: null }
+      })
+      expect(callsOf(stub.calls, 'Servers')).toHaveLength(2)
+    })
+
+    it.each([
+      ['a field the service refused', 'BAD_USER_INPUT', SERVER_REFUSED],
+      ['a name that is taken', 'CONFLICT', SERVER_NAME_TAKEN],
+      ['a datacenter that is gone', 'NOT_FOUND', DATACENTER_GONE],
+      ['any other refusal', 'INTERNAL', SERVER_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form', async (_label, code, sentence) => {
+      const { stub } = await open({ CreateServer: refusedWithCode(code, 'a message of the service') })
+      pressHere('Add server')
+
+      fill('Server name', 'db-1')
+      press('Create server')
+
+      expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Server name')).toHaveValue('db-1')
+      expect(callsOf(stub.calls, 'Servers')).toHaveLength(1)
+    })
+  })
+
+  describe('editing a server', () => {
+    const UPDATED = { data: { updateServer: { id: 'srv-1' } } }
+
+    it('opens a form on what is saved, and starts again on another server', async () => {
+      await open()
+      await findTable()
+
+      pressHere('Edit server server-1')
+      const first = within(section().getByRole('group', { name: 'Server server-1' }))
+      expect(first.getByLabelText('Server name')).toHaveValue('server-1')
+      expect(first.getByLabelText('Server notes')).toHaveValue('Rack 3.')
+      expectIconButton(first.getByRole('button', { name: 'Save server' }), 'Save server', IconSave, 'primary')
+      fill('Server name', 'changed')
+      pressHere('Edit server server-2')
+
+      expect(section().queryByRole('group', { name: 'Server server-1' })).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Server name')).toHaveValue('server-2')
+      expect(screen.getByLabelText('Server notes')).toHaveValue('')
+    })
+
+    it('has one form open at a time', async () => {
+      await open()
+      await findTable()
+
+      pressHere('Add server')
+      pressHere('Edit server server-1')
+      expect(section().queryByRole('group', { name: 'New server' })).not.toBeInTheDocument()
+      pressHere('Add server')
+
+      expect(section().queryByRole('group', { name: 'Server server-1' })).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Server name')).toHaveValue('')
+    })
+
+    it('closes on Cancel without sending anything', async () => {
+      const { stub } = await open()
+      await findTable()
+      pressHere('Edit server server-1')
+
+      press('Cancel server form')
+
+      expect(screen.queryByLabelText('Server name')).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(0)
+    })
+
+    it('sends every field with the id of the server, closes the form and reads the servers again', async () => {
+      const { stub } = await open({ UpdateServer: UPDATED, Servers: [TWO, serversPage([serverRow(1, { name: 'renamed' })])] })
+      await findTable()
+      pressHere('Edit server server-1')
+
+      fill('Server name', 'renamed')
+      fill('Server notes', '')
+      press('Save server')
+
+      await waitFor(() => {
+        expect(cells()).toEqual([['renamed', '28/11/2026', '']])
+      })
+      expect(screen.queryByLabelText('Server name')).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'UpdateServer')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1'
+      })
+      expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toStrictEqual({
+        id: 'srv-1',
+        input: { name: 'renamed', notes: null }
+      })
+    })
+
+    it.each([
+      ['a field the service refused', 'BAD_USER_INPUT', SERVER_REFUSED],
+      ['a name that is taken', 'CONFLICT', SERVER_NAME_TAKEN],
+      ['a server that is gone', 'NOT_FOUND', SERVER_GONE],
+      ['any other refusal', 'INTERNAL', SERVER_SAVE_UNAVAILABLE]
+    ])('says its own sentence for %s, and keeps the form', async (_label, code, sentence) => {
+      await open({ UpdateServer: refusedWithCode(code, 'a message of the service') })
+      await findTable()
+      pressHere('Edit server server-1')
+
+      press('Save server')
+
+      expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.getByLabelText('Server name')).toHaveValue('server-1')
+    })
+  })
+
+  describe('deleting a server', () => {
+    const ask = async (replies: GraphQLReplies = {}) => {
+      const opened = await open(replies)
+      await findTable()
+      pressHere('Delete server server-1')
+
+      return opened
+    }
+
+    it('asks first, names the server, and sends nothing when the admin cancels', async () => {
+      const { stub } = await ask()
+
+      const dialog = await screen.findByRole('alertdialog', { name: 'Delete this server?' })
+      expect(dialog).toHaveTextContent('server-1 will be deleted. This cannot be undone.')
+      expectDeleteAnswers(dialog, 'Delete server')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      })
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenter', 'Servers'])
+    })
+
+    it('deletes on confirmation, says so, and reads the servers again', async () => {
+      const { stub } = await ask({
+        DeleteServer: { data: { deleteServer: true } },
+        Servers: [TWO, serversPage([serverRow(2)])]
+      })
+
+      await confirmDelete()
+
+      await findToast('Deleted server-1.')
+      await waitFor(() => {
+        expect(cells()).toHaveLength(1)
+      })
+      expect(callsOf(stub.calls, 'DeleteServer')[0]).toMatchObject({
+        url: ENDPOINT.adminResource,
+        authorization: 'Bearer access:tok-1',
+        variables: { id: 'srv-1' }
+      })
+      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['a server a service still runs on', 'CONFLICT', SERVER_IN_USE],
+      ['a server that is gone', 'NOT_FOUND', SERVER_GONE],
+      ['any other refusal', 'INTERNAL', SERVER_DELETE_UNAVAILABLE]
+    ])('says its own sentence for %s, and leaves the servers alone', async (_label, code, sentence) => {
+      const { stub } = await ask({ DeleteServer: refusedWithCode(code, 'a message of the service') })
+
+      await confirmDelete()
+
+      expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+      expect(callsOf(stub.calls, 'Servers')).toHaveLength(1)
+    })
+
+    it.each([
+      ['Add server', 'Add server'],
+      ['the pen of a server', 'Edit server server-2']
+    ])('drops the sentence of a refusal when a form is opened with %s', async (_label, button) => {
+      await ask({ DeleteServer: refusedWithCode('CONFLICT', 'x') })
+      await confirmDelete()
+      await section().findByRole('alert')
+
+      pressHere(button)
+
+      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('drops the sentence of a refusal when the next delete works', async () => {
+      await ask({ DeleteServer: [refusedWithCode('CONFLICT', 'x'), { data: { deleteServer: true } }] })
+      await confirmDelete()
+      await section().findByRole('alert')
+
+      pressHere('Delete server server-1')
+      await confirmDelete()
+
+      await findToast('Deleted server-1.')
+      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+})

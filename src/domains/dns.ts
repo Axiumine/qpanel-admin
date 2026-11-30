@@ -48,13 +48,17 @@ export const normalizeDomainName = (raw: string): string | null => {
     : null
 }
 
+/** The label of the subdomain that is the domain itself, as zone files write it: its FQDN is the domain's name. */
+export const APEX_LABEL = '@'
+
 /**
- * The label of a subdomain (`staging`, `api.staging`, or an IDN such as `müller`) in the A-label form, or `null` when it is not one:
- * every label valid, lower case, and the FQDN it makes with `domainName` (an A-label already) at most 253 octets. The conversion runs
- * on the whole FQDN and takes the label back: a lone numeric label such as `1` would be read as an IP address, which a name that ends
- * in a domain never is.
+ * The label of a subdomain (`staging`, `api.staging`, or an IDN such as `müller`) in the A-label form, `@` for the domain itself, or
+ * `null` when it is neither: every label valid, lower case, and the FQDN it makes with `domainName` (an A-label already) at most 253
+ * octets. The conversion runs on the whole FQDN and takes the label back: a lone numeric label such as `1` would be read as an IP
+ * address, which a name that ends in a domain never is.
  */
 export const normalizeSubdomainLabel = (raw: string, domainName: string): string | null => {
+  if (raw === APEX_LABEL) return raw
   if (!TYPED.test(raw)) return null
 
   const fqdn = toAscii(`${raw}.${domainName}`)
@@ -96,4 +100,15 @@ export const normalizeHost = (raw: string): string | null => {
     !ALL_DIGITS.test(name.slice(name.lastIndexOf('.') + 1))
     ? name
     : null
+}
+
+/**
+ * The address a service listens on, in lower case, as the service takes it: `localhost`, an IPv4 address or an IPv6 address (no
+ * brackets, zone or netmask); `null` for anything else, a host name included. The service writes it in its canonical form. The caller
+ * trims the text first.
+ */
+export const normalizeServiceHost = (raw: string): string | null => {
+  const host = raw.toLowerCase()
+
+  return host === 'localhost' || IPV4.test(host) || isIpv6(host) ? host : null
 }

@@ -137,7 +137,7 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
         </div>
       </div>
 
-      {editor === 'link' ? <LinkUserForm onLink={link} onCancel={close} /> : null}
+      {editor === 'link' ? <LinkUserForm onLink={(user) => link(user.id)} onCancel={close} /> : null}
       {editor === 'create' ? <CreateUserForm onCreated={created} onCancel={close} /> : null}
 
       {users.length === 0 ? (

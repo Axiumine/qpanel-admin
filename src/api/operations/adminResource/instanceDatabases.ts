@@ -9,6 +9,7 @@ export const InstanceDatabasesDocument = graphql(`
   query InstanceDatabases($id: ID!) {
     dbInstance(id: $id) {
       id
+      name
       engine
       topology
       appDatabases {

@@ -24,11 +24,11 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/$id/statistics` | The "Statistics" tab of a client: counts, revenue, next expiry, application databases | the same guard as `/` |
 | `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
-| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place), with the database users of each subdomain (link, unlink, make in place, connection panel) | the same guard as `/` |
+| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging), edit and delete per row | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider, region, notes | the same guard as `/` |
-| `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
+| `/datacenters/$id/edit` | Edit a datacenter, and its servers under the form (add, edit, delete) | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
 | `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
@@ -290,11 +290,24 @@ search, sort or filter starts again from the first page.
   a registrar past the first 100) is added to the options. ⚠️ Only the first 100 of each are listed; the field says so when there are more.
 - **Delete** asks first and says what goes with the domain: its subdomains and services.
 - **The tree** (`DomainTree`, on `/domains/$id`) is the one `domain(id)` answers: the subdomains (the FQDN as a person reads it, the A-label as its
-  tooltip, an environment badge, notes), each with its services (name, port, billing line, notes). Add, edit and delete work in place and are each
-  followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed in it). A delete asks first
-  (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
+  tooltip, an environment badge, notes), each with its services (`ServiceSummary`: name, server with its datacenter, address, billing line,
+  notes). The address is `host:port` (an IPv6 host in brackets), the host alone, or "Port 5432" (`src/domains/address.ts`). Add, edit and delete
+  work in place and are each followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed
+  in it). A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
 - **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
-  checked at 253 characters (`subdomainSchema(domain.name)`). An empty environment is sent as `null`.
+  checked at 253 characters (`subdomainSchema(domain.name)`). **`@` is the domain itself**: its name is the domain's, and the tree marks it
+  "@ (the domain itself)". An empty environment is sent as `null`.
+- **A new subdomain** (`SubdomainCreateForm`) is filled in whole and saved once (`createSubdomain`, all or nothing): label, environment, notes,
+  services, existing database users to link and new ones (on a database of an instance, or on a new one named there). Each service and user is
+  filled in a form of its own (the same fields and rules as elsewhere) and listed, with a button that takes it out again; nothing is sent before the
+  save. While such a form is open the subdomain cannot be saved, so that nothing typed there is dropped unnoticed. The list refuses what the service
+  would refuse twice: a service name, a linked user, a new database, a username on a database. The service names no field when it refuses, so the
+  sentence of a save with services or users names everything that may be wrong or taken. A new user's password stays in the form's state until the
+  save and is shown nowhere.
+- **A service's server and host** are optional. The server is chosen from `servers` (the first 100, by datacenter and name; the saved one is added
+  when it is not among them), shown once the list is there so that the saved choice is selected (until then, and if it cannot be read, the form keeps
+  what was saved). The host is `localhost`, an IPv4 or an IPv6 address (`normalizeServiceHost`), and needs a server. Server, host and port together
+  are unique: the service answers `CONFLICT`.
 - **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
   it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
@@ -381,8 +394,13 @@ Every `VITE_` value is compiled into the public bundle: never put a secret in on
 
 The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` modules. The two lists work as the domains' does (`DataTable`,
 `SearchBox`, `Pagination`, `network-only`; search, sort and every filter start again from the first page). Deleting a datacenter that still hosts nodes
-is `CONFLICT`: "This datacenter still hosts instance nodes." Deleting an instance asks first and says its nodes and its accounts, passwords included, go
-with it; an application database that still uses it is `CONFLICT`.
+or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers." Deleting an instance asks first and says its nodes and its accounts,
+passwords included, go with it; an application database that still uses it is `CONFLICT`.
+
+- **Servers** (`DatacenterServers`, under the form on a datacenter's edit page, `src/modules/server/` of the service): the machines services run on.
+  A table (name with its note in italics, the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
+  form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on cannot be
+  deleted. Sentences: `src/servers/messages.ts`.
 
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
   with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
@@ -528,9 +546,7 @@ Errors are one fixed sentence each (`src/stats/messages.ts`).
 ## GraphQL schemas and codegen
 
 `schema/*.graphql` are committed copies of the four services' schemas (printed from their source on 2026-11-27, the resource one again on
-2026-11-28, service 839798a, and edited by hand on 2026-11-30 for the instances' environments and, from service fd89a0d, their topologies,
-engine-only fields and application database names, and again for the lists' sort of several columns, from the work that followed on the
-service's branch `feat/table-sorting`); codegen reads them instead of a running service, so it works offline and in CI. Documents live in
+2026-11-30, from the service's branch `feat/servers`); codegen reads them instead of a running service, so it works offline and in CI. Documents live in
 `src/api/operations/<service>/`. `yarn codegen` writes one
 directory per service under `src/gql/` (`gql.ts`, `graphql.ts`, `index.ts`), all committed.
 

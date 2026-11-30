@@ -110,6 +110,8 @@ describe('EMPTY_SERVICE', () => {
   it('has no port, is not invoiced on its own, and holds the billing defaults behind that choice', () => {
     expect(EMPTY_SERVICE).toEqual({
       name: '',
+      idServer: '',
+      host: '',
       port: '',
       notes: '',
       invoiced: false,
@@ -125,6 +127,8 @@ describe('serviceToFormInput', () => {
     expect(
       serviceToFormInput({
         name: 'api',
+        idServer: 'srv-1',
+        host: '10.0.0.5',
         port: 8080,
         notes: 'n',
         priceCents: 999,
@@ -133,6 +137,8 @@ describe('serviceToFormInput', () => {
       })
     ).toEqual({
       name: 'api',
+      idServer: 'srv-1',
+      host: '10.0.0.5',
       port: '8080',
       notes: 'n',
       invoiced: true,
@@ -157,6 +163,8 @@ describe('serviceToFormInput', () => {
     expect(
       serviceToFormInput({
         name: 'web',
+        idServer: null,
+        host: null,
         port: null,
         notes: null,
         priceCents: null,

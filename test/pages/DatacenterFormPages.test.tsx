@@ -16,6 +16,7 @@ import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { serversPage } from '../helpers/servers'
 
 const created = { data: { createDatacenter: { id: 'dc-9' } } }
 const updated = { data: { updateDatacenter: { id: 'dc-1' } } }
@@ -169,7 +170,7 @@ describe('the new datacenter page', () => {
 
 describe('the edit datacenter page', () => {
   it('reads the datacenter named in the address and fills the form with it', async () => {
-    const stub = stubGraphQL({ Datacenter: datacenterDetail(1) })
+    const stub = stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1) })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByLabelText('Name')).toHaveValue('Datacenter 1')
@@ -180,7 +181,8 @@ describe('the edit datacenter page', () => {
     expect(screen.getByRole('button', { name: 'Save datacenter' })).toBeInTheDocument()
     expectIconButton(screen.getByRole('button', { name: 'Save datacenter' }), 'Save datacenter', IconSave, 'primary')
     expectIconButton(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form', IconX)
-    expect(stub.calls).toHaveLength(1)
+    await screen.findByRole('table', { name: 'Servers' })
+    expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenter', 'Servers'])
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Datacenter',
       url: ENDPOINT.adminResource,
@@ -190,7 +192,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('asks the service again each time it is opened, so that the form never starts from a copy', async () => {
-    const stub = stubGraphQL({ Datacenter: datacenterDetail(1), Datacenters: datacentersPage([]) })
+    const stub = stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1), Datacenters: datacentersPage([]) })
     const { router } = await renderRoute('/datacenters/dc-1/edit')
     await screen.findByLabelText('Name')
 
@@ -203,7 +205,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('starts with empty fields where the datacenter has no provider, region or notes', async () => {
-    stubGraphQL({ Datacenter: datacenterDetail(1, { provider: null, region: null, notes: null }) })
+    stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1, { provider: null, region: null, notes: null }) })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByLabelText('Provider')).toHaveValue('')
@@ -212,7 +214,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('says it is loading until the datacenter is read', async () => {
-    stubGraphQL({ Datacenter: { pending: true } })
+    stubGraphQL({ Servers: serversPage([]), Datacenter: { pending: true } })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the datacenter…')
@@ -223,7 +225,7 @@ describe('the edit datacenter page', () => {
     ['a datacenter that is gone', 'NOT_FOUND', DATACENTER_GONE],
     ['any other refusal', 'INTERNAL', DATACENTER_LOAD_UNAVAILABLE]
   ])('says its own sentence for %s, and shows no form', async (_label, code, sentence) => {
-    stubGraphQL({ Datacenter: refusedWithCode(code, 'a message of the service') })
+    stubGraphQL({ Servers: serversPage([]), Datacenter: refusedWithCode(code, 'a message of the service') })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
@@ -233,9 +235,14 @@ describe('the edit datacenter page', () => {
   })
 
   it('sends every field of the form with the id of the page, then shows the list', async () => {
-    const stub = stubGraphQL({ Datacenter: datacenterDetail(1), UpdateDatacenter: updated, Datacenters: datacentersPage([]) })
+    const stub = stubGraphQL({
+      Servers: serversPage([]),
+      Datacenter: datacenterDetail(1),
+      UpdateDatacenter: updated,
+      Datacenters: datacentersPage([])
+    })
     const { router } = await renderRoute('/datacenters/dc-1/edit')
-    await screen.findByLabelText('Name')
+    await screen.findByRole('table', { name: 'Servers' })
 
     fill('Name', '  Renamed  ')
     fill('Provider', '')
@@ -243,8 +250,9 @@ describe('the edit datacenter page', () => {
 
     await screen.findByRole('table', { name: 'Datacenters' })
     expect(router.state.location.pathname).toBe('/datacenters')
-    expect(stub.calls[1]).toMatchObject({ operationName: 'UpdateDatacenter', authorization: 'Bearer access:tok-1' })
-    expect(stub.calls[1]?.variables).toStrictEqual({
+    const [update] = stub.calls.filter((call) => call.operationName === 'UpdateDatacenter')
+    expect(update).toMatchObject({ authorization: 'Bearer access:tok-1' })
+    expect(update?.variables).toStrictEqual({
       id: 'dc-1',
       input: { name: 'Renamed', provider: null, region: 'region-1', notes: 'Notes 1' }
     })
@@ -256,7 +264,11 @@ describe('the edit datacenter page', () => {
     ['a datacenter that is gone', 'NOT_FOUND', DATACENTER_GONE],
     ['any other refusal', 'INTERNAL', DATACENTER_SAVE_UNAVAILABLE]
   ])('says its own sentence for %s, and stays on the form', async (_label, code, sentence) => {
-    stubGraphQL({ Datacenter: datacenterDetail(1), UpdateDatacenter: refusedWithCode(code, 'a message of the service') })
+    stubGraphQL({
+      Servers: serversPage([]),
+      Datacenter: datacenterDetail(1),
+      UpdateDatacenter: refusedWithCode(code, 'a message of the service')
+    })
     const { router } = await renderRoute('/datacenters/dc-1/edit')
     await screen.findByLabelText('Name')
 
@@ -268,7 +280,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('has a Cancel link back to the list', async () => {
-    stubGraphQL({ Datacenter: datacenterDetail(1) })
+    stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1) })
     await renderRoute('/datacenters/dc-1/edit')
     await screen.findByLabelText('Name')
 
