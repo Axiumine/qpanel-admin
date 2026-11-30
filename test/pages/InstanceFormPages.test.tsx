@@ -683,6 +683,17 @@ describe('the new instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add parameter' }))
     }
 
+    it('puts Remove level with the inputs of its row, not with their labels', async () => {
+      await openNew()
+      addParam()
+
+      const remove = screen.getByRole('button', { name: 'Remove parameter 1' })
+      // The row starts its items at the top, and the button sits a label's height below it, whatever is written under a field.
+      expect(remove.parentElement).toHaveClass('mt-6')
+      expect(remove.parentElement?.parentElement).toHaveClass('items-start')
+      expect(remove.parentElement?.parentElement).toContainElement(screen.getByLabelText('Parameter 1 key'))
+    })
+
     it('adds a text parameter, empty, and removes it', async () => {
       await openNew()
 

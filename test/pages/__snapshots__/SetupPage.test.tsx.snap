@@ -202,7 +202,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
         </p>
       </div>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Create the admin account
@@ -390,7 +390,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
         </p>
       </div>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Create the admin account
@@ -584,7 +584,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
         </p>
       </div>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Create the admin account
@@ -766,7 +766,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
         </p>
       </div>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Create the admin account

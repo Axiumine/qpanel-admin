@@ -97,7 +97,7 @@ exports[`the login page > when the fields are not filled in > says what is missi
         Keep me signed in for 30 days
       </label>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Log in
@@ -174,7 +174,7 @@ exports[`the login page > when the service refuses > says one sentence for a wro
         Keep me signed in for 30 days
       </label>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Log in
@@ -245,7 +245,7 @@ exports[`the login page > with an admin account > shows the form 1`] = `
         Keep me signed in for 30 days
       </label>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
         type="submit"
       >
         Log in

@@ -225,7 +225,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
               class="flex gap-3"
             >
               <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
                 type="submit"
               >
                 Save registrar
@@ -457,7 +457,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
               class="flex gap-3"
             >
               <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
                 type="submit"
               >
                 Create registrar

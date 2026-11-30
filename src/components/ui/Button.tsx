@@ -3,8 +3,9 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 export type ButtonVariant = 'primary' | 'ghost'
 
+// The primary button's border is not seen: it makes both looks the height of an input, so that either one lines up beside a field.
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-strong',
+  primary: 'border border-transparent bg-brand text-white hover:bg-brand-strong',
   ghost: 'border border-line bg-surface text-ink hover:bg-canvas'
 }
 

@@ -16,7 +16,7 @@ exports[`the confirm-email page > at its link > asks for a press, and asks the s
       Confirming makes the address you asked for the address of this admin account, and signs the account out everywhere.
     </p>
     <button
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
       type="button"
     >
       Confirm new email address
@@ -41,7 +41,7 @@ exports[`the confirm-email page > when the email address has changed > says so, 
       Your email address has changed. Sign in with the new address.
     </p>
     <a
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
       href="/login"
     >
       Go to the login page
@@ -67,7 +67,7 @@ exports[`the confirm-email page > when the service refuses the token > says the 
       This link is invalid or has expired.
     </p>
     <a
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
       href="/login"
     >
       Go to the login page

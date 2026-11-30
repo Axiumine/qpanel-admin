@@ -20,7 +20,7 @@ exports[`Button > has a ghost look 1`] = `
 
 exports[`Button > is a primary button by default 1`] = `
 <button
-  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
   type="button"
 >
   Save
@@ -29,7 +29,7 @@ exports[`Button > is a primary button by default 1`] = `
 
 exports[`Button > lends its look to its child with asChild, and renders no button of its own 1`] = `
 <a
-  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-strong"
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
   href="/somewhere"
 >
   Go

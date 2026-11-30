@@ -1,6 +1,7 @@
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import { Button } from '@/components/ui/Button'
+import { FieldRowAction } from '@/components/ui/FieldRowAction'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import { defaultParamValue, EMPTY_PARAM } from '@/instances/form'
@@ -58,9 +59,11 @@ const ParamRow = ({ index, onRemove }: ParamRowProps) => {
           {...register(`params.${index}.value`)}
         />
       )}
-      <Button variant="ghost" aria-label={`Remove parameter ${number}`} onClick={onRemove}>
-        Remove
-      </Button>
+      <FieldRowAction>
+        <Button variant="ghost" aria-label={`Remove parameter ${number}`} onClick={onRemove}>
+          Remove
+        </Button>
+      </FieldRowAction>
     </div>
   )
 }

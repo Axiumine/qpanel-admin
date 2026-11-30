@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { addRole, catalogueOf, removeRole, unknownRolesOf } from '@/accounts/roles'
 import { RoleChips } from '@/components/instances/RoleChips'
 import { Button } from '@/components/ui/Button'
+import { FieldRowAction } from '@/components/ui/FieldRowAction'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { EngineName } from '@/instances/engines'
@@ -71,7 +72,7 @@ export const RoleEditor = ({ engine, roles, onChange }: RoleEditorProps) => {
             </option>
           ))}
       </SelectField>
-      <div className="flex items-end gap-2">
+      <div className="flex items-start gap-2">
         <TextField
           label="Add another role"
           autoComplete="off"
@@ -88,9 +89,11 @@ export const RoleEditor = ({ engine, roles, onChange }: RoleEditorProps) => {
             addDraft()
           }}
         />
-        <Button variant="ghost" onClick={addDraft}>
-          Add role
-        </Button>
+        <FieldRowAction>
+          <Button variant="ghost" onClick={addDraft}>
+            Add role
+          </Button>
+        </FieldRowAction>
       </div>
     </fieldset>
   )

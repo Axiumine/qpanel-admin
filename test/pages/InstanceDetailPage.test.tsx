@@ -538,6 +538,15 @@ describe('the management accounts of an instance', () => {
         expect(options).not.toContain('readWrite')
       })
 
+      it('puts Add role level with the input of its field, not under its message', async () => {
+        await openAdd({ engine: 'MONGODB' })
+
+        const button = screen.getByRole('button', { name: 'Add role' })
+        expect(button.parentElement).toHaveClass('mt-6')
+        expect(button.parentElement?.parentElement).toHaveClass('items-start')
+        expect(button.parentElement?.parentElement).toContainElement(screen.getByLabelText('Add another role'))
+      })
+
       it('adds a free role from the field, trimmed, and warns that the catalogue does not know it', async () => {
         await openAdd({ engine: 'MONGODB' })
 
