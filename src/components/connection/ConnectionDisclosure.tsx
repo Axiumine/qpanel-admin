@@ -82,7 +82,7 @@ export const ConnectionDisclosure = ({ kind, id, label }: ConnectionDisclosurePr
         <IconButton
           aria-expanded={open}
           label={`${open ? 'Hide' : 'Show'} connection of ${label}`}
-          tooltip={open ? 'Hide connection' : 'Connection'}
+          tooltip={open ? 'Hide connection' : 'Show connection'}
           onClick={() => {
             setOpen((value) => !value)
           }}

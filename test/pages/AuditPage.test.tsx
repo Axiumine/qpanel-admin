@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { AUDIT_ACTIONS_UNAVAILABLE, AUDIT_LOAD_UNAVAILABLE, AUDIT_RANGE_REVERSED } from '@/audit/messages'
-import { IconChevronDown, IconChevronUp } from '@/components/ui/icons'
+import { IconChevronDown, IconChevronUp, IconFilter, IconFilterOff } from '@/components/ui/icons'
 
 import { auditActions, auditEvent, auditEvents, auditPage } from '../helpers/audit'
 import { fill, press, tick } from '../helpers/forms'
@@ -67,6 +67,8 @@ describe('the audit log page', () => {
     expect(listCalls(stub.calls)[0]?.variables).toStrictEqual(FIRST_PAGE)
     expect(callsOf(stub.calls, 'AuditActions')).toHaveLength(1)
     expect(callsOf(stub.calls, 'AuditActions')[0]).toMatchObject({ url: ENDPOINT.adminResource })
+    expectIconButton(screen.getByRole('button', { name: 'Apply filters' }), 'Apply filters', IconFilter, 'primary')
+    expectIconButton(screen.getByRole('button', { name: 'Clear filters' }), 'Clear filters', IconFilterOff)
   })
 
   it('asks the service again each time it is opened, for the log and for the actions', async () => {
@@ -182,7 +184,7 @@ describe('the audit log page', () => {
 
       const button = screen.getByRole('button', { name: 'Show details of event 2' })
       expect(button).toHaveAttribute('aria-expanded', 'false')
-      expectIconButton(button, 'Details', IconChevronDown)
+      expectIconButton(button, 'Show event details', IconChevronDown)
       expect(screen.queryByText(/User agent/)).not.toBeInTheDocument()
       expect(screen.queryByText('newEmail')).not.toBeInTheDocument()
     })
@@ -207,7 +209,7 @@ describe('the audit log page', () => {
       expect(screen.getByText('User agent: Browser 2')).toBeInTheDocument()
       expect(screen.queryByText('No further details.')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Hide details of event 2' })).toHaveAttribute('aria-expanded', 'true')
-      expectIconButton(screen.getByRole('button', { name: 'Hide details of event 2' }), 'Hide details', IconChevronUp)
+      expectIconButton(screen.getByRole('button', { name: 'Hide details of event 2' }), 'Hide event details', IconChevronUp)
       expect(screen.getByRole('button', { name: 'Show details of event 1' })).toHaveAttribute('aria-expanded', 'false')
     })
 
@@ -359,12 +361,12 @@ describe('the audit log page', () => {
       const { stub } = await open(PAGES)
       expect(screen.getByText('1–25 of 40')).toBeInTheDocument()
 
-      press('Next')
+      press('Next page')
 
       await waitForCalls(stub.calls, 2)
       expect(listCalls(stub.calls)[1]?.variables).toStrictEqual({ ...FIRST_PAGE, offset: 25 })
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Previous' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Previous page' }))
 
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toStrictEqual(FIRST_PAGE)
@@ -372,7 +374,7 @@ describe('the audit log page', () => {
 
     it('starts again from the first page when the filters are sent', async () => {
       const { stub } = await open(PAGES)
-      press('Next')
+      press('Next page')
       await waitForCalls(stub.calls, 2)
       fill('Entity type', 'admin')
 

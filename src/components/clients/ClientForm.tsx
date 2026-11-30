@@ -6,15 +6,16 @@ import { useForm } from 'react-hook-form'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import type { ClientFormInput, ClientFormValues } from '@/clients/schemas'
 import { clientSchema } from '@/clients/schemas'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSave } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 
 export interface ClientFormProps {
   /** What the form starts with: the client being edited, or every field empty for a new one. */
   initial: ClientFormInput
   submitLabel: string
-  /** The link that leaves the form, rendered as a ghost button: back to the list, or back to the client. */
+  /** The link that leaves the form, back to the list or to the client: it is drawn as an icon button, so it holds the cancel icon. */
   cancel: ReactElement
   /** Saves the client and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: ClientFormValues) => Promise<string | null>
@@ -60,12 +61,12 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
         </fieldset>
       ))}
       <div className="flex gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
-        <Button asChild variant="ghost">
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+          <IconSave />
+        </IconButton>
+        <IconButton asChild label="Cancel client form">
           {cancel}
-        </Button>
+        </IconButton>
       </div>
     </form>
   )

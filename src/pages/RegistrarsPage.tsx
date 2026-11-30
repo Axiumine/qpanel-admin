@@ -6,12 +6,11 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DeleteRegistrarDocument } from '@/api/operations/adminResource/deleteRegistrar'
 import { RegistrarsDocument } from '@/api/operations/adminResource/registrars'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -108,20 +107,22 @@ export const RegistrarsPage = () => {
 
         return (
           <div className="flex gap-2">
-            <IconButton asChild label={`Edit ${row.name}`} tooltip="Edit">
+            <IconButton asChild label={`Edit registrar ${row.name}`} tooltip="Edit registrar">
               <Link to="/registrars/$id/edit" params={{ id: row.id }}>
                 <IconPen />
               </Link>
             </IconButton>
             <ConfirmDialog
               trigger={
-                <IconButton variant="danger" label={`Delete ${row.name}`} tooltip="Delete">
+                <IconButton variant="danger" label={`Delete registrar ${row.name}`} tooltip="Delete registrar">
                   <IconTrash />
                 </IconButton>
               }
               title="Delete this registrar?"
               description={`${row.name} will be deleted. This cannot be undone.`}
-              confirmLabel="Delete"
+              confirmLabel="Delete registrar"
+              confirmIcon={<IconTrash />}
+              cancelLabel="Cancel deletion"
               onConfirm={() => void remove(row)}
             />
           </div>
@@ -136,9 +137,11 @@ export const RegistrarsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Registrars</h1>
-        <Button asChild>
-          <Link to="/registrars/new">New registrar</Link>
-        </Button>
+        <IconButton asChild variant="primary" label="New registrar">
+          <Link to="/registrars/new">
+            <IconPlus />
+          </Link>
+        </IconButton>
       </div>
 
       <SearchBox

@@ -80,7 +80,7 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
               <div key={output.id} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs text-ink-muted">{output.label}</span>
-                  <IconButton label={`Copy ${output.label}`} tooltip="Copy" onClick={() => void copyOutput(output)}>
+                  <IconButton label={`Copy ${output.label}`} onClick={() => void copyOutput(output)}>
                     <IconCopy />
                   </IconButton>
                 </div>

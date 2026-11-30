@@ -2,8 +2,9 @@ import { useState } from 'react'
 
 import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconLink, IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { useInstanceDatabases } from '@/instances/options'
 
@@ -81,12 +82,12 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
         <UserChoice databases={instance.appDatabases} value={idUser} onChange={setIdUser} />
       )}
       <div className="flex gap-2">
-        <Button disabled={idUser === '' || pending} onClick={() => void link()}>
-          Link user
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+        <IconButton variant="primary" label="Link user" disabled={idUser === '' || pending} onClick={() => void link()}>
+          <IconLink />
+        </IconButton>
+        <IconButton label="Cancel linking a user" onClick={onCancel}>
+          <IconX />
+        </IconButton>
       </div>
     </div>
   )

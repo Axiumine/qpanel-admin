@@ -2,11 +2,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import { DOMAIN_DELETE_UNAVAILABLE, DOMAIN_GONE, DOMAIN_LOAD_UNAVAILABLE } from '@/domains/messages'
 
 import { domainReply, domainsPage, PICKERS } from '../helpers/domains'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const open = async (replies: GraphQLReplies = {}) => {
@@ -25,7 +27,9 @@ const lines = () =>
 const confirmDelete = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Delete domain' }))
   fireEvent.click(
-    within(await screen.findByRole('alertdialog', { name: 'Delete this domain?' })).getByRole('button', { name: 'Delete' })
+    within(await screen.findByRole('alertdialog', { name: 'Delete this domain?' })).getByRole('button', {
+      name: 'Delete domain'
+    })
   )
 }
 
@@ -45,6 +49,8 @@ describe('the domain page', () => {
       variables: { id: 'dom-1' }
     })
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('link', { name: 'Edit domain' }), 'Edit domain', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Delete domain' }), 'Delete domain', IconTrash)
   })
 
   it('lists the lines of the domain', async () => {
@@ -107,7 +113,7 @@ describe('the domain page', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the domain…')
     expect(screen.getByRole('heading', { level: 1, name: 'Domain' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Edit domain' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -126,7 +132,7 @@ describe('the domain page', () => {
   it('links to the edit form', async () => {
     await open()
 
-    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/domains/dom-1/edit')
+    expect(screen.getByRole('link', { name: 'Edit domain' })).toHaveAttribute('href', '/domains/dom-1/edit')
   })
 
   it('asks the service again each time it is opened', async () => {
@@ -147,7 +153,8 @@ describe('the domain page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete domain' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this domain?' })
       expect(dialog).toHaveTextContent('Deleting this domain also deletes its subdomains and services.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete domain')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()

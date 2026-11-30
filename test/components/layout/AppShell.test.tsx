@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { stubGraphQL } from '../../helpers/graphql'
+import { expectOn } from '../../helpers/icons'
 import { renderRoute } from '../../helpers/render'
 
 describe('AppShell', () => {
@@ -27,8 +28,8 @@ describe('AppShell', () => {
     await renderRoute('/')
 
     expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled()
+    expectOn(screen.getByRole('button', { name: 'Log out of this session' }))
+    expectOn(screen.getByRole('button', { name: 'Sign out everywhere' }))
   })
 
   it('lights the sidebar section of the path it is rendered at', async () => {

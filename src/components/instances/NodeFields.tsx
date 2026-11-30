@@ -1,9 +1,8 @@
 import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
-import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconX } from '@/components/ui/icons'
+import { IconArrowDown, IconArrowUp, IconMinus, IconPlus } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { Option } from '@/domains/options'
@@ -75,50 +74,50 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
             />
             <NodeRoleField index={index} initial={field.nodeRole} />
             <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                aria-label={`Move node ${number} up`}
+              <IconButton
+                label={`Move node ${number} up`}
+                tooltip="Move node up"
                 disabled={index === 0}
                 onClick={() => {
                   nodes.move(index, index - 1)
                 }}
               >
-                Move up
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label={`Move node ${number} down`}
+                <IconArrowUp />
+              </IconButton>
+              <IconButton
+                label={`Move node ${number} down`}
+                tooltip="Move node down"
                 disabled={index === last}
                 onClick={() => {
                   nodes.move(index, index + 1)
                 }}
               >
-                Move down
-              </Button>
+                <IconArrowDown />
+              </IconButton>
               <IconButton
                 label={`Remove node ${number}`}
-                tooltip="Remove"
+                tooltip="Remove node"
                 disabled={last === 0}
                 onClick={() => {
                   nodes.remove(index)
                 }}
               >
-                <IconX />
+                <IconMinus />
               </IconButton>
             </div>
           </div>
         )
       })}
       <div>
-        <Button
-          variant="ghost"
+        <IconButton
+          label="Add node"
           disabled={nodes.fields.length >= NODES_MAX}
           onClick={() => {
             nodes.append(EMPTY_NODE)
           }}
         >
-          Add node
-        </Button>
+          <IconPlus />
+        </IconButton>
       </div>
     </section>
   )

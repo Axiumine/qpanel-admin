@@ -2,12 +2,14 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPlus } from '@/components/ui/icons'
 import { DOMAINS_LOAD_UNAVAILABLE, OPTIONS_UNAVAILABLE } from '@/domains/messages'
 
 import { domainRow, domainRows, domainsPage, PICKERS } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Domains')
@@ -66,6 +68,7 @@ describe('the domains page', () => {
       variables: FIRST_PAGE
     })
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('link', { name: 'New domain' }), 'New domain', IconPlus, 'primary')
   })
 
   it('says it is loading until the first answer', async () => {
@@ -190,16 +193,16 @@ describe('the domains page', () => {
           domainsPage(domainRows(1, 25), 60)
         ]
       })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fill('Search domains', '  müller  ')
-      press('Search')
+      press('Search domains now')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toEqual({ ...FIRST_PAGE, search: 'müller' })
 
       fill('Search domains', '   ')
-      press('Search')
+      press('Search domains now')
       await waitForCalls(stub.calls, 4)
       expect(listCalls(stub.calls)[3]?.variables).toEqual(FIRST_PAGE)
     })
@@ -217,7 +220,7 @@ describe('the domains page', () => {
 
     it('sorts by each sortable header, flips it on a second click, and goes back to the first page', async () => {
       const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fireEvent.click(within(header('Name')).getByRole('button'))
@@ -263,7 +266,7 @@ describe('the domains page', () => {
 
     it('asks for the domains of the client that is chosen, from the first page, and for all of them again', async () => {
       const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fireEvent.change(screen.getByRole('combobox', { name: 'Client' }), { target: { value: 'cli-2' } })
@@ -278,7 +281,7 @@ describe('the domains page', () => {
 
     it('asks for the domains of the registrar that is chosen, from the first page, and for all of them again', async () => {
       const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fireEvent.change(screen.getByRole('combobox', { name: 'Registrar' }), { target: { value: 'reg-3' } })
@@ -299,7 +302,7 @@ describe('the domains page', () => {
       fireEvent.change(screen.getByRole('combobox', { name: 'Registrar' }), { target: { value: 'reg-2' } })
       await waitForCalls(stub.calls, 3)
       fill('Search domains', 'shop')
-      press('Search')
+      press('Search domains now')
       await waitForCalls(stub.calls, 4)
 
       expect(listCalls(stub.calls)[3]?.variables).toEqual({
@@ -345,7 +348,7 @@ describe('the domains page', () => {
 
     it('asks for the domains that expire within 30, 60 or 90 days, soonest first', async () => {
       const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       press('30 days')
@@ -372,7 +375,7 @@ describe('the domains page', () => {
       const { stub } = await open()
 
       fill('Days', '45')
-      press('Apply')
+      press('Apply expiry filter')
       await waitForCalls(stub.calls, 2)
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({
         expiringWithinDays: 45,
@@ -420,7 +423,7 @@ describe('the domains page', () => {
       const { stub } = await open()
 
       fill('Days', '4000')
-      press('Apply')
+      press('Apply expiry filter')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Enter a whole number of days, 0 to 3650.')
       expect(listCalls(stub.calls)).toHaveLength(1)
@@ -434,16 +437,16 @@ describe('the domains page', () => {
       })
 
       expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Previous page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 50 })
-      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Next page' }))
     })
   })
 })

@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { CLIENTS_LOAD_UNAVAILABLE } from '@/clients/messages'
+import { IconPlus } from '@/components/ui/icons'
 
 import { clientRow, clientRows, clientsPage } from '../helpers/clients'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Clients')
@@ -52,6 +54,7 @@ describe('the clients page', () => {
       }
     })
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('link', { name: 'New client' }), 'New client', IconPlus, 'primary')
   })
 
   it('says it is loading until the first answer', async () => {
@@ -156,7 +159,7 @@ describe('the clients page', () => {
       await screen.findByRole('table')
       expect(screen.getByLabelText('Show archived')).not.toBeChecked()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
       tick('Show archived')
       await waitForCalls(stub.calls, 3)
@@ -191,11 +194,11 @@ describe('the clients page', () => {
       })
       await renderRoute('/clients')
       await screen.findByRole('table')
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fill('Search clients', '  acme  ')
-      press('Search')
+      press('Search clients now')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toEqual({
         search: 'acme',
@@ -206,7 +209,7 @@ describe('the clients page', () => {
       })
 
       fill('Search clients', '   ')
-      press('Search')
+      press('Search clients now')
       await waitForCalls(stub.calls, 4)
       expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ search: null, offset: 0 })
     })
@@ -217,7 +220,7 @@ describe('the clients page', () => {
       await screen.findByRole('table')
 
       fill('Search clients', 'acme')
-      press('Search')
+      press('Search clients now')
       await waitForCalls(stub.calls, 2)
       tick('Show archived')
       await waitForCalls(stub.calls, 3)
@@ -261,7 +264,7 @@ describe('the clients page', () => {
       await renderRoute('/clients')
       await screen.findByRole('table')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
       fireEvent.click(within(table()).getByRole('button', { name: /City/ }))
       await waitForCalls(stub.calls, 3)
@@ -279,16 +282,16 @@ describe('the clients page', () => {
       await screen.findByRole('table')
 
       expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Previous page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 50 })
-      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Next page' }))
     })
   })
 })

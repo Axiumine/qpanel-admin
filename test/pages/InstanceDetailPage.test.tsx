@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ACCOUNT_DELETE_UNAVAILABLE, ACCOUNT_GONE, ACCOUNT_REFUSED, ACCOUNT_SAVE_UNAVAILABLE } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconTrash, IconX } from '@/components/ui/icons'
+import { IconMinus, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
 import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { accountConnectionReply } from '../helpers/connection'
@@ -11,7 +11,7 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOn } from '../helpers/icons'
 import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -160,7 +160,7 @@ describe('the instance page', () => {
   it('links to the edit form, and says nothing of a password it was never sent', async () => {
     const { container } = await open({ accounts: [account(1)] })
 
-    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/instances/ins-1/edit')
+    expect(screen.getByRole('link', { name: 'Edit instance' })).toHaveAttribute('href', '/instances/ins-1/edit')
     expect(container.textContent).not.toContain(FAKE_PASSWORD)
   })
 
@@ -211,7 +211,8 @@ describe('the instance page', () => {
       expect(dialog).toHaveTextContent(
         'Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone.'
       )
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete instance')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -226,7 +227,7 @@ describe('the instance page', () => {
         DatacenterOptions: datacenterOptionsPage([])
       })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete instance' }))
 
       await screen.findByRole('table', { name: 'Instances' })
       expect(router.state.location.pathname).toBe('/instances')
@@ -245,7 +246,7 @@ describe('the instance page', () => {
     ])('says its own sentence for %s, and stays on the page', async (_label, reply, sentence) => {
       const { router } = await openDelete({ DeleteDbInstance: reply })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete instance' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -283,8 +284,11 @@ describe('the management accounts of an instance', () => {
     expect(within(first).getByText('Authentication database: admin')).toBeInTheDocument()
     expect(within(first).getByText('for the app')).toBeInTheDocument()
     expect(within(first).getByRole('button', { name: 'Reveal password of user1' })).toBeInTheDocument()
-    expectIconButton(within(first).getByRole('button', { name: 'Edit user1' }), 'Edit', IconPen)
-    expectIconButton(within(first).getByRole('button', { name: 'Delete user1' }), 'Delete', IconTrash)
+    expectIconButton(within(first).getByRole('button', { name: 'Edit account user1' }), 'Edit account', IconPen)
+    expectIconButton(within(first).getByRole('button', { name: 'Delete account user1' }), 'Delete account', IconTrash)
+    expectIconButton(screen.getByRole('link', { name: 'Edit instance' }), 'Edit instance', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Delete instance' }), 'Delete instance', IconTrash)
+    expectIconButton(screen.getByRole('button', { name: 'Add account' }), 'Add account', IconPlus)
 
     const second = accountCard('user2')
     expect(within(second).getByText('No password')).toBeInTheDocument()
@@ -385,7 +389,10 @@ describe('the management accounts of an instance', () => {
     it('closes the form on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      expectIconButton(screen.getByRole('button', { name: 'Create account' }), 'Create account', IconSave, 'primary')
+      expectIconButton(screen.getByRole('button', { name: 'Cancel account form' }), 'Cancel account form', IconX)
+      expectIconButton(screen.getByRole('button', { name: 'Add role' }), 'Add role', IconPlus)
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel account form' }))
 
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
@@ -490,7 +497,7 @@ describe('the management accounts of an instance', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Username')).toHaveValue('app')
       expect(screen.getByLabelText('Password')).toHaveValue('')
-      expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Create account' }))
     })
 
     it('says its own sentence when the service cannot be reached, and drops it when the next try works', async () => {
@@ -621,7 +628,7 @@ describe('the management accounts of an instance', () => {
         press('Add role')
         expect(await screen.findByText('This role is already listed.')).toBeInTheDocument()
 
-        expectIconButton(screen.getByRole('button', { name: 'Remove role custom' }), 'Remove', IconX)
+        expectIconButton(screen.getByRole('button', { name: 'Remove role custom' }), 'Remove role', IconMinus)
         fireEvent.click(screen.getByRole('button', { name: 'Remove role custom' }))
 
         expect(screen.queryByText('This role is already listed.')).not.toBeInTheDocument()
@@ -643,7 +650,7 @@ describe('the management accounts of an instance', () => {
       it('refuses the hundred and first role', async () => {
         const roles = Array.from({ length: 99 }, (_, index) => `role${String(index)}`)
         await open({ engine: 'MONGODB', accounts: [account(1, { roles })] })
-        fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
         await screen.findByLabelText('Username')
         fill('Add another role', 'the-hundredth')
         press('Add role')
@@ -704,7 +711,7 @@ describe('the management accounts of an instance', () => {
 
     const openEdit = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
       const rendered = await open({ engine: 'MONGODB', accounts: [SAVED, account(2)], ...overrides }, replies)
-      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
       await screen.findByLabelText('Username')
 
       return rendered
@@ -736,7 +743,7 @@ describe('the management accounts of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openEdit()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel account form' }))
 
       expect(screen.getByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
@@ -745,7 +752,7 @@ describe('the management accounts of an instance', () => {
     it('leaves the form of the other editor behind when another account is opened', async () => {
       await openEdit()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit user2' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user2' }))
 
       expect(await screen.findByRole('heading', { level: 3, name: 'user1' })).toBeInTheDocument()
       expect(screen.getAllByLabelText('Username')).toHaveLength(1)
@@ -844,7 +851,7 @@ describe('the management accounts of an instance', () => {
 
     it('offers no removal for an account without a password, and a different hint', async () => {
       await open({ engine: 'MONGODB', accounts: [account(1, { hasPassword: false, secretId: null })] })
-      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
 
       expect(await screen.findByLabelText('Password')).toHaveAccessibleDescription(
         'Optional. It is stored encrypted and can be revealed later.'
@@ -888,7 +895,7 @@ describe('the management accounts of an instance', () => {
 
     it('shows the host part of a MySQL account in the form', async () => {
       await open({ engine: 'MYSQL', accounts: [account(1, { hostPattern: '10.0.%' })] })
-      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
 
       expect(await screen.findByLabelText('Host part')).toHaveValue('10.0.%')
       expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
@@ -896,7 +903,7 @@ describe('the management accounts of an instance', () => {
 
     it('starts with blank fields where the account has none', async () => {
       await open({ engine: 'MONGODB', accounts: [account(1, { authDatabase: null, notes: null })] })
-      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
 
       expect(await screen.findByLabelText('Authentication database')).toHaveValue('')
       expect(screen.getByLabelText('Notes')).toHaveValue('')
@@ -906,7 +913,7 @@ describe('the management accounts of an instance', () => {
   describe('deleting an account', () => {
     const openDelete = async (replies: GraphQLReplies) => {
       const rendered = await open({ accounts: [account(1), account(2)] }, replies)
-      fireEvent.click(screen.getByRole('button', { name: 'Delete user1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete account user1' }))
 
       return rendered
     }
@@ -916,7 +923,8 @@ describe('the management accounts of an instance', () => {
 
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this account?' })
       expect(dialog).toHaveTextContent('The account and its stored password will be deleted. This cannot be undone.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete account')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -930,7 +938,7 @@ describe('the management accounts of an instance', () => {
         DbInstance: [instanceDetail(1, { accounts: [account(1), account(2)] }), instanceDetail(1, { accounts: [account(2)] })]
       })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('heading', { level: 3, name: 'user1' })).not.toBeInTheDocument()
@@ -948,7 +956,7 @@ describe('the management accounts of an instance', () => {
     ])('says its own sentence for %s, beside that account only', async (_label, reply, sentence) => {
       await openDelete({ DeleteDbAccount: reply })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
 
       expect(await within(accountCard('user1')).findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -957,10 +965,10 @@ describe('the management accounts of an instance', () => {
 
     it('drops the sentence when the admin opens the editor of that account', async () => {
       await openDelete({ DeleteDbAccount: refusedWithCode('INTERNAL', 'x') })
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
       await screen.findByRole('alert')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit user1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit account user1' }))
 
       await screen.findByLabelText('Username')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -970,11 +978,11 @@ describe('the management accounts of an instance', () => {
       const { stub } = await openDelete({
         DeleteDbAccount: [refusedWithCode('INTERNAL', 'x'), { data: { deleteDbAccount: true } }]
       })
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
       await screen.findByRole('alert')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete user1' }))
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete account user1' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
 
       await waitFor(() => {
         expect(stub.calls.filter((call) => call.operationName === 'DeleteDbAccount')).toHaveLength(2)

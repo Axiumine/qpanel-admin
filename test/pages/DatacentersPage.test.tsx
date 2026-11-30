@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import {
   DATACENTER_DELETE_UNAVAILABLE,
   DATACENTER_GONE,
@@ -14,7 +14,7 @@ import { datacenter, datacenterRows, datacentersPage } from '../helpers/datacent
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Datacenters')
@@ -101,7 +101,8 @@ describe('the datacenters page', () => {
     await screen.findByRole('table')
 
     expect(screen.getByRole('link', { name: 'New datacenter' })).toHaveAttribute('href', '/datacenters/new')
-    expect(screen.getByRole('link', { name: 'Edit Datacenter 7' })).toHaveAttribute('href', '/datacenters/dc-7/edit')
+    expectIconButton(screen.getByRole('link', { name: 'New datacenter' }), 'New datacenter', IconPlus, 'primary')
+    expect(screen.getByRole('link', { name: 'Edit datacenter Datacenter 7' })).toHaveAttribute('href', '/datacenters/dc-7/edit')
   })
 
   it('offers the actions of a row as icons: a link to edit it and a button to delete it', async () => {
@@ -109,8 +110,8 @@ describe('the datacenters page', () => {
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
-    expectIconButton(screen.getByRole('link', { name: 'Edit Datacenter 7' }), 'Edit', IconPen)
-    expectIconButton(screen.getByRole('button', { name: 'Delete Datacenter 7' }), 'Delete', IconTrash)
+    expectIconButton(screen.getByRole('link', { name: 'Edit datacenter Datacenter 7' }), 'Edit datacenter', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Delete datacenter Datacenter 7' }), 'Delete datacenter', IconTrash)
   })
 
   it('asks the service again each time it is opened', async () => {
@@ -137,13 +138,13 @@ describe('the datacenters page', () => {
       })
       await renderRoute('/datacenters')
       await screen.findByRole('table')
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(2)
       })
 
       fill('Search datacenters', '  hetzner  ')
-      press('Search')
+      press('Search datacenters now')
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(3)
       })
@@ -155,7 +156,7 @@ describe('the datacenters page', () => {
       })
 
       fill('Search datacenters', '   ')
-      press('Search')
+      press('Search datacenters now')
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(4)
       })
@@ -196,7 +197,7 @@ describe('the datacenters page', () => {
       await renderRoute('/datacenters')
       await screen.findByRole('table')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(2)
       })
@@ -223,17 +224,17 @@ describe('the datacenters page', () => {
       await screen.findByRole('table')
 
       expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Previous page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Next page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
     })
@@ -244,7 +245,7 @@ describe('the datacenters page', () => {
       const stub = stubGraphQL({ Datacenters: datacentersPage([datacenter(1), datacenter(2)]), ...replies })
       await renderRoute('/datacenters')
       await screen.findByRole('table')
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Datacenter 1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete datacenter Datacenter 1' }))
 
       return stub
     }
@@ -254,7 +255,8 @@ describe('the datacenters page', () => {
 
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this datacenter?' })
       expect(dialog).toHaveTextContent('Datacenter 1 will be deleted. This cannot be undone.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete datacenter')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -268,7 +270,7 @@ describe('the datacenters page', () => {
         Datacenters: [datacentersPage([datacenter(1), datacenter(2)]), datacentersPage([datacenter(2)])]
       })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByText('Deleted Datacenter 1.')).toBeInTheDocument()
       await waitFor(() => {
@@ -281,7 +283,7 @@ describe('the datacenters page', () => {
     it('says a datacenter that still hosts instance nodes cannot be deleted, and leaves the list alone', async () => {
       const stub = await open({ DeleteDatacenter: refusedWithCode('CONFLICT', 'a message of the service') })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_HAS_NODES)
       expect(screen.getByRole('alert')).toHaveTextContent('This datacenter still hosts instance nodes.')
@@ -297,7 +299,7 @@ describe('the datacenters page', () => {
     ])('says its own sentence for %s', async (_label, reply, sentence) => {
       await open({ DeleteDatacenter: reply })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     })
@@ -305,10 +307,10 @@ describe('the datacenters page', () => {
     it('replaces an earlier failure with the success that follows it', async () => {
       await open({ DeleteDatacenter: [refusedWithCode('CONFLICT', 'x'), { data: { deleteDatacenter: true } }] })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
       await screen.findByRole('alert')
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Datacenter 1' }))
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete datacenter Datacenter 1' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByText('Deleted Datacenter 1.')).toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()

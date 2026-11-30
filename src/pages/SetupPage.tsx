@@ -16,8 +16,9 @@ import { setSession } from '@/auth/session'
 import type { SetupFailure } from '@/auth/signInMessages'
 import { setupFailure } from '@/auth/signInMessages'
 import { AuthLayout } from '@/components/layout/AuthLayout'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconUserPlus } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 
@@ -90,9 +91,11 @@ const SetupForm = () => {
         error={errors.setupToken?.message}
         {...register('setupToken')}
       />
-      <Button type="submit" disabled={isSubmitting}>
-        Create the admin account
-      </Button>
+      <div className="flex">
+        <IconButton type="submit" variant="primary" label="Create the admin account" disabled={isSubmitting}>
+          <IconUserPlus />
+        </IconButton>
+      </div>
     </form>
   )
 }

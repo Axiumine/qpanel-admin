@@ -10,7 +10,7 @@ import { RevealPassword } from '@/components/instances/RevealPassword'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
 
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
-import { expectIconButton } from '../../helpers/icons'
+import { expectIconButton, expectOff, expectOn } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
@@ -112,7 +112,7 @@ describe('RevealPassword', () => {
     reveal()
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Reveal password of app' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Reveal password of app' }))
     })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     release()
@@ -134,7 +134,7 @@ describe('RevealPassword', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Copy|Hide/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reveal password of app' })).toBeEnabled()
+    expectOn(screen.getByRole('button', { name: 'Reveal password of app' }))
   })
 
   it('says the rate limit in the words of the brief', async () => {

@@ -5,10 +5,12 @@ import { ENDPOINT } from '@/api/endpoints'
 import type { ClientFieldName } from '@/clients/fields'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import { CLIENT_GONE, CLIENT_LOAD_UNAVAILABLE, CLIENT_REFUSED, CLIENT_SAVE_UNAVAILABLE } from '@/clients/messages'
+import { IconSave, IconX } from '@/components/ui/icons'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, FULL_FIELDS } from '../helpers/clients'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const LABELS = Object.fromEntries(
@@ -51,9 +53,11 @@ describe('the new client page', () => {
     for (const name of NAMES) expect(screen.getByLabelText(LABELS[name])).toHaveValue('')
     expect(screen.getAllByRole('textbox')).toHaveLength(23)
     expect(screen.getByRole('link', { name: 'Clients' })).toHaveClass('font-semibold')
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/clients')
+    expect(screen.getByRole('link', { name: 'Cancel client form' })).toHaveAttribute('href', '/clients')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Create client' }), 'Create client', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form', IconX)
   })
 
   it('puts each field in its group, with the Italian terms in the hints', async () => {
@@ -182,7 +186,7 @@ describe('the new client page', () => {
       press('Create client')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Create client' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Create client' }))
       })
       release()
       await waitFor(() => {
@@ -207,7 +211,7 @@ describe('the new client page', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/clients/new')
       expect(screen.getByLabelText('City')).toHaveValue('Roma')
-      expect(screen.getByRole('button', { name: 'Create client' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Create client' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -245,7 +249,7 @@ describe('the edit client page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Edit client' })).toBeInTheDocument()
     for (const name of NAMES) expect(screen.getByLabelText(LABELS[name])).toHaveValue(FULL_FIELDS[name])
     expect(screen.getByRole('button', { name: 'Save client' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/clients/cli-1')
+    expect(screen.getByRole('link', { name: 'Cancel client form' })).toHaveAttribute('href', '/clients/cli-1')
     expect(stub.calls).toHaveLength(1)
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Client',
@@ -254,6 +258,8 @@ describe('the edit client page', () => {
       variables: { id: 'cli-1' }
     })
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Save client' }), 'Save client', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form', IconX)
   })
 
   it('shows an empty field for each value the client does not have', async () => {

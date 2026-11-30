@@ -3,15 +3,26 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { setSession } from '@/auth/session'
 import { Header } from '@/components/layout/Header'
+import { IconLogOut, IconMonitorX, IconX } from '@/components/ui/icons'
+
+import { expectIconButton, expectOff, expectOn } from '../../helpers/icons'
 
 describe('Header', () => {
   // The sign-out flow is wired by the shell: until a handler is given the buttons say so by being disabled.
   it('shows both ways out, disabled until something is wired to them', () => {
     const { container } = render(<Header />)
 
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeDisabled()
+    expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
+    expectOff(screen.getByRole('button', { name: 'Sign out everywhere' }))
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Log out of this session' }), 'Log out of this session', IconLogOut)
+    expectIconButton(screen.getByRole('button', { name: 'Sign out everywhere' }), 'Sign out everywhere', IconMonitorX)
+  })
+
+  it('shows the way to every session, wired, as the same icon button', () => {
+    render(<Header onLogoutAll={vi.fn()} />)
+
+    expectIconButton(screen.getByRole('button', { name: 'Sign out everywhere' }), 'Sign out everywhere', IconMonitorX)
   })
 
   it('enables the buttons and calls the handler of the one pressed, and only that one', () => {
@@ -19,10 +30,10 @@ describe('Header', () => {
     const onLogoutAll = vi.fn()
     render(<Header onLogout={onLogout} onLogoutAll={onLogoutAll} />)
 
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled()
+    expectOn(screen.getByRole('button', { name: 'Log out of this session' }))
+    expectOn(screen.getByRole('button', { name: 'Sign out everywhere' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Log out of this session' }))
     expect(onLogout).toHaveBeenCalledTimes(1)
     expect(onLogoutAll).not.toHaveBeenCalled()
 
@@ -43,7 +54,10 @@ describe('Header', () => {
 
     const dialog = screen.getByRole('alertdialog', { name: 'Sign out everywhere?' })
     expect(dialog).toHaveAccessibleDescription('Every session of this account ends, this one included.')
-    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeEnabled()
+    expectOn(within(dialog).getByRole('button', { name: 'Cancel sign-out' }))
+    expectIconButton(within(dialog).getByRole('button', { name: 'Cancel sign-out' }), 'Cancel sign-out', IconX)
+    const confirm = within(dialog).getByRole('button', { name: 'Sign out everywhere' })
+    expectIconButton(confirm, 'Sign out everywhere', IconMonitorX, 'primary')
     expect(onLogoutAll).not.toHaveBeenCalled()
   })
 
@@ -52,7 +66,7 @@ describe('Header', () => {
     render(<Header onLogoutAll={onLogoutAll} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }))
-    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel sign-out' }))
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(onLogoutAll).not.toHaveBeenCalled()
@@ -61,15 +75,15 @@ describe('Header', () => {
   it('enables one button without the other', () => {
     render(<Header onLogout={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeDisabled()
+    expectOn(screen.getByRole('button', { name: 'Log out of this session' }))
+    expectOff(screen.getByRole('button', { name: 'Sign out everywhere' }))
   })
 
   it('enables the other one alone too', () => {
     render(<Header onLogoutAll={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled()
+    expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
+    expectOn(screen.getByRole('button', { name: 'Sign out everywhere' }))
   })
 
   it('turns both buttons off while a sign-out is under way, handlers or not', () => {
@@ -77,10 +91,10 @@ describe('Header', () => {
     const onLogoutAll = vi.fn()
     render(<Header onLogout={onLogout} onLogoutAll={onLogoutAll} pending />)
 
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeDisabled()
+    expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
+    expectOff(screen.getByRole('button', { name: 'Sign out everywhere' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Log out of this session' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }))
     expect(onLogout).not.toHaveBeenCalled()
     expect(onLogoutAll).not.toHaveBeenCalled()
@@ -89,7 +103,7 @@ describe('Header', () => {
   it('is not pending unless it is told so', () => {
     render(<Header onLogout={vi.fn()} onLogoutAll={vi.fn()} pending={false} />)
 
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+    expectOn(screen.getByRole('button', { name: 'Log out of this session' }))
   })
 
   it('shows who is signed in', () => {

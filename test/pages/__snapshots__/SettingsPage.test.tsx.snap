@@ -57,12 +57,37 @@ exports[`the settings page > changing the email address > when it works > shows 
         type="password"
       />
     </div>
-    <button
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-      type="submit"
-    >
-      Send the confirmation link
-    </button>
+    <div>
+      <button
+        aria-label="Send the confirmation link"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        data-state="closed"
+        type="submit"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <rect
+            height="14"
+            rx="2"
+            width="18"
+            x="3"
+            y="5"
+          />
+          <path
+            d="m3 7 9 6 9-6"
+          />
+        </svg>
+      </button>
+    </div>
   </form>
 </section>
 `;
@@ -149,12 +174,38 @@ exports[`the settings page > changing the password > when it works > shows the a
         type="password"
       />
     </div>
-    <button
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-      type="submit"
-    >
-      Change password
-    </button>
+    <div>
+      <button
+        aria-label="Change password"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        data-state="closed"
+        type="submit"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            cx="7.5"
+            cy="15.5"
+            r="4.5"
+          />
+          <path
+            d="m10.7 12.3 9.8-9.8"
+          />
+          <path
+            d="m16 7 3 3"
+          />
+        </svg>
+      </button>
+    </div>
   </form>
 </section>
 `;
@@ -266,17 +317,70 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
           <button
             aria-expanded="false"
             aria-haspopup="dialog"
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Sign out everywhere"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             data-state="closed"
             type="button"
           >
-            Sign out everywhere
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <rect
+                height="14"
+                rx="2"
+                width="20"
+                x="2"
+                y="3"
+              />
+              <path
+                d="M12 17v4"
+              />
+              <path
+                d="M8 21h8"
+              />
+              <path
+                d="m14.5 12.5-5-5"
+              />
+              <path
+                d="m9.5 12.5 5-5"
+              />
+            </svg>
           </button>
           <button
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Log out of this session"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
             type="button"
           >
-            Log out
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+              />
+              <path
+                d="m16 17 5-5-5-5"
+              />
+              <path
+                d="M21 12H9"
+              />
+            </svg>
           </button>
         </div>
       </header>
@@ -366,12 +470,38 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                   type="password"
                 />
               </div>
-              <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                type="submit"
-              >
-                Change password
-              </button>
+              <div>
+                <button
+                  aria-label="Change password"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                  data-state="closed"
+                  type="submit"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    focusable="false"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      cx="7.5"
+                      cy="15.5"
+                      r="4.5"
+                    />
+                    <path
+                      d="m10.7 12.3 9.8-9.8"
+                    />
+                    <path
+                      d="m16 7 3 3"
+                    />
+                  </svg>
+                </button>
+              </div>
             </form>
           </section>
           <section
@@ -424,12 +554,37 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                   type="password"
                 />
               </div>
-              <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                type="submit"
-              >
-                Send the confirmation link
-              </button>
+              <div>
+                <button
+                  aria-label="Send the confirmation link"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                  data-state="closed"
+                  type="submit"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    focusable="false"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <rect
+                      height="14"
+                      rx="2"
+                      width="18"
+                      x="3"
+                      y="5"
+                    />
+                    <path
+                      d="m3 7 9 6 9-6"
+                    />
+                  </svg>
+                </button>
+              </div>
             </form>
           </section>
         </div>

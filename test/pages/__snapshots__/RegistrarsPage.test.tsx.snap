@@ -107,17 +107,70 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
           <button
             aria-expanded="false"
             aria-haspopup="dialog"
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Sign out everywhere"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             data-state="closed"
             type="button"
           >
-            Sign out everywhere
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <rect
+                height="14"
+                rx="2"
+                width="20"
+                x="2"
+                y="3"
+              />
+              <path
+                d="M12 17v4"
+              />
+              <path
+                d="M8 21h8"
+              />
+              <path
+                d="m14.5 12.5-5-5"
+              />
+              <path
+                d="m9.5 12.5 5-5"
+              />
+            </svg>
           </button>
           <button
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Log out of this session"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
             type="button"
           >
-            Log out
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+              />
+              <path
+                d="m16 17 5-5-5-5"
+              />
+              <path
+                d="M21 12H9"
+              />
+            </svg>
           </button>
         </div>
       </header>
@@ -136,10 +189,29 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
               Registrars
             </h1>
             <a
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+              aria-label="New registrar"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+              data-state="closed"
               href="/registrars/new"
             >
-              New registrar
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 5v14"
+                />
+                <path
+                  d="M5 12h14"
+                />
+              </svg>
             </a>
           </div>
           <form
@@ -163,10 +235,31 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
               />
             </div>
             <button
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+              aria-label="Search registrars now"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+              data-state="closed"
               type="submit"
             >
-              Search
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                />
+                <path
+                  d="m20 20-4-4"
+                />
+              </svg>
             </button>
           </form>
           <div
@@ -269,10 +362,10 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       class="flex gap-2"
                     >
                       <a
-                        aria-label="Edit Registrar 1"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        aria-label="Edit registrar Registrar 1"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        data-state="closed"
                         href="/registrars/reg-1/edit"
-                        title="Edit"
                       >
                         <svg
                           aria-hidden="true"
@@ -296,10 +389,9 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       <button
                         aria-expanded="false"
                         aria-haspopup="dialog"
-                        aria-label="Delete Registrar 1"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                        aria-label="Delete registrar Registrar 1"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                         data-state="closed"
-                        title="Delete"
                         type="button"
                       >
                         <svg
@@ -361,10 +453,10 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       class="flex gap-2"
                     >
                       <a
-                        aria-label="Edit Registrar 2"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        aria-label="Edit registrar Registrar 2"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        data-state="closed"
                         href="/registrars/reg-2/edit"
-                        title="Edit"
                       >
                         <svg
                           aria-hidden="true"
@@ -388,10 +480,9 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       <button
                         aria-expanded="false"
                         aria-haspopup="dialog"
-                        aria-label="Delete Registrar 2"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                        aria-label="Delete registrar Registrar 2"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                         data-state="closed"
-                        title="Delete"
                         type="button"
                       >
                         <svg
@@ -441,18 +532,50 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
               class="flex gap-2"
             >
               <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                disabled=""
+                aria-disabled="true"
+                aria-label="Previous page"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
                 type="button"
               >
-                Previous
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="m15 18-6-6 6-6"
+                  />
+                </svg>
               </button>
               <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                disabled=""
+                aria-disabled="true"
+                aria-label="Next page"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
                 type="button"
               >
-                Next
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="m9 18 6-6-6-6"
+                  />
+                </svg>
               </button>
             </div>
           </nav>

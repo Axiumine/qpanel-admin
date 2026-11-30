@@ -57,7 +57,7 @@ const AuditRow = ({ event }: { event: AuditEvent }) => {
           <IconButton
             aria-expanded={open}
             label={`${open ? 'Hide' : 'Show'} details of event ${event.id}`}
-            tooltip={open ? 'Hide details' : 'Details'}
+            tooltip={open ? 'Hide event details' : 'Show event details'}
             onClick={() => {
               setOpen((value) => !value)
             }}

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconX } from '@/components/ui/icons'
+import { IconArrowDown, IconArrowUp, IconMinus, IconPlus, IconSave, IconX } from '@/components/ui/icons'
 import { DATACENTER_OPTIONS_UNAVAILABLE } from '@/datacenters/messages'
 import {
   INSTANCE_GONE,
@@ -16,7 +16,7 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { instanceDetail, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -102,8 +102,14 @@ describe('the new instance page', () => {
     expect(screen.getByRole('group', { name: 'Node 1' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Node 2' })).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: /Parameter/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/instances')
-    expect(screen.getByRole('button', { name: 'Create instance' })).toBeEnabled()
+    expect(screen.getByRole('link', { name: 'Cancel instance form' })).toHaveAttribute('href', '/instances')
+    expectOn(screen.getByRole('button', { name: 'Create instance' }))
+    expectIconButton(screen.getByRole('button', { name: 'Create instance' }), 'Create instance', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form', IconX)
+    expectIconButton(screen.getByRole('button', { name: 'Add node' }), 'Add node', IconPlus)
+    expectIconButton(screen.getByRole('button', { name: 'Move node 1 up' }), 'Move node up', IconArrowUp)
+    expectIconButton(screen.getByRole('button', { name: 'Move node 1 down' }), 'Move node down', IconArrowDown)
+    expectIconButton(screen.getByRole('button', { name: 'Add parameter' }), 'Add parameter', IconPlus)
     expect(stub.calls.map((call) => call.operationName)).toEqual(['DatacenterOptions'])
     expect(stub.calls[0]).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
   })
@@ -638,14 +644,14 @@ describe('the new instance page', () => {
       await openNew()
       const remove = (number: number) => screen.getByRole('button', { name: `Remove node ${String(number)}` })
 
-      expect(remove(1)).toBeDisabled()
-      expectIconButton(remove(1), 'Remove', IconX)
+      expectOff(remove(1))
+      expectIconButton(remove(1), 'Remove node', IconMinus)
 
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       expect(screen.getByRole('group', { name: 'Node 3' })).toBeInTheDocument()
       expect(screen.getByLabelText('Node 3 host')).toHaveValue('')
-      expect(remove(1)).toBeEnabled()
+      expectOn(remove(1))
 
       fillNode(1, 'dc-1', 'one.example.test', '1')
       fillNode(2, 'dc-2', 'two.example.test', '2')
@@ -657,7 +663,7 @@ describe('the new instance page', () => {
       expect(screen.getByLabelText('Node 2 host')).toHaveValue('three.example.test')
 
       fireEvent.click(remove(2))
-      expect(remove(1)).toBeDisabled()
+      expectOff(remove(1))
     })
 
     it('moves a node up or down, and cannot move the first one up or the last one down', async () => {
@@ -671,10 +677,10 @@ describe('the new instance page', () => {
       const hosts = () =>
         [1, 2, 3].map((number) => (screen.getByLabelText(`Node ${String(number)} host`) as HTMLInputElement).value)
 
-      expect(screen.getByRole('button', { name: 'Move node 1 up' })).toBeDisabled()
-      expect(screen.getByRole('button', { name: 'Move node 3 down' })).toBeDisabled()
-      expect(screen.getByRole('button', { name: 'Move node 1 down' })).toBeEnabled()
-      expect(screen.getByRole('button', { name: 'Move node 3 up' })).toBeEnabled()
+      expectOff(screen.getByRole('button', { name: 'Move node 1 up' }))
+      expectOff(screen.getByRole('button', { name: 'Move node 3 down' }))
+      expectOn(screen.getByRole('button', { name: 'Move node 1 down' }))
+      expectOn(screen.getByRole('button', { name: 'Move node 3 up' }))
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 1 down' }))
       expect(hosts()).toEqual(['two.example.test', 'one.example.test', 'three.example.test'])
@@ -702,7 +708,7 @@ describe('the new instance page', () => {
       addParam()
 
       const remove = screen.getByRole('button', { name: 'Remove parameter 1' })
-      expectIconButton(remove, 'Remove', IconX)
+      expectIconButton(remove, 'Remove parameter', IconMinus)
       // The row starts its items at the top, and the button sits a label's height below it, whatever is written under a field.
       expect(remove.parentElement).toHaveClass('mt-6')
       expect(remove.parentElement?.parentElement).toHaveClass('items-start')
@@ -915,7 +921,7 @@ describe('the new instance page', () => {
       press('Create instance')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Create instance' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Create instance' }))
       })
       release()
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
@@ -936,7 +942,7 @@ describe('the new instance page', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/instances/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Main database')
-      expect(screen.getByRole('button', { name: 'Create instance' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Create instance' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -990,12 +996,12 @@ describe('the edit instance page', () => {
   it('adds at most 50 nodes', async () => {
     await openEdit({ DbInstance: saved({ nodes: Array.from({ length: 49 }, (_, index) => node(index + 1)) }) })
     const add = screen.getByRole('button', { name: 'Add node' })
-    expect(add).toBeEnabled()
+    expectOn(add)
 
     fireEvent.click(add)
 
     expect(screen.getByRole('group', { name: 'Node 50' })).toBeInTheDocument()
-    expect(add).toBeDisabled()
+    expectOff(add)
   })
 
   it('reads the instance named in the address and fills the form with it', async () => {
@@ -1334,6 +1340,8 @@ describe('the edit instance page', () => {
   it('has a Cancel link back to the page of the instance', async () => {
     await openEdit()
 
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/instances/ins-1')
+    expect(screen.getByRole('link', { name: 'Cancel instance form' })).toHaveAttribute('href', '/instances/ins-1')
+    expectIconButton(screen.getByRole('button', { name: 'Save instance' }), 'Save instance', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form', IconX)
   })
 })

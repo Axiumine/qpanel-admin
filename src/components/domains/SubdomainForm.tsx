@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSave, IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
@@ -59,12 +60,12 @@ export const SubdomainForm = ({ domainName, initial, submitLabel, onSave, onCanc
       </SelectField>
       <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+          <IconSave />
+        </IconButton>
+        <IconButton label="Cancel subdomain form" onClick={onCancel}>
+          <IconX />
+        </IconButton>
       </div>
     </form>
   )

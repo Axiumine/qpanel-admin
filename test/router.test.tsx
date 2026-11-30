@@ -6,6 +6,7 @@ import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
 
 import { graphQLError, meOk, refusedBy, setupStatus, stubGraphQL } from './helpers/graphql'
+import { expectOn } from './helpers/icons'
 import { renderRoute } from './helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -68,7 +69,7 @@ describe('route guard', () => {
       await waitFor(() => {
         expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
       })
-      expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Log out of this session' }))
     })
 
     it('sends one refresh, however many times the guard is evaluated', async () => {

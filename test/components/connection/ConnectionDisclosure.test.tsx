@@ -38,7 +38,7 @@ describe('ConnectionDisclosure', () => {
 
     const button = screen.getByRole('button', { name: 'Show connection of app' })
 
-    expectIconButton(button, 'Connection', IconPlug)
+    expectIconButton(button, 'Show connection', IconPlug)
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('region', { name: 'Connection of app' })).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])

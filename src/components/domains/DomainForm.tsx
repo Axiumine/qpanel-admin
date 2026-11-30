@@ -3,9 +3,10 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSave } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
@@ -23,7 +24,7 @@ export interface DomainFormProps {
   /** The registrar and the holder a saved domain already has, so that they are offered even when the pickers' pages lack them. */
   current?: { readonly registrar: Option; readonly client: Option } | undefined
   submitLabel: string
-  /** The link that leaves the form, rendered as a ghost button: back to the list, or back to the domain. */
+  /** The link that leaves the form, back to the list or to the domain: it is drawn as an icon button, so it holds the cancel icon. */
   cancel: ReactElement
   /** Saves the domain and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: DomainFormValues) => Promise<string | null>
@@ -107,12 +108,12 @@ const Fields = ({ initial, registrars, clients, currentRegistrar, currentClient,
       <CheckboxField label="Renews automatically" {...register('autoRenew')} />
       <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       <div className="flex gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
-        <Button asChild variant="ghost">
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+          <IconSave />
+        </IconButton>
+        <IconButton asChild label="Cancel domain form">
           {cancel}
-        </Button>
+        </IconButton>
       </div>
     </form>
   )

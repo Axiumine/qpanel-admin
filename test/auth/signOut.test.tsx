@@ -8,6 +8,7 @@ import { getSession } from '@/auth/session'
 
 import { press } from '../helpers/forms'
 import { graphQLError, refusedBy, stubGraphQL } from '../helpers/graphql'
+import { expectOff, expectOn } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
 import { renderRoute } from '../helpers/render'
 
@@ -34,7 +35,7 @@ describe('signing out from the header', () => {
       const stub = stubGraphQL({ Logout: { data: { logout: true } } })
       await renderRoute('/settings')
 
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
         expect(assign).toHaveBeenCalledTimes(1)
       })
@@ -59,9 +60,9 @@ describe('signing out from the header', () => {
       stubGraphQL({ Logout: { pending: true } })
       await renderRoute('/settings')
 
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
       })
 
       expect(assign).not.toHaveBeenCalled()
@@ -81,7 +82,7 @@ describe('signing out from the header', () => {
       stubGraphQL({ Logout: reply })
       await renderRoute('/settings')
 
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
         expect(assign).toHaveBeenCalledWith('/login?signout=unconfirmed')
       })
@@ -97,9 +98,9 @@ describe('signing out from the header', () => {
       const assign = stubLocationAssign()
       stubGraphQL({ Logout: { pending: true } })
       await renderRoute('/settings')
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
       })
 
       leaveSession()
@@ -112,7 +113,7 @@ describe('signing out from the header', () => {
       const stub = stubGraphQL({ Refresh: minted('tok-2'), Logout: { data: { logout: true } } })
       await renderRoute('/settings', { token: null })
 
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
         expect(assign).toHaveBeenCalledWith('/login')
       })
@@ -128,7 +129,7 @@ describe('signing out from the header', () => {
       stubGraphQL({ Refresh: refusedBy(401, 'Unauthorized'), Logout: refusedBy(499, 'Token required') })
       const { onSessionLost } = await renderRoute('/settings', { token: null })
 
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
         expect(assign).toHaveBeenCalledWith('/login?signout=unconfirmed')
       })
@@ -142,11 +143,11 @@ describe('signing out from the header', () => {
       const stub = stubGraphQL({ Logout: { pending: true } })
       await renderRoute('/settings')
 
-      press('Log out')
+      press('Log out of this session')
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
       })
-      fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Log out of this session' }))
       fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }))
 
       expect(callsOf(stub.calls, 'Logout', 'LogoutAll')).toHaveLength(1)
@@ -157,12 +158,12 @@ describe('signing out from the header', () => {
       stubGraphQL({ Logout: { pending: true } })
       await renderRoute('/settings')
 
-      press('Log out')
+      press('Log out of this session')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Sign out everywhere' }))
       })
-      expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
     })
   })
 
@@ -259,7 +260,10 @@ describe('signing out from the header', () => {
     })
 
     it.each([
-      ['"Cancel"', (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))],
+      [
+        '"Cancel sign-out"',
+        (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel sign-out' }))
+      ],
       ['Escape', (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: 'Escape' })]
     ])('stays signed in when the dialog is dismissed with %s', async (_label, dismiss) => {
       const assign = stubLocationAssign()
@@ -270,7 +274,7 @@ describe('signing out from the header', () => {
       dismiss(screen.getByRole('alertdialog'))
 
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Sign out everywhere' }))
       expect(stub.calls).toEqual([])
       expect(assign).not.toHaveBeenCalled()
       expect(getAccessToken()).toBe('tok-1')
@@ -285,9 +289,9 @@ describe('signing out from the header', () => {
       signOutEverywhere()
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Sign out everywhere' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Sign out everywhere' }))
       })
-      expect(screen.getByRole('button', { name: 'Log out' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Log out of this session' }))
     })
 
     it('does not touch the single-session logout', async () => {
@@ -311,7 +315,7 @@ describe('signing out from the header', () => {
 
     expect(document.body.innerHTML).not.toContain('tok-1')
 
-    press('Log out')
+    press('Log out of this session')
     await waitFor(() => {
       expect(getAccessToken()).toBeNull()
     })

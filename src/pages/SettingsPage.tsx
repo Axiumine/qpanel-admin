@@ -18,8 +18,9 @@ import type {
 } from '@/auth/schemas'
 import { changeEmailSchema, createChangePasswordSchema } from '@/auth/schemas'
 import { useSession } from '@/auth/session'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconKey, IconMail } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 
 /**
@@ -117,9 +118,11 @@ const ChangePasswordForm = () => {
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />
-      <Button type="submit" disabled={isSubmitting}>
-        Change password
-      </Button>
+      <div>
+        <IconButton type="submit" variant="primary" label="Change password" disabled={isSubmitting}>
+          <IconKey />
+        </IconButton>
+      </div>
     </form>
   )
 }
@@ -175,9 +178,11 @@ const ChangeEmailForm = () => {
         error={errors.currentPassword?.message}
         {...register('currentPassword')}
       />
-      <Button type="submit" disabled={isSubmitting}>
-        Send the confirmation link
-      </Button>
+      <div>
+        <IconButton type="submit" variant="primary" label="Send the confirmation link" disabled={isSubmitting}>
+          <IconMail />
+        </IconButton>
+      </div>
     </form>
   )
 }

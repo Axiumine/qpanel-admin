@@ -6,12 +6,11 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacentersDocument } from '@/api/operations/adminResource/datacenters'
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -87,20 +86,22 @@ export const DatacentersPage = () => {
 
         return (
           <div className="flex gap-2">
-            <IconButton asChild label={`Edit ${row.name}`} tooltip="Edit">
+            <IconButton asChild label={`Edit datacenter ${row.name}`} tooltip="Edit datacenter">
               <Link to="/datacenters/$id/edit" params={{ id: row.id }}>
                 <IconPen />
               </Link>
             </IconButton>
             <ConfirmDialog
               trigger={
-                <IconButton variant="danger" label={`Delete ${row.name}`} tooltip="Delete">
+                <IconButton variant="danger" label={`Delete datacenter ${row.name}`} tooltip="Delete datacenter">
                   <IconTrash />
                 </IconButton>
               }
               title="Delete this datacenter?"
               description={`${row.name} will be deleted. This cannot be undone.`}
-              confirmLabel="Delete"
+              confirmLabel="Delete datacenter"
+              confirmIcon={<IconTrash />}
+              cancelLabel="Cancel deletion"
               onConfirm={() => void remove(row)}
             />
           </div>
@@ -115,9 +116,11 @@ export const DatacentersPage = () => {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Datacenters</h1>
-        <Button asChild>
-          <Link to="/datacenters/new">New datacenter</Link>
-        </Button>
+        <IconButton asChild variant="primary" label="New datacenter">
+          <Link to="/datacenters/new">
+            <IconPlus />
+          </Link>
+        </IconButton>
       </div>
 
       <SearchBox

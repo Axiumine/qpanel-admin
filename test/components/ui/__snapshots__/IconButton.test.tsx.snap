@@ -2,9 +2,9 @@
 
 exports[`IconButton > has a danger look 1`] = `
 <button
-  aria-label="Delete example.com"
-  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
-  title="Delete"
+  aria-label="Delete domain example.com"
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+  data-state="closed"
   type="button"
 >
   <svg
@@ -37,11 +37,11 @@ exports[`IconButton > has a danger look 1`] = `
 </button>
 `;
 
-exports[`IconButton > is a square ghost button named after the action and its item, which says the action on hover 1`] = `
+exports[`IconButton > is a square ghost button named after the action and its item, with a tooltip that says the action 1`] = `
 <button
-  aria-label="Edit example.com"
-  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-  title="Edit"
+  aria-label="Edit domain example.com"
+  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+  data-state="closed"
   type="button"
 >
   <svg
@@ -63,4 +63,55 @@ exports[`IconButton > is a square ghost button named after the action and its it
     />
   </svg>
 </button>
+`;
+
+exports[`IconButton > shows the tooltip after the pointer has rested on it, at the end of the page, and ties it to the button 1`] = `
+<body>
+  <div>
+    <button
+      aria-describedby="radix-:id-0:"
+      aria-label="Add account"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      data-radix-popper-align="center"
+      data-radix-popper-side="top"
+      data-state="delayed-open"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12 5v14"
+        />
+        <path
+          d="M5 12h14"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    data-radix-popper-content-wrapper=""
+    style="position: fixed; left: 0px; top: 0px; transform: translate(0px, -200%); min-width: max-content; --radix-popper-transform-origin:  ; z-index: auto;"
+  >
+    <div
+      class="z-50 max-w-xs rounded-box bg-ink px-2 py-1 text-xs font-medium text-white shadow-lg"
+      data-align="center"
+      data-side="top"
+      data-state="delayed-open"
+      id="radix-:id-0:"
+      role="tooltip"
+      style="--radix-tooltip-content-transform-origin: var(--radix-popper-transform-origin); --radix-tooltip-content-available-width: var(--radix-popper-available-width); --radix-tooltip-content-available-height: var(--radix-popper-available-height); --radix-tooltip-trigger-width: var(--radix-popper-anchor-width); --radix-tooltip-trigger-height: var(--radix-popper-anchor-height); animation: none;"
+    >
+      Add account
+    </div>
+  </div>
+</body>
 `;

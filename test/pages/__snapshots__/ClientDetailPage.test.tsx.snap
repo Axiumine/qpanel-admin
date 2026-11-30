@@ -107,17 +107,70 @@ exports[`the client page > shows the client with every field in its group, insid
           <button
             aria-expanded="false"
             aria-haspopup="dialog"
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Sign out everywhere"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             data-state="closed"
             type="button"
           >
-            Sign out everywhere
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <rect
+                height="14"
+                rx="2"
+                width="20"
+                x="2"
+                y="3"
+              />
+              <path
+                d="M12 17v4"
+              />
+              <path
+                d="M8 21h8"
+              />
+              <path
+                d="m14.5 12.5-5-5"
+              />
+              <path
+                d="m9.5 12.5 5-5"
+              />
+            </svg>
           </button>
           <button
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Log out of this session"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
             type="button"
           >
-            Log out
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+              />
+              <path
+                d="m16 17 5-5-5-5"
+              />
+              <path
+                d="M21 12H9"
+              />
+            </svg>
           </button>
         </div>
       </header>
@@ -143,25 +196,97 @@ exports[`the client page > shows the client with every field in its group, insid
               class="flex gap-2"
             >
               <a
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                aria-label="Edit client"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
                 href="/clients/cli-1/edit"
               >
-                Edit
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 20h9"
+                  />
+                  <path
+                    d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                  />
+                </svg>
               </a>
               <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                aria-label="Archive client"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
                 type="button"
               >
-                Archive client
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <rect
+                    height="4"
+                    rx="1"
+                    width="18"
+                    x="3"
+                    y="4"
+                  />
+                  <path
+                    d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"
+                  />
+                  <path
+                    d="M10 12h4"
+                  />
+                </svg>
               </button>
               <button
                 aria-expanded="false"
                 aria-haspopup="dialog"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                aria-label="Delete client"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                 data-state="closed"
                 type="button"
               >
-                Delete client
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M4 7h16"
+                  />
+                  <path
+                    d="M9 7V4h6v3"
+                  />
+                  <path
+                    d="m6 7 1 13h10l1-13"
+                  />
+                  <path
+                    d="M10 11v6"
+                  />
+                  <path
+                    d="M14 11v6"
+                  />
+                </svg>
               </button>
             </div>
           </div>
@@ -571,10 +696,29 @@ exports[`the client page > shows the client with every field in its group, insid
               </div>
               <div>
                 <button
-                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                  aria-label="Add note"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                  data-state="closed"
                   type="submit"
                 >
-                  Add note
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    focusable="false"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 5v14"
+                    />
+                    <path
+                      d="M5 12h14"
+                    />
+                  </svg>
                 </button>
               </div>
             </form>
@@ -600,8 +744,8 @@ exports[`the client page > shows the client with every field in its group, insid
                 >
                   <button
                     aria-label="Edit note of 2026-11-28"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                    title="Edit"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    data-state="closed"
                     type="button"
                   >
                     <svg
@@ -627,9 +771,8 @@ exports[`the client page > shows the client with every field in its group, insid
                     aria-expanded="false"
                     aria-haspopup="dialog"
                     aria-label="Delete note of 2026-11-28"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
-                    title="Delete"
                     type="button"
                   >
                     <svg
@@ -680,8 +823,8 @@ exports[`the client page > shows the client with every field in its group, insid
                 >
                   <button
                     aria-label="Edit note of 2026-11-28"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                    title="Edit"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    data-state="closed"
                     type="button"
                   >
                     <svg
@@ -707,9 +850,8 @@ exports[`the client page > shows the client with every field in its group, insid
                     aria-expanded="false"
                     aria-haspopup="dialog"
                     aria-label="Delete note of 2026-11-28"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
-                    title="Delete"
                     type="button"
                   >
                     <svg

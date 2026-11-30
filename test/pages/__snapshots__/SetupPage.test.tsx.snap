@@ -92,17 +92,18 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
           <button
             aria-label="Show password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -150,17 +151,18 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
           <button
             aria-label="Show repeated password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show repeated password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -201,12 +203,43 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
           Enter the setup token.
         </p>
       </div>
-      <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-        type="submit"
+      <div
+        class="flex"
       >
-        Create the admin account
-      </button>
+        <button
+          aria-label="Create the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+          data-state="closed"
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              cx="9"
+              cy="7"
+              r="4"
+            />
+            <path
+              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+            />
+            <path
+              d="M19 8v6"
+            />
+            <path
+              d="M22 11h-6"
+            />
+          </svg>
+        </button>
+      </div>
     </form>
   </main>
 </div>
@@ -282,17 +315,18 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
           <button
             aria-label="Show password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -339,17 +373,18 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
           <button
             aria-label="Show repeated password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show repeated password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -389,12 +424,43 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
           A code that only the person who runs the server can see. Copy it from the log of the public authorization service.
         </p>
       </div>
-      <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-        type="submit"
+      <div
+        class="flex"
       >
-        Create the admin account
-      </button>
+        <button
+          aria-label="Create the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+          data-state="closed"
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              cx="9"
+              cy="7"
+              r="4"
+            />
+            <path
+              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+            />
+            <path
+              d="M19 8v6"
+            />
+            <path
+              d="M22 11h-6"
+            />
+          </svg>
+        </button>
+      </div>
     </form>
   </main>
 </div>
@@ -476,17 +542,18 @@ exports[`the setup page > when the service refuses > says the account exists, an
           <button
             aria-label="Show password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -533,17 +600,18 @@ exports[`the setup page > when the service refuses > says the account exists, an
           <button
             aria-label="Show repeated password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show repeated password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -583,12 +651,43 @@ exports[`the setup page > when the service refuses > says the account exists, an
           A code that only the person who runs the server can see. Copy it from the log of the public authorization service.
         </p>
       </div>
-      <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-        type="submit"
+      <div
+        class="flex"
       >
-        Create the admin account
-      </button>
+        <button
+          aria-label="Create the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+          data-state="closed"
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              cx="9"
+              cy="7"
+              r="4"
+            />
+            <path
+              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+            />
+            <path
+              d="M19 8v6"
+            />
+            <path
+              d="M22 11h-6"
+            />
+          </svg>
+        </button>
+      </div>
     </form>
   </main>
 </div>
@@ -658,17 +757,18 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
           <button
             aria-label="Show password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -715,17 +815,18 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
           <button
             aria-label="Show repeated password"
             class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-            title="Show repeated password"
+            data-state="closed"
             type="button"
           >
             <svg
               aria-hidden="true"
               class="size-4"
               fill="none"
+              focusable="false"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="2"
+              stroke-width="1.75"
               viewBox="0 0 24 24"
             >
               <path
@@ -765,12 +866,43 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
           A code that only the person who runs the server can see. Copy it from the log of the public authorization service.
         </p>
       </div>
-      <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-        type="submit"
+      <div
+        class="flex"
       >
-        Create the admin account
-      </button>
+        <button
+          aria-label="Create the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+          data-state="closed"
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              cx="9"
+              cy="7"
+              r="4"
+            />
+            <path
+              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+            />
+            <path
+              d="M19 8v6"
+            />
+            <path
+              d="M22 11h-6"
+            />
+          </svg>
+        </button>
+      </div>
     </form>
   </main>
 </div>

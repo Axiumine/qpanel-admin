@@ -10,11 +10,10 @@ import { UpdateClientNoteDocument } from '@/api/operations/adminResource/updateC
 import { noteDeleteFailure, noteSaveFailure } from '@/clients/messages'
 import type { NoteFormInput, NoteFormValues } from '@/clients/schemas'
 import { noteSchema } from '@/clients/schemas'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { dayOf } from '@/lib/format'
 
@@ -63,9 +62,9 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
       {failure === null ? null : <FormError message={failure} />}
       <TextareaField label="New note" error={errors.body?.message} {...register('body')} />
       <div>
-        <Button type="submit" disabled={isSubmitting}>
-          Add note
-        </Button>
+        <IconButton type="submit" variant="primary" label="Add note" disabled={isSubmitting}>
+          <IconPlus />
+        </IconButton>
       </div>
     </form>
   )
@@ -133,12 +132,12 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
         <form onSubmit={save} noValidate className="flex flex-col gap-3">
           <TextareaField label="Note" error={errors.body?.message} {...register('body')} />
           <div className="flex gap-2">
-            <Button type="submit" disabled={isSubmitting}>
-              Save note
-            </Button>
-            <Button variant="ghost" onClick={cancel}>
-              Cancel
-            </Button>
+            <IconButton type="submit" variant="primary" label="Save note" disabled={isSubmitting}>
+              <IconSave />
+            </IconButton>
+            <IconButton label="Cancel editing note" onClick={cancel}>
+              <IconX />
+            </IconButton>
           </div>
         </form>
       ) : (
@@ -146,18 +145,20 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
           <p className="text-sm whitespace-pre-wrap">{note.body}</p>
           <p className="text-xs text-ink-muted">{day}</p>
           <div className="flex gap-2">
-            <IconButton label={`Edit note of ${day}`} tooltip="Edit" onClick={edit}>
+            <IconButton label={`Edit note of ${day}`} tooltip="Edit note" onClick={edit}>
               <IconPen />
             </IconButton>
             <ConfirmDialog
               trigger={
-                <IconButton variant="danger" label={`Delete note of ${day}`} tooltip="Delete">
+                <IconButton variant="danger" label={`Delete note of ${day}`} tooltip="Delete note">
                   <IconTrash />
                 </IconButton>
               }
               title="Delete this note?"
               description="The note will be deleted. This cannot be undone."
-              confirmLabel="Delete"
+              confirmLabel="Delete note"
+              confirmIcon={<IconTrash />}
+              cancelLabel="Cancel deletion"
               onConfirm={() => void remove()}
             />
           </div>

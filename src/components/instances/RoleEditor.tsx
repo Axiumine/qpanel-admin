@@ -2,8 +2,9 @@ import { useState } from 'react'
 
 import { addRole, catalogueOf, removeRole, unknownRolesOf } from '@/accounts/roles'
 import { RoleChips } from '@/components/instances/RoleChips'
-import { Button } from '@/components/ui/Button'
 import { FieldRowAction } from '@/components/ui/FieldRowAction'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPlus } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { EngineName } from '@/instances/engines'
@@ -90,9 +91,9 @@ export const RoleEditor = ({ engine, roles, onChange }: RoleEditorProps) => {
           }}
         />
         <FieldRowAction>
-          <Button variant="ghost" onClick={addDraft}>
-            Add role
-          </Button>
+          <IconButton label="Add role" onClick={addDraft}>
+            <IconPlus />
+          </IconButton>
         </FieldRowAction>
       </div>
     </fieldset>

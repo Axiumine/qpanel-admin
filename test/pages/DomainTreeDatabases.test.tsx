@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconUnlink } from '@/components/ui/icons'
+import { IconLink, IconUnlink, IconUserPlus, IconX } from '@/components/ui/icons'
 import {
   CREATED_NOT_LINKED,
   DATABASE_NAME_TAKEN,
@@ -23,7 +23,7 @@ import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -83,8 +83,10 @@ describe('the database users of a subdomain', () => {
 
       expect(databases().getByText('No database users.')).toBeInTheDocument()
       expect(databases().queryByRole('list')).not.toBeInTheDocument()
-      expect(databases().getByRole('button', { name: `Link existing user to ${FQDN}` })).toHaveTextContent('Link existing user')
-      expect(databases().getByRole('button', { name: `New database user for ${FQDN}` })).toHaveTextContent('New database user')
+      const link = databases().getByRole('button', { name: `Link existing user to ${FQDN}` })
+      expectIconButton(link, 'Link existing user', IconLink)
+      const create = databases().getByRole('button', { name: `New database user for ${FQDN}` })
+      expectIconButton(create, 'New database user', IconUserPlus)
       expect(screen.getAllByRole('region', { name: /^Databases of / })).toHaveLength(2)
       expect(screen.queryByRole('group')).not.toBeInTheDocument()
     })
@@ -169,7 +171,8 @@ describe('the database users of a subdomain', () => {
   describe('unlinking', () => {
     const openUnlink = (replies: GraphQLReplies = {}, after?: readonly unknown[]) =>
       open(withUsers(linkedUser(1), linkedUser(2)), replies, after)
-    const unlinkButton = (username: string) => screen.getByRole('button', { name: `Unlink ${username} of shop from ${FQDN}` })
+    const unlinkButton = (username: string) =>
+      screen.getByRole('button', { name: `Unlink user ${username} of shop from ${FQDN}` })
 
     it('sends the subdomain and the user, then shows the subdomain as it is now', async () => {
       const { stub } = await openUnlink(
@@ -194,8 +197,8 @@ describe('the database users of a subdomain', () => {
     it('is an icon on the row of each user, named after the user, its database and the subdomain', async () => {
       await openUnlink()
 
-      expectIconButton(unlinkButton('app1'), 'Unlink', IconUnlink)
-      expectIconButton(unlinkButton('app2'), 'Unlink', IconUnlink)
+      expectIconButton(unlinkButton('app1'), 'Unlink user', IconUnlink)
+      expectIconButton(unlinkButton('app2'), 'Unlink user', IconUnlink)
     })
 
     it('asks nothing of the admin first: unlinking deletes neither the user nor its password', async () => {
@@ -274,14 +277,14 @@ describe('the database users of a subdomain', () => {
       expect(screen.getByLabelText('Instance')).toHaveValue('')
       expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
       expect(screen.queryByText('Loading the databases…')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Link user' }))
       expect(callsOf(stub.calls, 'InstanceDatabases')).toHaveLength(0)
     })
 
     it('asks the service for the instances again each time it is opened', async () => {
       const { stub } = await openLink()
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
-      press('Cancel')
+      press('Cancel linking a user')
 
       fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
@@ -322,7 +325,7 @@ describe('the database users of a subdomain', () => {
         'reports'
       ])
       expect(user).toHaveValue('')
-      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Link user' }))
     })
 
     it('says it is loading until the databases are there', async () => {
@@ -375,13 +378,13 @@ describe('the database users of a subdomain', () => {
       choose('Instance', 'ins-1')
       await screen.findByLabelText('User')
       choose('User', 'usr-2')
-      expect(screen.getByRole('button', { name: 'Link user' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Link user' }))
 
       choose('Instance', 'ins-2')
 
       expect(await screen.findByRole('status')).toHaveTextContent('Loading the databases…')
       expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Link user' }))
     })
 
     it('forgets the chosen user when the instance is chosen again', async () => {
@@ -396,13 +399,15 @@ describe('the database users of a subdomain', () => {
       choose('Instance', 'ins-1')
 
       expect(await screen.findByLabelText('User')).toHaveValue('')
-      expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Link user' }))
     })
 
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openLink()
 
-      press('Cancel')
+      expectIconButton(screen.getByRole('button', { name: 'Link user' }), 'Link user', IconLink, 'primary')
+      expectIconButton(screen.getByRole('button', { name: 'Cancel linking a user' }), 'Cancel linking a user', IconX)
+      press('Cancel linking a user')
 
       expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')).toHaveLength(0)
@@ -447,7 +452,7 @@ describe('the database users of a subdomain', () => {
       press('Link user')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Link user' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Link user' }))
       })
       release()
       await waitFor(() => {
@@ -473,7 +478,7 @@ describe('the database users of a subdomain', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('User')).toHaveValue('usr-1')
-      expect(screen.getByRole('button', { name: 'Link user' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Link user' }))
     })
 
     it('drops the sentence when the next try works', async () => {
@@ -517,7 +522,8 @@ describe('the database users of a subdomain', () => {
       expect(screen.getByLabelText('Instance')).toHaveValue('')
       expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
       expect(screen.queryByText('Loading the databases…')).not.toBeInTheDocument()
-      expect(within(group()).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+      expect(within(group()).getByRole('button', { name: 'Cancel new database user' })).toBeInTheDocument()
+      expectIconButton(screen.getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user', IconX)
     })
 
     it('offers the databases of the instance and a new one, and asks for nothing more until one is chosen', async () => {
@@ -531,7 +537,7 @@ describe('the database users of a subdomain', () => {
       expect(screen.getByLabelText('Database')).toHaveValue('')
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
       expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
-      expect(within(group()).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+      expect(within(group()).getByRole('button', { name: 'Cancel new database user' })).toBeInTheDocument()
     })
 
     it('says it is loading, and says why when the databases cannot be read', async () => {
@@ -551,21 +557,21 @@ describe('the database users of a subdomain', () => {
 
     it('closes on Cancel, wherever the admin is, and sends nothing', async () => {
       const { stub } = await openCreate({ InstanceDatabases: POSTGRES })
-      press('Cancel')
+      press('Cancel new database user')
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
       await chooseInstance('ins-1')
       choose('Database', 'db-1')
-      press('Cancel')
+      press('Cancel user form')
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
       await chooseInstance('ins-1')
       choose('Database', 'new')
-      press('Cancel')
+      press('Cancel database form')
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(0)
       expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(0)
@@ -589,8 +595,8 @@ describe('the database users of a subdomain', () => {
         expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
         expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Create user' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Cancel' })).toBeInTheDocument()
-        expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+        expect(screen.queryByRole('button', { name: 'Cancel user form' })).toBeInTheDocument()
+        expect(within(group()).getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
       })
 
       it('asks for the host part of a MySQL instance', async () => {
@@ -766,7 +772,7 @@ describe('the database users of a subdomain', () => {
         expect(screen.getByText(DATABASE_NAME_HINT.POSTGRES)).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Create database' })).toBeInTheDocument()
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
-        expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+        expect(within(group()).getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
       })
 
       it('starts at 0 on a Redis Cluster, says why, and makes that database', async () => {
@@ -845,7 +851,7 @@ describe('the database users of a subdomain', () => {
         expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
         expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
-        expect(within(group()).getAllByRole('button', { name: 'Cancel' })).toHaveLength(1)
+        expect(within(group()).getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
       })
 
       it('makes the user in the database it just made, and links it', async () => {

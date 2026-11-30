@@ -57,7 +57,7 @@ describe('ConnectionOutputs', () => {
     const uris = within(screen.getByRole('region', { name: 'Connection strings' }))
     expect(uris.getByText('Connection string')).toBeInTheDocument()
     expect(uris.getByText('MongoDB Compass connection string')).toBeInTheDocument()
-    expectIconButton(uris.getByRole('button', { name: 'Copy Connection string' }), 'Copy', IconCopy)
+    expectIconButton(uris.getByRole('button', { name: 'Copy Connection string' }), 'Copy Connection string', IconCopy)
     expect(uris.getAllByRole('button')).toHaveLength(2)
 
     const commands = within(screen.getByRole('region', { name: 'Commands' }))

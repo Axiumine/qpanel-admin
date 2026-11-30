@@ -1,4 +1,5 @@
-import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconChevronLeft, IconChevronRight } from '@/components/ui/icons'
 import { hasNextPage, rangeLabel } from '@/lists/listState'
 
 interface PaginationProps {
@@ -19,24 +20,24 @@ export const Pagination = ({ page, shown, total, onPageChange }: PaginationProps
   <nav aria-label="Pagination" className="flex items-center justify-between gap-4 text-sm">
     <p aria-live="polite">{rangeLabel(page, shown, total)}</p>
     <div className="flex gap-2">
-      <Button
-        variant="ghost"
+      <IconButton
+        label="Previous page"
         disabled={page <= 1}
         onClick={() => {
           onPageChange(page - 1)
         }}
       >
-        Previous
-      </Button>
-      <Button
-        variant="ghost"
+        <IconChevronLeft />
+      </IconButton>
+      <IconButton
+        label="Next page"
         disabled={!hasNextPage(page, total)}
         onClick={() => {
           onPageChange(page + 1)
         }}
       >
-        Next
-      </Button>
+        <IconChevronRight />
+      </IconButton>
     </div>
   </nav>
 )

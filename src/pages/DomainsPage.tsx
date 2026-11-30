@@ -7,9 +7,10 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DomainsDocument } from '@/api/operations/adminResource/domains'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
-import { Button } from '@/components/ui/Button'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -120,9 +121,11 @@ export const DomainsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Domains</h1>
-        <Button asChild>
-          <Link to="/domains/new">New domain</Link>
-        </Button>
+        <IconButton asChild variant="primary" label="New domain">
+          <Link to="/domains/new">
+            <IconPlus />
+          </Link>
+        </IconButton>
       </div>
 
       <div className="flex flex-wrap items-end gap-4">

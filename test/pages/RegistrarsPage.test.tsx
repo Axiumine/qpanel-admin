@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import {
   REGISTRAR_DELETE_UNAVAILABLE,
   REGISTRAR_GONE,
@@ -13,7 +13,7 @@ import {
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { ICON_DATA_URL, registrar, registrarRows, registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 
@@ -106,7 +106,8 @@ describe('the registrars page', () => {
     await screen.findByRole('table')
 
     expect(screen.getByRole('link', { name: 'New registrar' })).toHaveAttribute('href', '/registrars/new')
-    expect(screen.getByRole('link', { name: 'Edit Registrar 7' })).toHaveAttribute('href', '/registrars/reg-7/edit')
+    expectIconButton(screen.getByRole('link', { name: 'New registrar' }), 'New registrar', IconPlus, 'primary')
+    expect(screen.getByRole('link', { name: 'Edit registrar Registrar 7' })).toHaveAttribute('href', '/registrars/reg-7/edit')
   })
 
   it('offers the actions of a row as icons: a link to edit it and a button to delete it', async () => {
@@ -114,8 +115,8 @@ describe('the registrars page', () => {
     await renderRoute('/registrars')
     await screen.findByRole('table')
 
-    expectIconButton(screen.getByRole('link', { name: 'Edit Registrar 7' }), 'Edit', IconPen)
-    expectIconButton(screen.getByRole('button', { name: 'Delete Registrar 7' }), 'Delete', IconTrash)
+    expectIconButton(screen.getByRole('link', { name: 'Edit registrar Registrar 7' }), 'Edit registrar', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Delete registrar Registrar 7' }), 'Delete registrar', IconTrash)
   })
 
   it('asks the service again each time it is opened', async () => {
@@ -142,13 +143,13 @@ describe('the registrars page', () => {
       })
       await renderRoute('/registrars')
       await screen.findByRole('table')
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(2)
       })
 
       fill('Search registrars', '  gandi  ')
-      press('Search')
+      press('Search registrars now')
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(3)
       })
@@ -160,7 +161,7 @@ describe('the registrars page', () => {
       })
 
       fill('Search registrars', '   ')
-      press('Search')
+      press('Search registrars now')
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(4)
       })
@@ -207,7 +208,7 @@ describe('the registrars page', () => {
       await renderRoute('/registrars')
       await screen.findByRole('table')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitFor(() => {
         expect(listCalls(stub.calls)).toHaveLength(2)
       })
@@ -234,20 +235,20 @@ describe('the registrars page', () => {
       await screen.findByRole('table')
 
       expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
-      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()
+      expectOff(screen.getByRole('button', { name: 'Previous page' }))
+      expectOn(screen.getByRole('button', { name: 'Next page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 50 })
-      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
-      expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled()
+      expectOff(screen.getByRole('button', { name: 'Next page' }))
+      expectOn(screen.getByRole('button', { name: 'Previous page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
     })
@@ -258,7 +259,7 @@ describe('the registrars page', () => {
       const stub = stubGraphQL({ Registrars: registrarsPage([registrar(1), registrar(2)]), ...replies })
       await renderRoute('/registrars')
       await screen.findByRole('table')
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Registrar 1' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete registrar Registrar 1' }))
 
       return stub
     }
@@ -268,7 +269,8 @@ describe('the registrars page', () => {
 
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this registrar?' })
       expect(dialog).toHaveTextContent('Registrar 1 will be deleted. This cannot be undone.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete registrar')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -282,7 +284,7 @@ describe('the registrars page', () => {
         Registrars: [registrarsPage([registrar(1), registrar(2)]), registrarsPage([registrar(2)])]
       })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByText('Deleted Registrar 1.')).toBeInTheDocument()
       await waitFor(() => {
@@ -295,7 +297,7 @@ describe('the registrars page', () => {
     it('says a registrar that domains still name cannot be deleted, and leaves the list alone', async () => {
       const stub = await open({ DeleteRegistrar: refusedWithCode('CONFLICT', 'a message of the service') })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(REGISTRAR_HAS_DOMAINS)
       expect(screen.getByRole('alert')).toHaveTextContent('This registrar still has domains.')
@@ -311,7 +313,7 @@ describe('the registrars page', () => {
     ])('says its own sentence for %s', async (_label, reply, sentence) => {
       await open({ DeleteRegistrar: reply })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     })
@@ -321,10 +323,10 @@ describe('the registrars page', () => {
         DeleteRegistrar: [refusedWithCode('CONFLICT', 'x'), { data: { deleteRegistrar: true } }]
       })
 
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
       await screen.findByRole('alert')
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Registrar 1' }))
-      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete registrar Registrar 1' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByText('Deleted Registrar 1.')).toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()

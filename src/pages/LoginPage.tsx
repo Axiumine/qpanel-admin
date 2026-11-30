@@ -14,9 +14,10 @@ import { loginSchema } from '@/auth/schemas'
 import { setSession } from '@/auth/session'
 import { loginFailureMessage, SIGN_OUT_UNCONFIRMED } from '@/auth/signInMessages'
 import { AuthLayout } from '@/components/layout/AuthLayout'
-import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconLogIn } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 
 const LoginForm = () => {
@@ -70,9 +71,11 @@ const LoginForm = () => {
         {...register('password')}
       />
       <CheckboxField label="Keep me signed in for 30 days" {...register('rememberMe')} />
-      <Button type="submit" disabled={isSubmitting}>
-        Log in
-      </Button>
+      <div className="flex">
+        <IconButton type="submit" variant="primary" label="Log in" disabled={isSubmitting}>
+          <IconLogIn />
+        </IconButton>
+      </div>
     </form>
   )
 }

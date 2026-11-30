@@ -107,17 +107,70 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
           <button
             aria-expanded="false"
             aria-haspopup="dialog"
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Sign out everywhere"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             data-state="closed"
             type="button"
           >
-            Sign out everywhere
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <rect
+                height="14"
+                rx="2"
+                width="20"
+                x="2"
+                y="3"
+              />
+              <path
+                d="M12 17v4"
+              />
+              <path
+                d="M8 21h8"
+              />
+              <path
+                d="m14.5 12.5-5-5"
+              />
+              <path
+                d="m9.5 12.5 5-5"
+              />
+            </svg>
           </button>
           <button
-            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            aria-label="Log out of this session"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
             type="button"
           >
-            Log out
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+              />
+              <path
+                d="m16 17 5-5-5-5"
+              />
+              <path
+                d="M21 12H9"
+              />
+            </svg>
           </button>
         </div>
       </header>
@@ -155,19 +208,65 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
               class="flex gap-2"
             >
               <a
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                aria-label="Edit domain"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
                 href="/domains/dom-1/edit"
               >
-                Edit
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 20h9"
+                  />
+                  <path
+                    d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                  />
+                </svg>
               </a>
               <button
                 aria-expanded="false"
                 aria-haspopup="dialog"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                aria-label="Delete domain"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                 data-state="closed"
                 type="button"
               >
-                Delete domain
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M4 7h16"
+                  />
+                  <path
+                    d="M9 7V4h6v3"
+                  />
+                  <path
+                    d="m6 7 1 13h10l1-13"
+                  />
+                  <path
+                    d="M10 11v6"
+                  />
+                  <path
+                    d="M14 11v6"
+                  />
+                </svg>
               </button>
             </div>
           </div>
@@ -287,10 +386,29 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                 Subdomains
               </h2>
               <button
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                aria-label="Add subdomain"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
                 type="button"
               >
-                Add subdomain
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 5v14"
+                  />
+                  <path
+                    d="M5 12h14"
+                  />
+                </svg>
               </button>
             </div>
             <ul
@@ -322,9 +440,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     class="flex gap-2"
                   >
                     <button
-                      aria-label="Edit label1.müller.de"
-                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                      title="Edit"
+                      aria-label="Edit subdomain label1.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      data-state="closed"
                       type="button"
                     >
                       <svg
@@ -349,10 +467,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     <button
                       aria-expanded="false"
                       aria-haspopup="dialog"
-                      aria-label="Delete label1.müller.de"
-                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                      aria-label="Delete subdomain label1.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                       data-state="closed"
-                      title="Delete"
                       type="button"
                     >
                       <svg
@@ -429,9 +546,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                         class="flex gap-2"
                       >
                         <button
-                          aria-label="Edit api"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                          title="Edit"
+                          aria-label="Edit service api"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          data-state="closed"
                           type="button"
                         >
                           <svg
@@ -456,10 +573,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                         <button
                           aria-expanded="false"
                           aria-haspopup="dialog"
-                          aria-label="Delete api"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                          aria-label="Delete service api"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                           data-state="closed"
-                          title="Delete"
                           type="button"
                         >
                           <svg
@@ -512,9 +628,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                         class="flex gap-2"
                       >
                         <button
-                          aria-label="Edit web"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                          title="Edit"
+                          aria-label="Edit service web"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          data-state="closed"
                           type="button"
                         >
                           <svg
@@ -539,10 +655,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                         <button
                           aria-expanded="false"
                           aria-haspopup="dialog"
-                          aria-label="Delete web"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                          aria-label="Delete service web"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                           data-state="closed"
-                          title="Delete"
                           type="button"
                         >
                           <svg
@@ -594,17 +709,61 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     >
                       <button
                         aria-label="Link existing user to label1.müller.de"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        data-state="closed"
                         type="button"
                       >
-                        Link existing user
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+                          />
+                          <path
+                            d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"
+                          />
+                        </svg>
                       </button>
                       <button
                         aria-label="New database user for label1.müller.de"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        data-state="closed"
                         type="button"
                       >
-                        New database user
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            cx="9"
+                            cy="7"
+                            r="4"
+                          />
+                          <path
+                            d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+                          />
+                          <path
+                            d="M19 8v6"
+                          />
+                          <path
+                            d="M22 11h-6"
+                          />
+                        </svg>
                       </button>
                     </div>
                   </div>
@@ -617,10 +776,28 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                 <div>
                   <button
                     aria-label="Add service to label1.müller.de"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    data-state="closed"
                     type="button"
                   >
-                    Add service
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M12 5v14"
+                      />
+                      <path
+                        d="M5 12h14"
+                      />
+                    </svg>
                   </button>
                 </div>
               </li>
@@ -644,9 +821,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     class="flex gap-2"
                   >
                     <button
-                      aria-label="Edit münchen.müller.de"
-                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                      title="Edit"
+                      aria-label="Edit subdomain münchen.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      data-state="closed"
                       type="button"
                     >
                       <svg
@@ -671,10 +848,9 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     <button
                       aria-expanded="false"
                       aria-haspopup="dialog"
-                      aria-label="Delete münchen.müller.de"
-                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                      aria-label="Delete subdomain münchen.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                       data-state="closed"
-                      title="Delete"
                       type="button"
                     >
                       <svg
@@ -729,17 +905,61 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     >
                       <button
                         aria-label="Link existing user to münchen.müller.de"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        data-state="closed"
                         type="button"
                       >
-                        Link existing user
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+                          />
+                          <path
+                            d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"
+                          />
+                        </svg>
                       </button>
                       <button
                         aria-label="New database user for münchen.müller.de"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                        data-state="closed"
                         type="button"
                       >
-                        New database user
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            cx="9"
+                            cy="7"
+                            r="4"
+                          />
+                          <path
+                            d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+                          />
+                          <path
+                            d="M19 8v6"
+                          />
+                          <path
+                            d="M22 11h-6"
+                          />
+                        </svg>
                       </button>
                     </div>
                   </div>
@@ -752,10 +972,28 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                 <div>
                   <button
                     aria-label="Add service to münchen.müller.de"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                    data-state="closed"
                     type="button"
                   >
-                    Add service
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M12 5v14"
+                      />
+                      <path
+                        d="M5 12h14"
+                      />
+                    </svg>
                   </button>
                 </div>
               </li>

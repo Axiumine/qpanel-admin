@@ -6,6 +6,7 @@ import { DomainDocument } from '@/api/operations/adminResource/domain'
 import { UpdateDomainDocument } from '@/api/operations/adminResource/updateDomain'
 import { DomainForm } from '@/components/domains/DomainForm'
 import { FormError } from '@/components/ui/FormError'
+import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { domainToFormInput } from '@/domains/form'
 import { domainLoadFailure, domainSaveFailure } from '@/domains/messages'
@@ -64,7 +65,7 @@ export const DomainEditPage = () => {
           submitLabel="Save domain"
           cancel={
             <Link to="/domains/$id" params={detailParams}>
-              Cancel
+              <IconX />
             </Link>
           }
           onSave={save}

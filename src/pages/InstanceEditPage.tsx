@@ -6,6 +6,7 @@ import { DbInstanceDocument } from '@/api/operations/adminResource/dbInstance'
 import { UpdateDbInstanceDocument } from '@/api/operations/adminResource/updateDbInstance'
 import { InstanceForm } from '@/components/instances/InstanceForm'
 import { FormError } from '@/components/ui/FormError'
+import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { instanceToFormInput } from '@/instances/form'
 import { instanceLoadFailure, instanceSaveFailure } from '@/instances/messages'
@@ -65,7 +66,7 @@ export const InstanceEditPage = () => {
           submitLabel="Save instance"
           cancel={
             <Link to="/instances/$id" params={detailParams}>
-              Cancel
+              <IconX />
             </Link>
           }
           onSave={save}

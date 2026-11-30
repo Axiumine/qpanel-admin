@@ -6,9 +6,10 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
 import { ParamFields } from '@/components/instances/ParamFields'
-import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSave } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
@@ -39,7 +40,7 @@ export interface InstanceFormProps {
   /** An instance keeps its engine: the edit form shows it and does not offer it. */
   engineLocked: boolean
   submitLabel: string
-  /** The link that leaves the form, rendered as a ghost button: back to the list, or back to the instance. */
+  /** The link that leaves the form, back to the list or to the instance: it is drawn as an icon button, so it holds the cancel icon. */
   cancel: ReactElement
   /** Saves the instance and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: InstanceFormValues) => Promise<string | null>
@@ -157,12 +158,12 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
         <NodeFields datacenters={withSaved(datacenters, saved)} datacentersHint={moreThanListed(datacenters)} />
         <ParamFields />
         <div className="flex gap-3">
-          <Button type="submit" disabled={isSubmitting}>
-            {submitLabel}
-          </Button>
-          <Button asChild variant="ghost">
+          <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+            <IconSave />
+          </IconButton>
+          <IconButton asChild label="Cancel instance form">
             {cancel}
-          </Button>
+          </IconButton>
         </div>
       </form>
     </FormProvider>

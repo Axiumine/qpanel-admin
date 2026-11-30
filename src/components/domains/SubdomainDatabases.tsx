@@ -9,10 +9,9 @@ import { ConnectionDisclosure } from '@/components/connection/ConnectionDisclosu
 import { CreateUserForm } from '@/components/domains/CreateUserForm'
 import { LinkUserForm } from '@/components/domains/LinkUserForm'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconUnlink } from '@/components/ui/icons'
+import { IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
@@ -96,24 +95,24 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium">Databases</p>
         <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            aria-label={`Link existing user to ${subdomain.unicodeFqdn}`}
+          <IconButton
+            label={`Link existing user to ${subdomain.unicodeFqdn}`}
+            tooltip="Link existing user"
             onClick={() => {
               open('link')
             }}
           >
-            Link existing user
-          </Button>
-          <Button
-            variant="ghost"
-            aria-label={`New database user for ${subdomain.unicodeFqdn}`}
+            <IconLink />
+          </IconButton>
+          <IconButton
+            label={`New database user for ${subdomain.unicodeFqdn}`}
+            tooltip="New database user"
             onClick={() => {
               open('create')
             }}
           >
-            New database user
-          </Button>
+            <IconUserPlus />
+          </IconButton>
         </div>
       </div>
 
@@ -142,8 +141,8 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
                   </span>
                 </div>
                 <IconButton
-                  label={`Unlink ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
-                  tooltip="Unlink"
+                  label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
+                  tooltip="Unlink user"
                   onClick={() => void unlink(user.id)}
                 >
                   <IconUnlink />

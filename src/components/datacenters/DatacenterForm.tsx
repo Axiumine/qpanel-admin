@@ -3,8 +3,9 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSave, IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
@@ -55,12 +56,14 @@ export const DatacenterForm = ({ initial, submitLabel, onSave }: DatacenterFormP
       />
       <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       <div className="flex gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
-        <Button asChild variant="ghost">
-          <Link to="/datacenters">Cancel</Link>
-        </Button>
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+          <IconSave />
+        </IconButton>
+        <IconButton asChild label="Cancel datacenter form">
+          <Link to="/datacenters">
+            <IconX />
+          </Link>
+        </IconButton>
       </div>
     </form>
   )

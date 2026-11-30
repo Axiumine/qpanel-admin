@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
 import {
   DOMAIN_GONE,
   SERVICE_DELETE_UNAVAILABLE,
@@ -21,7 +21,7 @@ import { domainReply, serviceRow, subdomainRow } from '../helpers/domains'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
@@ -52,7 +52,11 @@ const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}
 const tree = () => within(screen.getByRole('region', { name: 'Subdomains' }))
 const subdomainItem = (fqdn: string) => tree().getByRole('heading', { level: 3, name: fqdn }).closest('li') as HTMLElement
 const confirm = async (title: string) => {
-  fireEvent.click(within(await screen.findByRole('alertdialog', { name: title })).getByRole('button', { name: 'Delete' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog', { name: title })).getByRole('button', {
+      name: `Delete ${title.slice('Delete this '.length, -1)}`
+    })
+  )
 }
 
 const SERVICES = [
@@ -150,10 +154,12 @@ describe('the tree of a domain', () => {
     it('offers the actions of each subdomain and service as icons, named after it', async () => {
       await open(TWO)
 
-      expectIconButton(tree().getByRole('button', { name: 'Edit label1.müller.de' }), 'Edit', IconPen)
-      expectIconButton(tree().getByRole('button', { name: 'Delete label1.müller.de' }), 'Delete', IconTrash)
-      expectIconButton(tree().getByRole('button', { name: 'Edit api' }), 'Edit', IconPen)
-      expectIconButton(tree().getByRole('button', { name: 'Delete api' }), 'Delete', IconTrash)
+      expectIconButton(tree().getByRole('button', { name: 'Edit subdomain label1.müller.de' }), 'Edit subdomain', IconPen)
+      expectIconButton(tree().getByRole('button', { name: 'Delete subdomain label1.müller.de' }), 'Delete subdomain', IconTrash)
+      expectIconButton(tree().getByRole('button', { name: 'Edit service api' }), 'Edit service', IconPen)
+      expectIconButton(tree().getByRole('button', { name: 'Delete service api' }), 'Delete service', IconTrash)
+      expectIconButton(tree().getByRole('button', { name: 'Add subdomain' }), 'Add subdomain', IconPlus)
+      expectIconButton(tree().getByRole('button', { name: 'Add service to label1.müller.de' }), 'Add service', IconPlus)
     })
 
     it('shows each of the four environments by its name', async () => {
@@ -203,7 +209,9 @@ describe('the tree of a domain', () => {
       expect(screen.getByRole('button', { name: 'Create subdomain' })).toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
-      press('Cancel')
+      expectIconButton(screen.getByRole('button', { name: 'Create subdomain' }), 'Create subdomain', IconSave, 'primary')
+      expectIconButton(screen.getByRole('button', { name: 'Cancel subdomain form' }), 'Cancel subdomain form', IconX)
+      press('Cancel subdomain form')
 
       expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -325,7 +333,7 @@ describe('the tree of a domain', () => {
     it('turns that subdomain, and no other, into a form with what is saved', async () => {
       await open(TWO)
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       expect(screen.getAllByLabelText('Label')).toHaveLength(1)
       expect(screen.getByLabelText('Label')).toHaveValue('label1')
@@ -333,24 +341,24 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('Notes')).toHaveValue('The staging area.')
       expect(screen.queryByRole('heading', { level: 3, name: 'label1.müller.de' })).not.toBeInTheDocument()
       expect(screen.getByRole('heading', { level: 3, name: 'münchen.müller.de' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Edit münchen.müller.de' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Edit subdomain münchen.müller.de' })).toBeInTheDocument()
       expect(within(subdomainItem('münchen.müller.de')).queryByLabelText('Label')).not.toBeInTheDocument()
     })
 
     it('still shows the services of the subdomain being edited', async () => {
       await open(TWO)
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       expect(screen.getByRole('list', { name: 'Services of label1.müller.de' })).toBeInTheDocument()
     })
 
     it('puts the form back to what is saved, and sends nothing, on Cancel', async () => {
       const { stub } = await open(TWO)
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       fill('Label', 'changed')
-      press('Cancel')
+      press('Cancel subdomain form')
 
       expect(screen.getByRole('heading', { level: 3, name: 'label1.müller.de' })).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -359,7 +367,7 @@ describe('the tree of a domain', () => {
     it('shows empty fields for the environment and the notes a subdomain does not have', async () => {
       await open([subdomainRow(1)])
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       expect(screen.getByLabelText('Environment')).toHaveValue('')
       expect(screen.getByLabelText('Notes')).toHaveValue('')
@@ -371,7 +379,7 @@ describe('the tree of a domain', () => {
         TWO[1]
       ]
       const { stub } = await open(TWO, { UpdateSubdomain: { data: { updateSubdomain: { id: 'sub-1' } } } }, after)
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       fill('Label', 'API')
       choose('Environment', '')
@@ -392,7 +400,7 @@ describe('the tree of a domain', () => {
 
     it('does not let the label be emptied', async () => {
       const { stub } = await open(TWO)
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       fill('Label', ' ')
       press('Save subdomain')
@@ -408,7 +416,7 @@ describe('the tree of a domain', () => {
       ['any other refusal', 'INTERNAL', SUBDOMAIN_SAVE_UNAVAILABLE]
     ])('says its own sentence for %s, and keeps the form', async (_label, code, sentence) => {
       await open(TWO, { UpdateSubdomain: refusedWithCode(code, 'a message of the service') })
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
       press('Save subdomain')
 
@@ -422,10 +430,11 @@ describe('the tree of a domain', () => {
     it('asks first, says what goes with it, and sends nothing when the admin cancels', async () => {
       const { stub } = await open(TWO)
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this subdomain?' })
       expect(dialog).toHaveTextContent('Deleting this subdomain also deletes its services. This cannot be undone.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete subdomain')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -436,7 +445,7 @@ describe('the tree of a domain', () => {
     it('deletes on confirmation, then reads the domain again', async () => {
       const { stub } = await open(TWO, { DeleteSubdomain: { data: { deleteSubdomain: true } } }, [TWO[1]])
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       await confirm('Delete this subdomain?')
 
       await waitFor(() => {
@@ -458,7 +467,7 @@ describe('the tree of a domain', () => {
     ])('says its own sentence for %s, under that subdomain only, and reads nothing again', async (_label, reply, sentence) => {
       const { stub } = await open(TWO, { DeleteSubdomain: reply })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       await confirm('Delete this subdomain?')
 
       expect(await within(subdomainItem('label1.müller.de')).findByRole('alert')).toHaveTextContent(sentence)
@@ -469,10 +478,10 @@ describe('the tree of a domain', () => {
     it('drops the sentence when another delete works, and when another form is opened', async () => {
       await open(TWO, { DeleteSubdomain: [refusedWithCode('INTERNAL', 'x'), { data: { deleteSubdomain: true } }] })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       await confirm('Delete this subdomain?')
       await screen.findByRole('alert')
-      fireEvent.click(screen.getByRole('button', { name: 'Delete münchen.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain münchen.müller.de' }))
       await confirm('Delete this subdomain?')
 
       await waitFor(() => {
@@ -483,7 +492,7 @@ describe('the tree of a domain', () => {
     it('drops the sentence when a form is opened', async () => {
       await open(TWO, { DeleteSubdomain: refusedWithCode('INTERNAL', 'x') })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       await confirm('Delete this subdomain?')
       await screen.findByRole('alert')
       press('Add subdomain')
@@ -541,7 +550,9 @@ describe('the tree of a domain', () => {
       const { stub } = await open(TWO)
       fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
 
-      press('Cancel')
+      expectIconButton(screen.getByRole('button', { name: 'Create service' }), 'Create service', IconSave, 'primary')
+      expectIconButton(screen.getByRole('button', { name: 'Cancel service form' }), 'Cancel service form', IconX)
+      press('Cancel service form')
 
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Add service to münchen.müller.de' })).toBeInTheDocument()
@@ -669,7 +680,7 @@ describe('the tree of a domain', () => {
 
   describe('editing a service', () => {
     const edit = (name: string) => {
-      fireEvent.click(screen.getByRole('button', { name: `Edit ${name}` }))
+      fireEvent.click(screen.getByRole('button', { name: `Edit service ${name}` }))
     }
 
     it('turns that service, and no other, into a form with what is saved, the billing group on', async () => {
@@ -685,7 +696,7 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('Invoiced')).toHaveValue('MONTHLY')
       expect(screen.getByLabelText('Days to pay')).toHaveValue('15')
       expect(screen.getByLabelText('Notes')).toHaveValue('Behind the proxy.')
-      expect(screen.getByRole('button', { name: 'Edit web' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Edit service web' })).toBeInTheDocument()
       expect(screen.queryByText('Port 8080')).not.toBeInTheDocument()
     })
 
@@ -720,7 +731,7 @@ describe('the tree of a domain', () => {
       edit('api')
 
       fill('Name', 'changed')
-      press('Cancel')
+      press('Cancel service form')
 
       expect(screen.getByText('Port 8080')).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -821,10 +832,11 @@ describe('the tree of a domain', () => {
     it('asks first, and sends nothing when the admin cancels', async () => {
       const { stub } = await open(TWO)
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this service?' })
       expect(dialog).toHaveTextContent('The service will be deleted. This cannot be undone.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete service')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -838,7 +850,7 @@ describe('the tree of a domain', () => {
         TWO[1]
       ])
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       await confirm('Delete this service?')
 
       await waitFor(() => {
@@ -860,7 +872,7 @@ describe('the tree of a domain', () => {
     ])('says its own sentence for %s, under that service only, and reads nothing again', async (_label, reply, sentence) => {
       const { stub } = await open(TWO, { DeleteService: reply })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       await confirm('Delete this service?')
 
       const services = within(screen.getByRole('list', { name: 'Services of label1.müller.de' }))
@@ -874,10 +886,10 @@ describe('the tree of a domain', () => {
     it('drops the sentence when another delete works', async () => {
       await open(TWO, { DeleteService: [refusedWithCode('INTERNAL', 'x'), { data: { deleteService: true } }] })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Delete api' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       await confirm('Delete this service?')
       await screen.findByRole('alert')
-      fireEvent.click(screen.getByRole('button', { name: 'Delete web' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete service web' }))
       await confirm('Delete this service?')
 
       await waitFor(() => {
@@ -893,15 +905,15 @@ describe('the tree of a domain', () => {
       press('Add subdomain')
       expect(screen.getAllByLabelText('Label')).toHaveLength(1)
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit web' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit service web' }))
       expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
       expect(screen.getAllByLabelText('Name')).toHaveLength(1)
 
       fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
       expect(screen.getAllByLabelText('Name')).toHaveLength(1)
-      expect(screen.getByRole('button', { name: 'Edit web' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Edit service web' })).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit label1.müller.de' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
       expect(screen.getAllByLabelText('Label')).toHaveLength(1)
     })

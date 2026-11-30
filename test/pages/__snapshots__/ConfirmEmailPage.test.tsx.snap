@@ -16,10 +16,26 @@ exports[`the confirm-email page > at its link > asks for a press, and asks the s
       Confirming makes the address you asked for the address of this admin account, and signs the account out everywhere.
     </p>
     <button
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      aria-label="Confirm new email address"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      data-state="closed"
       type="button"
     >
-      Confirm new email address
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M20 6 9 17l-5-5"
+        />
+      </svg>
     </button>
   </main>
 </div>
@@ -41,10 +57,32 @@ exports[`the confirm-email page > when the email address has changed > says so, 
       Your email address has changed. Sign in with the new address.
     </p>
     <a
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      aria-label="Go to the login page"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      data-state="closed"
       href="/login"
     >
-      Go to the login page
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"
+        />
+        <path
+          d="m10 17 5-5-5-5"
+        />
+        <path
+          d="M15 12H3"
+        />
+      </svg>
     </a>
   </main>
 </div>
@@ -67,10 +105,32 @@ exports[`the confirm-email page > when the service refuses the token > says the 
       This link is invalid or has expired.
     </p>
     <a
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      aria-label="Go to the login page"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      data-state="closed"
       href="/login"
     >
-      Go to the login page
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"
+        />
+        <path
+          d="m10 17 5-5-5-5"
+        />
+        <path
+          d="M15 12H3"
+        />
+      </svg>
     </a>
   </main>
 </div>

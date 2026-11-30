@@ -38,9 +38,9 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
 
-The shell's header shows the signed-in email (when it is known) and two buttons: "Log out" and "Sign out everywhere". The second one asks first
-(an alert dialog: "Sign out everywhere?", "Every session of this account ends, this one included.", "Cancel" focused) and only the confirm button calls
-`logoutAll`.
+The shell's header shows the signed-in email (when it is known) and two buttons: "Log out of this session" and "Sign out everywhere". The second one asks
+first (an alert dialog: "Sign out everywhere?", "Every session of this account ends, this one included.", "Cancel sign-out" focused) and only the
+confirm button calls `logoutAll`.
 
 ## Sign-in flows
 
@@ -61,7 +61,7 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 - **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password.", which never
   says which half was wrong and is the SPA's own text, not the service's. A 429 says to try later. After `?redirect=` is checked to be a
   path of this origin (`safeRedirect`) the admin goes back to where the guard turned them away.
-- **Sign out.** "Log out" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
+- **Sign out.** "Log out of this session" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
   refreshed and the call is sent again). Either way the token store is cleared and the page is loaded afresh at `/login`, **even when
   the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen. Only a
   `true` answer confirms it; otherwise the page is `/login?signout=unconfirmed`, which says "The server did not confirm the sign-out,
@@ -90,26 +90,54 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
   answer goes to the token store and nowhere else (the forms call `client.mutation(...).toPromise()` instead of `useMutation`, whose
   result would sit in component state). A refused password or token is emptied from its field.
 
-## Row actions
+## Actions: icon buttons and tooltips
 
-An action on a row of a table or a list is an icon with no words (`src/components/ui/IconButton.tsx`; the icons are inline SVG in
-`src/components/ui/icons.tsx`, with no icon dependency): a square as high as the other buttons, named for a screen reader with the action and the row's
-item (`aria-label`; a client's note, which has no name, by the day it was written), and saying the action on hover (`title`). A row action that goes to
-a page stays a link (`asChild`).
+Every action is an icon with no words: `IconButton` (`src/components/ui/IconButton.tsx`; the icons are inline SVG in `src/components/ui/icons.tsx`,
+with no icon dependency), a square as high as a field. A new action is an `IconButton` too.
+
+- **Two texts.** `label` is the accessible name: the action, what it acts on and, in a row, the item ("Delete account root"; a client's note, which has
+  no name, by the day it was written). `tooltip` is the shorter description ("Delete account"); without one the tooltip says the label. Neither is a
+  bare verb.
+- **The tooltip** (`Tooltip`, `@radix-ui/react-tooltip`) shows when the pointer rests on the button (0.3 s) and at once when the keyboard reaches it;
+  Escape, a press and another tooltip close it. It is drawn at the end of `<body>`, so no table or dialog clips it, and it is never a `title`. It adds no
+  `<style>` or `<script>` element, so the edge's Content-Security-Policy stays as it is.
+- **Looks.** `primary` for the action a form or a page is for (save, search, apply, new, confirm), `danger` for a delete, plain for the rest.
+- **Links stay links.** An action that goes to a page is `IconButton asChild` around the link, which holds the icon.
+- ⚠️ **Switched off is `aria-disabled`, not `disabled`.** A disabled element gets no pointer and no focus, so its tooltip could not be read. The button
+  keeps both and stops the press: no handler runs and a submit button submits nothing. Tests use `expectOff` / `expectOn`, never `toBeDisabled`.
+- **Confirm dialogs** keep their title and explanation; the answers are two icon buttons, the way out ("Cancel deletion", "Cancel sign-out", focused
+  first) and the one that confirms ("Delete account", "Sign out everywhere"). One Escape closes the dialog and the focused button's tooltip.
+- **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`.
 
 | Action | Icon |
 |---|---|
+| New, Add (an account, a node, a note, ...) | plus |
+| Add user, New database user, Create the admin account | person with a plus |
+| Save, and the button that creates what a form holds | floppy disk |
+| Cancel | cross |
 | Edit, Rename | pencil |
-| Delete | trash, in the danger colour |
-| Remove (a role, a parameter, a node) | cross |
-| Unlink | broken chain |
-| Reveal password, Hide password | eye, eye struck through |
+| Delete | trash, in the danger colour (primary when it confirms) |
+| Remove (a role, a parameter, a node) | minus |
+| Move node up, down | arrow up, down |
+| Link a user, Unlink user | chain, broken chain |
+| Reveal or show a password, Hide it | eye, eye struck through |
+| Remove password, Keep password | key struck through, undo arrow |
 | Copy | two sheets |
-| Connection, Hide connection | plug, chevron up |
-| Details, Hide details (audit log) | chevron down, chevron up |
+| Show connection, Hide connection | plug, chevron up |
+| Show, Hide event details (audit log) | chevron down, chevron up |
+| Previous page, Next page | chevron left, right |
+| Search | magnifying glass |
+| Apply filters, Clear filters | funnel, funnel struck through |
+| Archive client, Unarchive client | box, box with an arrow |
+| Log in, Go to the login page | arrow into a door |
+| Log out | arrow out of a door |
+| Sign out everywhere | screen with a cross |
+| Confirm new email address | check mark |
+| Change password, Send the confirmation link | key, envelope |
 
-Everything else keeps its words: the buttons of a page's header, of a form (Save, Cancel, Add node, Move up, Move down, Remove password) and of a
-dialog, the "Add …" button of a list or of an item in it, "Link existing user", "New database user" and the pagination.
+**What keeps its words** is data or a label rather than an action: the side menu and a client's tabs (navigation), the sortable column headers, the names
+in lists, trees, details and statistics that link to their page, the other links inside a sentence (a website, "Back to the dashboard", the setup page's
+"Go to the login page"), and the expiry filter's "30 days", "60 days", "90 days" and "Any time", which are the values of a choice.
 
 ## Registrars
 
@@ -122,7 +150,7 @@ The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and
 - **Always the service.** The list and the edit form ask with `requestPolicy: 'network-only'`: a list drawn from urql's cache after a registrar
   was created, edited or deleted elsewhere shows the old rows, and an edit form that started from a cached copy would save the old values over
   the new ones. `deleteRegistrar` answers `true`, which names no type the cache could drop a list on, so the page asks again itself.
-- **Delete** asks first (the alert dialog, "Cancel" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
+- **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
 - **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG or WebP,
   never SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
   input is emptied. The service checks again, from the bytes.
@@ -156,7 +184,7 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
 - **Every field is sent, always.** `updateClient` reads an absent field as "leave it" and a `null` as "clear it", and the form is the whole truth about the
   client, so an emptied field is sent as `null`.
 - **Archive** keeps the client, its domains and its notes, and leaves it out of the list. **Delete** asks first; a client that holds domains answers
-  `CONFLICT`, and the page says "This client holds domains: archive it instead." with an Archive button right there (not for a client that is archived).
+  `CONFLICT`, and the page says "This client holds domains: archive it instead." with an "Archive client instead" button right there (not for a client that is archived).
 - **Notes** (newest first, as the service answers them): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
   A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
 - **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
@@ -194,7 +222,7 @@ search, sort or filter starts again from the first page.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
   exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
 - **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, each with its
-  engine, its database, a link to the instance, "No password" when none is stored, "Unlink" and a "Connection" button. "Link existing user" chooses an
+  engine, its database, a link to the instance, "No password" when none is stored, an unlink button and a connection button. "Link existing user" chooses an
   instance, then one of its users (listed under their database); "New database user" chooses an instance, then a database of it or "New database", which
   is made as soon as its name is saved and then chosen, then makes the user and links it. A user made and not linked (the link was refused) closes the
   form and says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed
@@ -349,7 +377,7 @@ Deleting a database says its users, their passwords and their subdomain links go
   this name already exists on the instance.").
 - **A user** is a management account without the authentication database (`AccountForm variant="user"`: the key is not even sent): username, roles,
   host part (MySQL), write-only password, notes. `CredentialCard` is the one card of an account and of a user.
-- **The connection panel** (`ConnectionDisclosure`, a "Connection" button on every account and user, on the instance page and in a subdomain's list)
+- **The connection panel** (`ConnectionDisclosure`, a "Show connection" button on every account and user, on the instance page and in a subdomain's list)
   asks the service for the credential's connection data (`dbAccount(id)` or `appDatabaseUser(id)`: engine, topology, nodes in order, TLS, SRV host,
   parameters, never a password), maps it (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
   qpanel-common's `buildConnectionOutputs`. The library knows nothing of node roles, so the SPA chooses the nodes: of a MongoDB sharded cluster with a
@@ -361,7 +389,7 @@ Deleting a database says its users, their passwords and their subdomain links go
   output labelled "(SRV)"; one whose text is already shown (the create script) is not listed again. One reveal puts the password in both. If the
   library can write only one of the two, that one is shown.
 - **The outputs.** Every output is shown grouped by kind (connection strings, commands, environment variables, code, create
-  script), each with a "Copy" button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
+  script), each with a copy button. **It is masked by default**: the password is `********`. "Reveal password" calls `revealSecret(secretId)` as the
   plain reveal does, rebuilds every output with the value, and hides it again after 30 seconds, on "Hide password", when the panel closes and when the
   component goes. A user with no stored password says so and shows the masked outputs only. The query is `network-only`, so the nodes are the current ones.
 - **Copy gives what works, revealed or not.** An output that carries the password (the library's `secret` flag) is copied with it. While the panel is
@@ -380,7 +408,7 @@ Deleting a database says its users, their passwords and their subdomain links go
 ## Audit log
 
 `/audit` reads the resource service's `audit` module and writes nothing. The events are listed newest first, 25 to a page (`auditEvents`,
-`network-only`): when (UTC, to the second), the action, what it is about (entity type and id) and the address it came from; "Details" opens the
+`network-only`): when (UTC, to the second), the action, what it is about (entity type and id) and the address it came from; a button on each row opens the
 user agent and the event's facts as a name and value list, every value rendered as text. The filters (`src/audit/filter.ts`) are sent together
 with "Apply filters": any number of actions (the choices are `auditActions`), an entity type and an entity id (exact, trimmed), and a first and a
 last UTC day, both included; a first day after the last is refused before the service is asked. New filters start again from the first page. Errors

@@ -4,6 +4,7 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { CreateDomainDocument } from '@/api/operations/adminResource/createDomain'
 import { DomainForm } from '@/components/domains/DomainForm'
+import { IconX } from '@/components/ui/icons'
 import { EMPTY_DOMAIN } from '@/domains/form'
 import { domainSaveFailure } from '@/domains/messages'
 import type { DomainFormValues } from '@/domains/schemas'
@@ -28,7 +29,16 @@ export const DomainCreatePage = () => {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New domain</h1>
-      <DomainForm initial={EMPTY_DOMAIN} submitLabel="Create domain" cancel={<Link to="/domains">Cancel</Link>} onSave={save} />
+      <DomainForm
+        initial={EMPTY_DOMAIN}
+        submitLabel="Create domain"
+        cancel={
+          <Link to="/domains">
+            <IconX />
+          </Link>
+        }
+        onSave={save}
+      />
     </div>
   )
 }

@@ -1,5 +1,101 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`icons > draws IconArchive 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="4"
+      rx="1"
+      width="18"
+      x="3"
+      y="4"
+    />
+    <path
+      d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"
+    />
+    <path
+      d="M10 12h4"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconArrowDown 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 5v14"
+    />
+    <path
+      d="m19 12-7 7-7-7"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconArrowUp 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 19V5"
+    />
+    <path
+      d="m5 12 7-7 7 7"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconCheck 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M20 6 9 17l-5-5"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconChevronDown 1`] = `
 <div>
   <svg
@@ -15,6 +111,46 @@ exports[`icons > draws IconChevronDown 1`] = `
   >
     <path
       d="m6 9 6 6 6-6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconChevronLeft 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="m15 18-6-6 6-6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconChevronRight 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="m9 18 6-6-6-6"
     />
   </svg>
 </div>
@@ -120,6 +256,266 @@ exports[`icons > draws IconEyeOff 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconFilter 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M3 4h18l-7 8v6l-4 2v-8Z"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconFilterOff 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M3 4h18l-7 8v6l-4 2v-8Z"
+    />
+    <path
+      d="M3 3l18 18"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconKey 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <circle
+      cx="7.5"
+      cy="15.5"
+      r="4.5"
+    />
+    <path
+      d="m10.7 12.3 9.8-9.8"
+    />
+    <path
+      d="m16 7 3 3"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconKeyOff 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <circle
+      cx="7.5"
+      cy="15.5"
+      r="4.5"
+    />
+    <path
+      d="m10.7 12.3 9.8-9.8"
+    />
+    <path
+      d="m16 7 3 3"
+    />
+    <path
+      d="M4 4l16 16"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconLink 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+    />
+    <path
+      d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconLogIn 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"
+    />
+    <path
+      d="m10 17 5-5-5-5"
+    />
+    <path
+      d="M15 12H3"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconLogOut 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+    />
+    <path
+      d="m16 17 5-5-5-5"
+    />
+    <path
+      d="M21 12H9"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconMail 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="14"
+      rx="2"
+      width="18"
+      x="3"
+      y="5"
+    />
+    <path
+      d="m3 7 9 6 9-6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconMinus 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M5 12h14"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconMonitorX 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="14"
+      rx="2"
+      width="20"
+      x="2"
+      y="3"
+    />
+    <path
+      d="M12 17v4"
+    />
+    <path
+      d="M8 21h8"
+    />
+    <path
+      d="m14.5 12.5-5-5"
+    />
+    <path
+      d="m9.5 12.5 5-5"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconPen 1`] = `
 <div>
   <svg
@@ -172,6 +568,80 @@ exports[`icons > draws IconPlug 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconPlus 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 5v14"
+    />
+    <path
+      d="M5 12h14"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconSave 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+    />
+    <path
+      d="M17 21v-8H7v8"
+    />
+    <path
+      d="M7 3v5h8"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconSearch 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <circle
+      cx="11"
+      cy="11"
+      r="7"
+    />
+    <path
+      d="m20 20-4-4"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconTrash 1`] = `
 <div>
   <svg
@@ -199,6 +669,62 @@ exports[`icons > draws IconTrash 1`] = `
     />
     <path
       d="M14 11v6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconUnarchive 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="4"
+      rx="1"
+      width="18"
+      x="3"
+      y="4"
+    />
+    <path
+      d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"
+    />
+    <path
+      d="m9 14 3-3 3 3"
+    />
+    <path
+      d="M12 11v6"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconUndo 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M9 14 4 9l5-5"
+    />
+    <path
+      d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
     />
   </svg>
 </div>
@@ -234,6 +760,37 @@ exports[`icons > draws IconUnlink 1`] = `
     />
     <path
       d="M19 16h3"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconUserPlus 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <circle
+      cx="9"
+      cy="7"
+      r="4"
+    />
+    <path
+      d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+    />
+    <path
+      d="M19 8v6"
+    />
+    <path
+      d="M22 11h-6"
     />
   </svg>
 </div>

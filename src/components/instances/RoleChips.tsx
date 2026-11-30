@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/Badge'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconX } from '@/components/ui/icons'
+import { IconMinus } from '@/components/ui/icons'
 
 interface RoleChipsProps {
   /** Names the list for a screen reader. */
@@ -22,12 +22,12 @@ export const RoleChips = ({ label, roles, unknown, onRemove }: RoleChipsProps) =
         {onRemove === undefined ? null : (
           <IconButton
             label={`Remove role ${role}`}
-            tooltip="Remove"
+            tooltip="Remove role"
             onClick={() => {
               onRemove(index)
             }}
           >
-            <IconX />
+            <IconMinus />
           </IconButton>
         )}
       </li>

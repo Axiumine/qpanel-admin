@@ -1,6 +1,7 @@
 import { useSession } from '@/auth/session'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconLogOut, IconMonitorX } from '@/components/ui/icons'
 
 interface HeaderProps {
   /** Ends this session. The button is disabled without it: a button that looks live and does nothing is worse. */
@@ -30,25 +31,27 @@ export const Header = ({ onLogout, onLogoutAll, pending = false }: HeaderProps) 
       <div className="flex items-center gap-4">
         {session === null || session.email === null ? null : <p className="text-sm text-ink-muted">{session.email}</p>}
         {onLogoutAll === undefined ? (
-          <Button variant="ghost" disabled>
-            Sign out everywhere
-          </Button>
+          <IconButton label="Sign out everywhere" disabled>
+            <IconMonitorX />
+          </IconButton>
         ) : (
           <ConfirmDialog
             trigger={
-              <Button variant="ghost" disabled={pending}>
-                Sign out everywhere
-              </Button>
+              <IconButton label="Sign out everywhere" disabled={pending}>
+                <IconMonitorX />
+              </IconButton>
             }
             title="Sign out everywhere?"
             description="Every session of this account ends, this one included."
             confirmLabel="Sign out everywhere"
+            confirmIcon={<IconMonitorX />}
+            cancelLabel="Cancel sign-out"
             onConfirm={onLogoutAll}
           />
         )}
-        <Button variant="ghost" disabled={pending || onLogout === undefined} onClick={onLogout}>
-          Log out
-        </Button>
+        <IconButton label="Log out of this session" disabled={pending || onLogout === undefined} onClick={onLogout}>
+          <IconLogOut />
+        </IconButton>
       </div>
     </header>
   )

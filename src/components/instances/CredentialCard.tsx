@@ -59,18 +59,20 @@ export const CredentialCard = ({ kind, credential, onEdit, onDelete }: Credentia
           <Badge tone="neutral">{credential.hasPassword ? 'Password stored' : 'No password'}</Badge>
         </div>
         <div className="flex gap-2">
-          <IconButton label={`Edit ${credential.username}`} tooltip="Edit" onClick={onEdit}>
+          <IconButton label={`Edit ${kind} ${credential.username}`} tooltip={`Edit ${kind}`} onClick={onEdit}>
             <IconPen />
           </IconButton>
           <ConfirmDialog
             trigger={
-              <IconButton variant="danger" label={`Delete ${credential.username}`} tooltip="Delete">
+              <IconButton variant="danger" label={`Delete ${kind} ${credential.username}`} tooltip={`Delete ${kind}`}>
                 <IconTrash />
               </IconButton>
             }
             title={deleteTitle}
             description={deleteDescription}
-            confirmLabel="Delete"
+            confirmLabel={`Delete ${kind}`}
+            confirmIcon={<IconTrash />}
+            cancelLabel="Cancel deletion"
             onConfirm={onDelete}
           />
         </div>

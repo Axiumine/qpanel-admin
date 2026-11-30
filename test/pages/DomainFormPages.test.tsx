@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconSave, IconX } from '@/components/ui/icons'
 import {
   DOMAIN_EXISTS,
   DOMAIN_GONE,
@@ -15,6 +16,7 @@ import { clientOptions, domainReply, PICKERS, registrarOptions } from '../helper
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const created = { data: { createDomain: { id: 'dom-9' } } }
@@ -64,9 +66,11 @@ describe('the new domain page', () => {
     expect(screen.getByLabelText('Days to pay')).toHaveValue('30')
     expect(screen.getByLabelText('Renews automatically')).not.toBeChecked()
     expect(screen.getByLabelText('Notes')).toHaveValue('')
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/domains')
+    expect(screen.getByRole('link', { name: 'Cancel domain form' })).toHaveAttribute('href', '/domains')
     expect(stub.calls.map((call) => call.operationName).sort()).toEqual(['ClientOptions', 'RegistrarOptions'])
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Create domain' }), 'Create domain', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form', IconX)
   })
 
   it('reads the registrars and the clients that are not archived', async () => {
@@ -252,7 +256,7 @@ describe('the new domain page', () => {
       press('Create domain')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Create domain' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Create domain' }))
       })
       release()
       await waitFor(() => {
@@ -276,7 +280,7 @@ describe('the new domain page', () => {
       expect(router.state.location.pathname).toBe('/domains/new')
       expect(screen.getByLabelText('Name')).toHaveValue('  Müller.de  ')
       expect(screen.getByLabelText('Client')).toHaveValue('cli-3')
-      expect(screen.getByRole('button', { name: 'Create domain' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Create domain' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -327,7 +331,7 @@ describe('the edit domain page', () => {
     expect(screen.getByLabelText('Renews automatically')).toBeChecked()
     expect(screen.getByLabelText('Notes')).toHaveValue('Renew with the hosting.')
     expect(screen.getByRole('button', { name: 'Save domain' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/domains/dom-1')
+    expect(screen.getByRole('link', { name: 'Cancel domain form' })).toHaveAttribute('href', '/domains/dom-1')
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Domain',
       url: ENDPOINT.adminResource,
@@ -335,6 +339,8 @@ describe('the edit domain page', () => {
       variables: { id: 'dom-1' }
     })
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Save domain' }), 'Save domain', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form', IconX)
   })
 
   it('shows an empty field for notes the domain does not have, and a price of nothing', async () => {

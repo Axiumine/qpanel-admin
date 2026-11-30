@@ -13,9 +13,10 @@ import { clientArchiveFailure, clientDeleteFailure, clientLoadFailure, clientUna
 import { ClientDomains } from '@/components/clients/ClientDomains'
 import { ClientNotes } from '@/components/clients/ClientNotes'
 import { ClientTabs } from '@/components/clients/ClientTabs'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconArchive, IconPen, IconTrash, IconUnarchive } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 
@@ -109,35 +110,41 @@ export const ClientDetailPage = () => {
           {archivedAt === null ? null : <p className="text-sm text-ink-muted">Archived on {dayOf(archivedAt)}.</p>}
         </div>
         <div className="flex gap-2">
-          <Button asChild variant="ghost">
+          <IconButton asChild label="Edit client">
             <Link to="/clients/$id/edit" params={editParams}>
-              Edit
+              <IconPen />
             </Link>
-          </Button>
+          </IconButton>
           {archivedAt === null ? (
-            <Button
-              variant="ghost"
+            <IconButton
+              label="Archive client"
               onClick={() => {
                 void archive()
               }}
             >
-              Archive client
-            </Button>
+              <IconArchive />
+            </IconButton>
           ) : (
-            <Button
-              variant="ghost"
+            <IconButton
+              label="Unarchive client"
               onClick={() => {
                 void unarchive()
               }}
             >
-              Unarchive client
-            </Button>
+              <IconUnarchive />
+            </IconButton>
           )}
           <ConfirmDialog
-            trigger={<Button variant="ghost">Delete client</Button>}
+            trigger={
+              <IconButton variant="danger" label="Delete client">
+                <IconTrash />
+              </IconButton>
+            }
             title="Delete this client?"
             description={`${saved.legalName} and its notes will be deleted. This cannot be undone.`}
-            confirmLabel="Delete"
+            confirmLabel="Delete client"
+            confirmIcon={<IconTrash />}
+            cancelLabel="Cancel deletion"
             onConfirm={() => void remove()}
           />
         </div>
@@ -149,13 +156,16 @@ export const ClientDetailPage = () => {
         <div className="flex flex-col items-start gap-2">
           <FormError message={problem.message} />
           {problem.archivable && archivedAt === null ? (
-            <Button
+            // Not "Archive client": the button of that name is on the page too.
+            <IconButton
+              variant="primary"
+              label="Archive client instead"
               onClick={() => {
                 void archive()
               }}
             >
-              Archive
-            </Button>
+              <IconArchive />
+            </IconButton>
           ) : null}
         </div>
       )}

@@ -8,9 +8,10 @@ import { DeleteDbInstanceDocument } from '@/api/operations/adminResource/deleteD
 import { AppDatabases } from '@/components/databases/AppDatabases'
 import { InstanceAccounts } from '@/components/instances/InstanceAccounts'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { ENGINE_LABEL, hasSrvHost, nameFieldOf, topologyLabel } from '@/instances/engines'
 import { environmentsText } from '@/instances/labels'
@@ -93,16 +94,22 @@ export const InstanceDetailPage = () => {
           <Badge tone="brand">{ENGINE_LABEL[saved.engine]}</Badge>
         </div>
         <div className="flex gap-2">
-          <Button asChild variant="ghost">
+          <IconButton asChild label="Edit instance">
             <Link to="/instances/$id/edit" params={editParams}>
-              Edit
+              <IconPen />
             </Link>
-          </Button>
+          </IconButton>
           <ConfirmDialog
-            trigger={<Button variant="ghost">Delete instance</Button>}
+            trigger={
+              <IconButton variant="danger" label="Delete instance">
+                <IconTrash />
+              </IconButton>
+            }
             title="Delete this instance?"
             description="Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone."
-            confirmLabel="Delete"
+            confirmLabel="Delete instance"
+            confirmIcon={<IconTrash />}
+            cancelLabel="Cancel deletion"
             onConfirm={() => void remove()}
           />
         </div>

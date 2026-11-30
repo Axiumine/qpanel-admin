@@ -5,10 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
+import { IconCheck, IconLogIn } from '@/components/ui/icons'
 
 import { press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { codedError, refusedBy, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
 import type { RenderOptions } from '../helpers/render'
 import { renderRoute } from '../helpers/render'
@@ -38,12 +40,18 @@ describe('the confirm-email page', () => {
       const { stub, restoreSession, container } = await openLink()
 
       expect(screen.getByRole('heading', { level: 1, name: 'Confirm email change' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Confirm new email address' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Confirm new email address' }))
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.queryByRole('status')).not.toBeInTheDocument()
       expect(stub.calls).toEqual([])
       expect(restoreSession).not.toHaveBeenCalled()
       expect(container).toMatchSnapshot()
+      expectIconButton(
+        screen.getByRole('button', { name: 'Confirm new email address' }),
+        'Confirm new email address',
+        IconCheck,
+        'primary'
+      )
     })
 
     it('has no sidebar and no header, and sits outside the guard of the signed-in pages', async () => {
@@ -56,7 +64,7 @@ describe('the confirm-email page', () => {
     it('is the same page for an admin who is signed in', async () => {
       const { stub } = await openLink({ ConfirmEmailChange: CONFIRMED }, {})
 
-      expect(screen.getByRole('button', { name: 'Confirm new email address' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Confirm new email address' }))
       expect(stub.calls).toEqual([])
     })
   })
@@ -149,7 +157,7 @@ describe('the confirm-email page', () => {
 
       press('Confirm new email address')
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Confirm new email address' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Confirm new email address' }))
       })
       fireEvent.click(screen.getByRole('button', { name: 'Confirm new email address' }))
 
@@ -216,6 +224,7 @@ describe('the confirm-email page', () => {
       expect(screen.queryByRole('button')).not.toBeInTheDocument()
       expect(screen.queryByRole('status')).not.toBeInTheDocument()
       expect(container).toMatchSnapshot()
+      expectIconButton(screen.getByRole('link', { name: 'Go to the login page' }), 'Go to the login page', IconLogIn, 'primary')
     })
 
     it('leaves the session of a tab that was signed in alone', async () => {
@@ -254,7 +263,7 @@ describe('the confirm-email page', () => {
       press('Confirm new email address')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(screen.getByRole('button', { name: 'Confirm new email address' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Confirm new email address' }))
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
       expect(getAccessToken()).toBe('tok-1')
       expect(getSession()).toEqual({ email: 'admin@example.test' })

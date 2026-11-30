@@ -10,8 +10,9 @@ import { CONFIRM_EMAIL_PATH, confirmEmailFailure, EMAIL_CHANGED, LINK_INVALID } 
 import { LOGIN_PATH } from '@/auth/leaveSession'
 import { clearSession } from '@/auth/session'
 import { AuthLayout } from '@/components/layout/AuthLayout'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconCheck, IconLogIn } from '@/components/ui/icons'
 
 /**
  * A plain anchor, not the router's `Link`: this is the way out of the page, and it has to be a full page load. The
@@ -19,9 +20,11 @@ import { FormError } from '@/components/ui/FormError'
  * the session are already cleared (the confirmation ended every session), so only the load is left to do.
  */
 const LoginLink = () => (
-  <Button asChild>
-    <a href={LOGIN_PATH}>Go to the login page</a>
-  </Button>
+  <IconButton asChild variant="primary" label="Go to the login page">
+    <a href={LOGIN_PATH}>
+      <IconLogIn />
+    </a>
+  </IconButton>
 )
 
 /** The link that cannot work: no token in the address, or one the service says confirms nothing. */
@@ -76,9 +79,9 @@ const ConfirmPrompt = ({ token }: { token: string }) => {
         Confirming makes the address you asked for the address of this admin account, and signs the account out everywhere.
       </p>
       {failure === null ? null : <FormError message={failure.message} />}
-      <Button disabled={pending} onClick={() => void confirm()}>
-        Confirm new email address
-      </Button>
+      <IconButton variant="primary" label="Confirm new email address" disabled={pending} onClick={() => void confirm()}>
+        <IconCheck />
+      </IconButton>
     </>
   )
 }

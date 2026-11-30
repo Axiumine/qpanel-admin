@@ -2,21 +2,23 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { EXPIRING_DAYS_MAX, ExpiryFilter } from '@/components/domains/ExpiryFilter'
+import { IconFilter } from '@/components/ui/icons'
 
 import { fill, press } from '../../helpers/forms'
+import { expectIconButton } from '../../helpers/icons'
 
 const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
 
 describe('ExpiryFilter', () => {
-  it('offers three presets, a number field, Apply and "Any time", with "Any time" on at first', () => {
+  it('offers three presets, a number field, a button that applies it and "Any time", with "Any time" on at first', () => {
     const { container } = render(<ExpiryFilter value={null} onChange={vi.fn()} />)
 
     expect(screen.getByRole('form', { name: 'Expiring within' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual([
       '30 days',
       '60 days',
       '90 days',
-      'Apply',
+      'Apply expiry filter',
       'Any time'
     ])
     expect(screen.getByLabelText('Days')).toHaveValue('')
@@ -27,6 +29,7 @@ describe('ExpiryFilter', () => {
       'true'
     ])
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Apply expiry filter' }), 'Apply expiry filter', IconFilter, 'primary')
   })
 
   it('shows the look-ahead it is given: a preset is pressed, and the number field says it', () => {
@@ -70,7 +73,7 @@ describe('ExpiryFilter', () => {
     fill('Days', '45')
     expect(onChange).not.toHaveBeenCalled()
 
-    press('Apply')
+    press('Apply expiry filter')
 
     expect(onChange.mock.calls).toEqual([[45]])
   })
@@ -92,9 +95,9 @@ describe('ExpiryFilter', () => {
     render(<ExpiryFilter value={null} onChange={onChange} />)
 
     fill('Days', ' 0 ')
-    press('Apply')
+    press('Apply expiry filter')
     fill('Days', String(EXPIRING_DAYS_MAX))
-    press('Apply')
+    press('Apply expiry filter')
 
     expect(EXPIRING_DAYS_MAX).toBe(3650)
     expect(onChange.mock.calls).toEqual([[0], [3650]])
@@ -107,7 +110,7 @@ describe('ExpiryFilter', () => {
       render(<ExpiryFilter value={null} onChange={onChange} />)
 
       fill('Days', text)
-      press('Apply')
+      press('Apply expiry filter')
 
       expect(screen.getByRole('alert')).toHaveTextContent('Enter a whole number of days, 0 to 3650.')
       expect(screen.getByLabelText('Days')).toBeInvalid()
@@ -121,14 +124,14 @@ describe('ExpiryFilter', () => {
     render(<ExpiryFilter value={null} onChange={onChange} />)
 
     fill('Days', 'x')
-    press('Apply')
+    press('Apply expiry filter')
     fill('Days', '10')
-    press('Apply')
+    press('Apply expiry filter')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Days')).toBeValid()
 
     fill('Days', 'x')
-    press('Apply')
+    press('Apply expiry filter')
     press('90 days')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -142,7 +145,7 @@ describe('ExpiryFilter', () => {
 
     fill('Days', '15')
     fill('Days', '   ')
-    press('Apply')
+    press('Apply expiry filter')
 
     expect(onChange.mock.calls).toEqual([[null], [null]])
   })

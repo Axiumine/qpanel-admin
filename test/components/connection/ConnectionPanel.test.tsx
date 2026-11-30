@@ -25,7 +25,7 @@ import { ENGINE_TOPOLOGIES, ENGINES } from '@/instances/engines'
 import { stubClipboard } from '../../helpers/clipboard'
 import { connectionInstance, connectionNode, connectionSource, SRV_MONGODB } from '../../helpers/connection'
 import { refusedBy, refusedWithCode, stubGraphQL } from '../../helpers/graphql'
-import { expectIconButton } from '../../helpers/icons'
+import { expectIconButton, expectOff, expectOn } from '../../helpers/icons'
 import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
@@ -159,7 +159,7 @@ describe('ConnectionPanel', () => {
       reveal()
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: REVEAL })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: REVEAL }))
       })
       release()
       await waitFor(() => {
@@ -235,7 +235,7 @@ describe('ConnectionPanel', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(uri()).toBe(MASKED_URI)
-      expect(screen.getByRole('button', { name: REVEAL })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: REVEAL }))
     })
 
     it('says the rate limit in the words of the brief', async () => {

@@ -4,9 +4,10 @@ import { useState } from 'react'
 import type { AuditDraft } from '@/audit/filter'
 import { AUDIT_ENTITY_ID_MAX, AUDIT_ENTITY_TYPE_MAX, EMPTY_AUDIT_DRAFT, isReversedRange, toAuditFilter } from '@/audit/filter'
 import { AUDIT_RANGE_REVERSED } from '@/audit/messages'
-import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconFilter, IconFilterOff } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 
 interface AuditFilterFormProps {
@@ -101,16 +102,18 @@ export const AuditFilterForm = ({ actions, onApply }: AuditFilterFormProps) => {
       </div>
       {problem === null ? null : <FormError message={problem} />}
       <div className="flex gap-2">
-        <Button type="submit">Apply filters</Button>
-        <Button
-          variant="ghost"
+        <IconButton type="submit" variant="primary" label="Apply filters">
+          <IconFilter />
+        </IconButton>
+        <IconButton
+          label="Clear filters"
           onClick={() => {
             setDraft(EMPTY_AUDIT_DRAFT)
             apply(EMPTY_AUDIT_DRAFT)
           }}
         >
-          Clear filters
-        </Button>
+          <IconFilterOff />
+        </IconButton>
       </div>
     </form>
   )

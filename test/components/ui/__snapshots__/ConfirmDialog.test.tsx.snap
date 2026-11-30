@@ -60,16 +60,66 @@ exports[`ConfirmDialog > asks, naming what it is about, and puts focus on the sa
       class="mt-6 flex justify-end gap-3"
     >
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        aria-describedby="radix-:id-3:"
+        aria-label="Cancel deletion"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        data-radix-popper-align="center"
+        data-radix-popper-side="top"
+        data-state="instant-open"
         type="button"
       >
-        Cancel
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M6 6 18 18"
+          />
+          <path
+            d="M18 6 6 18"
+          />
+        </svg>
       </button>
       <button
-        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        aria-label="Delete it"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        data-state="closed"
         type="button"
       >
-        Delete it
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M4 7h16"
+          />
+          <path
+            d="M9 7V4h6v3"
+          />
+          <path
+            d="m6 7 1 13h10l1-13"
+          />
+          <path
+            d="M10 11v6"
+          />
+          <path
+            d="M14 11v6"
+          />
+        </svg>
       </button>
     </div>
   </div>
@@ -80,6 +130,22 @@ exports[`ConfirmDialog > asks, naming what it is about, and puts focus on the sa
     style="outline: medium; opacity: 0; position: fixed; pointer-events: none;"
     tabindex="0"
   />
+  <div
+    data-radix-popper-content-wrapper=""
+    style="position: fixed; left: 0px; top: 0px; transform: translate(0px, -200%); min-width: max-content; --radix-popper-transform-origin:  ; z-index: auto;"
+  >
+    <div
+      class="z-50 max-w-xs rounded-box bg-ink px-2 py-1 text-xs font-medium text-white shadow-lg"
+      data-align="center"
+      data-side="top"
+      data-state="instant-open"
+      id="radix-:id-3:"
+      role="tooltip"
+      style="pointer-events: auto; --radix-tooltip-content-transform-origin: var(--radix-popper-transform-origin); --radix-tooltip-content-available-width: var(--radix-popper-available-width); --radix-tooltip-content-available-height: var(--radix-popper-available-height); --radix-tooltip-trigger-width: var(--radix-popper-anchor-width); --radix-tooltip-trigger-height: var(--radix-popper-anchor-height); animation: none;"
+    >
+      Cancel deletion
+    </div>
+  </div>
 </body>
 `;
 

@@ -17,7 +17,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 // their order in the class attribute. The square is as wide as the other buttons are high (38px), and a crowded row cannot squeeze it.
 const SHAPE_CLASS: Record<ButtonShape, string> = {
   text: 'px-4 py-2',
-  square: 'size-9.5 shrink-0'
+  square: 'size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
 }
 
 /**

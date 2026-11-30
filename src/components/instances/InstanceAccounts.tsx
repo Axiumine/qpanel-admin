@@ -11,8 +11,9 @@ import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
 import type { Credential } from '@/components/instances/CredentialCard'
 import { CredentialCard } from '@/components/instances/CredentialCard'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPlus } from '@/components/ui/icons'
 import type { EngineName } from '@/instances/engines'
 
 export interface InstanceAccountsProps {
@@ -94,14 +95,14 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
     <section aria-label="Management accounts" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">Management accounts</h2>
-        <Button
-          variant="ghost"
+        <IconButton
+          label="Add account"
           onClick={() => {
             open({ kind: 'add' })
           }}
         >
-          Add account
-        </Button>
+          <IconPlus />
+        </IconButton>
       </div>
 
       {editor?.kind === 'add' ? (

@@ -9,6 +9,7 @@ import { clientLoadFailure, clientSaveFailure } from '@/clients/messages'
 import type { ClientFormValues } from '@/clients/schemas'
 import { ClientForm } from '@/components/clients/ClientForm'
 import { FormError } from '@/components/ui/FormError'
+import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 
 /** The route of this page, for its params. */
@@ -60,7 +61,7 @@ export const ClientEditPage = () => {
           submitLabel="Save client"
           cancel={
             <Link to="/clients/$id" params={detailParams}>
-              Cancel
+              <IconX />
             </Link>
           }
           onSave={save}

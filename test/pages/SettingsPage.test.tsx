@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
+import { IconKey, IconMail } from '@/components/ui/icons'
 
 import type { GraphQLCall, GraphQLReply } from '../helpers/graphql'
 import { codedError, refusedBy, refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
 import { renderRoute } from '../helpers/render'
 
@@ -73,6 +75,13 @@ describe('the settings page', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Change password' }), 'Change password', IconKey, 'primary')
+    expectIconButton(
+      screen.getByRole('button', { name: 'Send the confirmation link' }),
+      'Send the confirmation link',
+      IconMail,
+      'primary'
+    )
   })
 
   it('is one click away from the sidebar', async () => {
@@ -363,7 +372,7 @@ describe('the settings page', () => {
 
       press(passwordForm(), 'Change password')
       await waitFor(() => {
-        expect(passwordForm().getByRole('button', { name: 'Change password' })).toBeDisabled()
+        expectOff(passwordForm().getByRole('button', { name: 'Change password' }))
       })
       fireEvent.click(passwordForm().getByRole('button', { name: 'Change password' }))
 
@@ -559,7 +568,7 @@ describe('the settings page', () => {
 
       press(emailForm(), 'Send the confirmation link')
       await waitFor(() => {
-        expect(emailForm().getByRole('button', { name: 'Send the confirmation link' })).toBeDisabled()
+        expectOff(emailForm().getByRole('button', { name: 'Send the confirmation link' }))
       })
       fireEvent.click(emailForm().getByRole('button', { name: 'Send the confirmation link' }))
 

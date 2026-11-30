@@ -2,12 +2,14 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconPlus } from '@/components/ui/icons'
 import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff } from '../helpers/icons'
 import { instance, instanceRows, instancesPage } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -66,6 +68,7 @@ describe('the instances page', () => {
     expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
     expect(screen.queryByText('Loading the instances…')).not.toBeInTheDocument()
     expect(screen.queryByText('No instances found.')).not.toBeInTheDocument()
+    expectIconButton(screen.getByRole('link', { name: 'New instance' }), 'New instance', IconPlus, 'primary')
     expect(listCalls(stub.calls)).toHaveLength(1)
     expect(listCalls(stub.calls)[0]).toMatchObject({
       operationName: 'DbInstances',
@@ -226,7 +229,7 @@ describe('the instances page', () => {
       const { stub } = await open({
         DbInstances: [instancesPage(instanceRows(1, 25), 60), instancesPage([]), instancesPage([])]
       })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -245,7 +248,7 @@ describe('the instances page', () => {
       fireEvent.change(screen.getByLabelText('Datacenter'), { target: { value: 'dc-1' } })
       await waitForCalls(stub.calls, 4)
       fill('Search instances', ' main ')
-      press('Search')
+      press('Search instances now')
       await waitForCalls(stub.calls, 5)
 
       expect(listCalls(stub.calls)[4]?.variables).toStrictEqual({
@@ -308,16 +311,16 @@ describe('the instances page', () => {
           instancesPage(instanceRows(1, 25), 60)
         ]
       })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fill('Search instances', '  main  ')
-      press('Search')
+      press('Search instances now')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toStrictEqual({ ...FIRST_PAGE, search: 'main' })
 
       fill('Search instances', '   ')
-      press('Search')
+      press('Search instances now')
       await waitForCalls(stub.calls, 4)
       expect(listCalls(stub.calls)[3]?.variables).toStrictEqual(FIRST_PAGE)
     })
@@ -348,7 +351,7 @@ describe('the instances page', () => {
     it('goes back to the first page when the sort changes', async () => {
       const { stub } = await open({ DbInstances: instancesPage(instanceRows(1, 25), 60) })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
       fireEvent.click(within(header('Name')).getByRole('button'))
       await waitForCalls(stub.calls, 3)
@@ -369,37 +372,37 @@ describe('the instances page', () => {
       })
 
       expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Previous page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+      expectOff(screen.getByRole('button', { name: 'Next page' }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
       expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
     })
 
     it('goes back to the first page when a filter changes', async () => {
       const { stub } = await open({ DbInstances: instancesPage(instanceRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 2)
 
       fireEvent.change(screen.getByLabelText('Engine'), { target: { value: 'REDIS' } })
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 0, engine: 'REDIS' })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 4)
       fireEvent.change(screen.getByLabelText('Environment'), { target: { value: 'STAGING' } })
       await waitForCalls(stub.calls, 5)
       expect(listCalls(stub.calls)[4]?.variables).toMatchObject({ offset: 0 })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       await waitForCalls(stub.calls, 6)
       fireEvent.change(screen.getByLabelText('Datacenter'), { target: { value: 'dc-1' } })
       await waitForCalls(stub.calls, 7)

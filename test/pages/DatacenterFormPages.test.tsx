@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { IconSave, IconX } from '@/components/ui/icons'
 import {
   DATACENTER_GONE,
   DATACENTER_LOAD_UNAVAILABLE,
@@ -13,6 +14,7 @@ import {
 import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const created = { data: { createDatacenter: { id: 'dc-9' } } }
@@ -26,10 +28,12 @@ describe('the new datacenter page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'New datacenter' })).toBeInTheDocument()
     for (const label of ['Name', 'Provider', 'Region', 'Notes']) expect(screen.getByLabelText(label)).toHaveValue('')
     expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/datacenters')
-    expect(screen.getByRole('button', { name: 'Create datacenter' })).toBeEnabled()
+    expect(screen.getByRole('link', { name: 'Cancel datacenter form' })).toHaveAttribute('href', '/datacenters')
+    expectOn(screen.getByRole('button', { name: 'Create datacenter' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
+    expectIconButton(screen.getByRole('button', { name: 'Create datacenter' }), 'Create datacenter', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form', IconX)
   })
 
   describe('before anything is sent', () => {
@@ -113,7 +117,7 @@ describe('the new datacenter page', () => {
       press('Create datacenter')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Create datacenter' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Create datacenter' }))
       })
       release()
       await screen.findByRole('table', { name: 'Datacenters' })
@@ -135,7 +139,7 @@ describe('the new datacenter page', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/datacenters/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Home')
-      expect(screen.getByRole('button', { name: 'Create datacenter' })).toBeEnabled()
+      expectOn(screen.getByRole('button', { name: 'Create datacenter' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -174,6 +178,8 @@ describe('the edit datacenter page', () => {
     expect(screen.getByLabelText('Region')).toHaveValue('region-1')
     expect(screen.getByLabelText('Notes')).toHaveValue('Notes 1')
     expect(screen.getByRole('button', { name: 'Save datacenter' })).toBeInTheDocument()
+    expectIconButton(screen.getByRole('button', { name: 'Save datacenter' }), 'Save datacenter', IconSave, 'primary')
+    expectIconButton(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form', IconX)
     expect(stub.calls).toHaveLength(1)
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Datacenter',
@@ -266,6 +272,6 @@ describe('the edit datacenter page', () => {
     await renderRoute('/datacenters/dc-1/edit')
     await screen.findByLabelText('Name')
 
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/datacenters')
+    expect(screen.getByRole('link', { name: 'Cancel datacenter form' })).toHaveAttribute('href', '/datacenters')
   })
 })

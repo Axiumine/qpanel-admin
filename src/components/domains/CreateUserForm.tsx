@@ -10,7 +10,8 @@ import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
-import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { databaseCreateFailure, userCreateFailure } from '@/databases/messages'
 import { useInstanceDatabases } from '@/instances/options'
@@ -67,9 +68,9 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
 
   const cancel = (
     <div>
-      <Button variant="ghost" onClick={onCancel}>
-        Cancel
-      </Button>
+      <IconButton label="Cancel new database user" onClick={onCancel}>
+        <IconX />
+      </IconButton>
     </div>
   )
 

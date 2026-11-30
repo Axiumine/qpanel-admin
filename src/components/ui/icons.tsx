@@ -35,7 +35,7 @@ export const IconTrash = () => (
   </svg>
 )
 
-/** Remove a row from what is being edited. */
+/** Cancel: leave a form or a question without doing anything. */
 export const IconX = () => (
   <svg {...ICON_PROPS}>
     <path d="M6 6 18 18" />
@@ -101,5 +101,190 @@ export const IconChevronDown = () => (
 export const IconChevronUp = () => (
   <svg {...ICON_PROPS}>
     <path d="m6 15 6-6 6 6" />
+  </svg>
+)
+
+/** Add, new. */
+export const IconPlus = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M12 5v14" />
+    <path d="M5 12h14" />
+  </svg>
+)
+
+/** Remove a row from what is being edited. */
+export const IconMinus = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M5 12h14" />
+  </svg>
+)
+
+/** Save what a form holds, new or changed. */
+export const IconSave = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+    <path d="M17 21v-8H7v8" />
+    <path d="M7 3v5h8" />
+  </svg>
+)
+
+/** Confirm. */
+export const IconCheck = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+)
+
+/** Link something that exists: a whole chain. */
+export const IconLink = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7" />
+    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7" />
+  </svg>
+)
+
+/** A new user, or the admin account. */
+export const IconUserPlus = () => (
+  <svg {...ICON_PROPS}>
+    <circle cx="9" cy="7" r="4" />
+    <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+    <path d="M19 8v6" />
+    <path d="M22 11h-6" />
+  </svg>
+)
+
+/** Take back what was about to happen. */
+export const IconUndo = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </svg>
+)
+
+/** Change a password. */
+export const IconKey = () => (
+  <svg {...ICON_PROPS}>
+    <circle cx="7.5" cy="15.5" r="4.5" />
+    <path d="m10.7 12.3 9.8-9.8" />
+    <path d="m16 7 3 3" />
+  </svg>
+)
+
+/** Remove a password. */
+export const IconKeyOff = () => (
+  <svg {...ICON_PROPS}>
+    <circle cx="7.5" cy="15.5" r="4.5" />
+    <path d="m10.7 12.3 9.8-9.8" />
+    <path d="m16 7 3 3" />
+    <path d="M4 4l16 16" />
+  </svg>
+)
+
+/** Send an email. */
+export const IconMail = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </svg>
+)
+
+/** Search. */
+export const IconSearch = () => (
+  <svg {...ICON_PROPS}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </svg>
+)
+
+/** Apply a filter. */
+export const IconFilter = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M3 4h18l-7 8v6l-4 2v-8Z" />
+  </svg>
+)
+
+/** Clear the filters. */
+export const IconFilterOff = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M3 4h18l-7 8v6l-4 2v-8Z" />
+    <path d="M3 3l18 18" />
+  </svg>
+)
+
+/** The page before. */
+export const IconChevronLeft = () => (
+  <svg {...ICON_PROPS}>
+    <path d="m15 18-6-6 6-6" />
+  </svg>
+)
+
+/** The page after. */
+export const IconChevronRight = () => (
+  <svg {...ICON_PROPS}>
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+)
+
+/** Move up. */
+export const IconArrowUp = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M12 19V5" />
+    <path d="m5 12 7-7 7 7" />
+  </svg>
+)
+
+/** Move down. */
+export const IconArrowDown = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M12 5v14" />
+    <path d="m19 12-7 7-7-7" />
+  </svg>
+)
+
+/** Archive. */
+export const IconArchive = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="3" y="4" width="18" height="4" rx="1" />
+    <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
+    <path d="M10 12h4" />
+  </svg>
+)
+
+/** Take out of the archive. */
+export const IconUnarchive = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="3" y="4" width="18" height="4" rx="1" />
+    <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
+    <path d="m9 14 3-3 3 3" />
+    <path d="M12 11v6" />
+  </svg>
+)
+
+/** Log in. */
+export const IconLogIn = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+    <path d="m10 17 5-5-5-5" />
+    <path d="M15 12H3" />
+  </svg>
+)
+
+/** Log out. */
+export const IconLogOut = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <path d="m16 17 5-5-5-5" />
+    <path d="M21 12H9" />
+  </svg>
+)
+
+/** Sign out everywhere: a screen, on every device, crossed out. */
+export const IconMonitorX = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="2" y="3" width="20" height="14" rx="2" />
+    <path d="M12 17v4" />
+    <path d="M8 21h8" />
+    <path d="m14.5 12.5-5-5" />
+    <path d="m9.5 12.5 5-5" />
   </svg>
 )

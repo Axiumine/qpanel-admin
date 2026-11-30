@@ -4,6 +4,7 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { CreateDbInstanceDocument } from '@/api/operations/adminResource/createDbInstance'
 import { InstanceForm } from '@/components/instances/InstanceForm'
+import { IconX } from '@/components/ui/icons'
 import { EMPTY_INSTANCE } from '@/instances/form'
 import { instanceSaveFailure } from '@/instances/messages'
 import type { InstanceFormValues } from '@/instances/schemas'
@@ -32,7 +33,11 @@ export const InstanceCreatePage = () => {
         initial={EMPTY_INSTANCE}
         engineLocked={false}
         submitLabel="Create instance"
-        cancel={<Link to="/instances">Cancel</Link>}
+        cancel={
+          <Link to="/instances">
+            <IconX />
+          </Link>
+        }
         onSave={save}
       />
     </div>

@@ -13,11 +13,10 @@ import { ServiceForm } from '@/components/domains/ServiceForm'
 import { SubdomainDatabases } from '@/components/domains/SubdomainDatabases'
 import { SubdomainForm } from '@/components/domains/SubdomainForm'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL } from '@/domains/environment'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN, serviceToFormInput, subdomainToFormInput } from '@/domains/form'
@@ -166,14 +165,14 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
     <section aria-label="Subdomains" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">Subdomains</h2>
-        <Button
-          variant="ghost"
+        <IconButton
+          label="Add subdomain"
           onClick={() => {
             open({ kind: 'addSubdomain' })
           }}
         >
-          Add subdomain
-        </Button>
+          <IconPlus />
+        </IconButton>
       </div>
 
       {editor?.kind === 'addSubdomain' ? (
@@ -213,8 +212,8 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                     </div>
                     <div className="flex gap-2">
                       <IconButton
-                        label={`Edit ${subdomain.unicodeFqdn}`}
-                        tooltip="Edit"
+                        label={`Edit subdomain ${subdomain.unicodeFqdn}`}
+                        tooltip="Edit subdomain"
                         onClick={() => {
                           open({ kind: 'editSubdomain', id: subdomain.id })
                         }}
@@ -223,13 +222,19 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                       </IconButton>
                       <ConfirmDialog
                         trigger={
-                          <IconButton variant="danger" label={`Delete ${subdomain.unicodeFqdn}`} tooltip="Delete">
+                          <IconButton
+                            variant="danger"
+                            label={`Delete subdomain ${subdomain.unicodeFqdn}`}
+                            tooltip="Delete subdomain"
+                          >
                             <IconTrash />
                           </IconButton>
                         }
                         title="Delete this subdomain?"
                         description="Deleting this subdomain also deletes its services. This cannot be undone."
-                        confirmLabel="Delete"
+                        confirmLabel="Delete subdomain"
+                        confirmIcon={<IconTrash />}
+                        cancelLabel="Cancel deletion"
                         onConfirm={() => void deleteSubdomain(subdomain.id)}
                       />
                     </div>
@@ -269,8 +274,8 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                             </div>
                             <div className="flex gap-2">
                               <IconButton
-                                label={`Edit ${service.name}`}
-                                tooltip="Edit"
+                                label={`Edit service ${service.name}`}
+                                tooltip="Edit service"
                                 onClick={() => {
                                   open({ kind: 'editService', id: service.id })
                                 }}
@@ -279,13 +284,15 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                               </IconButton>
                               <ConfirmDialog
                                 trigger={
-                                  <IconButton variant="danger" label={`Delete ${service.name}`} tooltip="Delete">
+                                  <IconButton variant="danger" label={`Delete service ${service.name}`} tooltip="Delete service">
                                     <IconTrash />
                                   </IconButton>
                                 }
                                 title="Delete this service?"
                                 description="The service will be deleted. This cannot be undone."
-                                confirmLabel="Delete"
+                                confirmLabel="Delete service"
+                                confirmIcon={<IconTrash />}
+                                cancelLabel="Cancel deletion"
                                 onConfirm={() => void deleteService(service.id)}
                               />
                             </div>
@@ -309,15 +316,15 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                 />
               ) : (
                 <div>
-                  <Button
-                    variant="ghost"
-                    aria-label={`Add service to ${subdomain.unicodeFqdn}`}
+                  <IconButton
+                    label={`Add service to ${subdomain.unicodeFqdn}`}
+                    tooltip="Add service"
                     onClick={() => {
                       open({ kind: 'addService', idSubdomain: subdomain.id })
                     }}
                   >
-                    Add service
-                  </Button>
+                    <IconPlus />
+                  </IconButton>
                 </div>
               )}
             </li>

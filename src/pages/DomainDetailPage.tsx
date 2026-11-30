@@ -7,9 +7,10 @@ import { DeleteDomainDocument } from '@/api/operations/adminResource/deleteDomai
 import { DomainDocument } from '@/api/operations/adminResource/domain'
 import { DomainTree } from '@/components/domains/DomainTree'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPen, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { domainDeleteFailure, domainLoadFailure } from '@/domains/messages'
 import { priceText, termsText } from '@/domains/price'
@@ -93,16 +94,22 @@ export const DomainDetailPage = () => {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button asChild variant="ghost">
+          <IconButton asChild label="Edit domain">
             <Link to="/domains/$id/edit" params={editParams}>
-              Edit
+              <IconPen />
             </Link>
-          </Button>
+          </IconButton>
           <ConfirmDialog
-            trigger={<Button variant="ghost">Delete domain</Button>}
+            trigger={
+              <IconButton variant="danger" label="Delete domain">
+                <IconTrash />
+              </IconButton>
+            }
             title="Delete this domain?"
             description="Deleting this domain also deletes its subdomains and services. This cannot be undone."
-            confirmLabel="Delete"
+            confirmLabel="Delete domain"
+            confirmIcon={<IconTrash />}
+            cancelLabel="Cancel deletion"
             onConfirm={() => void remove()}
           />
         </div>

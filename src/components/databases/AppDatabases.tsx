@@ -14,11 +14,10 @@ import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
 import type { Credential } from '@/components/instances/CredentialCard'
 import { CredentialCard } from '@/components/instances/CredentialCard'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash, IconUserPlus } from '@/components/ui/icons'
 import {
   databaseCreateFailure,
   databaseDeleteFailure,
@@ -151,14 +150,14 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
     <section aria-label="Application databases" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">Application databases</h2>
-        <Button
-          variant="ghost"
+        <IconButton
+          label="Add database"
           onClick={() => {
             open({ kind: 'addDatabase' })
           }}
         >
-          Add database
-        </Button>
+          <IconPlus />
+        </IconButton>
       </div>
 
       {editor?.kind === 'addDatabase' ? (
@@ -186,8 +185,8 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   <h3 className="font-semibold">{database.name}</h3>
                   <div className="flex gap-2">
                     <IconButton
-                      label={`Rename ${database.name}`}
-                      tooltip="Rename"
+                      label={`Rename database ${database.name}`}
+                      tooltip="Rename database"
                       onClick={() => {
                         open({ kind: 'renameDatabase', id: database.id })
                       }}
@@ -196,13 +195,15 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                     </IconButton>
                     <ConfirmDialog
                       trigger={
-                        <IconButton variant="danger" label={`Delete database ${database.name}`} tooltip="Delete">
+                        <IconButton variant="danger" label={`Delete database ${database.name}`} tooltip="Delete database">
                           <IconTrash />
                         </IconButton>
                       }
                       title="Delete this database?"
                       description="Deleting this database also deletes its users, their stored passwords and their links to subdomains. This cannot be undone."
-                      confirmLabel="Delete"
+                      confirmLabel="Delete database"
+                      confirmIcon={<IconTrash />}
+                      cancelLabel="Cancel deletion"
                       onConfirm={() => void deleteDatabase(database.id)}
                     />
                   </div>
@@ -256,15 +257,15 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                 />
               ) : (
                 <div>
-                  <Button
-                    variant="ghost"
-                    aria-label={`Add user to ${database.name}`}
+                  <IconButton
+                    label={`Add user to ${database.name}`}
+                    tooltip="Add user"
                     onClick={() => {
                       open({ kind: 'addUser', idAppDatabase: database.id })
                     }}
                   >
-                    Add user
-                  </Button>
+                    <IconUserPlus />
+                  </IconButton>
                 </div>
               )}
             </li>

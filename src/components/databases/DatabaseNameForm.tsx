@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSave, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 import type { DatabaseInstance, DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
 import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
@@ -50,12 +51,12 @@ export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCan
         {...register('name')}
       />
       <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+          <IconSave />
+        </IconButton>
+        <IconButton label="Cancel database form" onClick={onCancel}>
+          <IconX />
+        </IconButton>
       </div>
     </form>
   )

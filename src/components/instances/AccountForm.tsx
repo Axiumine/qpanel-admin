@@ -5,8 +5,9 @@ import { useForm } from 'react-hook-form'
 import type { AccountFormInput, AccountFormValues } from '@/accounts/schemas'
 import { accountSchema, passwordVariables } from '@/accounts/schemas'
 import { RoleEditor } from '@/components/instances/RoleEditor'
-import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconKeyOff, IconSave, IconUndo, IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { EngineName } from '@/instances/engines'
@@ -127,36 +128,36 @@ export const AccountForm = ({
             <p role="status" className="text-sm">
               The password will be removed when you save.
             </p>
-            <Button
-              variant="ghost"
+            <IconButton
+              label="Keep password"
               onClick={() => {
                 setRemoving(false)
               }}
             >
-              Keep password
-            </Button>
+              <IconUndo />
+            </IconButton>
           </div>
         ) : (
           <div>
-            <Button
-              variant="ghost"
+            <IconButton
+              label="Remove password"
               onClick={() => {
                 setRemoving(true)
               }}
             >
-              Remove password
-            </Button>
+              <IconKeyOff />
+            </IconButton>
           </div>
         )
       ) : null}
       <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
-          {submitLabel}
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
+          <IconSave />
+        </IconButton>
+        <IconButton label={`Cancel ${variant} form`} onClick={onCancel}>
+          <IconX />
+        </IconButton>
       </div>
     </form>
   )

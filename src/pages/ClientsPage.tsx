@@ -6,10 +6,11 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { ClientsDocument } from '@/api/operations/adminResource/clients'
 import { CLIENTS_LOAD_UNAVAILABLE } from '@/clients/messages'
-import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -85,9 +86,11 @@ export const ClientsPage = () => {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Clients</h1>
-        <Button asChild>
-          <Link to="/clients/new">New client</Link>
-        </Button>
+        <IconButton asChild variant="primary" label="New client">
+          <Link to="/clients/new">
+            <IconPlus />
+          </Link>
+        </IconButton>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-4">

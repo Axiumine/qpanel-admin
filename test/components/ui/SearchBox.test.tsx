@@ -1,7 +1,10 @@
 import { createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { IconSearch } from '@/components/ui/icons'
 import { SearchBox } from '@/components/ui/SearchBox'
+
+import { expectIconButton } from '../../helpers/icons'
 
 describe('SearchBox', () => {
   it('starts with the term the list is showing', () => {
@@ -10,6 +13,7 @@ describe('SearchBox', () => {
     expect(screen.getByRole('search')).toBeInTheDocument()
     expect(screen.getByLabelText('Search things')).toHaveValue('gandi')
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('button', { name: 'Search things now' }), 'Search things now', IconSearch, 'primary')
   })
 
   it('searches when it is sent, with the term trimmed, and not on every key', () => {
@@ -19,7 +23,7 @@ describe('SearchBox', () => {
     fireEvent.change(screen.getByLabelText('Search things'), { target: { value: '  ovh  ' } })
     expect(onSearch).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Search things now' }))
     expect(onSearch.mock.calls).toEqual([['ovh']])
   })
 

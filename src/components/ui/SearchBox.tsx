@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 
-import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconSearch } from '@/components/ui/icons'
 
 interface SearchBoxProps {
   label: string
@@ -40,7 +41,10 @@ export const SearchBox = ({ label, value, onSearch }: SearchBoxProps) => {
           className="rounded-box border border-line bg-surface px-3 py-2 text-sm"
         />
       </div>
-      <Button type="submit">Search</Button>
+      {/* Not `label` itself, which already names the field: two things on one page with one name cannot be told apart. */}
+      <IconButton type="submit" variant="primary" label={`${label} now`}>
+        <IconSearch />
+      </IconButton>
     </form>
   )
 }

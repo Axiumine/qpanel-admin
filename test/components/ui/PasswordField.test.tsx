@@ -4,14 +4,17 @@ import { describe, expect, it, vi } from 'vitest'
 import { PasswordField } from '@/components/ui/PasswordField'
 
 import { press } from '../../helpers/forms'
+import { tooltipOf } from '../../helpers/icons'
 
 describe('PasswordField', () => {
   it('starts hidden, with a toggle that names what it shows', () => {
     const { container } = render(<PasswordField label="Password" subject="password" />)
 
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
-    expect(screen.getByRole('button', { name: 'Show password' })).toHaveAttribute('title', 'Show password')
     expect(container).toMatchSnapshot()
+    const toggle = screen.getByRole('button', { name: 'Show password' })
+    expect(toggle).not.toHaveAttribute('title')
+    expect(tooltipOf(toggle)).toBe('Show password')
   })
 
   it('shows what was typed, and offers to hide it', () => {
@@ -20,8 +23,8 @@ describe('PasswordField', () => {
     press('Show password')
 
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
-    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('title', 'Hide password')
     expect(container).toMatchSnapshot()
+    expect(tooltipOf(screen.getByRole('button', { name: 'Hide password' }))).toBe('Hide password')
   })
 
   it('hides it again', () => {

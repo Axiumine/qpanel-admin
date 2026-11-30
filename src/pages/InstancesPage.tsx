@@ -5,9 +5,10 @@ import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DbInstancesDocument } from '@/api/operations/adminResource/dbInstances'
-import { Button } from '@/components/ui/Button'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -105,9 +106,11 @@ export const InstancesPage = () => {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Instances</h1>
-        <Button asChild>
-          <Link to="/instances/new">New instance</Link>
-        </Button>
+        <IconButton asChild variant="primary" label="New instance">
+          <Link to="/instances/new">
+            <IconPlus />
+          </Link>
+        </IconButton>
       </div>
 
       <div className="flex flex-wrap items-end gap-4">

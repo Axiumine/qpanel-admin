@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { REVEAL_RATE_LIMITED } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconSave, IconTrash, IconUserPlus, IconX } from '@/components/ui/icons'
 import {
   DATABASE_DELETE_UNAVAILABLE,
   DATABASE_GONE,
@@ -29,7 +29,7 @@ import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -56,7 +56,11 @@ const section = () => within(screen.getByRole('region', { name: 'Application dat
 const databaseCard = (name: string) => section().getByRole('heading', { level: 3, name }).closest('li') as HTMLElement
 const userCard = (username: string) => section().getByRole('heading', { level: 4, name: username }).closest('li') as HTMLElement
 const confirm = async (title: string) => {
-  fireEvent.click(within(await screen.findByRole('alertdialog', { name: title })).getByRole('button', { name: 'Delete' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog', { name: title })).getByRole('button', {
+      name: `Delete ${title.slice('Delete this '.length, -1)}`
+    })
+  )
 }
 
 const SHOP = appDatabase(1, [appUser(1), appUser(2, { hasPassword: false, secretId: null })])
@@ -96,8 +100,12 @@ describe('the application databases of an instance', () => {
       await open({ appDatabases: [SHOP] })
       const card = within(databaseCard('shop1'))
 
-      expectIconButton(card.getByRole('button', { name: 'Rename shop1' }), 'Rename', IconPen)
-      expectIconButton(card.getByRole('button', { name: 'Delete database shop1' }), 'Delete', IconTrash)
+      expectIconButton(card.getByRole('button', { name: 'Rename database shop1' }), 'Rename database', IconPen)
+      expectIconButton(card.getByRole('button', { name: 'Delete database shop1' }), 'Delete database', IconTrash)
+      expectIconButton(section().getByRole('button', { name: 'Add database' }), 'Add database', IconPlus)
+      expectIconButton(section().getByRole('button', { name: 'Add user to shop1' }), 'Add user', IconUserPlus)
+      expectIconButton(section().getByRole('button', { name: 'Edit user app1' }), 'Edit user', IconPen)
+      expectIconButton(section().getByRole('button', { name: 'Delete user app1' }), 'Delete user', IconTrash)
     })
 
     it('shows each user with whether a password is stored, and a Reveal button for a stored one only', async () => {
@@ -206,7 +214,9 @@ describe('the application databases of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      press('Cancel')
+      expectIconButton(screen.getByRole('button', { name: 'Create database' }), 'Create database', IconSave, 'primary')
+      expectIconButton(screen.getByRole('button', { name: 'Cancel database form' }), 'Cancel database form', IconX)
+      press('Cancel database form')
 
       expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -333,7 +343,7 @@ describe('the application databases of an instance', () => {
   describe('renaming a database', () => {
     const openRename = async (replies: GraphQLReplies = {}, overrides: Record<string, unknown> = {}, name = 'shop1') => {
       const rendered = await open({ appDatabases: [SHOP, appDatabase(2, [])], ...overrides }, replies)
-      fireEvent.click(within(databaseCard(name)).getByRole('button', { name: `Rename ${name}` }))
+      fireEvent.click(within(databaseCard(name)).getByRole('button', { name: `Rename database ${name}` }))
 
       return rendered
     }
@@ -351,7 +361,7 @@ describe('the application databases of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openRename()
 
-      press('Cancel')
+      press('Cancel database form')
 
       expect(screen.getByRole('heading', { level: 3, name: 'shop1' })).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -418,7 +428,8 @@ describe('the application databases of an instance', () => {
       expect(dialog).toHaveTextContent(
         'Deleting this database also deletes its users, their stored passwords and their links to subdomains.'
       )
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete database')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
       expect(stub.calls).toHaveLength(1)
     })
 
@@ -459,7 +470,7 @@ describe('the application databases of an instance', () => {
       await confirm('Delete this database?')
       await screen.findByRole('alert')
 
-      fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Rename shop1' }))
+      fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Rename database shop1' }))
 
       await screen.findByLabelText('Database name')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -524,7 +535,9 @@ describe('the application databases of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      press('Cancel')
+      expectIconButton(screen.getByRole('button', { name: 'Create user' }), 'Create user', IconSave, 'primary')
+      expectIconButton(screen.getByRole('button', { name: 'Cancel user form' }), 'Cancel user form', IconX)
+      press('Cancel user form')
 
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -618,7 +631,7 @@ describe('the application databases of an instance', () => {
   describe('editing a user', () => {
     const openEdit = async (replies: GraphQLReplies = {}, overrides: Record<string, unknown> = {}) => {
       const rendered = await open({ appDatabases: [SHOP], ...overrides }, replies)
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Edit app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Edit user app1' }))
 
       return rendered
     }
@@ -657,7 +670,7 @@ describe('the application databases of an instance', () => {
       await waitForCalls(stub.calls, 'UpdateAppDatabaseUser')
       expect(callsOf(stub.calls, 'UpdateAppDatabaseUser')[0]?.variables).toMatchObject({ input: { password: FAKE_PASSWORD } })
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Edit app1' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Edit user app1' }))
       press('Remove password')
       press('Save user')
 
@@ -667,7 +680,7 @@ describe('the application databases of an instance', () => {
 
     it('offers no removal for a user without a password', async () => {
       await open({ appDatabases: [SHOP] })
-      fireEvent.click(within(userCard('app2')).getByRole('button', { name: 'Edit app2' }))
+      fireEvent.click(within(userCard('app2')).getByRole('button', { name: 'Edit user app2' }))
 
       expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
     })
@@ -675,7 +688,7 @@ describe('the application databases of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openEdit()
 
-      press('Cancel')
+      press('Cancel user form')
 
       expect(screen.getByRole('heading', { level: 4, name: 'app1' })).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -703,11 +716,12 @@ describe('the application databases of an instance', () => {
     it('asks first, says the password and the links go with it, and sends nothing when the admin cancels', async () => {
       const { stub } = await openDelete()
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete user app1' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this user?' })
 
       expect(dialog).toHaveTextContent('The user, its stored password and its links to subdomains will be deleted.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expectDeleteAnswers(dialog, 'Delete user')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
       expect(stub.calls).toHaveLength(1)
     })
 
@@ -717,7 +731,7 @@ describe('the application databases of an instance', () => {
         { appDatabases: [appDatabase(1, [appUser(2, { hasPassword: false, secretId: null })])] }
       )
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
 
       await waitForCalls(stub.calls, 'DeleteAppDatabaseUser')
@@ -734,7 +748,7 @@ describe('the application databases of an instance', () => {
     ])('says its own sentence for %s, under that user only', async (_label, code, sentence) => {
       await openDelete({ DeleteAppDatabaseUser: refusedWithCode(code, 'a message of the service') })
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
 
       expect(await within(userCard('app1')).findByRole('alert')).toHaveTextContent(sentence)
@@ -743,11 +757,11 @@ describe('the application databases of an instance', () => {
 
     it('drops the sentence when the admin opens the editor of that user', async () => {
       await openDelete({ DeleteAppDatabaseUser: refusedWithCode('INTERNAL', 'x') })
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
       await screen.findByRole('alert')
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Edit app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Edit user app1' }))
 
       await screen.findByLabelText('Username')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -757,11 +771,11 @@ describe('the application databases of an instance', () => {
       const { stub } = await openDelete({
         DeleteAppDatabaseUser: [refusedWithCode('INTERNAL', 'x'), { data: { deleteAppDatabaseUser: true } }]
       })
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
       await screen.findByRole('alert')
 
-      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete app1' }))
+      fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
 
       await waitForCalls(stub.calls, 'DeleteAppDatabaseUser', 2)
@@ -776,13 +790,13 @@ describe('the application databases of an instance', () => {
 
     fireEvent.click(section().getByRole('button', { name: 'Add database' }))
     expect(screen.getAllByLabelText('Database name')).toHaveLength(1)
-    fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Rename shop1' }))
+    fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Rename database shop1' }))
     expect(screen.getAllByLabelText('Database name')).toHaveLength(1)
     expect(screen.getByLabelText('Database name')).toHaveValue('shop1')
     fireEvent.click(within(databaseCard('shop2')).getByRole('button', { name: 'Add user to shop2' }))
     expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
     expect(screen.getAllByLabelText('Username')).toHaveLength(1)
-    fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Edit app1' }))
+    fireEvent.click(within(userCard('app1')).getByRole('button', { name: 'Edit user app1' }))
     expect(screen.getAllByLabelText('Username')).toHaveLength(1)
     expect(screen.getByLabelText('Username')).toHaveValue('app1')
   })

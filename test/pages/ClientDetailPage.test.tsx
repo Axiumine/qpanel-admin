@@ -14,14 +14,14 @@ import {
   NOTE_REFUSED,
   NOTE_SAVE_UNAVAILABLE
 } from '@/clients/messages'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconArchive, IconPen, IconPlus, IconSave, IconTrash, IconUnarchive, IconX } from '@/components/ui/icons'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, note } from '../helpers/clients'
 import { clientDomain } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
@@ -46,7 +46,11 @@ const open = async (replies: GraphQLReplies = {}) => {
 }
 
 const confirm = async (name: string) => {
-  fireEvent.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name: 'Delete' }))
+  fireEvent.click(
+    within(await screen.findByRole('alertdialog', { name })).getByRole('button', {
+      name: `Delete ${name.slice('Delete this '.length, -1)}`
+    })
+  )
 }
 
 describe('the client page', () => {
@@ -64,6 +68,10 @@ describe('the client page', () => {
       variables: { id: 'cli-1' }
     })
     expect(container).toMatchSnapshot()
+    expectIconButton(screen.getByRole('link', { name: 'Edit client' }), 'Edit client', IconPen)
+    expectIconButton(screen.getByRole('button', { name: 'Archive client' }), 'Archive client', IconArchive)
+    expectIconButton(screen.getByRole('button', { name: 'Delete client' }), 'Delete client', IconTrash)
+    expectIconButton(screen.getByRole('button', { name: 'Add note' }), 'Add note', IconPlus, 'primary')
   })
 
   it('lists the lines of each group under its heading', async () => {
@@ -124,7 +132,7 @@ describe('the client page', () => {
     await renderRoute('/clients/cli-1')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the client…')
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Edit client' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -143,7 +151,7 @@ describe('the client page', () => {
   it('links to the edit form', async () => {
     await open()
 
-    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/clients/cli-1/edit')
+    expect(screen.getByRole('link', { name: 'Edit client' })).toHaveAttribute('href', '/clients/cli-1/edit')
   })
 
   it('asks the service again each time it is opened', async () => {
@@ -187,6 +195,7 @@ describe('the client page', () => {
       expect(screen.getByText('Archived on 2026-11-30.')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Archive client' })).not.toBeInTheDocument()
 
+      expectIconButton(screen.getByRole('button', { name: 'Unarchive client' }), 'Unarchive client', IconUnarchive)
       press('Unarchive client')
 
       expect(await screen.findByRole('button', { name: 'Archive client' })).toBeInTheDocument()
@@ -206,7 +215,7 @@ describe('the client page', () => {
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
-      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive client instead' })).not.toBeInTheDocument()
     })
 
     it.each([
@@ -243,7 +252,7 @@ describe('the client page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete client' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this client?' })
       expect(dialog).toHaveTextContent('Acme S.r.l. and its notes will be deleted. This cannot be undone.')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
       await waitFor(() => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -282,11 +291,17 @@ describe('the client page', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
 
-      press('Archive')
+      expectIconButton(
+        screen.getByRole('button', { name: 'Archive client instead' }),
+        'Archive client instead',
+        IconArchive,
+        'primary'
+      )
+      press('Archive client instead')
 
       await screen.findByText('Archived on 2026-11-30.')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive client instead' })).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'ArchiveClient')).toHaveLength(1)
     })
 
@@ -297,7 +312,7 @@ describe('the client page', () => {
       await confirm('Delete this client?')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(CLIENT_HOLDS_DOMAINS)
-      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive client instead' })).not.toBeInTheDocument()
     })
 
     it.each([
@@ -312,7 +327,7 @@ describe('the client page', () => {
       await confirm('Delete this client?')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Archive client instead' })).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/clients/cli-1')
     })
   })
@@ -459,11 +474,11 @@ describe('the client page', () => {
         press('Add note')
 
         await waitFor(() => {
-          expect(screen.getByRole('button', { name: 'Add note' })).toBeDisabled()
+          expectOff(screen.getByRole('button', { name: 'Add note' }))
         })
         release()
         await waitFor(() => {
-          expect(screen.getByRole('button', { name: 'Add note' })).toBeEnabled()
+          expectOn(screen.getByRole('button', { name: 'Add note' }))
         })
       })
     })
@@ -473,10 +488,10 @@ describe('the client page', () => {
         await open({ Client: clientReply({ notes: [note(2, { createdAt: '2026-11-29T10:00:00.000Z' }), note(1)] }) })
         const notes = within(screen.getByRole('list', { name: 'Client notes' }))
 
-        expectIconButton(notes.getByRole('button', { name: 'Edit note of 2026-11-29' }), 'Edit', IconPen)
-        expectIconButton(notes.getByRole('button', { name: 'Delete note of 2026-11-29' }), 'Delete', IconTrash)
-        expectIconButton(notes.getByRole('button', { name: EDIT }), 'Edit', IconPen)
-        expectIconButton(notes.getByRole('button', { name: DELETE }), 'Delete', IconTrash)
+        expectIconButton(notes.getByRole('button', { name: 'Edit note of 2026-11-29' }), 'Edit note', IconPen)
+        expectIconButton(notes.getByRole('button', { name: 'Delete note of 2026-11-29' }), 'Delete note', IconTrash)
+        expectIconButton(notes.getByRole('button', { name: EDIT }), 'Edit note', IconPen)
+        expectIconButton(notes.getByRole('button', { name: DELETE }), 'Delete note', IconTrash)
       })
     })
 
@@ -492,9 +507,11 @@ describe('the client page', () => {
         expect(item(0).getByLabelText('Note')).toHaveValue('Note 2')
         expect(item(0).queryByRole('button', { name: EDIT })).not.toBeInTheDocument()
         expect(item(1).queryByLabelText('Note')).not.toBeInTheDocument()
+        expectIconButton(screen.getByRole('button', { name: 'Save note' }), 'Save note', IconSave, 'primary')
+        expectIconButton(screen.getByRole('button', { name: 'Cancel editing note' }), 'Cancel editing note', IconX)
 
         fill('Note', 'Something else')
-        fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
+        fireEvent.click(item(0).getByRole('button', { name: 'Cancel editing note' }))
         expect(item(0).getByText('Note 2')).toBeInTheDocument()
         expect(item(0).queryByLabelText('Note')).not.toBeInTheDocument()
 
@@ -533,7 +550,7 @@ describe('the client page', () => {
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
         await item(0).findByText('Write something first.')
 
-        fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
+        fireEvent.click(item(0).getByRole('button', { name: 'Cancel editing note' }))
         fireEvent.click(item(0).getByRole('button', { name: EDIT }))
 
         expect(item(0).queryByText('Write something first.')).not.toBeInTheDocument()
@@ -594,7 +611,7 @@ describe('the client page', () => {
         fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
         await item(0).findByRole('alert')
-        fireEvent.click(item(0).getByRole('button', { name: 'Cancel' }))
+        fireEvent.click(item(0).getByRole('button', { name: 'Cancel editing note' }))
 
         expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
       })
@@ -625,7 +642,8 @@ describe('the client page', () => {
         fireEvent.click(item(0).getByRole('button', { name: DELETE }))
         const dialog = await screen.findByRole('alertdialog', { name: 'Delete this note?' })
         expect(dialog).toHaveTextContent('The note will be deleted. This cannot be undone.')
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+        expectDeleteAnswers(dialog, 'Delete note')
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
 
         await waitFor(() => {
           expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()

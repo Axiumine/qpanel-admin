@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
+import { IconUserPlus } from '@/components/ui/icons'
 
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedBy, setupAdminOk, setupStatus, stubGraphQL } from '../helpers/graphql'
+import { expectIconButton, expectOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -93,6 +95,12 @@ describe('the setup page', () => {
       expect(screen.getByRole('button', { name: 'Create the admin account' })).toHaveAttribute('type', 'submit')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(container).toMatchSnapshot()
+      expectIconButton(
+        screen.getByRole('button', { name: 'Create the admin account' }),
+        'Create the admin account',
+        IconUserPlus,
+        'primary'
+      )
     })
 
     it('has no sidebar and no header', async () => {
@@ -231,7 +239,7 @@ describe('the setup page', () => {
       press('Create the admin account')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'Create the admin account' })).toBeDisabled()
+        expectOff(screen.getByRole('button', { name: 'Create the admin account' }))
       })
     })
   })

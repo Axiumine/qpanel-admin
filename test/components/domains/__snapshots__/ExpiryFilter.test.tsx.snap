@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ExpiryFilter > offers three presets, a number field, Apply and "Any time", with "Any time" on at first 1`] = `
+exports[`ExpiryFilter > offers three presets, a number field, a button that applies it and "Any time", with "Any time" on at first 1`] = `
 <div>
   <form
     aria-label="Expiring within"
@@ -50,10 +50,26 @@ exports[`ExpiryFilter > offers three presets, a number field, Apply and "Any tim
       />
     </div>
     <button
-      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      aria-label="Apply expiry filter"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+      data-state="closed"
       type="submit"
     >
-      Apply
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M3 4h18l-7 8v6l-4 2v-8Z"
+        />
+      </svg>
     </button>
     <button
       aria-pressed="true"

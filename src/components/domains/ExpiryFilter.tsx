@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconFilter } from '@/components/ui/icons'
 
 /** The longest look-ahead the service takes: `expiringWithinDays` is 0 to 3650. */
 export const EXPIRING_DAYS_MAX = 3650
@@ -83,7 +85,9 @@ export const ExpiryFilter = ({ value, onChange }: ExpiryFilterProps) => {
           className="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
         />
       </div>
-      <Button type="submit">Apply</Button>
+      <IconButton type="submit" variant="primary" label="Apply expiry filter">
+        <IconFilter />
+      </IconButton>
       <Button
         variant="ghost"
         aria-pressed={value === null}
