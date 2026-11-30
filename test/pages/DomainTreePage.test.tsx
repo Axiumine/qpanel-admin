@@ -1023,9 +1023,9 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('Server')).toHaveValue('srv-2')
       expect(optionsOf('Server')).toEqual(['No server', 'web-1 (Falkenstein)', 'web-2 (Falkenstein)'])
       expect(screen.getByLabelText('Server')).not.toHaveAccessibleDescription()
-      expect(screen.getByLabelText('Host')).toHaveValue('fd00::1')
-      expect(screen.getByLabelText('Host')).toHaveAccessibleDescription(
-        'Optional. localhost or an IP address: where it listens on that server.'
+      expect(screen.getByLabelText('IP or localhost')).toHaveValue('fd00::1')
+      expect(screen.getByLabelText('IP or localhost')).toHaveAccessibleDescription(
+        'Optional. Where it listens on the server chosen above.'
       )
       press('Save service')
 
@@ -1052,7 +1052,7 @@ describe('the tree of a domain', () => {
       await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
 
       choose('Server', '')
-      fill('Host', '')
+      fill('IP or localhost', '')
       press('Save service')
 
       await waitForCalls(stub.calls, 'UpdateService', 1)
@@ -1067,7 +1067,7 @@ describe('the tree of a domain', () => {
       choose('Server', '')
       press('Save service')
 
-      expect(await screen.findByText('Choose the server this host is on.')).toBeInTheDocument()
+      expect(await screen.findByText('Choose the server this address is on.')).toBeInTheDocument()
       expect(screen.getByLabelText('Server')).toBeInvalid()
       expect(callsOf(stub.calls, 'UpdateService')).toHaveLength(0)
     })
@@ -1076,11 +1076,11 @@ describe('the tree of a domain', () => {
       const { stub } = await open(HOSTED)
       editDb()
 
-      fill('Host', 'db.example.com')
+      fill('IP or localhost', 'db.example.com')
       press('Save service')
 
       expect(await screen.findByText('Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Host')).toBeInvalid()
+      expect(screen.getByLabelText('IP or localhost')).toBeInvalid()
       expect(callsOf(stub.calls, 'UpdateService')).toHaveLength(0)
     })
 
@@ -1091,6 +1091,7 @@ describe('the tree of a domain', () => {
 
       expect(screen.getByText('Loading the servers…')).toBeInTheDocument()
       expect(screen.queryByLabelText('Server')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       press('Save service')
       await waitForCalls(stub.calls, 'UpdateService', 1)
       expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({ input: { idServer: 'srv-2' } })
@@ -1106,6 +1107,52 @@ describe('the tree of a domain', () => {
       press('Save service')
       await waitForCalls(stub.calls, 'UpdateService', 1)
       expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({ input: { idServer: 'srv-2' } })
+    })
+
+    it('says there is no server yet, with a link to the datacenters, and saves a service on none', async () => {
+      const created = { data: { createService: { id: 'svc-9' } } }
+      const { stub } = await open(TWO, { ServerOptions: serverOptions([]), CreateService: created }, TWO)
+      press('Add service to münchen.müller.de')
+
+      const link = await screen.findByRole('link', { name: "Add one on a datacenter's page." })
+
+      expect(link).toHaveAttribute('href', '/datacenters')
+      expect(link.parentElement).toHaveTextContent("No servers yet. Add one on a datacenter's page.")
+      expect(screen.queryByLabelText('Server')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('IP or localhost')).toHaveAttribute('placeholder', '10.0.0.5 or localhost')
+      fill('Name', 'api')
+      press('Create service')
+      await waitForCalls(stub.calls, 'CreateService', 1)
+      expect(callsOf(stub.calls, 'CreateService')[0]?.variables).toMatchObject({ input: { idServer: null, host: null } })
+    })
+
+    it.each([
+      ['there is none', serverOptions([])],
+      ['they cannot be listed', refusedWithCode('INTERNAL', 'x')],
+      ['they are on their way', { pending: true }]
+    ])('says that an address wants a server where %s', async (_label, reply) => {
+      const { stub } = await open(TWO, { ServerOptions: reply })
+      press('Add service to münchen.müller.de')
+
+      fill('Name', 'api')
+      fill('IP or localhost', 'localhost')
+      press('Create service')
+
+      expect(await screen.findByText('Choose the server this address is on.')).toHaveAttribute('role', 'alert')
+      expect(callsOf(stub.calls, 'CreateService')).toHaveLength(0)
+    })
+
+    it('offers the saved server even when the list has none', async () => {
+      await open(HOSTED, { ServerOptions: serverOptions([]) })
+
+      editDb()
+      await screen.findByRole('option', { name: 'web-2 (Falkenstein)' })
+
+      expect(optionsOf('Server')).toEqual(['No server', 'web-2 (Falkenstein)'])
+      expect(screen.getByLabelText('Server')).toHaveValue('srv-2')
+      expect(screen.queryByText('No servers yet.', { exact: false })).not.toBeInTheDocument()
     })
 
     it('asks for the servers each time a form is opened', async () => {
@@ -1129,7 +1176,7 @@ describe('the tree of a domain', () => {
 
       fill('Name', 'api')
       choose('Server', 'srv-1')
-      fill('Host', 'localhost')
+      fill('IP or localhost', 'localhost')
       press('Create service')
 
       await waitForCalls(stub.calls, 'CreateService', 1)

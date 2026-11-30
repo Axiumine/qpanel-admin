@@ -198,7 +198,7 @@ describe('the form of a new subdomain', () => {
 
       fill('Name', 'api')
       choose('Server', 'srv-2')
-      fill('Host', '10.0.0.5')
+      fill('IP or localhost', '10.0.0.5')
       fill('Port', '8080')
       tick('Billed on its own')
       fill('Price (EUR)', '5.5')
@@ -218,6 +218,18 @@ describe('the form of a new subdomain', () => {
       expectIconButton(item.getByRole('button', { name: 'Remove service api from the new subdomain' }), 'Remove', IconMinus)
       expect(servicesPart().queryByText('No services.')).not.toBeInTheDocument()
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
+    })
+
+    it('says in the form of a service that there is no server yet, and where one is added', async () => {
+      await open({ ServerOptions: serverOptions([]) })
+      press('Add a service')
+
+      expect(await screen.findByRole('link', { name: "Add one on a datacenter's page." })).toHaveAttribute(
+        'href',
+        '/datacenters'
+      )
+      expect(servicesPart().queryByLabelText('Server')).not.toBeInTheDocument()
+      expect(servicesPart().getByLabelText('IP or localhost')).toBeVisible()
     })
 
     it('lists a service with no server when the servers cannot be listed', async () => {
@@ -259,7 +271,7 @@ describe('the form of a new subdomain', () => {
         await screen.findByRole('option', { name: 'web-2 (Falkenstein)' })
         fill('Name', name)
         choose('Server', server)
-        fill('Host', 'localhost')
+        fill('IP or localhost', 'localhost')
         fill('Port', '80')
         press('Add this service')
       }
@@ -567,7 +579,7 @@ describe('the form of a new subdomain', () => {
       await screen.findByRole('option', { name: 'web-1 (Falkenstein)' })
       fill('Name', 'web')
       choose('Server', 'srv-1')
-      fill('Host', 'localhost')
+      fill('IP or localhost', 'localhost')
       fill('Port', '80')
       press('Add this service')
       await waitFor(() => {

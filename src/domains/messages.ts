@@ -22,11 +22,11 @@ export const SUBDOMAIN_SAVE_UNAVAILABLE = 'Could not save the subdomain. Try aga
 export const SUBDOMAIN_DELETE_UNAVAILABLE = 'Could not delete the subdomain. Try again in a moment.'
 export const SUBDOMAIN_CONTENTS_REFUSED = 'The subdomain was refused: check the label, the services and the database users.'
 export const SUBDOMAIN_CONTENTS_TAKEN =
-  'Something is already taken: the label, a service name, a host and port on a server, a database name or a username.'
+  'Something is already taken: the label, a service name, an address and port on a server, a database name or a username.'
 
 export const SERVICE_DRAFT_TWICE = 'Another service here already has that name.'
 export const LINKED_DRAFT_TWICE = 'This user is already in the list.'
-export const ADDRESS_DRAFT_TWICE = 'Another service here already uses this host and port on that server.'
+export const ADDRESS_DRAFT_TWICE = 'Another service here already uses this address and port on that server.'
 export const DATABASE_DRAFT_TWICE =
   'Another new user here already makes a database with that name. Add a second user to it once the subdomain exists.'
 export const USERNAME_DRAFT_TWICE = 'Another new user here already has that name on this database.'
@@ -34,7 +34,7 @@ export const USERNAME_DRAFT_TWICE = 'Another new user here already has that name
 export const SERVICE_GONE = 'This service no longer exists.'
 export const SERVICE_REFUSED = 'The service was refused: check the fields.'
 export const SERVICE_TAKEN =
-  'This subdomain already has a service with that name, or the server already has a service on that host and port.'
+  'This subdomain already has a service with that name, or the server already has a service on that address and port.'
 export const SERVICE_SAVE_UNAVAILABLE = 'Could not save the service. Try again in a moment.'
 export const SERVICE_DELETE_UNAVAILABLE = 'Could not delete the service. Try again in a moment.'
 

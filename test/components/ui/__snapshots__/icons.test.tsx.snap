@@ -642,6 +642,43 @@ exports[`icons > draws IconSearch 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconServer 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="8"
+      rx="2"
+      width="20"
+      x="2"
+      y="3"
+    />
+    <rect
+      height="8"
+      rx="2"
+      width="20"
+      x="2"
+      y="13"
+    />
+    <path
+      d="M6 7h.01"
+    />
+    <path
+      d="M6 17h.01"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconTrash 1`] = `
 <div>
   <svg

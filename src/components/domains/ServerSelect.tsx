@@ -1,3 +1,6 @@
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import type { SelectFieldProps } from '@/components/ui/SelectField'
@@ -14,19 +17,40 @@ interface ServerSelectProps extends Omit<SelectFieldProps, 'label' | 'hint' | 'c
 
 /**
  * The server a service runs on, to be spread with react-hook-form's `register(...)`. The select is drawn once the servers are there,
- * because react-hook-form sets a `<select>` on its saved value when it is drawn, and needs the option in place then. Until it is, and
- * when the servers cannot be listed, the form keeps the value it started with.
+ * because react-hook-form sets a `<select>` on its saved value when it is drawn, and needs the option in place then. Until it is, when
+ * the servers cannot be listed and when there is none to choose, the form keeps the value it started with, and what stands in the
+ * select's place also says why the field was refused. With no server, it says where one is added.
  */
 export const ServerSelect = ({ saved, ...select }: ServerSelectProps) => {
   const { page, failed } = useServerOptions()
 
-  if (failed) return <FormError message={SERVER_OPTIONS_UNAVAILABLE} />
-  if (page === undefined) return <Loading label="Loading the servers…" />
+  const instead = (content: ReactNode) => (
+    <div className="flex flex-col gap-1">
+      {content}
+      {select.error === undefined ? null : <FormError message={select.error} />}
+    </div>
+  )
+
+  if (failed) return instead(<FormError message={SERVER_OPTIONS_UNAVAILABLE} />)
+  if (page === undefined) return instead(<Loading label="Loading the servers…" />)
+
+  const options = withCurrent(page, saved)
+
+  if (options.length === 0) {
+    return instead(
+      <p className="text-sm">
+        No servers yet.{' '}
+        <Link to="/datacenters" className="text-brand underline">
+          {"Add one on a datacenter's page."}
+        </Link>
+      </p>
+    )
+  }
 
   return (
     <SelectField label="Server" hint={moreThanListed(page)} {...select}>
       <option value="">No server</option>
-      {withCurrent(page, saved).map((option) => (
+      {options.map((option) => (
         <option key={option.id} value={option.id}>
           {option.label}
         </option>

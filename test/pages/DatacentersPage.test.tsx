@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconServer, IconTrash } from '@/components/ui/icons'
 import {
   DATACENTER_DELETE_UNAVAILABLE,
   DATACENTER_GONE,
@@ -10,13 +10,14 @@ import {
   DATACENTERS_LOAD_UNAVAILABLE
 } from '@/datacenters/messages'
 
-import { datacenter, datacenterRows, datacentersPage } from '../helpers/datacenters'
+import { datacenter, datacenterDetail, datacenterRows, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff } from '../helpers/icons'
 import { describeListSorting } from '../helpers/listSorting'
 import { renderRoute } from '../helpers/render'
+import { serversPage } from '../helpers/servers'
 import { findToast, shownToasts } from '../helpers/toasts'
 
 const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Datacenters')
@@ -97,7 +98,7 @@ describe('the datacenters page', () => {
     expect(screen.queryByText('Loading the datacenters…')).not.toBeInTheDocument()
   })
 
-  it('links to the new datacenter form and to the edit form of a row', async () => {
+  it('links to the new datacenter form, and from a row to the page of the datacenter and to its edit form', async () => {
     stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]) })
     await renderRoute('/datacenters')
     await screen.findByRole('table')
@@ -105,13 +106,34 @@ describe('the datacenters page', () => {
     expect(screen.getByRole('link', { name: 'New datacenter' })).toHaveAttribute('href', '/datacenters/new')
     expectIconButton(screen.getByRole('link', { name: 'New datacenter' }), 'New datacenter', IconPlus, 'primary')
     expect(screen.getByRole('link', { name: 'Edit datacenter Datacenter 7' })).toHaveAttribute('href', '/datacenters/dc-7/edit')
+    expect(screen.getByRole('link', { name: 'Datacenter 7' })).toHaveAttribute('href', '/datacenters/dc-7')
+    expect(screen.getByRole('link', { name: 'Servers of datacenter Datacenter 7' })).toHaveAttribute('href', '/datacenters/dc-7')
   })
 
-  it('offers the actions of a row as icons: a link to edit it and a button to delete it', async () => {
+  it.each([
+    ['the name', 'Datacenter 7'],
+    ['the servers button', 'Servers of datacenter Datacenter 7']
+  ])('opens the page of a datacenter and its servers from %s of its row', async (_label, link) => {
+    stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]), Datacenter: datacenterDetail(7), Servers: serversPage([]) })
+    const { router } = await renderRoute('/datacenters')
+    await screen.findByRole('table')
+
+    fireEvent.click(screen.getByRole('link', { name: link }))
+
+    expect(await screen.findByRole('region', { name: 'Servers' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/datacenters/dc-7')
+  })
+
+  it('offers the actions of a row as icons: a link to its servers, one to edit it and a button to delete it', async () => {
     stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]) })
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
+    expectIconButton(
+      screen.getByRole('link', { name: 'Servers of datacenter Datacenter 7' }),
+      'Add or manage servers',
+      IconServer
+    )
     expectIconButton(screen.getByRole('link', { name: 'Edit datacenter Datacenter 7' }), 'Edit datacenter', IconPen)
     expectIconButton(screen.getByRole('button', { name: 'Delete datacenter Datacenter 7' }), 'Delete datacenter', IconTrash)
   })

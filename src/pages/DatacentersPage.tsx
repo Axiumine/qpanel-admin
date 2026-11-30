@@ -10,7 +10,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconServer, IconTrash } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -74,7 +74,14 @@ export const DatacentersPage = () => {
   }
 
   const columns = column.columns([
-    column.accessor('name', { header: 'Name' }),
+    column.accessor('name', {
+      header: 'Name',
+      cell: (info) => (
+        <Link to="/datacenters/$id" params={{ id: info.row.original.id }} className="text-brand underline">
+          {info.getValue()}
+        </Link>
+      )
+    }),
     column.accessor('provider', { header: 'Provider', cell: (info) => info.getValue() ?? EMPTY_CELL }),
     column.accessor('region', { header: 'Region', cell: (info) => info.getValue() ?? EMPTY_CELL }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
@@ -86,6 +93,11 @@ export const DatacentersPage = () => {
 
         return (
           <div className="flex gap-2">
+            <IconButton asChild label={`Servers of datacenter ${row.name}`} tooltip="Add or manage servers">
+              <Link to="/datacenters/$id" params={{ id: row.id }}>
+                <IconServer />
+              </Link>
+            </IconButton>
             <IconButton asChild label={`Edit datacenter ${row.name}`} tooltip="Edit datacenter">
               <Link to="/datacenters/$id/edit" params={{ id: row.id }}>
                 <IconPen />

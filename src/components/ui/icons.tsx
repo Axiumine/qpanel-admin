@@ -104,6 +104,16 @@ export const IconChevronUp = () => (
   </svg>
 )
 
+/** Servers: two machines in a rack. */
+export const IconServer = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="2" y="3" width="20" height="8" rx="2" />
+    <rect x="2" y="13" width="20" height="8" rx="2" />
+    <path d="M6 7h.01" />
+    <path d="M6 17h.01" />
+  </svg>
+)
+
 /** Add, new. */
 export const IconPlus = () => (
   <svg {...ICON_PROPS}>

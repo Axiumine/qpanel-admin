@@ -1,12 +1,12 @@
-import { getRouteApi, useRouter } from '@tanstack/react-router'
+import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { UpdateDatacenterDocument } from '@/api/operations/adminResource/updateDatacenter'
 import { DatacenterForm } from '@/components/datacenters/DatacenterForm'
-import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { FormError } from '@/components/ui/FormError'
+import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { datacenterToFormInput } from '@/datacenters/form'
 import { datacenterLoadFailure, datacenterSaveFailure } from '@/datacenters/messages'
@@ -16,12 +16,17 @@ import type { DatacenterFormValues } from '@/datacenters/schemas'
 const route = getRouteApi('/app/datacenters/$id/edit')
 
 /**
- * `/datacenters/$id/edit`: one datacenter, in the form, and its servers under it. The form is built once the datacenter has been read, because it starts from what
+ * `/datacenters/$id/edit`: one datacenter, in the form. The form is built once the datacenter has been read, because it starts from what
  * is saved; a row that is gone (`NOT_FOUND`) says so and offers no form. Always from the service (`network-only`): a form that started
- * from a cached copy would save the old values over what another tab has changed since.
+ * from a cached copy would save the old values over what another tab has changed since. Saved or cancelled, it goes back to the
+ * datacenter's page.
  */
 export const DatacenterEditPage = () => {
   const { id } = route.useParams()
+  // The router merges the open route's params into a link's own, and this link goes to a page with the same id: `{}` is the same
+  // address. The object is there for the types.
+  // Stryker disable next-line ObjectLiteral: equivalent, see above
+  const detailParams = { id }
   const client = useClient()
   const router = useRouter()
   const [{ data, error }] = useQuery({
@@ -36,7 +41,7 @@ export const DatacenterEditPage = () => {
 
     if (result.data?.updateDatacenter === undefined) return datacenterSaveFailure(result.error)
 
-    await router.navigate({ to: '/datacenters' })
+    await router.navigate({ to: '/datacenters/$id', params: detailParams })
     return null
   }
 
@@ -52,10 +57,16 @@ export const DatacenterEditPage = () => {
           <FormError message={datacenterLoadFailure(error)} />
         )
       ) : (
-        <>
-          <DatacenterForm initial={datacenterToFormInput(saved)} submitLabel="Save datacenter" onSave={save} />
-          <DatacenterServers idDatacenter={id} />
-        </>
+        <DatacenterForm
+          initial={datacenterToFormInput(saved)}
+          submitLabel="Save datacenter"
+          cancel={
+            <Link to="/datacenters/$id" params={detailParams}>
+              <IconX />
+            </Link>
+          }
+          onSave={save}
+        />
       )}
     </div>
   )

@@ -61,15 +61,15 @@ describe('the domain, subdomain and service sentences', () => {
     expect(SERVICE_GONE).toBe('This service no longer exists.')
     expect(SERVICE_REFUSED).toBe('The service was refused: check the fields.')
     expect(SERVICE_TAKEN).toBe(
-      'This subdomain already has a service with that name, or the server already has a service on that host and port.'
+      'This subdomain already has a service with that name, or the server already has a service on that address and port.'
     )
     expect(SUBDOMAIN_CONTENTS_REFUSED).toBe('The subdomain was refused: check the label, the services and the database users.')
     expect(SUBDOMAIN_CONTENTS_TAKEN).toBe(
-      'Something is already taken: the label, a service name, a host and port on a server, a database name or a username.'
+      'Something is already taken: the label, a service name, an address and port on a server, a database name or a username.'
     )
     expect(SERVICE_DRAFT_TWICE).toBe('Another service here already has that name.')
     expect(LINKED_DRAFT_TWICE).toBe('This user is already in the list.')
-    expect(ADDRESS_DRAFT_TWICE).toBe('Another service here already uses this host and port on that server.')
+    expect(ADDRESS_DRAFT_TWICE).toBe('Another service here already uses this address and port on that server.')
     expect(DATABASE_DRAFT_TWICE).toBe(
       'Another new user here already makes a database with that name. Add a second user to it once the subdomain exists.'
     )

@@ -34,10 +34,10 @@ const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count =
 
 const TWO = serversPage([serverRow(1, { notes: 'Rack 3.' }), serverRow(2, { createdAt: '2026-11-29T09:30:00.000Z' })])
 
-/** The edit page of `dc-1`, with its servers: two of them unless `replies` says otherwise. */
+/** The page of `dc-1`, with its servers: two of them unless `replies` says otherwise. */
 const open = async (replies: GraphQLReplies = {}) => {
   const stub = stubGraphQL({ Datacenter: datacenterDetail(1), Servers: TWO, ...replies })
-  const rendered = await renderRoute('/datacenters/dc-1/edit')
+  const rendered = await renderRoute('/datacenters/dc-1')
   await screen.findByRole('region', { name: 'Servers' })
 
   return { stub, ...rendered }
@@ -51,7 +51,7 @@ const cells = () =>
     .getAllByRole('row')
     .slice(1)
     .map((row) => [...row.children].map((cell) => cell.textContent))
-/** Presses a button of the servers, not one of the datacenter's form above them. */
+/** Presses a button of the servers, not one of the datacenter above them. */
 const pressHere = (name: string) => {
   fireEvent.click(section().getByRole('button', { name }))
 }
@@ -61,7 +61,7 @@ const confirmDelete = async () => {
 
 describe('the servers of a datacenter', () => {
   describe('what they show', () => {
-    it('lists them under the form of the datacenter, a line each: the name with its note, and the day it was added', async () => {
+    it('lists them under the details of the datacenter, a line each: the name with its note, and the day it was added', async () => {
       await open()
       await findTable()
 
@@ -82,7 +82,7 @@ describe('the servers of a datacenter', () => {
       await open()
       await findTable()
 
-      expectIconButton(section().getByRole('button', { name: 'Add server' }), 'Add server', IconPlus)
+      expectIconButton(section().getByRole('button', { name: 'Add server' }), 'Add server', IconPlus, 'primary')
       expectIconButton(section().getByRole('button', { name: 'Edit server server-2' }), 'Edit server', IconPen)
       expectIconButton(section().getByRole('button', { name: 'Delete server server-2' }), 'Delete server', IconTrash)
     })
@@ -133,7 +133,7 @@ describe('the servers of a datacenter', () => {
 
       fireEvent.click(screen.getByRole('link', { name: 'Datacenters' }))
       await screen.findByRole('table', { name: 'Datacenters' })
-      await router.navigate({ to: '/datacenters/$id/edit', params: { id: 'dc-1' } })
+      await router.navigate({ to: '/datacenters/$id', params: { id: 'dc-1' } })
 
       await waitForCalls(stub.calls, 'Servers', 2)
     })

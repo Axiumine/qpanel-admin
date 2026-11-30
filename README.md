@@ -26,9 +26,10 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
 | `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
-| `/datacenters` | Datacenters: the list (search, sort, paging), edit and delete per row | the same guard as `/` |
-| `/datacenters/new` | New datacenter: name, provider, region, notes | the same guard as `/` |
-| `/datacenters/$id/edit` | Edit a datacenter, and its servers under the form (add, edit, delete) | the same guard as `/` |
+| `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row | the same guard as `/` |
+| `/datacenters/new` | New datacenter: name, provider, region, notes; saved, it opens the datacenter's page | the same guard as `/` |
+| `/datacenters/$id` | One datacenter: its fields, edit, and its servers (add, edit, delete in place) | the same guard as `/` |
+| `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
 | `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
@@ -308,10 +309,11 @@ search, sort or filter starts again from the first page.
   named like one of the instance's, or like one another listed user makes (Database name); a username the chosen database has, or another listed user
   of it (Username). Names are compared exactly, as the database does. A user cannot be linked twice. What the form cannot know (a label taken, an
   address taken elsewhere) is the service's `CONFLICT`, whose sentence names everything that may be taken.
-- **A service's server and host** are optional. The server is chosen from `servers` (the first 100, by datacenter and name; the saved one is added
-  when it is not among them), shown once the list is there so that the saved choice is selected (until then, and if it cannot be read, the form keeps
-  what was saved). The host is `localhost`, an IPv4 or an IPv6 address (`normalizeServiceHost`), and needs a server. Server, host and port together
-  are unique: the service answers `CONFLICT`.
+- **A service's server and address** are optional. The server is chosen from `servers` (the first 100, by datacenter and name, each written
+  "server (datacenter)"; the saved one is added when it is not among them), shown once the list is there so that the saved choice is selected (until
+  then, and if it cannot be read, the form keeps what was saved). With no server at all the select gives way to "No servers yet. Add one on a
+  datacenter's page.", whose link opens the datacenters. "IP or localhost" (the schema's `host`) is `localhost`, an IPv4 or an IPv6 address
+  (`normalizeServiceHost`), and needs a server. Server, address and port together are unique: the service answers `CONFLICT`.
 - **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
   it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
@@ -401,7 +403,10 @@ The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` m
 or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers." Deleting an instance asks first and says its nodes and its accounts,
 passwords included, go with it; an application database that still uses it is `CONFLICT`.
 
-- **Servers** (`DatacenterServers`, under the form on a datacenter's edit page, `src/modules/server/` of the service): the machines services run on.
+- **A datacenter's page** (`DatacenterDetailPage`, `/datacenters/$id`) shows its fields (the note in italics), the button that edits it and its
+  servers. The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
+  goes back to it.
+- **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
   A table (name with its note in italics, the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on cannot be
   deleted. Sentences: `src/servers/messages.ts`.

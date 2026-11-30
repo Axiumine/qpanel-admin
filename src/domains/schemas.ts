@@ -30,7 +30,7 @@ const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
 const HOST_MESSAGE = 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.'
-const HOST_NEEDS_SERVER = 'Choose the server this host is on.'
+const HOST_NEEDS_SERVER = 'Choose the server this address is on.'
 
 /** The first day a domain may expire on: PostgreSQL has no year 0, and no domain expires before the year 1000. */
 const FIRST_DATE = '1000-01-01'

@@ -62,9 +62,10 @@ export const ServiceForm = ({
       <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
       <ServerSelect saved={savedServer} error={errors.idServer?.message} {...register('idServer')} />
       <TextField
-        label="Host"
+        label="IP or localhost"
         autoComplete="off"
-        hint="Optional. localhost or an IP address: where it listens on that server."
+        placeholder="10.0.0.5 or localhost"
+        hint="Optional. Where it listens on the server chosen above."
         error={errors.host?.message}
         {...register('host')}
       />

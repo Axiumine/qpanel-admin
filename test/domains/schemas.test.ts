@@ -339,7 +339,7 @@ describe('serviceSchema', () => {
     for (const overrides of [{}, { invoiced: true, price: '1' }]) {
       const result = service({ host: 'localhost', ...overrides })
 
-      expect(issuesOf(result)).toEqual([['idServer', 'Choose the server this host is on.']])
+      expect(issuesOf(result)).toEqual([['idServer', 'Choose the server this address is on.']])
       expect(result.error?.issues[0]?.code).toBe('custom')
     }
   })

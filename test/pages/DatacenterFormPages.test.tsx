@@ -19,6 +19,8 @@ import { renderRoute } from '../helpers/render'
 import { serversPage } from '../helpers/servers'
 
 const created = { data: { createDatacenter: { id: 'dc-9' } } }
+/** What the page of the datacenter just created reads. */
+const pageOfNine = { Datacenter: datacenterDetail(9), Servers: serversPage([]) }
 const updated = { data: { updateDatacenter: { id: 'dc-1' } } }
 
 describe('the new datacenter page', () => {
@@ -55,7 +57,7 @@ describe('the new datacenter page', () => {
       ['Region', 100, 'Use at most 100 characters.'],
       ['Notes', 10_000, 'Use at most 10000 characters.']
     ])('holds %s to %i characters, and accepts exactly that many', async (label, max, sentence) => {
-      const stub = stubGraphQL({ CreateDatacenter: created, Datacenters: datacentersPage([]) })
+      const stub = stubGraphQL({ CreateDatacenter: created, ...pageOfNine })
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
@@ -73,8 +75,8 @@ describe('the new datacenter page', () => {
   })
 
   describe('saving', () => {
-    it('sends every field trimmed, then shows the list', async () => {
-      const stub = stubGraphQL({ CreateDatacenter: created, Datacenters: datacentersPage([]) })
+    it('sends every field trimmed, then opens the page of the new datacenter, with its servers', async () => {
+      const stub = stubGraphQL({ CreateDatacenter: created, ...pageOfNine })
       const { router } = await renderRoute('/datacenters/new')
 
       fill('Name', '  Hetzner FSN1  ')
@@ -83,8 +85,9 @@ describe('the new datacenter page', () => {
       fill('Notes', ' rack 3 ')
       press('Create datacenter')
 
-      await screen.findByRole('table', { name: 'Datacenters' })
-      expect(router.state.location.pathname).toBe('/datacenters')
+      await screen.findByRole('region', { name: 'Servers' })
+      expect(screen.getByRole('heading', { level: 1, name: 'Datacenter 9' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/datacenters/dc-9')
       expect(stub.calls[0]).toMatchObject({
         operationName: 'CreateDatacenter',
         url: ENDPOINT.adminResource,
@@ -96,13 +99,13 @@ describe('the new datacenter page', () => {
     })
 
     it('says "none" with a null for each field left blank', async () => {
-      const stub = stubGraphQL({ CreateDatacenter: created, Datacenters: datacentersPage([]) })
+      const stub = stubGraphQL({ CreateDatacenter: created, ...pageOfNine })
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
       press('Create datacenter')
 
-      await screen.findByRole('table', { name: 'Datacenters' })
+      await screen.findByRole('region', { name: 'Servers' })
       expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'Home', provider: null, region: null, notes: null } })
     })
 
@@ -111,7 +114,7 @@ describe('the new datacenter page', () => {
       const gate = new Promise<void>((resolve) => {
         release = resolve
       })
-      stubGraphQL({ CreateDatacenter: { ...created, gate }, Datacenters: datacentersPage([]) })
+      stubGraphQL({ CreateDatacenter: { ...created, gate }, ...pageOfNine })
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
@@ -121,7 +124,7 @@ describe('the new datacenter page', () => {
         expectOff(screen.getByRole('button', { name: 'Create datacenter' }))
       })
       release()
-      await screen.findByRole('table', { name: 'Datacenters' })
+      await screen.findByRole('region', { name: 'Servers' })
     })
 
     it.each([
@@ -154,7 +157,7 @@ describe('the new datacenter page', () => {
     })
 
     it('drops the sentence of a refusal when the next try works', async () => {
-      stubGraphQL({ CreateDatacenter: [refusedWithCode('CONFLICT', 'x'), created], Datacenters: datacentersPage([]) })
+      stubGraphQL({ CreateDatacenter: [refusedWithCode('CONFLICT', 'x'), created], ...pageOfNine })
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
@@ -162,7 +165,7 @@ describe('the new datacenter page', () => {
       await screen.findByRole('alert')
       press('Create datacenter')
 
-      await screen.findByRole('table', { name: 'Datacenters' })
+      await screen.findByRole('region', { name: 'Servers' })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
@@ -170,7 +173,7 @@ describe('the new datacenter page', () => {
 
 describe('the edit datacenter page', () => {
   it('reads the datacenter named in the address and fills the form with it', async () => {
-    const stub = stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1) })
+    const stub = stubGraphQL({ Datacenter: datacenterDetail(1) })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByLabelText('Name')).toHaveValue('Datacenter 1')
@@ -181,8 +184,8 @@ describe('the edit datacenter page', () => {
     expect(screen.getByRole('button', { name: 'Save datacenter' })).toBeInTheDocument()
     expectIconButton(screen.getByRole('button', { name: 'Save datacenter' }), 'Save datacenter', IconSave, 'primary')
     expectIconButton(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form', IconX)
-    await screen.findByRole('table', { name: 'Servers' })
-    expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenter', 'Servers'])
+    expect(screen.queryByRole('region', { name: 'Servers' })).not.toBeInTheDocument()
+    expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenter'])
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Datacenter',
       url: ENDPOINT.adminResource,
@@ -192,7 +195,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('asks the service again each time it is opened, so that the form never starts from a copy', async () => {
-    const stub = stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1), Datacenters: datacentersPage([]) })
+    const stub = stubGraphQL({ Datacenter: datacenterDetail(1), Datacenters: datacentersPage([]) })
     const { router } = await renderRoute('/datacenters/dc-1/edit')
     await screen.findByLabelText('Name')
 
@@ -205,7 +208,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('starts with empty fields where the datacenter has no provider, region or notes', async () => {
-    stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1, { provider: null, region: null, notes: null }) })
+    stubGraphQL({ Datacenter: datacenterDetail(1, { provider: null, region: null, notes: null }) })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByLabelText('Provider')).toHaveValue('')
@@ -214,7 +217,7 @@ describe('the edit datacenter page', () => {
   })
 
   it('says it is loading until the datacenter is read', async () => {
-    stubGraphQL({ Servers: serversPage([]), Datacenter: { pending: true } })
+    stubGraphQL({ Datacenter: { pending: true } })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the datacenter…')
@@ -225,7 +228,7 @@ describe('the edit datacenter page', () => {
     ['a datacenter that is gone', 'NOT_FOUND', DATACENTER_GONE],
     ['any other refusal', 'INTERNAL', DATACENTER_LOAD_UNAVAILABLE]
   ])('says its own sentence for %s, and shows no form', async (_label, code, sentence) => {
-    stubGraphQL({ Servers: serversPage([]), Datacenter: refusedWithCode(code, 'a message of the service') })
+    stubGraphQL({ Datacenter: refusedWithCode(code, 'a message of the service') })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
@@ -234,22 +237,21 @@ describe('the edit datacenter page', () => {
     expect(screen.queryByText('Loading the datacenter…')).not.toBeInTheDocument()
   })
 
-  it('sends every field of the form with the id of the page, then shows the list', async () => {
+  it('sends every field of the form with the id of the page, then goes back to the page of the datacenter', async () => {
     const stub = stubGraphQL({
-      Servers: serversPage([]),
       Datacenter: datacenterDetail(1),
       UpdateDatacenter: updated,
-      Datacenters: datacentersPage([])
+      Servers: serversPage([])
     })
     const { router } = await renderRoute('/datacenters/dc-1/edit')
-    await screen.findByRole('table', { name: 'Servers' })
+    await screen.findByLabelText('Name')
 
     fill('Name', '  Renamed  ')
     fill('Provider', '')
     press('Save datacenter')
 
-    await screen.findByRole('table', { name: 'Datacenters' })
-    expect(router.state.location.pathname).toBe('/datacenters')
+    await screen.findByRole('region', { name: 'Servers' })
+    expect(router.state.location.pathname).toBe('/datacenters/dc-1')
     const [update] = stub.calls.filter((call) => call.operationName === 'UpdateDatacenter')
     expect(update).toMatchObject({ authorization: 'Bearer access:tok-1' })
     expect(update?.variables).toStrictEqual({
@@ -265,7 +267,6 @@ describe('the edit datacenter page', () => {
     ['any other refusal', 'INTERNAL', DATACENTER_SAVE_UNAVAILABLE]
   ])('says its own sentence for %s, and stays on the form', async (_label, code, sentence) => {
     stubGraphQL({
-      Servers: serversPage([]),
       Datacenter: datacenterDetail(1),
       UpdateDatacenter: refusedWithCode(code, 'a message of the service')
     })
@@ -279,11 +280,11 @@ describe('the edit datacenter page', () => {
     expect(router.state.location.pathname).toBe('/datacenters/dc-1/edit')
   })
 
-  it('has a Cancel link back to the list', async () => {
-    stubGraphQL({ Servers: serversPage([]), Datacenter: datacenterDetail(1) })
+  it('has a Cancel link back to the page of the datacenter', async () => {
+    stubGraphQL({ Datacenter: datacenterDetail(1) })
     await renderRoute('/datacenters/dc-1/edit')
     await screen.findByLabelText('Name')
 
-    expect(screen.getByRole('link', { name: 'Cancel datacenter form' })).toHaveAttribute('href', '/datacenters')
+    expect(screen.getByRole('link', { name: 'Cancel datacenter form' })).toHaveAttribute('href', '/datacenters/dc-1')
   })
 })

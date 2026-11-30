@@ -13,6 +13,7 @@ import { ClientsPage } from '@/pages/ClientsPage'
 import { ClientStatisticsPage } from '@/pages/ClientStatisticsPage'
 import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { DatacenterCreatePage } from '@/pages/DatacenterCreatePage'
+import { DatacenterDetailPage } from '@/pages/DatacenterDetailPage'
 import { DatacenterEditPage } from '@/pages/DatacenterEditPage'
 import { DatacentersPage } from '@/pages/DatacentersPage'
 import { DomainCreatePage } from '@/pages/DomainCreatePage'
@@ -168,6 +169,11 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     path: '/datacenters/new',
     component: DatacenterCreatePage
   })
+  const datacenterDetailRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/datacenters/$id',
+    component: DatacenterDetailPage
+  })
   const datacenterEditRoute = createRoute({
     getParentRoute: () => appRoute,
     path: '/datacenters/$id/edit',
@@ -214,6 +220,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       domainEditRoute,
       datacentersRoute,
       datacenterCreateRoute,
+      datacenterDetailRoute,
       datacenterEditRoute,
       instancesRoute,
       instanceCreateRoute,

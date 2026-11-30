@@ -167,6 +167,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">Servers</h2>
         <IconButton
+          variant="primary"
           label="Add server"
           onClick={() => {
             open({ kind: 'add' })

@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
+import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
+import { IconSave } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
@@ -15,12 +15,14 @@ export interface DatacenterFormProps {
   /** What the form starts with: the datacenter being edited, or the empty form of a new one. */
   initial: DatacenterFormInput
   submitLabel: string
+  /** The link that leaves the form, holding its icon: back to where the form was opened from. */
+  cancel: ReactElement
   /** Saves the datacenter and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: DatacenterFormValues) => Promise<string | null>
 }
 
 /** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is, a note. */
-export const DatacenterForm = ({ initial, submitLabel, onSave }: DatacenterFormProps) => {
+export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: DatacenterFormProps) => {
   const [failure, setFailure] = useState<string | null>(null)
 
   const {
@@ -60,9 +62,7 @@ export const DatacenterForm = ({ initial, submitLabel, onSave }: DatacenterFormP
           <IconSave />
         </IconButton>
         <IconButton asChild label="Cancel datacenter form">
-          <Link to="/datacenters">
-            <IconX />
-          </Link>
+          {cancel}
         </IconButton>
       </div>
     </form>
