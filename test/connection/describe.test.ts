@@ -147,6 +147,27 @@ describe('the nodes a client is pointed at', () => {
     expect(text).not.toContain('c.example.test')
   })
 
+  // The note is the library's from 0.6.1: the range in package.json must not fall back below it.
+  it('say in the Redis create script of a master with replicas that the user is made on every one of them', () => {
+    const outputs = buildConnectionOutputs({
+      ...describeConnection(
+        connectionSource({
+          instance: {
+            ...connectionSource().instance,
+            engine: 'REDIS',
+            topology: 'REPLICA_SET',
+            nodes: nodesWith('master', 'replica')
+          },
+          database: null
+        })
+      ),
+      password: null
+    })
+    const script = outputs.find((output) => output.id === 'redis.create')?.text
+
+    expect(script?.split('\n')[0]).toBe('# ACLs are per node: run this on the master and on every replica')
+  })
+
   it('give a Sentinel client the Sentinels, and the master name the form promises when none is saved', () => {
     const outputs = buildConnectionOutputs({
       ...describeConnection(
