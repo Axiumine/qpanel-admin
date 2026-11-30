@@ -1,5 +1,7 @@
 import type { IconInput } from '@gql/adminResource/graphql'
 
+import { squareIcon } from '@/registrars/squareIcon'
+
 /** What the service accepts as an icon: the three formats a browser draws in an `<img>` that cannot carry script. SVG is not one of them. */
 export const ICON_MIME_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp']
 
@@ -17,7 +19,7 @@ export interface IconFile {
 }
 
 /**
- * Why a chosen file cannot be an icon, or `null` when it can. Checked from the file's type and size, before a byte of it is read:
+ * Why a file cannot be an icon, or `null` when it can. Checked from the file's type and size, before a byte of it is read:
  * a 40 MB photograph is refused without being loaded into memory. The service checks again, and its check reads the bytes (the
  * browser's idea of a file's type is its extension, which anyone can rename).
  */
@@ -35,7 +37,7 @@ export const iconDataUrl = (icon: IconInput): string => `data:${icon.mime};base6
  * The file as the service takes it: its type and its bytes in base64. `FileReader.readAsDataURL` answers `data:<type>;base64,<bytes>`
  * in the canonical encoding, with padding, which is what the service insists on; the part after the first comma is the bytes.
  */
-export const readIcon = (file: File): Promise<IconInput> =>
+export const readIcon = (file: Blob): Promise<IconInput> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader()
 
@@ -50,3 +52,26 @@ export const readIcon = (file: File): Promise<IconInput> =>
 
     reader.readAsDataURL(file)
   })
+
+/** What became of a chosen file: the icon to send, or the sentence that says why there is none. */
+export type PreparedIcon = { readonly icon: IconInput } | { readonly problem: string }
+
+/**
+ * A chosen file made into an icon: checked, cut to a square when it is not one, and read. The cut image is checked like the chosen
+ * file, because the limits are on what is sent and an image encoded again can weigh more than it did. It never fails: what the
+ * browser cannot decode, cut or read is a problem like any other.
+ */
+export const prepareIcon = async (file: File): Promise<PreparedIcon> => {
+  const refused = iconProblem(file)
+
+  if (refused !== null) return { problem: refused }
+
+  try {
+    const square = await squareIcon(file)
+    const problem = iconProblem(square)
+
+    return problem === null ? { icon: await readIcon(square) } : { problem }
+  } catch {
+    return { problem: ICON_UNREADABLE }
+  }
+}

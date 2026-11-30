@@ -217,7 +217,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                   class="text-xs text-ink-muted"
                   id=":id-2:-message"
                 >
-                  Optional. PNG, JPEG or WebP, at most 128 KB.
+                  Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
                 </p>
               </div>
             </div>
@@ -449,7 +449,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                   class="text-xs text-ink-muted"
                   id=":id-2:-message"
                 >
-                  Optional. PNG, JPEG or WebP, at most 128 KB.
+                  Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
                 </p>
               </div>
             </div>

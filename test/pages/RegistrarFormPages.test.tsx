@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { ICON_MAX_BYTES, ICON_TOO_LARGE, ICON_UNREADABLE, ICON_WRONG_TYPE } from '@/registrars/icon'
@@ -11,7 +11,15 @@ import {
   REGISTRAR_SAVE_UNAVAILABLE
 } from '@/registrars/messages'
 
-import { choose, fileOf, stubFailingFileReader } from '../helpers/files'
+import {
+  choose,
+  countFinishedReads,
+  fileOf,
+  stubCanvas,
+  stubFailingFileReader,
+  stubImage,
+  stubPendingImages
+} from '../helpers/files'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReply } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
@@ -26,6 +34,18 @@ const created = { data: { createRegistrar: { id: 'reg-9' } } }
 const updated = { data: { updateRegistrar: { id: 'reg-1' } } }
 
 const preview = () => screen.queryByRole('img', { name: 'Icon preview' })
+const button = (name: string) => screen.getByRole('button', { name })
+
+/** Lets everything that waits for no more than a promise run. */
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+
+/** A second file of three bytes, `BAUG` in base64, to tell it from `THREE_BYTES`. */
+const OTHER_BYTES = new File([new Uint8Array([4, 5, 6])], 'other.png', { type: 'image/png' })
+
+// jsdom decodes no image: every file chosen here is a square one, unless a test says otherwise.
+beforeEach(() => {
+  stubImage(8, 8)
+})
 
 describe('the new registrar page', () => {
   it('shows the empty form, inside the shell, and asks the service for nothing', async () => {
@@ -362,6 +382,195 @@ describe('the new registrar page', () => {
       })
       expect(screen.queryByText('The icon will be removed when you save.')).not.toBeInTheDocument()
     })
+
+    it('says beside the field that an image that is not square is cut', async () => {
+      stubGraphQL({})
+      await renderRoute('/registrars/new')
+
+      expect(screen.getByLabelText('Icon')).toHaveAccessibleDescription(
+        'Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.'
+      )
+    })
+
+    it('cuts an image that is not square to its centre, shows the square and sends it', async () => {
+      const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
+      const { image } = stubImage(30, 20)
+      const canvas = stubCanvas({ encoded: new Blob([new Uint8Array([4, 5, 6])], { type: 'image/png' }) })
+      await renderRoute('/registrars/new')
+
+      choose('Icon', [THREE_BYTES])
+
+      await waitFor(() => {
+        expect(preview()).toHaveAttribute('src', 'data:image/png;base64,BAUG')
+      })
+      expect(canvas.drawImage.mock.calls).toEqual([[image, 5, 0, 20, 20, 0, 0, 20, 20]])
+
+      fill('Name', 'Gandi')
+      press('Create registrar')
+
+      await screen.findByRole('table', { name: 'Registrars' })
+      expect(stub.calls[0]?.variables).toStrictEqual({
+        input: { name: 'Gandi', websiteUrl: null, icon: { mime: 'image/png', base64: 'BAUG' } }
+      })
+    })
+
+    it('refuses a square cut that is over 128 KB, and keeps the icon chosen before', async () => {
+      stubGraphQL({})
+      await renderRoute('/registrars/new')
+      choose('Icon', [THREE_BYTES])
+      await waitFor(() => {
+        expect(preview()).toBeInTheDocument()
+      })
+
+      stubImage(30, 20)
+      stubCanvas({ encoded: new Blob([new Uint8Array(ICON_MAX_BYTES + 1)], { type: 'image/png' }) })
+      choose('Icon', [OTHER_BYTES])
+
+      expect(await screen.findByText(ICON_TOO_LARGE)).toBeInTheDocument()
+      expect(preview()).toHaveAttribute('src', 'data:image/png;base64,AQID')
+      expect(button('Create registrar')).toBeEnabled()
+    })
+
+    it('says so when the file is not an image, and keeps the icon chosen before', async () => {
+      stubGraphQL({})
+      await renderRoute('/registrars/new')
+      choose('Icon', [THREE_BYTES])
+      await waitFor(() => {
+        expect(preview()).toBeInTheDocument()
+      })
+
+      vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('not an image')))
+      choose('Icon', [OTHER_BYTES])
+
+      expect(await screen.findByText(ICON_UNREADABLE)).toBeInTheDocument()
+      expect(preview()).toHaveAttribute('src', 'data:image/png;base64,AQID')
+      expect(button('Create registrar')).toBeEnabled()
+    })
+  })
+
+  describe('while a chosen file is being prepared', () => {
+    it('cannot be saved until the file is ready', async () => {
+      const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
+      const pending = stubPendingImages()
+      await renderRoute('/registrars/new')
+      fill('Name', 'Gandi')
+      expect(button('Create registrar')).toBeEnabled()
+
+      choose('Icon', [THREE_BYTES])
+
+      expect(button('Create registrar')).toBeDisabled()
+      press('Create registrar')
+      await settle()
+      expect(stub.calls).toEqual([])
+
+      pending[0]?.finish()
+      await waitFor(() => {
+        expect(button('Create registrar')).toBeEnabled()
+      })
+      press('Create registrar')
+
+      await screen.findByRole('table', { name: 'Registrars' })
+      expect(stub.calls[0]?.variables).toStrictEqual({
+        input: { name: 'Gandi', websiteUrl: null, icon: THREE_BYTES_ICON }
+      })
+    })
+
+    it('keeps the later of two files when the earlier one is ready last', async () => {
+      stubGraphQL({})
+      const pending = stubPendingImages()
+      const reads = countFinishedReads()
+      await renderRoute('/registrars/new')
+
+      choose('Icon', [THREE_BYTES])
+      choose('Icon', [OTHER_BYTES])
+      pending[1]?.finish()
+      await waitFor(() => {
+        expect(preview()).toHaveAttribute('src', 'data:image/png;base64,BAUG')
+      })
+      expect(button('Create registrar')).toBeEnabled()
+
+      pending[0]?.finish()
+      await waitFor(() => {
+        expect(reads).toHaveBeenCalledTimes(2)
+      })
+
+      expect(preview()).toHaveAttribute('src', 'data:image/png;base64,BAUG')
+    })
+
+    it('waits for the later of two files when the earlier one is ready first, and does not show that one', async () => {
+      stubGraphQL({})
+      const pending = stubPendingImages()
+      const reads = countFinishedReads()
+      await renderRoute('/registrars/new')
+
+      choose('Icon', [THREE_BYTES])
+      choose('Icon', [OTHER_BYTES])
+      pending[0]?.finish()
+      await waitFor(() => {
+        expect(reads).toHaveBeenCalledTimes(1)
+      })
+
+      expect(preview()).not.toBeInTheDocument()
+      expect(button('Create registrar')).toBeDisabled()
+
+      pending[1]?.finish()
+      await waitFor(() => {
+        expect(preview()).toHaveAttribute('src', 'data:image/png;base64,BAUG')
+      })
+      expect(button('Create registrar')).toBeEnabled()
+    })
+
+    it('says nothing of an earlier file that fails after a later one was chosen', async () => {
+      stubGraphQL({})
+      const pending = stubPendingImages()
+      await renderRoute('/registrars/new')
+
+      choose('Icon', [THREE_BYTES])
+      choose('Icon', [OTHER_BYTES])
+      pending[0]?.fail()
+      await settle()
+
+      expect(screen.queryByText(ICON_UNREADABLE)).not.toBeInTheDocument()
+      expect(button('Create registrar')).toBeDisabled()
+    })
+
+    it('drops an earlier file when the later one is refused, and can be saved', async () => {
+      stubGraphQL({})
+      const pending = stubPendingImages()
+      const reads = countFinishedReads()
+      await renderRoute('/registrars/new')
+
+      choose('Icon', [THREE_BYTES])
+      choose('Icon', [fileOf('image/gif', 10)])
+      expect(await screen.findByText(ICON_WRONG_TYPE)).toBeInTheDocument()
+      expect(button('Create registrar')).toBeEnabled()
+
+      pending[0]?.finish()
+      await waitFor(() => {
+        expect(reads).toHaveBeenCalledTimes(1)
+      })
+
+      expect(preview()).not.toBeInTheDocument()
+      expect(screen.getByText(ICON_WRONG_TYPE)).toBeInTheDocument()
+    })
+
+    it.each([
+      ['an empty list of files', []],
+      ['no list of files', null]
+    ])('goes on when the dialog is opened again and closed with %s', async (_label, files) => {
+      stubGraphQL({})
+      const pending = stubPendingImages()
+      await renderRoute('/registrars/new')
+
+      choose('Icon', [THREE_BYTES])
+      choose('Icon', files)
+      expect(button('Create registrar')).toBeDisabled()
+      pending[0]?.finish()
+
+      await waitFor(() => {
+        expect(preview()).toHaveAttribute('src', 'data:image/png;base64,AQID')
+      })
+    })
   })
 })
 
@@ -511,6 +720,36 @@ describe('the edit registrar page', () => {
       id: 'reg-1',
       input: { name: 'Gandi', websiteUrl: 'https://gandi.example.test', icon: THREE_BYTES_ICON }
     })
+  })
+
+  it('drops a file that is ready after "Remove icon", and removes the saved icon', async () => {
+    const stub = stubGraphQL({
+      Registrar: saved({ iconDataUrl: ICON_DATA_URL }),
+      UpdateRegistrar: updated,
+      Registrars: registrarsPage([])
+    })
+    const pending = stubPendingImages()
+    const reads = countFinishedReads()
+    await renderRoute('/registrars/reg-1/edit')
+    await screen.findByLabelText('Icon')
+
+    choose('Icon', [THREE_BYTES])
+    expect(button('Save registrar')).toBeDisabled()
+    fireEvent.click(button('Remove icon'))
+    expect(button('Save registrar')).toBeEnabled()
+
+    pending[0]?.finish()
+    await waitFor(() => {
+      expect(reads).toHaveBeenCalledTimes(1)
+    })
+
+    expect(preview()).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('The icon will be removed when you save.')
+    press('Save registrar')
+
+    await screen.findByRole('table', { name: 'Registrars' })
+    const update = stub.calls.find((call) => call.operationName === 'UpdateRegistrar')
+    expect(update?.variables).toHaveProperty('input.icon', null)
   })
 
   it.each([

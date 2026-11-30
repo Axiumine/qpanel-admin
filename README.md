@@ -104,7 +104,14 @@ The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and
 - **Delete** asks first (the alert dialog, "Cancel" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
 - **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG or WebP,
   never SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
-  input is emptied. The service checks again, from the bytes. ⚠️ **Absent and `null` mean different things**: an `icon` that is absent leaves the saved
+  input is emptied. The service checks again, from the bytes.
+- **A square icon.** An image that is not square is cut, before it is read, to the centred square whose side is its shorter one (whole pixels,
+  no scaling; `src/registrars/squareIcon.ts`, `createImageBitmap` and a canvas). A square one is sent byte for byte as chosen. A cut one keeps its
+  type and its transparency (JPEG and WebP at quality 0.92), is sent as the type the browser really produced (PNG where it cannot encode WebP), and
+  is held to the 128 KB cap again. An animated PNG or WebP that is cut keeps one frame only. A file the browser cannot decode, or a canvas that
+  fails, is "could not be read", and the icon chosen before stays. Until the file is ready the form cannot be saved, and only the last choice counts:
+  a file that is ready after another was chosen, or after "Remove icon", is dropped.
+- **Keep, replace, remove.** ⚠️ **Absent and `null` mean different things**: an `icon` that is absent leaves the saved
   icon alone, `null` removes it. The form's "Remove icon" sends `null`; a form that has not touched the icon sends no `icon` key at all
   (`src/registrars/iconChange.ts`). Icons are drawn as `<img src="data:...">`, so the edge's Content-Security-Policy needs `img-src 'self' data:` (the nginx phase).
 - **Errors** are one fixed sentence per code (`src/registrars/messages.ts`): `BAD_USER_INPUT`, `CONFLICT` (the name is taken, or a domain names the

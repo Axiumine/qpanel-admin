@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   ICON_MAX_BYTES,
@@ -8,10 +8,11 @@ import {
   ICON_WRONG_TYPE,
   iconDataUrl,
   iconProblem,
+  prepareIcon,
   readIcon
 } from '@/registrars/icon'
 
-import { fileOf, stubFailingFileReader } from '../helpers/files'
+import { fileOf, stubCanvas, stubFailingFileReader, stubImage } from '../helpers/files'
 
 describe('the limits of an icon', () => {
   it('are the three formats the service reads, and 128 KB', () => {
@@ -76,5 +77,78 @@ describe('readIcon', () => {
     stubFailingFileReader()
 
     await expect(readIcon(fileOf('image/png', 3))).rejects.toMatchObject({ name: 'Error', message: 'gone' })
+  })
+})
+
+describe('prepareIcon', () => {
+  const cut = (size: number, type = 'image/png') => new Blob([new Uint8Array(size).fill(4)], { type })
+
+  it('answers a square image as it was chosen', async () => {
+    stubImage(8, 8)
+
+    await expect(prepareIcon(new File([new Uint8Array([1, 2, 3])], 'icon', { type: 'image/jpeg' }))).resolves.toStrictEqual({
+      icon: { mime: 'image/jpeg', base64: 'AQID' }
+    })
+  })
+
+  it('answers the cut image of one that is not square, with the type the browser produced', async () => {
+    stubImage(30, 20)
+    stubCanvas({ encoded: cut(3) })
+
+    await expect(prepareIcon(fileOf('image/webp', 10))).resolves.toStrictEqual({
+      icon: { mime: 'image/png', base64: 'BAQE' }
+    })
+  })
+
+  it.each([
+    ['a type that is no icon', 'image/gif', 10, ICON_WRONG_TYPE],
+    ['a file over 128 KB', 'image/png', ICON_MAX_BYTES + 1, ICON_TOO_LARGE]
+  ])('refuses %s without decoding it', async (_label, type, size, problem) => {
+    const { decode } = stubImage(30, 20)
+
+    await expect(prepareIcon(fileOf(type, size))).resolves.toStrictEqual({ problem })
+    expect(decode).not.toHaveBeenCalled()
+  })
+
+  it('accepts a cut image of exactly 128 KB, and refuses one byte more without reading it', async () => {
+    stubImage(30, 20)
+    stubCanvas({ encoded: cut(ICON_MAX_BYTES) })
+    await expect(prepareIcon(fileOf('image/png', 10))).resolves.toHaveProperty('icon.mime', 'image/png')
+
+    stubCanvas({ encoded: cut(ICON_MAX_BYTES + 1) })
+    const read = vi.spyOn(FileReader.prototype, 'readAsDataURL')
+
+    await expect(prepareIcon(fileOf('image/png', 10))).resolves.toStrictEqual({ problem: ICON_TOO_LARGE })
+    expect(read).not.toHaveBeenCalled()
+  })
+
+  it('refuses a cut image the browser encoded as a type that is no icon', async () => {
+    stubImage(30, 20)
+    stubCanvas({ encoded: cut(3, 'image/bmp') })
+
+    await expect(prepareIcon(fileOf('image/png', 10))).resolves.toStrictEqual({ problem: ICON_WRONG_TYPE })
+  })
+
+  it('says it could not read a file that is not an image', async () => {
+    vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('not an image')))
+
+    await expect(prepareIcon(fileOf('image/png', 10))).resolves.toStrictEqual({ problem: ICON_UNREADABLE })
+  })
+
+  it.each([
+    ['gives no drawing context', { encoded: null, context: null }],
+    ['cannot encode the square', { encoded: null }]
+  ])('says it could not read an image when the browser %s', async (_label, canvas) => {
+    stubImage(30, 20)
+    stubCanvas(canvas)
+
+    await expect(prepareIcon(fileOf('image/png', 10))).resolves.toStrictEqual({ problem: ICON_UNREADABLE })
+  })
+
+  it('says it could not read a file the reader fails on', async () => {
+    stubImage(8, 8)
+    stubFailingFileReader()
+
+    await expect(prepareIcon(fileOf('image/png', 10))).resolves.toStrictEqual({ problem: ICON_UNREADABLE })
   })
 })

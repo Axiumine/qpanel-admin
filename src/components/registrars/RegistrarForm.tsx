@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
 import type { ChangeEvent } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/Button'
 import { FormError } from '@/components/ui/FormError'
 import { TextField } from '@/components/ui/TextField'
-import { ICON_UNREADABLE, iconProblem, readIcon } from '@/registrars/icon'
+import { prepareIcon } from '@/registrars/icon'
 import type { IconChange } from '@/registrars/iconChange'
 import { shownIcon } from '@/registrars/iconChange'
 import type { RegistrarFormInput, RegistrarFormValues } from '@/registrars/schemas'
@@ -28,12 +28,19 @@ const REMOVE: IconChange = { kind: 'remove' }
  * The registrar form, for a new registrar and for an existing one.
  *
  * The icon is not a form field: it is what the admin has done to it (`IconChange`) and a message about the file they last chose. A
- * chosen file is checked (type, size) before it is read, then read once into component state as `{ mime, base64 }`; the file input
- * itself is emptied at once, so that choosing the same file again after removing it is a change the browser reports.
+ * chosen file is checked (type, size) before it is read, cut to a square when it is not one, then read once into component state as
+ * `{ mime, base64 }` (`prepareIcon`); the file input itself is emptied at once, so that choosing the same file again after removing
+ * it is a change the browser reports.
+ *
+ * That takes a while, and only the last thing the admin did counts: a file that is ready after another was chosen, or after "Remove
+ * icon", is dropped. Until the file is ready the form cannot be saved.
  */
 export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormProps) => {
   const [icon, setIcon] = useState<IconChange>(KEEP)
   const [iconError, setIconError] = useState<string | undefined>(undefined)
+  const [preparing, setPreparing] = useState(false)
+  /** Which choice of a file is still wanted: another choice, or "Remove icon", takes its place. */
+  const wanted = useRef<symbol | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
 
   const {
@@ -52,19 +59,29 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
 
     if (file === undefined) return
 
-    const problem = iconProblem(file)
+    const mine = Symbol()
+    wanted.current = mine
+    setPreparing(true)
 
-    if (problem !== null) {
-      setIconError(problem)
+    const prepared = await prepareIcon(file)
+
+    if (wanted.current !== mine) return
+
+    setPreparing(false)
+
+    if ('problem' in prepared) {
+      setIconError(prepared.problem)
       return
     }
 
-    try {
-      setIcon({ kind: 'replace', icon: await readIcon(file) })
-      setIconError(undefined)
-    } catch {
-      setIconError(ICON_UNREADABLE)
-    }
+    setIcon({ kind: 'replace', icon: prepared.icon })
+    setIconError(undefined)
+  }
+
+  const remove = () => {
+    wanted.current = null
+    setPreparing(false)
+    setIcon(REMOVE)
   }
 
   const submit = handleSubmit(async (values) => {
@@ -89,12 +106,7 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
         {shown === null ? null : (
           <div className="flex items-center gap-3">
             <img src={shown} alt="Icon preview" className="size-12 rounded-box border border-line object-contain" />
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setIcon(REMOVE)
-              }}
-            >
+            <Button variant="ghost" onClick={remove}>
               Remove icon
             </Button>
           </div>
@@ -108,13 +120,13 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
           label="Icon"
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          hint="Optional. PNG, JPEG or WebP, at most 128 KB."
+          hint="Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre."
           error={iconError}
           onChange={(event) => void choose(event)}
         />
       </div>
       <div className="flex gap-3">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || preparing}>
           {submitLabel}
         </Button>
         <Button asChild variant="ghost">
