@@ -16,9 +16,10 @@ const TONE_CLASS: Readonly<Record<ToastTone, string>> = { notice: 'border-line t
 
 /**
  * The app's toasts (`useToasts`), with Radix Toast: one list in the lower right corner, drawn at the end of `<body>`, above every page,
- * signed in or not. A screen reader is told of each as it appears. It goes by itself (`TOAST_MS`), by its close button, by Escape while
- * the keyboard is in it (F8 takes the keyboard there) or by a swipe to the right; the clock stops while the pointer or the keyboard is on
- * the list. Toasts live in this component's state alone: a full page load, such as a sign-out, drops them.
+ * signed in or not. A screen reader is told of each as it appears. It goes by itself (`TOAST_MS`), by its close button, by a swipe to the
+ * right or by Escape, which closes the newest one, or the one the keyboard is on (F8 takes the keyboard to the list). The clock stops
+ * while the pointer or the keyboard is on the list. Toasts live in this component's state alone: a full page load, such as a sign-out,
+ * drops them.
  */
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [shown, setShown] = useState<readonly Shown[]>([])

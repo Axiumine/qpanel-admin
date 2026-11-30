@@ -154,8 +154,9 @@ email change requested, a registrar or a datacenter deleted, a user made and not
 Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed in or not, and a toast stays while the admin moves between pages.
 A component calls `useToasts().show({ message, tone, channel })` (`src/lib/toasts.ts`).
 
-- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button; Escape closes one while the
-  keyboard is among them (F8 takes it there), and the clock stops while the pointer or the keyboard rests on them. A screen reader is told of each.
+- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button; Escape closes the newest one,
+  or the one the keyboard is on (F8 takes the keyboard to them), and the clock stops while the pointer or the keyboard rests on them. A screen reader
+  is told of each.
 - There is one toast about the clipboard at a time (`channel`): the last copy asked for.
 - A message is one of the app's own sentences, with names at most: never a password, a token or the service's text. Toasts live in memory only, so a
   full page load drops them.

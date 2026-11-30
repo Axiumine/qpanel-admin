@@ -161,6 +161,17 @@ describe('ToastProvider', () => {
     })
   })
 
+  it('closes the newest toast on Escape, wherever the keyboard is', async () => {
+    const { result } = mount()
+    show(result.current, { message: 'one' }, { message: 'two' })
+
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+
+    await waitFor(() => {
+      expect(messages()).toEqual(['one'])
+    })
+  })
+
   it('gives an error longer than a notice', () => {
     expect(TOAST_MS).toStrictEqual({ notice: 6_000, error: 15_000 })
   })

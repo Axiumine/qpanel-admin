@@ -39,7 +39,8 @@ const Field = ({ owner, value, hint, children }: FieldProps) => {
       <label htmlFor={id} className="text-sm font-medium">
         Password <span className="sr-only">of {owner}</span>
       </label>
-      <div className="flex items-center gap-2">
+      {/* Where there is no room beside the field the buttons go under it: the field is never squeezed to nothing. */}
+      <div className="flex flex-wrap items-center gap-2">
         {/* A shown password is text like any other: nothing may check, complete, capitalise or correct it. */}
         <input
           ref={input}
@@ -51,7 +52,7 @@ const Field = ({ owner, value, hint, children }: FieldProps) => {
           autoCapitalize="none"
           autoCorrect="off"
           aria-describedby={hint === undefined ? undefined : hintId}
-          className="w-full max-w-sm min-w-0 rounded-box border border-line bg-canvas px-3 py-2 font-mono text-sm"
+          className="max-w-sm min-w-0 flex-1 basis-32 rounded-box border border-line bg-canvas px-3 py-2 font-mono text-sm"
         />
         {children}
       </div>
