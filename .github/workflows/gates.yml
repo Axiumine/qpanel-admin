@@ -56,14 +56,15 @@ jobs:
   gates:
     name: gates
     runs-on: [self-hosted, Linux, X64]
-    # ⚠️ 350: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
+    # ⚠️ 720: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
     # reads like somebody pressed a button rather than like a budget running out. Mutation is the
     # slow gate, and a runner can be several times slower at Stryker than the workstation the
     # local pre-push figures come from: at 120 the slowest runner was cut with a quarter of the
-    # mutants still to run, and at 240 a run of 28315c2 was cut at 87% with no survivor and about
-    # half an hour left (2026-12-01). This stays a cap and not a removal: a hung job still dies,
-    # it does not run for six hours.
-    timeout-minutes: 350
+    # mutants still to run, at 240 a run of 28315c2 was cut at 87% with no survivor and about
+    # half an hour left, and at 350 a run of 974a236 was cut at 94% with no survivor and about
+    # two hours left (2026-12-01). The number of mutants grows with the app. This stays a cap and
+    # not a removal: a hung job still dies, it does not hold a runner for days.
+    timeout-minutes: 720
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
