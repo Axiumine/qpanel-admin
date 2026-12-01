@@ -164,7 +164,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
 
       {editor?.kind === 'addDatabase' ? (
         <div className="rounded-box border border-line bg-surface p-4">
-          <DatabaseNameForm instance={instance} submitLabel="Create database" onSave={createDatabase} onCancel={close} />
+          <DatabaseNameForm instance={instance} submitLabel="Save new database" onSave={createDatabase} onCancel={close} />
         </div>
       ) : null}
 
@@ -186,6 +186,15 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-semibold">{database.name}</h3>
                   <div className="flex gap-2">
+                    <IconButton
+                      label={`Add user to ${database.name}`}
+                      tooltip="Add user"
+                      onClick={() => {
+                        open({ kind: 'addUser', idAppDatabase: database.id })
+                      }}
+                    >
+                      <IconUserPlus />
+                    </IconButton>
                     <IconButton
                       label={`Rename database ${database.name}`}
                       tooltip="Rename database"
@@ -258,23 +267,11 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   initial={EMPTY_ACCOUNT}
                   initialRoles={[]}
                   hasPassword={false}
-                  submitLabel="Create user"
+                  submitLabel="Save new user"
                   onSave={(values) => createUser(database.id, values)}
                   onCancel={close}
                 />
-              ) : (
-                <div>
-                  <IconButton
-                    label={`Add user to ${database.name}`}
-                    tooltip="Add user"
-                    onClick={() => {
-                      open({ kind: 'addUser', idAppDatabase: database.id })
-                    }}
-                  >
-                    <IconUserPlus />
-                  </IconButton>
-                </div>
-              )}
+              ) : null}
             </li>
           ))}
         </ul>

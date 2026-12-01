@@ -186,141 +186,12 @@ exports[`the edit registrar page > reads the registrar named in the address and 
             Edit registrar
           </h1>
           <form
-            class="flex max-w-xl flex-col gap-4"
+            class="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6"
             novalidate=""
           >
             <div
-              class="flex flex-col gap-1"
+              class="flex justify-end"
             >
-              <label
-                class="text-sm font-medium"
-                for=":id-0:"
-              >
-                Name
-              </label>
-              <input
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-0:"
-                name="name"
-              />
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-1:"
-              >
-                Website
-              </label>
-              <input
-                aria-describedby=":id-1:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-1:"
-                name="websiteUrl"
-                type="url"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-1:-message"
-              >
-                Optional. An address that starts with http:// or https://.
-              </p>
-            </div>
-            <div
-              class="flex flex-col gap-2"
-            >
-              <div
-                class="flex items-center gap-3"
-              >
-                <img
-                  alt="Icon preview"
-                  class="size-12 rounded-box border border-line object-contain"
-                  src="data:image/png;base64,iVBORw0KGgo="
-                />
-                <button
-                  aria-label="Remove icon"
-                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                  data-state="closed"
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="size-4"
-                    fill="none"
-                    focusable="false"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.75"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M5 12h14"
-                    />
-                  </svg>
-                </button>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-2:"
-                >
-                  Icon
-                </label>
-                <input
-                  accept="image/png,image/jpeg,image/webp"
-                  aria-describedby=":id-2:-message"
-                  aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
-                  id=":id-2:"
-                  type="file"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-2:-message"
-                >
-                  Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
-                </p>
-              </div>
-            </div>
-            <div
-              class="flex gap-3"
-            >
-              <button
-                aria-label="Save registrar"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                data-state="closed"
-                type="submit"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                  />
-                  <path
-                    d="M17 21v-8H7v8"
-                  />
-                  <path
-                    d="M7 3v5h8"
-                  />
-                </svg>
-              </button>
               <a
                 aria-current="page"
                 aria-label="Cancel registrar form"
@@ -348,6 +219,155 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                   />
                 </svg>
               </a>
+            </div>
+            <div
+              class="flex flex-col gap-4"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  Name
+                </label>
+                <input
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-0:"
+                  name="name"
+                />
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-1:"
+                >
+                  Website
+                </label>
+                <input
+                  aria-describedby=":id-1:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-1:"
+                  name="websiteUrl"
+                  type="url"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-1:-message"
+                >
+                  Optional. An address that starts with http:// or https://.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-2"
+              >
+                <div
+                  class="flex items-center gap-3"
+                >
+                  <img
+                    alt="Icon preview"
+                    class="size-12 rounded-box border border-line object-contain"
+                    src="data:image/png;base64,iVBORw0KGgo="
+                  />
+                  <button
+                    aria-label="Remove icon"
+                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                    data-state="closed"
+                    type="button"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-4"
+                      fill="none"
+                      focusable="false"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M4 7h16"
+                      />
+                      <path
+                        d="M9 7V4h6v3"
+                      />
+                      <path
+                        d="m6 7 1 13h10l1-13"
+                      />
+                      <path
+                        d="M10 11v6"
+                      />
+                      <path
+                        d="M14 11v6"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-2:"
+                  >
+                    Icon
+                  </label>
+                  <input
+                    accept="image/png,image/jpeg,image/webp"
+                    aria-describedby=":id-2:-message"
+                    aria-invalid="false"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
+                    id=":id-2:"
+                    type="file"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-2:-message"
+                  >
+                    Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="flex justify-end"
+            >
+              <button
+                aria-label="Save registrar"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    d="M17 21v-8H7v8"
+                  />
+                  <path
+                    d="M7 3v5h8"
+                  />
+                </svg>
+                Save
+              </button>
             </div>
           </form>
         </div>
@@ -543,110 +563,12 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
             New registrar
           </h1>
           <form
-            class="flex max-w-xl flex-col gap-4"
+            class="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6"
             novalidate=""
           >
             <div
-              class="flex flex-col gap-1"
+              class="flex justify-end"
             >
-              <label
-                class="text-sm font-medium"
-                for=":id-0:"
-              >
-                Name
-              </label>
-              <input
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-0:"
-                name="name"
-              />
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-1:"
-              >
-                Website
-              </label>
-              <input
-                aria-describedby=":id-1:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-1:"
-                name="websiteUrl"
-                type="url"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-1:-message"
-              >
-                Optional. An address that starts with http:// or https://.
-              </p>
-            </div>
-            <div
-              class="flex flex-col gap-2"
-            >
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-2:"
-                >
-                  Icon
-                </label>
-                <input
-                  accept="image/png,image/jpeg,image/webp"
-                  aria-describedby=":id-2:-message"
-                  aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
-                  id=":id-2:"
-                  type="file"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-2:-message"
-                >
-                  Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
-                </p>
-              </div>
-            </div>
-            <div
-              class="flex gap-3"
-            >
-              <button
-                aria-label="Create registrar"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                data-state="closed"
-                type="submit"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                  />
-                  <path
-                    d="M17 21v-8H7v8"
-                  />
-                  <path
-                    d="M7 3v5h8"
-                  />
-                </svg>
-              </button>
               <a
                 aria-current="page"
                 aria-label="Cancel registrar form"
@@ -674,6 +596,112 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                   />
                 </svg>
               </a>
+            </div>
+            <div
+              class="flex flex-col gap-4"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  Name
+                </label>
+                <input
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-0:"
+                  name="name"
+                />
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-1:"
+                >
+                  Website
+                </label>
+                <input
+                  aria-describedby=":id-1:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-1:"
+                  name="websiteUrl"
+                  type="url"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-1:-message"
+                >
+                  Optional. An address that starts with http:// or https://.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-2"
+              >
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-2:"
+                  >
+                    Icon
+                  </label>
+                  <input
+                    accept="image/png,image/jpeg,image/webp"
+                    aria-describedby=":id-2:-message"
+                    aria-invalid="false"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
+                    id=":id-2:"
+                    type="file"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-2:-message"
+                  >
+                    Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="flex justify-end"
+            >
+              <button
+                aria-label="Save new registrar"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    d="M17 21v-8H7v8"
+                  />
+                  <path
+                    d="M7 3v5h8"
+                  />
+                </svg>
+                Save
+              </button>
             </div>
           </form>
         </div>

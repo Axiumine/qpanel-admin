@@ -4,9 +4,10 @@ import type { ChangeEvent } from 'react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconMinus, IconSave, IconX } from '@/components/ui/icons'
+import { IconTrash, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 import { prepareIcon } from '@/registrars/icon'
 import type { IconChange } from '@/registrars/iconChange'
@@ -92,50 +93,50 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
   const shown = shownIcon(icon, initial.iconDataUrl)
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
-      <TextField
-        label="Website"
-        type="url"
-        autoComplete="off"
-        hint="Optional. An address that starts with http:// or https://."
-        error={errors.websiteUrl?.message}
-        {...register('websiteUrl')}
-      />
-      <div className="flex flex-col gap-2">
-        {shown === null ? null : (
-          <div className="flex items-center gap-3">
-            <img src={shown} alt="Icon preview" className="size-12 rounded-box border border-line object-contain" />
-            <IconButton label="Remove icon" onClick={remove}>
-              <IconMinus />
-            </IconButton>
-          </div>
-        )}
-        {icon.kind === 'remove' ? (
-          <p role="status" className="text-sm">
-            The icon will be removed when you save.
-          </p>
-        ) : null}
-        <TextField
-          label="Icon"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          hint="Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre."
-          error={iconError}
-          onChange={(event) => void choose(event)}
-        />
-      </div>
-      <div className="flex gap-3">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting || preparing}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6">
+      <FormCorner>
         <IconButton asChild label="Cancel registrar form">
           <Link to="/registrars">
             <IconX />
           </Link>
         </IconButton>
+      </FormCorner>
+      <div className="flex flex-col gap-4">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+        <TextField
+          label="Website"
+          type="url"
+          autoComplete="off"
+          hint="Optional. An address that starts with http:// or https://."
+          error={errors.websiteUrl?.message}
+          {...register('websiteUrl')}
+        />
+        <div className="flex flex-col gap-2">
+          {shown === null ? null : (
+            <div className="flex items-center gap-3">
+              <img src={shown} alt="Icon preview" className="size-12 rounded-box border border-line object-contain" />
+              <IconButton variant="danger" label="Remove icon" onClick={remove}>
+                <IconTrash />
+              </IconButton>
+            </div>
+          )}
+          {icon.kind === 'remove' ? (
+            <p role="status" className="text-sm">
+              The icon will be removed when you save.
+            </p>
+          ) : null}
+          <TextField
+            label="Icon"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hint="Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre."
+            error={iconError}
+            onChange={(event) => void choose(event)}
+          />
+        </div>
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting || preparing} />
     </form>
   )
 }

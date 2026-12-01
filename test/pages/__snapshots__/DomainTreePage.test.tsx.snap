@@ -515,190 +515,448 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     The staging area.
                   </span>
                 </p>
-                <ul
+                <section
                   aria-label="Services of label1.müller.de"
                   class="flex flex-col gap-2 border-l border-line pl-4"
                 >
-                  <li
-                    class="flex flex-col gap-2"
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2"
                   >
-                    <div
-                      class="flex flex-wrap items-center justify-between gap-2"
+                    <h4
+                      class="text-sm font-semibold"
                     >
-                      <div
-                        class="flex flex-col text-sm"
+                      Services
+                    </h4>
+                    <button
+                      aria-label="Add service to label1.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      data-state="closed"
+                      type="button"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="size-4"
+                        fill="none"
+                        focusable="false"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        viewBox="0 0 24 24"
                       >
-                        <span
-                          class="font-medium"
-                        >
-                          api
-                        </span>
-                        <span
-                          class="text-ink-muted"
-                        >
-                          Port 8080
-                        </span>
-                        <span
-                          class="text-ink-muted"
-                        >
-                          €5.50 monthly, due in 15 days
-                        </span>
-                        <span
-                          class="block break-words whitespace-pre-wrap italic"
-                        >
-                          Behind the proxy.
-                        </span>
-                      </div>
-                      <div
-                        class="flex gap-2"
-                      >
-                        <button
-                          aria-label="Edit service api"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                          data-state="closed"
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="size-4"
-                            fill="none"
-                            focusable="false"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.75"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              d="M12 20h9"
-                            />
-                            <path
-                              d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-                            />
-                          </svg>
-                        </button>
-                        <button
-                          aria-expanded="false"
-                          aria-haspopup="dialog"
-                          aria-label="Delete service api"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
-                          data-state="closed"
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="size-4"
-                            fill="none"
-                            focusable="false"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.75"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              d="M4 7h16"
-                            />
-                            <path
-                              d="M9 7V4h6v3"
-                            />
-                            <path
-                              d="m6 7 1 13h10l1-13"
-                            />
-                            <path
-                              d="M10 11v6"
-                            />
-                            <path
-                              d="M14 11v6"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                  <li
-                    class="flex flex-col gap-2"
+                        <path
+                          d="M12 5v14"
+                        />
+                        <path
+                          d="M5 12h14"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <div
+                    class="@container relative overflow-x-auto rounded-box border border-line bg-surface"
                   >
-                    <div
-                      class="flex flex-wrap items-center justify-between gap-2"
+                    <table
+                      aria-label="Services of label1.müller.de"
+                      class="w-full text-left text-xs @3xl:text-sm"
                     >
-                      <div
-                        class="flex flex-col text-sm"
-                      >
-                        <span
-                          class="font-medium"
+                      <thead>
+                        <tr
+                          class="border-b border-line"
                         >
-                          web
-                        </span>
-                      </div>
-                      <div
-                        class="flex gap-2"
-                      >
-                        <button
-                          aria-label="Edit service web"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                          data-state="closed"
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="size-4"
-                            fill="none"
-                            focusable="false"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.75"
-                            viewBox="0 0 24 24"
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
                           >
-                            <path
-                              d="M12 20h9"
-                            />
-                            <path
-                              d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-                            />
-                          </svg>
-                        </button>
-                        <button
-                          aria-expanded="false"
-                          aria-haspopup="dialog"
-                          aria-label="Delete service web"
-                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
-                          data-state="closed"
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="size-4"
-                            fill="none"
-                            focusable="false"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="1.75"
-                            viewBox="0 0 24 24"
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Name
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
                           >
-                            <path
-                              d="M4 7h16"
-                            />
-                            <path
-                              d="M9 7V4h6v3"
-                            />
-                            <path
-                              d="m6 7 1 13h10l1-13"
-                            />
-                            <path
-                              d="M10 11v6"
-                            />
-                            <path
-                              d="M14 11v6"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Server
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Host
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Port
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Price
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Invoiced
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Days to pay
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Notes
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="sticky right-0 w-px border-l border-line bg-surface px-2 py-2"
+                            scope="col"
+                          >
+                            <span
+                              class="sr-only"
+                            >
+                              Actions
+                            </span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          class="border-b border-line last:border-b-0"
+                        >
+                          <th
+                            class="px-2 py-2 align-middle font-semibold @3xl:px-3"
+                            scope="row"
+                          >
+                            api
+                          </th>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            8080
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            €5.50
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            Monthly
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            15 days
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            <span
+                              class="block break-words whitespace-pre-wrap italic"
+                            >
+                              Behind the proxy.
+                            </span>
+                          </td>
+                          <td
+                            class="sticky right-0 w-px border-l border-line bg-surface px-2 py-2 align-middle"
+                          >
+                            <div
+                              class="flex gap-1"
+                            >
+                              <button
+                                aria-label="Edit service api"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                                data-state="closed"
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="size-4"
+                                  fill="none"
+                                  focusable="false"
+                                  stroke="currentColor"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="1.75"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    d="M12 20h9"
+                                  />
+                                  <path
+                                    d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                                  />
+                                </svg>
+                              </button>
+                              <button
+                                aria-expanded="false"
+                                aria-haspopup="dialog"
+                                aria-label="Delete service api"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                                data-state="closed"
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="size-4"
+                                  fill="none"
+                                  focusable="false"
+                                  stroke="currentColor"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="1.75"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    d="M4 7h16"
+                                  />
+                                  <path
+                                    d="M9 7V4h6v3"
+                                  />
+                                  <path
+                                    d="m6 7 1 13h10l1-13"
+                                  />
+                                  <path
+                                    d="M10 11v6"
+                                  />
+                                  <path
+                                    d="M14 11v6"
+                                  />
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr
+                          class="border-b border-line last:border-b-0"
+                        >
+                          <th
+                            class="px-2 py-2 align-middle font-semibold @3xl:px-3"
+                            scope="row"
+                          >
+                            web
+                          </th>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="sticky right-0 w-px border-l border-line bg-surface px-2 py-2 align-middle"
+                          >
+                            <div
+                              class="flex gap-1"
+                            >
+                              <button
+                                aria-label="Edit service web"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                                data-state="closed"
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="size-4"
+                                  fill="none"
+                                  focusable="false"
+                                  stroke="currentColor"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="1.75"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    d="M12 20h9"
+                                  />
+                                  <path
+                                    d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                                  />
+                                </svg>
+                              </button>
+                              <button
+                                aria-expanded="false"
+                                aria-haspopup="dialog"
+                                aria-label="Delete service web"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                                data-state="closed"
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="size-4"
+                                  fill="none"
+                                  focusable="false"
+                                  stroke="currentColor"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="1.75"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    d="M4 7h16"
+                                  />
+                                  <path
+                                    d="M9 7V4h6v3"
+                                  />
+                                  <path
+                                    d="m6 7 1 13h10l1-13"
+                                  />
+                                  <path
+                                    d="M10 11v6"
+                                  />
+                                  <path
+                                    d="M14 11v6"
+                                  />
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
                 <section
                   aria-label="Databases of label1.müller.de"
                   class="flex flex-col gap-2 border-l border-line pl-4"
@@ -706,11 +964,11 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                   <div
                     class="flex flex-wrap items-center justify-between gap-2"
                   >
-                    <p
-                      class="text-sm font-medium"
+                    <h4
+                      class="text-sm font-semibold"
                     >
                       Databases
-                    </p>
+                    </h4>
                     <div
                       class="flex gap-2"
                     >
@@ -780,33 +1038,6 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     No database users.
                   </p>
                 </section>
-                <div>
-                  <button
-                    aria-label="Add service to label1.müller.de"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                    data-state="closed"
-                    type="button"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="size-4"
-                      fill="none"
-                      focusable="false"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.75"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M12 5v14"
-                      />
-                      <path
-                        d="M5 12h14"
-                      />
-                    </svg>
-                  </button>
-                </div>
               </li>
               <li
                 class="flex flex-col gap-3 rounded-box border border-line bg-surface p-4"
@@ -890,11 +1121,50 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     </button>
                   </div>
                 </div>
-                <p
-                  class="text-sm text-ink-muted"
+                <section
+                  aria-label="Services of münchen.müller.de"
+                  class="flex flex-col gap-2 border-l border-line pl-4"
                 >
-                  No services.
-                </p>
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <h4
+                      class="text-sm font-semibold"
+                    >
+                      Services
+                    </h4>
+                    <button
+                      aria-label="Add service to münchen.müller.de"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                      data-state="closed"
+                      type="button"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="size-4"
+                        fill="none"
+                        focusable="false"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M12 5v14"
+                        />
+                        <path
+                          d="M5 12h14"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <p
+                    class="text-sm text-ink-muted"
+                  >
+                    No services.
+                  </p>
+                </section>
                 <section
                   aria-label="Databases of münchen.müller.de"
                   class="flex flex-col gap-2 border-l border-line pl-4"
@@ -902,11 +1172,11 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                   <div
                     class="flex flex-wrap items-center justify-between gap-2"
                   >
-                    <p
-                      class="text-sm font-medium"
+                    <h4
+                      class="text-sm font-semibold"
                     >
                       Databases
-                    </p>
+                    </h4>
                     <div
                       class="flex gap-2"
                     >
@@ -976,33 +1246,6 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                     No database users.
                   </p>
                 </section>
-                <div>
-                  <button
-                    aria-label="Add service to münchen.müller.de"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                    data-state="closed"
-                    type="button"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="size-4"
-                      fill="none"
-                      focusable="false"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.75"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M12 5v14"
-                      />
-                      <path
-                        d="M5 12h14"
-                      />
-                    </svg>
-                  </button>
-                </div>
               </li>
             </ul>
           </section>

@@ -188,7 +188,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
 
       {editor?.kind === 'add' ? (
         <div role="group" aria-label="New server" className="rounded-box border border-line bg-surface p-4">
-          <ServerForm initial={EMPTY_SERVER} submitLabel="Create server" onSave={create} onCancel={close} />
+          <ServerForm initial={EMPTY_SERVER} submitLabel="Save new server" onSave={create} onCancel={close} />
         </div>
       ) : null}
       {editor?.kind === 'edit' ? (

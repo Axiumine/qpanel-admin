@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
-import { IconKey, IconMail } from '@/components/ui/icons'
+import { IconMail } from '@/components/ui/icons'
 
 import type { GraphQLCall, GraphQLReply } from '../helpers/graphql'
 import { codedError, refusedBy, refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectPasswordToggle } from '../helpers/icons'
+import { expectPasswordToggle, expectSaveButton, expectSaveOff, expectWordButton } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
 import { renderRoute } from '../helpers/render'
 import { findAnyToast, findToast, shownToasts } from '../helpers/toasts'
@@ -76,13 +76,14 @@ describe('the settings page', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
-    expectIconButton(screen.getByRole('button', { name: 'Change password' }), 'Change password', IconKey, 'primary')
-    expectIconButton(
-      screen.getByRole('button', { name: 'Send the confirmation link' }),
-      'Send the confirmation link',
-      IconMail,
-      'primary'
-    )
+    expectSaveButton(screen.getByRole('button', { name: 'Save new password' }), 'Save new password')
+    // Nothing is saved by the other form: its button says what the press does, at the same place.
+    const send = screen.getByRole('button', { name: 'Send link' })
+    expectWordButton(send, 'Send link', IconMail)
+    expect(send).toHaveAttribute('type', 'submit')
+    expect(send).not.toHaveAttribute('aria-label')
+    expect(send.parentElement).toHaveClass('flex', 'justify-end')
+    expect(send.closest('form')?.lastElementChild).toBe(send.parentElement)
     expectPasswordToggle(passwordForm().getByLabelText('Current password'), 'current password')
     expectPasswordToggle(passwordForm().getByLabelText('New password'), 'new password')
     expectPasswordToggle(passwordForm().getByLabelText('Repeat the new password'), 'repeated new password')
@@ -105,7 +106,7 @@ describe('the settings page', () => {
         const stub = stubGraphQL({})
         await renderRoute('/settings')
 
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         await waitFor(() => {
           expect(passwordForm().getAllByRole('alert')).toHaveLength(3)
@@ -121,7 +122,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword({ 'Repeat the new password': `${NEW_PASSWORD}2` })
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         expect(await passwordForm().findByText('The two new passwords are not the same.')).toBeInTheDocument()
         expect(stub.calls).toEqual([])
@@ -132,7 +133,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword({ 'New password': 'short', 'Repeat the new password': 'short' })
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         expect(await passwordForm().findByText('The password must be at least 12 characters long.')).toBeInTheDocument()
         expect(stub.calls).toEqual([])
@@ -143,7 +144,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         expect(
           await passwordForm().findByText('The password must not contain the name part of your email address.')
@@ -157,7 +158,7 @@ describe('the settings page', () => {
         await renderRoute('/settings', { session: { email: null } })
 
         fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         await findAnyToast()
         expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
@@ -170,7 +171,7 @@ describe('the settings page', () => {
         await renderRoute('/settings', { session: null }, () => Promise.resolve(true))
 
         fillPassword({ 'New password': 'My-admin-pass-9', 'Repeat the new password': 'My-admin-pass-9' })
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         await findToast('Password changed. Your other session has ended.')
         expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
@@ -197,7 +198,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
         await findAnyToast()
 
         expect(stub.calls).toEqual([
@@ -222,7 +223,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         await findToast(sentence)
         expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -236,7 +237,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
         await findAnyToast()
 
         expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
@@ -252,7 +253,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         await waitFor(() => {
           expect(assign).toHaveBeenCalledWith('/login')
@@ -299,7 +300,7 @@ describe('the settings page', () => {
           await renderRoute('/settings')
 
           fillPassword()
-          press(passwordForm(), 'Change password')
+          press(passwordForm(), 'Save new password')
 
           expect(await passwordForm().findByRole('alert')).toHaveTextContent(sentence)
           expect(shownToasts()).toStrictEqual([])
@@ -315,7 +316,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         expect(await passwordForm().findByRole('alert')).not.toHaveTextContent('admin@example.test')
       })
@@ -327,11 +328,11 @@ describe('the settings page', () => {
         stubGraphQL({ ChangePassword: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), { ...changed(0), gate }] })
         await renderRoute('/settings')
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
         await passwordForm().findByRole('alert')
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
 
         await waitFor(() => {
           expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -350,7 +351,7 @@ describe('the settings page', () => {
         fillEmail()
 
         fillPassword()
-        press(passwordForm(), 'Change password')
+        press(passwordForm(), 'Save new password')
         await passwordForm().findByRole('alert')
 
         expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -364,11 +365,11 @@ describe('the settings page', () => {
       await renderRoute('/settings')
       fillPassword()
 
-      press(passwordForm(), 'Change password')
+      press(passwordForm(), 'Save new password')
       await waitFor(() => {
-        expectOff(passwordForm().getByRole('button', { name: 'Change password' }))
+        expectSaveOff(passwordForm().getByRole('button', { name: 'Save new password' }))
       })
-      fireEvent.click(passwordForm().getByRole('button', { name: 'Change password' }))
+      fireEvent.click(passwordForm().getByRole('button', { name: 'Save new password' }))
 
       expect(callsOf(stub.calls, 'ChangePassword')).toHaveLength(1)
     })
@@ -381,7 +382,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillEmail('not an address', '')
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
 
         expect(await emailForm().findByText('Enter a valid email address.')).toBeInTheDocument()
         expect(emailForm().getByText('Enter your current password.')).toBeInTheDocument()
@@ -405,7 +406,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillEmail('  New@Example.TEST ')
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
         await findAnyToast()
 
         expect(stub.calls).toEqual([
@@ -426,7 +427,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillEmail()
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
 
         await findToast(
           'Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.'
@@ -444,7 +445,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
 
         fillEmail()
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
         await findAnyToast()
 
         expectPasswordFieldsEmpty(emailForm(), ['New email address', 'Current password'])
@@ -496,7 +497,7 @@ describe('the settings page', () => {
           await renderRoute('/settings')
 
           fillEmail()
-          press(emailForm(), 'Send the confirmation link')
+          press(emailForm(), 'Send link')
 
           expect(await emailForm().findByRole('alert')).toHaveTextContent(sentence)
           expect(shownToasts()).toStrictEqual([])
@@ -513,11 +514,11 @@ describe('the settings page', () => {
         stubGraphQL({ RequestEmailChange: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), { ...requested, gate }] })
         await renderRoute('/settings')
         fillEmail()
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
         await emailForm().findByRole('alert')
 
         fillEmail()
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
 
         await waitFor(() => {
           expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -538,7 +539,7 @@ describe('the settings page', () => {
         fillPassword()
 
         fillEmail()
-        press(emailForm(), 'Send the confirmation link')
+        press(emailForm(), 'Send link')
         await emailForm().findByRole('alert')
 
         expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
@@ -551,11 +552,11 @@ describe('the settings page', () => {
       await renderRoute('/settings')
       fillEmail()
 
-      press(emailForm(), 'Send the confirmation link')
+      press(emailForm(), 'Send link')
       await waitFor(() => {
-        expectOff(emailForm().getByRole('button', { name: 'Send the confirmation link' }))
+        expect(emailForm().getByRole('button', { name: 'Send link' })).toBeDisabled()
       })
-      fireEvent.click(emailForm().getByRole('button', { name: 'Send the confirmation link' }))
+      fireEvent.click(emailForm().getByRole('button', { name: 'Send link' }))
 
       expect(callsOf(stub.calls, 'RequestEmailChange')).toHaveLength(1)
     })

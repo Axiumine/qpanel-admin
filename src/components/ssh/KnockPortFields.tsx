@@ -2,7 +2,7 @@ import { KNOCK_MAX_PORTS } from '@thedoctorweb_agency/qpanel-common/catalogues/s
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 
 import { IconButton } from '@/components/ui/IconButton'
-import { IconArrowDown, IconArrowUp, IconMinus, IconPlus } from '@/components/ui/icons'
+import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { EndpointFormInput } from '@/ssh/schemas'
@@ -81,13 +81,14 @@ export const KnockPortFields = ({
               <IconArrowDown />
             </IconButton>
             <IconButton
+              variant="danger"
               label={`Remove ${word} ${number}`}
               tooltip="Remove port"
               onClick={() => {
                 onRemove(index)
               }}
             >
-              <IconMinus />
+              <IconTrash />
             </IconButton>
           </div>
         </div>

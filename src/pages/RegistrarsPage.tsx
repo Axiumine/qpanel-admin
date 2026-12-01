@@ -73,16 +73,22 @@ export const RegistrarsPage = () => {
   }
 
   const columns = column.columns([
-    column.display({
-      id: 'icon',
-      header: 'Icon',
+    column.accessor('name', {
+      header: 'Name',
       cell: (info) => {
         const { iconDataUrl } = info.row.original
 
-        return iconDataUrl == null ? null : <img src={iconDataUrl} alt="" className="size-8 object-contain" />
+        return (
+          <span className="flex items-center gap-2">
+            {/* The room of an icon is kept where there is none, so that the names stand in one line. */}
+            <span className="flex size-8 shrink-0">
+              {iconDataUrl == null ? null : <img src={iconDataUrl} alt="" className="size-8 object-contain" />}
+            </span>
+            {info.getValue()}
+          </span>
+        )
       }
     }),
-    column.accessor('name', { header: 'Name' }),
     column.accessor('websiteUrl', {
       header: 'Website',
       cell: (info) => {

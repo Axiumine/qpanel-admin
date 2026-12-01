@@ -5,12 +5,11 @@ import { ENDPOINT } from '@/api/endpoints'
 import type { ClientFieldName } from '@/clients/fields'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import { CLIENT_GONE, CLIENT_LOAD_UNAVAILABLE, CLIENT_REFUSED, CLIENT_SAVE_UNAVAILABLE } from '@/clients/messages'
-import { IconSave, IconX } from '@/components/ui/icons'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, FULL_FIELDS } from '../helpers/clients'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const LABELS = Object.fromEntries(
@@ -56,8 +55,8 @@ describe('the new client page', () => {
     expect(screen.getByRole('link', { name: 'Cancel client form' })).toHaveAttribute('href', '/clients')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
-    expectIconButton(screen.getByRole('button', { name: 'Create client' }), 'Create client', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save new client' }), 'Save new client')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form')
   })
 
   it('puts each field in its group, with the Italian terms in the hints', async () => {
@@ -98,7 +97,7 @@ describe('the new client page', () => {
       const stub = stubGraphQL({})
       await renderRoute('/clients/new')
 
-      press('Create client')
+      press('Save new client')
 
       expect(await screen.findByText('Enter the legal name.')).toBeInTheDocument()
       expect(screen.getByLabelText('Legal name')).toBeInvalid()
@@ -114,7 +113,7 @@ describe('the new client page', () => {
       fill('Billing country code', '1')
       fill('IBAN', 'IT61X0542811101000000123456')
       fill('City', 'c'.repeat(101))
-      press('Create client')
+      press('Save new client')
 
       await waitFor(() => {
         expect(screen.getAllByRole('alert')).toHaveLength(6)
@@ -137,7 +136,7 @@ describe('the new client page', () => {
       const { router } = await renderRoute('/clients/new')
 
       fillAll(TYPED)
-      press('Create client')
+      press('Save new client')
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/clients/cli-9')
@@ -166,7 +165,7 @@ describe('the new client page', () => {
       const { router } = await renderRoute('/clients/new')
 
       fill('Legal name', 'Acme')
-      press('Create client')
+      press('Save new client')
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/clients/cli-9')
@@ -183,10 +182,10 @@ describe('the new client page', () => {
       const { router } = await renderRoute('/clients/new')
 
       fill('Legal name', 'Acme')
-      press('Create client')
+      press('Save new client')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Create client' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save new client' }))
       })
       release()
       await waitFor(() => {
@@ -205,13 +204,13 @@ describe('the new client page', () => {
 
       fill('Legal name', 'Acme')
       fill('City', 'Roma')
-      press('Create client')
+      press('Save new client')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/clients/new')
       expect(screen.getByLabelText('City')).toHaveValue('Roma')
-      expectOn(screen.getByRole('button', { name: 'Create client' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save new client' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -219,7 +218,7 @@ describe('the new client page', () => {
       await renderRoute('/clients/new')
 
       fill('Legal name', 'Acme')
-      press('Create client')
+      press('Save new client')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(CLIENT_SAVE_UNAVAILABLE)
     })
@@ -229,9 +228,9 @@ describe('the new client page', () => {
       const { router } = await renderRoute('/clients/new')
 
       fill('Legal name', 'Acme')
-      press('Create client')
+      press('Save new client')
       await screen.findByRole('alert')
-      press('Create client')
+      press('Save new client')
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/clients/cli-9')
@@ -258,8 +257,8 @@ describe('the edit client page', () => {
       variables: { id: 'cli-1' }
     })
     expect(container).toMatchSnapshot()
-    expectIconButton(screen.getByRole('button', { name: 'Save client' }), 'Save client', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save client' }), 'Save client')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form')
   })
 
   it('shows an empty field for each value the client does not have', async () => {

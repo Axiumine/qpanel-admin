@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { REVEAL_RATE_LIMITED } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconPlus, IconSave, IconTrash, IconUserPlus, IconX } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash, IconUserPlus } from '@/components/ui/icons'
 import {
   DATABASE_DELETE_UNAVAILABLE,
   DATABASE_GONE,
@@ -31,7 +31,15 @@ import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../h
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
+import {
+  expectDeleteAnswers,
+  expectFormCross,
+  expectIconButton,
+  expectOff,
+  expectOn,
+  expectPasswordToggle,
+  expectSaveButton
+} from '../helpers/icons'
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
@@ -110,6 +118,25 @@ describe('the application databases of an instance', () => {
       expectIconButton(section().getByRole('button', { name: 'Add user to shop1' }), 'Add user', IconUserPlus)
       expectIconButton(section().getByRole('button', { name: 'Edit user app1' }), 'Edit user', IconPen)
       expectIconButton(section().getByRole('button', { name: 'Delete user app1' }), 'Delete user', IconTrash)
+    })
+
+    it('puts the button that adds a user at the top right of the database it adds one to, before the other two', async () => {
+      await open({ appDatabases: [SHOP] })
+      const card = within(databaseCard('shop1'))
+      const add = card.getByRole('button', { name: 'Add user to shop1' })
+      const buttons = add.parentElement as HTMLElement
+
+      expect([...buttons.children].map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Add user to shop1',
+        'Rename database shop1',
+        'Delete database shop1'
+      ])
+      // The buttons close the line of the name, which is the first of the card.
+      const head = buttons.parentElement as HTMLElement
+      expect(head).toHaveClass('flex', 'justify-between')
+      expect(head.firstElementChild).toBe(card.getByRole('heading', { level: 3, name: 'shop1' }))
+      expect(head.lastElementChild).toBe(buttons)
+      expect(databaseCard('shop1').firstElementChild).toBe(head)
     })
 
     it('shows each user on one line: the roles, the password as text, masked or saying there is none, and the buttons', async () => {
@@ -239,7 +266,7 @@ describe('the application databases of an instance', () => {
 
       expect(screen.getByLabelText('Database name')).toHaveValue('')
       expect(screen.getByText(DATABASE_NAME_HINT.POSTGRES)).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Create database' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Save new database' })).toBeInTheDocument()
     })
 
     it.each(['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL'] as const)('says what a name is for %s', async (engine) => {
@@ -251,8 +278,8 @@ describe('the application databases of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      expectIconButton(screen.getByRole('button', { name: 'Create database' }), 'Create database', IconSave, 'primary')
-      expectIconButton(screen.getByRole('button', { name: 'Cancel database form' }), 'Cancel database form', IconX)
+      expectSaveButton(screen.getByRole('button', { name: 'Save new database' }), 'Save new database')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel database form' }), 'Cancel database form')
       press('Cancel database form')
 
       expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
@@ -262,7 +289,7 @@ describe('the application databases of an instance', () => {
     it('asks for a name, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      press('Create database')
+      press('Save new database')
 
       expect(await screen.findByText(DATABASE_NAME_REQUIRED)).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -272,7 +299,7 @@ describe('the application databases of an instance', () => {
       const { stub } = await openAdd({ engine: 'REDIS' })
       fill('Database name', '16')
 
-      press('Create database')
+      press('Save new database')
 
       expect(await screen.findByText(REDIS_INDEX_MESSAGE)).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -286,7 +313,7 @@ describe('the application databases of an instance', () => {
       expect(screen.getByLabelText('Database name')).toHaveValue('0')
       expect(screen.getByText(REDIS_CLUSTER_HINT)).toBeInTheDocument()
 
-      press('Create database')
+      press('Save new database')
 
       await waitForCalls(stub.calls, 'CreateAppDatabase')
       expect(callsOf(stub.calls, 'CreateAppDatabase')[0]?.variables).toEqual({ input: { idDbInstance: 'ins-1', name: '0' } })
@@ -296,7 +323,7 @@ describe('the application databases of an instance', () => {
       const { stub } = await openAdd({ engine: 'REDIS', topology: 'CLUSTER' })
       fill('Database name', '1')
 
-      press('Create database')
+      press('Save new database')
 
       expect(await screen.findByText(REDIS_CLUSTER_MESSAGE)).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -314,7 +341,7 @@ describe('the application databases of an instance', () => {
       // The page reads the instance again: the second answer is the first with the new database.
       fill('Database name', '  orders  ')
 
-      press('Create database')
+      press('Save new database')
 
       await waitForCalls(stub.calls, 'CreateAppDatabase')
       expect(callsOf(stub.calls, 'CreateAppDatabase')[0]).toMatchObject({
@@ -341,7 +368,7 @@ describe('the application databases of an instance', () => {
       fireEvent.click(section().getByRole('button', { name: 'Add database' }))
       fill('Database name', 'orders')
 
-      press('Create database')
+      press('Save new database')
 
       expect(await section().findByRole('heading', { level: 3, name: 'orders' })).toBeInTheDocument()
     })
@@ -355,7 +382,7 @@ describe('the application databases of an instance', () => {
       await openAdd({}, { CreateAppDatabase: refusedWithCode(code, 'a message of the service') })
       fill('Database name', 'orders')
 
-      press('Create database')
+      press('Save new database')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -366,9 +393,9 @@ describe('the application databases of an instance', () => {
       await openAdd({}, { CreateAppDatabase: [{ networkError: 'offline' }, { data: { createAppDatabase: { id: 'db-9' } } }] })
       fill('Database name', 'orders')
 
-      press('Create database')
+      press('Save new database')
       expect(await screen.findByRole('alert')).toHaveTextContent(DATABASE_SAVE_UNAVAILABLE)
-      press('Create database')
+      press('Save new database')
 
       await waitFor(() => {
         expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
@@ -546,9 +573,22 @@ describe('the application databases of an instance', () => {
       expect(screen.getByLabelText('Password')).toHaveValue('')
       expect(screen.getByLabelText('Notes')).toHaveValue('')
       expectPasswordToggle(screen.getByLabelText('Password'), 'user password')
-      expect(within(databaseCard('shop1')).getByRole('button', { name: 'Create user' })).toBeInTheDocument()
-      expect(within(databaseCard('shop2')).queryByRole('button', { name: 'Create user' })).not.toBeInTheDocument()
+      expect(within(databaseCard('shop1')).getByRole('button', { name: 'Save new user' })).toBeInTheDocument()
+      expect(within(databaseCard('shop2')).queryByRole('button', { name: 'Save new user' })).not.toBeInTheDocument()
       expect(within(databaseCard('shop2')).getByRole('button', { name: 'Add user to shop2' })).toBeInTheDocument()
+    })
+
+    it('keeps its button where it is while the form is open, and the form as it is when it is pressed again', async () => {
+      await openAdd()
+      const add = () => within(databaseCard('shop1')).getByRole('button', { name: 'Add user to shop1' })
+      expect(databaseCard('shop1').firstElementChild).toContainElement(add())
+      fill('Username', 'typed')
+
+      fireEvent.click(add())
+
+      expect(screen.getAllByLabelText('Username')).toHaveLength(1)
+      expect(screen.getByLabelText('Username')).toHaveValue('typed')
+      expect(databaseCard('shop1').lastElementChild).toBe(screen.getByLabelText('Username').closest('form'))
     })
 
     it('has no authentication database, not even for MongoDB, and the host part of a MySQL instance only', async () => {
@@ -573,8 +613,8 @@ describe('the application databases of an instance', () => {
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      expectIconButton(screen.getByRole('button', { name: 'Create user' }), 'Create user', IconSave, 'primary')
-      expectIconButton(screen.getByRole('button', { name: 'Cancel user form' }), 'Cancel user form', IconX)
+      expectSaveButton(screen.getByRole('button', { name: 'Save new user' }), 'Save new user')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel user form' }), 'Cancel user form')
       press('Cancel user form')
 
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
@@ -584,7 +624,7 @@ describe('the application databases of an instance', () => {
     it('asks for a username, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      press('Create user')
+      press('Save new user')
 
       expect(await screen.findByText('Enter the username.')).toBeInTheDocument()
       expect(stub.calls).toHaveLength(1)
@@ -597,7 +637,7 @@ describe('the application databases of an instance', () => {
       )
       fill('Username', ' reports ')
 
-      press('Create user')
+      press('Save new user')
 
       await waitForCalls(stub.calls, 'CreateAppDatabaseUser')
       const { variables } = callsOf(stub.calls, 'CreateAppDatabaseUser')[0] as GraphQLCall
@@ -623,7 +663,7 @@ describe('the application databases of an instance', () => {
       fill('Notes', ' for the shop ')
       fireEvent.change(screen.getByLabelText('Add a role from the catalogue'), { target: { value: 'SELECT' } })
 
-      press('Create user')
+      press('Save new user')
 
       await waitForCalls(stub.calls, 'CreateAppDatabaseUser')
       expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables).toEqual({
@@ -648,7 +688,7 @@ describe('the application databases of an instance', () => {
       fill('Username', 'app')
       fill('Password', FAKE_PASSWORD)
 
-      press('Create user')
+      press('Save new user')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()

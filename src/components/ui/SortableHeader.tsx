@@ -9,6 +9,8 @@ export const SORT_HINT = 'Click to sort by this column only. Shift+click to add 
 
 const ARIA_SORT = { ASC: 'ascending', DESC: 'descending' } as const
 const ARROW = { ASC: '▲', DESC: '▼' } as const
+/** The arrows of a column the table is not sorted by: it can be, either way. */
+const UNSORTED = '↕'
 
 interface SortableHeaderProps<Field> {
   /** What this column sorts by. */
@@ -29,7 +31,8 @@ interface SortableHeaderProps<Field> {
  * The header of a column that can be sorted, in every table: a button that holds the header's words. A click (or Enter, or Space) sorts
  * by that column only; with Shift the column joins the sort (`nextSort`). The tooltip says both.
  *
- * A sorted column shows an arrow, and its place in the sort when there is more than one; the button's name says the same in words.
+ * Every header shows arrows, so that every column says it can be sorted: both ways while the table is not sorted by it, the one way it
+ * is sorted afterwards, with its place in the sort when there is more than one; the button's name says the same in words.
  * `aria-sort` is on the column of the first key only, as the ARIA practices ask: a table has one.
  *
  * The button is `relative` so that the hidden words stay inside it, and `select-none` so that a Shift+click selects no text.
@@ -58,7 +61,11 @@ export const SortableHeader = <Field,>({
           }}
         >
           {children}
-          {key === undefined ? null : (
+          {key === undefined ? (
+            <span aria-hidden="true" className="text-ink-muted">
+              {UNSORTED}
+            </span>
+          ) : (
             <>
               <span aria-hidden="true">
                 {ARROW[key.direction]}

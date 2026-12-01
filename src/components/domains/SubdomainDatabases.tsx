@@ -76,7 +76,7 @@ const nameOf = (user: LinkedUser): string => `${user.username} of ${user.databas
 
 /**
  * The application database users a subdomain uses, a table with a line each (`CredentialTable`): the database and the instance it is on,
- * the roles, the password and a connection panel, and what can be done in place: link an existing user, make a database and a user and
+ * the roles, the password and, under each line, its connection strings, and what can be done in place: link an existing user, make a database and a user and
  * link them, unlink. Unlinking only ends the subdomain's use of the user: the user and its password stay where they are. Every change is
  * followed by a new read of the domain (`onChanged`).
  */
@@ -132,7 +132,7 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
   return (
     <section aria-label={`Databases of ${subdomain.unicodeFqdn}`} className="flex flex-col gap-2 border-l border-line pl-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">Databases</p>
+        <h4 className="text-sm font-semibold">Databases</h4>
         <div className="flex gap-2">
           <IconButton
             label={`Link existing user to ${subdomain.unicodeFqdn}`}
@@ -168,6 +168,7 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
           nameOf={nameOf}
           columns={linkedUserColumns()}
           problem={problem}
+          connectionsOpen
           actions={(user) => (
             <IconButton
               label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}

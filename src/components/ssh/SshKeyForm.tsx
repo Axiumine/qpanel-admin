@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
@@ -86,78 +87,92 @@ export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: Ss
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      {saved === null ? (
-        <SelectField label="Kind" {...register('kind')}>
-          {KEY_KINDS.map((option) => (
-            <option key={option} value={option}>
-              {KEY_KIND_LABEL[option]}
-            </option>
-          ))}
-        </SelectField>
-      ) : null}
-      <TextField
-        label="Label"
-        autoComplete="off"
-        hint="A name for this key, such as laptop or yubikey."
-        error={errors.label?.message}
-        {...register('label')}
-      />
-      <TextareaField label="Public key" spellCheck={false} error={errors.publicKey?.message} {...register('publicKey')} />
-      {kind === 'CERTIFICATE' ? (
-        <TextareaField label="Certificate" spellCheck={false} error={errors.certificate?.message} {...register('certificate')} />
-      ) : null}
-      <TextField
-        label="Key file location"
-        autoComplete="off"
-        hint="Optional: where the private key file is on your machine, such as ~/.ssh/id_ed25519. The commands use it."
-        error={errors.location?.message}
-        {...register('location')}
-      />
-      <RemovableSecret {...removable('privateKey', 'private key', saved?.hasPrivateKey === true)}>
-        <TextareaField
-          label="Private key"
-          spellCheck={false}
-          autoCapitalize="none"
-          autoCorrect="off"
-          autoComplete="off"
-          translate="no"
-          placeholder={saved?.hasPrivateKey === true ? 'Stored. Leave empty to keep it.' : 'Optional. Stored encrypted.'}
-          error={errors.privateKey?.message}
-          {...register('privateKey')}
-        />
-      </RemovableSecret>
-      <RemovableSecret {...removable('passphrase', 'passphrase', saved?.hasPassphrase === true)}>
-        <PasswordField
-          label="Passphrase"
-          subject="passphrase"
-          autoComplete="off"
-          hint={saved?.hasPassphrase === true ? 'A passphrase is stored. Leave this empty to keep it.' : 'Optional.'}
-          error={errors.passphrase?.message}
-          {...register('passphrase')}
-        />
-      </RemovableSecret>
-      {kind === 'SECURITY_KEY' ? (
-        <RemovableSecret {...removable('pin', 'PIN', saved?.hasPin === true)}>
-          <PasswordField
-            label="PIN"
-            subject="PIN"
-            autoComplete="off"
-            hint={saved?.hasPin === true ? 'A PIN is stored. Leave this empty to keep it.' : 'Optional.'}
-            error={errors.pin?.message}
-            {...register('pin')}
-          />
-        </RemovableSecret>
-      ) : null}
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <FormCorner>
         <IconButton label="Cancel key form" tooltip="Cancel" onClick={onCancel}>
           <IconX />
         </IconButton>
+      </FormCorner>
+      <div className="flex max-w-2xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        {saved === null ? (
+          <SelectField label="Kind" {...register('kind')}>
+            {KEY_KINDS.map((option) => (
+              <option key={option} value={option}>
+                {KEY_KIND_LABEL[option]}
+              </option>
+            ))}
+          </SelectField>
+        ) : null}
+        <TextField
+          label="Label"
+          autoComplete="off"
+          hint="A name for this key, such as laptop or yubikey."
+          error={errors.label?.message}
+          {...register('label')}
+        />
+        <TextareaField label="Public key" spellCheck={false} error={errors.publicKey?.message} {...register('publicKey')} />
+        {kind === 'CERTIFICATE' ? (
+          <TextareaField
+            label="Certificate"
+            spellCheck={false}
+            error={errors.certificate?.message}
+            {...register('certificate')}
+          />
+        ) : null}
+        <TextField
+          label="Key file location"
+          autoComplete="off"
+          hint="Optional: where the private key file is on your machine, such as ~/.ssh/id_ed25519. The commands use it."
+          error={errors.location?.message}
+          {...register('location')}
+        />
+        <RemovableSecret {...removable('privateKey', 'private key', saved?.hasPrivateKey === true)}>
+          {(remove) => (
+            <TextareaField
+              label="Private key"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              translate="no"
+              placeholder={saved?.hasPrivateKey === true ? 'Stored. Leave empty to keep it.' : 'Optional. Stored encrypted.'}
+              error={errors.privateKey?.message}
+              beside={remove}
+              {...register('privateKey')}
+            />
+          )}
+        </RemovableSecret>
+        <RemovableSecret {...removable('passphrase', 'passphrase', saved?.hasPassphrase === true)}>
+          {(remove) => (
+            <PasswordField
+              label="Passphrase"
+              subject="passphrase"
+              autoComplete="off"
+              hint={saved?.hasPassphrase === true ? 'A passphrase is stored. Leave this empty to keep it.' : 'Optional.'}
+              error={errors.passphrase?.message}
+              beside={remove}
+              {...register('passphrase')}
+            />
+          )}
+        </RemovableSecret>
+        {kind === 'SECURITY_KEY' ? (
+          <RemovableSecret {...removable('pin', 'PIN', saved?.hasPin === true)}>
+            {(remove) => (
+              <PasswordField
+                label="PIN"
+                subject="PIN"
+                autoComplete="off"
+                hint={saved?.hasPin === true ? 'A PIN is stored. Leave this empty to keep it.' : 'Optional.'}
+                error={errors.pin?.message}
+                beside={remove}
+                {...register('pin')}
+              />
+            )}
+          </RemovableSecret>
+        ) : null}
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

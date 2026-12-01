@@ -4,16 +4,25 @@ import { describe, expect, it } from 'vitest'
 
 import { ACCOUNT_DELETE_UNAVAILABLE, ACCOUNT_GONE, ACCOUNT_REFUSED, ACCOUNT_SAVE_UNAVAILABLE } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconMinus, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_LOAD_UNAVAILABLE } from '@/instances/messages'
 
 import { accountConnectionReply, connectionNode } from '../helpers/connection'
 import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../helpers/credentials'
 import { datacenterOptionsPage } from '../helpers/datacenters'
-import { fill, press } from '../helpers/forms'
+import { expectOnLineOf, fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
+import {
+  expectDeleteAnswers,
+  expectFormCross,
+  expectIconButton,
+  expectOff,
+  expectOn,
+  expectPasswordToggle,
+  expectSaveButton,
+  expectSaveOn
+} from '../helpers/icons'
 import { account, FAKE_PASSWORD, instanceDetail, instancesPage, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
@@ -548,7 +557,7 @@ describe('the management accounts of an instance', () => {
       expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /Remove password|Keep password/ })).not.toBeInTheDocument()
       expect(screen.getByText('No roles.')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Save new account' })).toBeInTheDocument()
       expectPasswordToggle(screen.getByLabelText('Password'), 'account password')
     })
 
@@ -567,8 +576,8 @@ describe('the management accounts of an instance', () => {
     it('closes the form on Cancel, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      expectIconButton(screen.getByRole('button', { name: 'Create account' }), 'Create account', IconSave, 'primary')
-      expectIconButton(screen.getByRole('button', { name: 'Cancel account form' }), 'Cancel account form', IconX)
+      expectSaveButton(screen.getByRole('button', { name: 'Save new account' }), 'Save new account')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel account form' }), 'Cancel account form')
       expectIconButton(screen.getByRole('button', { name: 'Add role' }), 'Add role', IconPlus)
       fireEvent.click(screen.getByRole('button', { name: 'Cancel account form' }))
 
@@ -579,7 +588,7 @@ describe('the management accounts of an instance', () => {
     it('asks for a username, and sends nothing', async () => {
       const { stub } = await openAdd()
 
-      press('Create account')
+      press('Save new account')
 
       expect(await screen.findByText('Enter the username.')).toBeInTheDocument()
       expect(screen.getByLabelText('Username')).toBeInvalid()
@@ -591,7 +600,7 @@ describe('the management accounts of an instance', () => {
       fill('Username', 'app')
       fill('Host part', "a'b")
 
-      press('Create account')
+      press('Save new account')
 
       expect(await screen.findByText('Use letters, digits and . : / % _ - only.')).toBeInTheDocument()
       expect(screen.getByLabelText('Host part')).toBeInvalid()
@@ -608,7 +617,7 @@ describe('the management accounts of an instance', () => {
 
       fill('Username', '  app  ')
       fill('Notes', '  a note  ')
-      press('Create account')
+      press('Save new account')
 
       expect(await screen.findByRole('rowheader', { name: 'app' })).toBeInTheDocument()
       expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
@@ -626,7 +635,7 @@ describe('the management accounts of an instance', () => {
       fill('Username', 'app')
       fill('Authentication database', ' admin ')
       fill('Password', `  ${FAKE_PASSWORD}  `)
-      press('Create account')
+      press('Save new account')
 
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbAccount')
@@ -649,7 +658,7 @@ describe('the management accounts of an instance', () => {
 
       fill('Username', 'app')
       fill('Host part', ' 10.0.% ')
-      press('Create account')
+      press('Save new account')
 
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbAccount')
@@ -669,22 +678,22 @@ describe('the management accounts of an instance', () => {
       fill('Username', 'app')
       fill('Password', FAKE_PASSWORD)
 
-      press('Create account')
+      press('Save new account')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Username')).toHaveValue('app')
       expect(screen.getByLabelText('Password')).toHaveValue('')
-      expectOn(screen.getByRole('button', { name: 'Create account' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save new account' }))
     })
 
     it('says its own sentence when the service cannot be reached, and drops it when the next try works', async () => {
       await openAdd({}, { CreateDbAccount: [{ networkError: 'offline' }, { data: { createDbAccount: { id: 'acc-9' } } }] })
       fill('Username', 'app')
 
-      press('Create account')
+      press('Save new account')
       expect(await screen.findByRole('alert')).toHaveTextContent(ACCOUNT_SAVE_UNAVAILABLE)
-      press('Create account')
+      press('Save new account')
 
       await waitFor(() => {
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
@@ -806,7 +815,7 @@ describe('the management accounts of an instance', () => {
         press('Add role')
         expect(await screen.findByText('This role is already listed.')).toBeInTheDocument()
 
-        expectIconButton(screen.getByRole('button', { name: 'Remove role custom' }), 'Remove role', IconMinus)
+        expectIconButton(screen.getByRole('button', { name: 'Remove role custom' }), 'Remove role', IconTrash)
         fireEvent.click(screen.getByRole('button', { name: 'Remove role custom' }))
 
         expect(screen.queryByText('This role is already listed.')).not.toBeInTheDocument()
@@ -866,7 +875,7 @@ describe('the management accounts of an instance', () => {
         fireEvent.change(screen.getByLabelText('Add a role from the catalogue'), { target: { value: 'dbAdmin' } })
         fill('Add another role', 'custom')
         press('Add role')
-        press('Create account')
+        press('Save new account')
 
         await waitFor(() => {
           expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbAccount')
@@ -998,6 +1007,7 @@ describe('the management accounts of an instance', () => {
 
     it('sends null to remove the password, hiding the field until the admin changes their mind', async () => {
       const { stub } = await openEdit({}, { UpdateDbAccount: { data: { updateDbAccount: { id: 'acc-1' } } } })
+      expectOnLineOf(screen.getByRole('button', { name: 'Remove password' }), screen.getByLabelText('Password'))
 
       fireEvent.click(screen.getByRole('button', { name: 'Remove password' }))
 

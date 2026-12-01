@@ -31,7 +31,7 @@ export const DomainCreatePage = () => {
       <h1 className="text-2xl font-semibold">New domain</h1>
       <DomainForm
         initial={EMPTY_DOMAIN}
-        submitLabel="Create domain"
+        submitLabel="Save new domain"
         cancel={
           <Link to="/domains">
             <IconX />

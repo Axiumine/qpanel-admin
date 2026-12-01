@@ -18,9 +18,10 @@ import type {
 } from '@/auth/schemas'
 import { changeEmailSchema, createChangePasswordSchema } from '@/auth/schemas'
 import { useSession } from '@/auth/session'
+import { Button } from '@/components/ui/Button'
+import { SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
-import { IconButton } from '@/components/ui/IconButton'
-import { IconKey, IconMail } from '@/components/ui/icons'
+import { IconMail } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import { useToasts } from '@/lib/toasts'
@@ -104,11 +105,7 @@ const ChangePasswordForm = () => {
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />
-      <div>
-        <IconButton type="submit" variant="primary" label="Change password" disabled={isSubmitting}>
-          <IconKey />
-        </IconButton>
-      </div>
+      <SaveButton label="Save new password" disabled={isSubmitting} />
     </form>
   )
 }
@@ -166,10 +163,12 @@ const ChangeEmailForm = () => {
         error={errors.currentPassword?.message}
         {...register('currentPassword')}
       />
-      <div>
-        <IconButton type="submit" variant="primary" label="Send the confirmation link" disabled={isSubmitting}>
+      {/* Nothing is saved by this one: the address changes when the mailed link is opened. Its word says what the press does. */}
+      <div className="flex justify-end">
+        <Button type="submit" disabled={isSubmitting}>
           <IconMail />
-        </IconButton>
+          Send link
+        </Button>
       </div>
     </form>
   )

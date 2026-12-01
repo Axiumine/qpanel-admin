@@ -7,9 +7,8 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { SshJumpUsersDocument } from '@/api/operations/adminResource/sshJumpUsers'
 import { KnockPortFields } from '@/components/ssh/KnockPortFields'
+import { SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
-import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
@@ -22,7 +21,6 @@ interface SshEndpointFormProps {
   initial: EndpointFormInput
   /** Saves the endpoint and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: EndpointFormValues) => Promise<string | null>
-  onCancel: () => void
 }
 
 type JumpUsers = SshJumpUsersQuery['sshJumpUsers']
@@ -30,13 +28,7 @@ type JumpUsers = SshJumpUsersQuery['sshJumpUsers']
 /** A port just added to a knock sequence. */
 const emptyPort = () => ({ port: '', protocol: 'TCP' as const })
 
-const CancelButton = ({ onCancel }: { onCancel: () => void }) => (
-  <IconButton label="Cancel SSH address form" tooltip="Cancel" onClick={onCancel}>
-    <IconX />
-  </IconButton>
-)
-
-const Fields = ({ initial, jumpUsers, onSave, onCancel }: Omit<SshEndpointFormProps, 'idServer'> & { jumpUsers: JumpUsers }) => {
+const Fields = ({ initial, jumpUsers, onSave }: Omit<SshEndpointFormProps, 'idServer'> & { jumpUsers: JumpUsers }) => {
   const [failure, setFailure] = useState<string | null>(null)
   const {
     register,
@@ -68,85 +60,82 @@ const Fields = ({ initial, jumpUsers, onSave, onCancel }: Omit<SshEndpointFormPr
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField
-        label="Host"
-        autoComplete="off"
-        hint="A host name or an IP address."
-        error={errors.host?.message}
-        {...register('host')}
-      />
-      <TextField
-        label="SSH port"
-        inputMode="numeric"
-        autoComplete="off"
-        hint="Empty means 22."
-        error={errors.port?.message}
-        {...register('port')}
-      />
-      <SelectField label="Reached through" hint="A user of another server to pass through first." {...register('idJumpUser')}>
-        <option value="">Directly</option>
-        {jumpUsers.map((user) => (
-          <option key={user.idUser} value={user.idUser}>
-            {`${user.serverName} (${user.datacenterName}): ${user.username}`}
-          </option>
-        ))}
-      </SelectField>
-      <KnockPortFields
-        name="knockSequence"
-        title="Port knocking"
-        word="knock"
-        hint="The ports to knock, in order, before the SSH port opens. None when the server does not knock."
-        rows={knock.fields}
-        register={register}
-        errors={errors}
-        onAdd={() => {
-          knock.append(emptyPort())
-        }}
-        onMove={knock.move}
-        onRemove={removeKnock}
-      />
-      {knock.fields.length === 0 ? null : (
-        <>
-          <KnockPortFields
-            name="knockCloseSequence"
-            title="Closing knock"
-            word="closing"
-            hint="The ports to knock, in order, after the session. Optional."
-            rows={close.fields}
-            register={register}
-            errors={errors}
-            onAdd={() => {
-              close.append(emptyPort())
-            }}
-            onMove={close.move}
-            onRemove={close.remove}
-          />
-          <TextField
-            label="Pause between knocks (ms)"
-            inputMode="numeric"
-            autoComplete="off"
-            hint="Optional."
-            error={errors.knockDelayMs?.message}
-            {...register('knockDelayMs')}
-          />
-          <TextField
-            label="Port stays open for (seconds)"
-            inputMode="numeric"
-            autoComplete="off"
-            hint="Optional: how long the server leaves the port open after the knock."
-            error={errors.knockOpenSeconds?.message}
-            {...register('knockOpenSeconds')}
-          />
-        </>
-      )}
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label="Save SSH address" disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
-        <CancelButton onCancel={onCancel} />
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <div className="flex max-w-2xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField
+          label="Host"
+          autoComplete="off"
+          hint="A host name or an IP address."
+          error={errors.host?.message}
+          {...register('host')}
+        />
+        <TextField
+          label="SSH port"
+          inputMode="numeric"
+          autoComplete="off"
+          hint="Empty means 22."
+          error={errors.port?.message}
+          {...register('port')}
+        />
+        <SelectField label="Reached through" hint="A user of another server to pass through first." {...register('idJumpUser')}>
+          <option value="">Directly</option>
+          {jumpUsers.map((user) => (
+            <option key={user.idUser} value={user.idUser}>
+              {`${user.serverName} (${user.datacenterName}): ${user.username}`}
+            </option>
+          ))}
+        </SelectField>
+        <KnockPortFields
+          name="knockSequence"
+          title="Port knocking"
+          word="knock"
+          hint="The ports to knock, in order, before the SSH port opens. None when the server does not knock."
+          rows={knock.fields}
+          register={register}
+          errors={errors}
+          onAdd={() => {
+            knock.append(emptyPort())
+          }}
+          onMove={knock.move}
+          onRemove={removeKnock}
+        />
+        {knock.fields.length === 0 ? null : (
+          <>
+            <KnockPortFields
+              name="knockCloseSequence"
+              title="Closing knock"
+              word="closing"
+              hint="The ports to knock, in order, after the session. Optional."
+              rows={close.fields}
+              register={register}
+              errors={errors}
+              onAdd={() => {
+                close.append(emptyPort())
+              }}
+              onMove={close.move}
+              onRemove={close.remove}
+            />
+            <TextField
+              label="Pause between knocks (ms)"
+              inputMode="numeric"
+              autoComplete="off"
+              hint="Optional."
+              error={errors.knockDelayMs?.message}
+              {...register('knockDelayMs')}
+            />
+            <TextField
+              label="Port stays open for (seconds)"
+              inputMode="numeric"
+              autoComplete="off"
+              hint="Optional: how long the server leaves the port open after the knock."
+              error={errors.knockOpenSeconds?.message}
+              {...register('knockOpenSeconds')}
+            />
+          </>
+        )}
       </div>
+      <SaveButton label="Save SSH address" disabled={isSubmitting} />
     </form>
   )
 }
@@ -168,10 +157,5 @@ export const SshEndpointForm = ({ idServer, ...form }: SshEndpointFormProps) => 
 
   if (jumpUsers !== undefined) return <Fields jumpUsers={jumpUsers} {...form} />
 
-  return (
-    <div className="flex flex-col items-start gap-3">
-      {error === undefined ? <Loading label="Loading the form…" /> : <FormError message={JUMP_USERS_UNAVAILABLE} />}
-      <CancelButton onCancel={form.onCancel} />
-    </div>
-  )
+  return error === undefined ? <Loading label="Loading the form…" /> : <FormError message={JUMP_USERS_UNAVAILABLE} />
 }

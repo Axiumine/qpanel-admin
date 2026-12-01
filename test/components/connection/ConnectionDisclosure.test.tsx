@@ -18,7 +18,7 @@ import { FAKE_PASSWORD } from '../../helpers/instances'
 import { clientWithSpy } from '../../helpers/render'
 
 /** The two parts, drawn one after the other, as a table draws them in two places. */
-const Disclosure = (props: { kind: CredentialKind; id: string; label: string }) => {
+const Disclosure = (props: { kind: CredentialKind; id: string; label: string; initiallyOpen: boolean }) => {
   const { button, panel } = useConnectionDisclosure(props)
 
   return (
@@ -29,13 +29,13 @@ const Disclosure = (props: { kind: CredentialKind; id: string; label: string }) 
   )
 }
 
-const mount = (kind: CredentialKind = 'user', id = 'usr-1', label = 'app') => {
+const mount = (kind: CredentialKind = 'user', id = 'usr-1', label = 'app', initiallyOpen = false) => {
   setAccessToken('tok-1')
   const { client } = clientWithSpy()
 
   return render(
     <UrqlProvider value={client}>
-      <Disclosure kind={kind} id={id} label={label} />
+      <Disclosure kind={kind} id={id} label={label} initiallyOpen={initiallyOpen} />
     </UrqlProvider>,
     { wrapper: ToastProvider }
   )
@@ -56,6 +56,24 @@ describe('useConnectionDisclosure', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('region', { name: 'Connection of app' })).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
+  })
+
+  it('is open from the start where it is asked to be, asks the service at once, and can still be closed', async () => {
+    const stub = stubGraphQL({ AppDatabaseUserConnection: userConnectionReply() })
+    mount('user', 'usr-1', 'app', true)
+
+    const button = screen.getByRole('button', { name: 'Hide connection of app' })
+
+    expectIconButton(button, 'Hide connection', IconChevronUp)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('region', { name: 'Connection of app' })
+    expect(await within(panel).findByRole('region', { name: 'Connection strings' })).toBeInTheDocument()
+    expect(stub.calls.map((call) => call.operationName)).toEqual(['AppDatabaseUserConnection'])
+
+    fireEvent.click(button)
+
+    expect(screen.queryByRole('region', { name: 'Connection of app' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show connection of app' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   describe('of an application database user', () => {

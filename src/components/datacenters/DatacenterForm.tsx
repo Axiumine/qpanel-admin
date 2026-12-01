@@ -3,9 +3,9 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
@@ -39,32 +39,32 @@ export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: Datacen
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
-      <TextField
-        label="Provider"
-        autoComplete="off"
-        hint="Optional. Who runs it: Hetzner, OVH, the agency itself."
-        error={errors.provider?.message}
-        {...register('provider')}
-      />
-      <TextField
-        label="Region"
-        autoComplete="off"
-        hint="Optional. Where it is: fsn1, Milan, rack 3."
-        error={errors.region?.message}
-        {...register('region')}
-      />
-      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
-      <div className="flex gap-3">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6">
+      <FormCorner>
         <IconButton asChild label="Cancel datacenter form">
           {cancel}
         </IconButton>
+      </FormCorner>
+      <div className="flex flex-col gap-4">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+        <TextField
+          label="Provider"
+          autoComplete="off"
+          hint="Optional. Who runs it: Hetzner, OVH, the agency itself."
+          error={errors.provider?.message}
+          {...register('provider')}
+        />
+        <TextField
+          label="Region"
+          autoComplete="off"
+          hint="Optional. Where it is: fsn1, Milan, rack 3."
+          error={errors.region?.message}
+          {...register('region')}
+        />
+        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

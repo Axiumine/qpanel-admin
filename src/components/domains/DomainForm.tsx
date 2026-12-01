@@ -4,9 +4,9 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { CheckboxField } from '@/components/ui/CheckboxField'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
@@ -51,70 +51,70 @@ const Fields = ({ initial, registrars, clients, currentRegistrar, currentClient,
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField
-        label="Name"
-        autoComplete="off"
-        hint="Such as example.com, or müller.de: it is saved in its xn-- form."
-        error={errors.name?.message}
-        {...register('name')}
-      />
-      <SelectField
-        label="Registrar"
-        hint={moreThanListed(registrars)}
-        error={errors.idRegistrar?.message}
-        {...register('idRegistrar')}
-      >
-        <option value="">Choose a registrar</option>
-        {withCurrent(registrars, currentRegistrar).map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField label="Client" hint={moreThanListed(clients)} error={errors.idClient?.message} {...register('idClient')}>
-        <option value="">Choose a client</option>
-        {withCurrent(clients, currentClient).map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </SelectField>
-      <TextField label="Expires on" type="date" error={errors.expiresOn?.message} {...register('expiresOn')} />
-      <TextField
-        label="Price (EUR)"
-        autoComplete="off"
-        inputMode="decimal"
-        hint={priceHint()}
-        error={errors.price?.message}
-        {...register('price')}
-      />
-      <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
-        {INVOICE_FREQUENCIES.map((frequency) => (
-          <option key={frequency} value={frequency}>
-            {FREQUENCY_LABEL[frequency]}
-          </option>
-        ))}
-      </SelectField>
-      <TextField
-        label="Days to pay"
-        autoComplete="off"
-        inputMode="numeric"
-        hint="0 to 365 days from the invoice."
-        error={errors.paymentTermsDays?.message}
-        {...register('paymentTermsDays')}
-      />
-      <CheckboxField label="Renews automatically" {...register('autoRenew')} />
-      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
-      <div className="flex gap-3">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6">
+      <FormCorner>
         <IconButton asChild label="Cancel domain form">
           {cancel}
         </IconButton>
+      </FormCorner>
+      <div className="flex flex-col gap-4">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField
+          label="Name"
+          autoComplete="off"
+          hint="Such as example.com, or müller.de: it is saved in its xn-- form."
+          error={errors.name?.message}
+          {...register('name')}
+        />
+        <SelectField
+          label="Registrar"
+          hint={moreThanListed(registrars)}
+          error={errors.idRegistrar?.message}
+          {...register('idRegistrar')}
+        >
+          <option value="">Choose a registrar</option>
+          {withCurrent(registrars, currentRegistrar).map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField label="Client" hint={moreThanListed(clients)} error={errors.idClient?.message} {...register('idClient')}>
+          <option value="">Choose a client</option>
+          {withCurrent(clients, currentClient).map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </SelectField>
+        <TextField label="Expires on" type="date" error={errors.expiresOn?.message} {...register('expiresOn')} />
+        <TextField
+          label="Price (EUR)"
+          autoComplete="off"
+          inputMode="decimal"
+          hint={priceHint()}
+          error={errors.price?.message}
+          {...register('price')}
+        />
+        <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
+          {INVOICE_FREQUENCIES.map((frequency) => (
+            <option key={frequency} value={frequency}>
+              {FREQUENCY_LABEL[frequency]}
+            </option>
+          ))}
+        </SelectField>
+        <TextField
+          label="Days to pay"
+          autoComplete="off"
+          inputMode="numeric"
+          hint="0 to 365 days from the invoice."
+          error={errors.paymentTermsDays?.message}
+          {...register('paymentTermsDays')}
+        />
+        <CheckboxField label="Renews automatically" {...register('autoRenew')} />
+        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

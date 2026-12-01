@@ -294,6 +294,12 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                       type="button"
                     >
                       Legal name
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -306,6 +312,12 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                       type="button"
                     >
                       Trading name
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -318,6 +330,12 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                       type="button"
                     >
                       City
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -330,6 +348,12 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                       type="button"
                     >
                       Email
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -342,6 +366,12 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                       type="button"
                     >
                       Status
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -354,6 +384,12 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                       type="button"
                     >
                       Created
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                 </tr>

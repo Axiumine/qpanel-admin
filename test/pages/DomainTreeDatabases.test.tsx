@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { PASSWORD_COPIED } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconCopy, IconEye, IconLink, IconUnlink, IconUserPlus, IconX } from '@/components/ui/icons'
+import { IconCopy, IconEye, IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
 import {
   CREATED_NOT_LINKED,
   DATABASE_NAME_TAKEN,
@@ -27,7 +27,7 @@ import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectFormCross, expectIconButton, expectOff, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns } from '../helpers/sorting'
@@ -45,11 +45,15 @@ const choose = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-/** The page of `dom-1` with these subdomains, the first answer being the first read and the second the read after a change. */
+/**
+ * The page of `dom-1` with these subdomains, the first answer being the first read and the second the read after a change. Every user's
+ * connection panel is open from the start, so the service is asked for connections as well.
+ */
 const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}, after?: readonly unknown[]) => {
   const stub = stubGraphQL({
     Domain:
       after === undefined ? domainReply({ subdomains }) : [domainReply({ subdomains }), domainReply({ subdomains: after })],
+    AppDatabaseUserConnection: userConnectionReply(),
     ...replies
   })
   const rendered = await renderRoute('/domains/dom-1')
@@ -100,11 +104,13 @@ describe('the database users of a subdomain', () => {
       expect(screen.queryByRole('group')).not.toBeInTheDocument()
     })
 
-    it('asks for the users in the same request as the tree', async () => {
+    it('asks for the users in the same request as the tree, and then for the connection of each of them', async () => {
       const { stub } = await open(withUsers(linkedUser(1)))
 
-      expect(stub.calls).toHaveLength(1)
-      expect(stub.calls[0]).toMatchObject({ operationName: 'Domain', variables: { id: 'dom-1' } })
+      await waitForCalls(stub.calls, 'AppDatabaseUserConnection')
+      expect(stub.calls.map((call) => call.operationName)).toEqual(['Domain', 'AppDatabaseUserConnection'])
+      expect(stub.calls[0]).toMatchObject({ variables: { id: 'dom-1' } })
+      expect(stub.calls[1]).toMatchObject({ variables: { id: 'usr-1' } })
     })
 
     it('lists each user on one line, with its database, its instance, which links to the instance, and its engine', async () => {
@@ -123,7 +129,8 @@ describe('the database users of a subdomain', () => {
 
       expect(columnsOf(table())).toEqual(['User', 'Roles', 'Password', 'Database', 'Instance', 'Actions'])
       expect(sortableColumns(table())).toEqual(['User', 'Roles', 'Password', 'Database', 'Instance'])
-      expect(within(table()).getAllByRole('row')).toHaveLength(3)
+      // The header, then each user's line with its connection panel under it.
+      expect(within(table()).getAllByRole('row')).toHaveLength(5)
       expect(cellsOf(userRow('app1'))).toEqual(['app1', '—', MASK, 'shop', 'Main PostgreSQLPostgreSQL', ''])
       expect(cellsOf(userRow('sessions'))).toEqual(['sessions', '—', MASK, '3', 'CacheRedis', ''])
       // A name longer than its room is cut, and whole in its tooltip.
@@ -142,7 +149,7 @@ describe('the database users of a subdomain', () => {
       expect(buttonsOf(userRow('app1'))).toEqual([
         'Show password of app1 of shop',
         'Copy password of app1 of shop',
-        'Show connection of app1 of shop',
+        'Hide connection of app1 of shop',
         `Unlink user app1 of shop from ${FQDN}`
       ])
     })
@@ -211,24 +218,43 @@ describe('the database users of a subdomain', () => {
       expect(passwordText('app2 of shop', databases())).toBe(MASK)
     })
 
-    it('has a Connection button for each user, named after the user and its database', async () => {
-      await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders' })))
+    it('shows the connection panel of every user from the start, under its line, masked', async () => {
+      const { stub } = await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders' })))
 
-      expect(screen.getByRole('button', { name: 'Show connection of app1 of shop' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Show connection of app2 of orders' })).toBeInTheDocument()
+      for (const [username, name] of [
+        ['app1', 'app1 of shop'],
+        ['app2', 'app2 of orders']
+      ] as const) {
+        const button = screen.getByRole('button', { name: `Hide connection of ${name}` })
+        expect(button).toHaveAttribute('aria-expanded', 'true')
+        const panel = screen.getByRole('region', { name: `Connection of ${name}` })
+        expect(panel.closest('tr')?.previousElementSibling).toBe(userRow(username))
+        expect(await within(panel).findByRole('region', { name: 'Connection strings' })).toBeInTheDocument()
+        expect(panel.textContent).toContain('********')
+      }
+      expect(callsOf(stub.calls, 'AppDatabaseUserConnection').map((call) => call.variables)).toStrictEqual([
+        { id: 'usr-1' },
+        { id: 'usr-2' }
+      ])
     })
 
-    it('opens the connection panel of that user, masked, asking the service for the user by id', async () => {
+    it('closes the panel of one user, and opens it again, asking the service for that user by id', async () => {
       const { stub } = await open(withUsers(linkedUser(1), linkedUser(2)), {
         AppDatabaseUserConnection: userConnectionReply({ id: 'usr-2', username: 'app2' }, MONGODB)
       })
+      await waitForCalls(stub.calls, 'AppDatabaseUserConnection', 2)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hide connection of app2 of shop' }))
+
+      expect(screen.queryByRole('region', { name: 'Connection of app2 of shop' })).not.toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Connection of app1 of shop' })).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: 'Show connection of app2 of shop' }))
 
-      const panel = await screen.findByRole('region', { name: 'Connection of app2 of shop' })
+      const panel = screen.getByRole('region', { name: 'Connection of app2 of shop' })
       expect(await within(panel).findByRole('region', { name: 'Create script' })).toBeInTheDocument()
-      expect(callsOf(stub.calls, 'AppDatabaseUserConnection')[0]).toMatchObject({ variables: { id: 'usr-2' } })
-      expect(panel.textContent).toContain('********')
+      await waitForCalls(stub.calls, 'AppDatabaseUserConnection', 3)
+      expect(callsOf(stub.calls, 'AppDatabaseUserConnection')[2]).toMatchObject({ variables: { id: 'usr-2' } })
     })
 
     it('lists the users of each subdomain under that subdomain only', async () => {
@@ -305,7 +331,10 @@ describe('the database users of a subdomain', () => {
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent(sentence)
       expect(screen.getAllByRole('alert')).toHaveLength(1)
-      expect(alert.closest('tr')?.previousElementSibling).toBe(userRow('app1'))
+      // Under that user's line and its connection panel.
+      expect(alert.closest('tr')?.previousElementSibling).toBe(
+        screen.getByRole('region', { name: 'Connection of app1 of shop' }).closest('tr')
+      )
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     })
 
@@ -354,7 +383,7 @@ describe('the database users of a subdomain', () => {
       expect(screen.getByLabelText('Instance')).toHaveValue('')
       expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
       expect(screen.queryByText('Loading the databases…')).not.toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Link user' }))
+      expectSaveOff(screen.getByRole('button', { name: 'Save linked user' }))
       expect(callsOf(stub.calls, 'InstanceDatabases')).toHaveLength(0)
     })
 
@@ -402,7 +431,7 @@ describe('the database users of a subdomain', () => {
         'reports'
       ])
       expect(user).toHaveValue('')
-      expectOff(screen.getByRole('button', { name: 'Link user' }))
+      expectSaveOff(screen.getByRole('button', { name: 'Save linked user' }))
     })
 
     it('says it is loading until the databases are there', async () => {
@@ -455,13 +484,13 @@ describe('the database users of a subdomain', () => {
       choose('Instance', 'ins-1')
       await screen.findByLabelText('User')
       choose('User', 'usr-2')
-      expectOn(screen.getByRole('button', { name: 'Link user' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save linked user' }))
 
       choose('Instance', 'ins-2')
 
       expect(await screen.findByRole('status')).toHaveTextContent('Loading the databases…')
       expect(screen.queryByLabelText('User')).not.toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Link user' }))
+      expectSaveOff(screen.getByRole('button', { name: 'Save linked user' }))
     })
 
     it('forgets the chosen user when the instance is chosen again', async () => {
@@ -476,14 +505,17 @@ describe('the database users of a subdomain', () => {
       choose('Instance', 'ins-1')
 
       expect(await screen.findByLabelText('User')).toHaveValue('')
-      expectOff(screen.getByRole('button', { name: 'Link user' }))
+      expectSaveOff(screen.getByRole('button', { name: 'Save linked user' }))
     })
 
     it('closes on Cancel, and sends nothing', async () => {
       const { stub } = await openLink()
 
-      expectIconButton(screen.getByRole('button', { name: 'Link user' }), 'Link user', IconLink, 'primary')
-      expectIconButton(screen.getByRole('button', { name: 'Cancel linking a user' }), 'Cancel linking a user', IconX)
+      const save = screen.getByRole('button', { name: 'Save linked user' })
+      expectSaveButton(save, 'Save linked user')
+      // No form element stands around it: pressing it is what saves.
+      expect(save).toHaveAttribute('type', 'button')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel linking a user' }), 'Cancel linking a user')
       press('Cancel linking a user')
 
       expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
@@ -500,7 +532,7 @@ describe('the database users of a subdomain', () => {
       await screen.findByLabelText('User')
       choose('User', 'usr-2')
 
-      press('Link user')
+      press('Save linked user')
 
       await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
       expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')[0]).toMatchObject({
@@ -526,10 +558,10 @@ describe('the database users of a subdomain', () => {
       await screen.findByLabelText('User')
       choose('User', 'usr-1')
 
-      press('Link user')
+      press('Save linked user')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Link user' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save linked user' }))
       })
       release()
       await waitFor(() => {
@@ -550,12 +582,12 @@ describe('the database users of a subdomain', () => {
       await screen.findByLabelText('User')
       choose('User', 'usr-1')
 
-      press('Link user')
+      press('Save linked user')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('User')).toHaveValue('usr-1')
-      expectOn(screen.getByRole('button', { name: 'Link user' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save linked user' }))
     })
 
     it('drops the sentence when the next try works', async () => {
@@ -568,9 +600,9 @@ describe('the database users of a subdomain', () => {
       await screen.findByLabelText('User')
       choose('User', 'usr-1')
 
-      press('Link user')
+      press('Save linked user')
       expect(await screen.findByRole('alert')).toHaveTextContent(LINK_UNAVAILABLE)
-      press('Link user')
+      press('Save linked user')
 
       await waitFor(() => {
         expect(screen.queryByRole('group', { name: 'Link a database user' })).not.toBeInTheDocument()
@@ -599,8 +631,7 @@ describe('the database users of a subdomain', () => {
       expect(screen.getByLabelText('Instance')).toHaveValue('')
       expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
       expect(screen.queryByText('Loading the databases…')).not.toBeInTheDocument()
-      expect(within(group()).getByRole('button', { name: 'Cancel new database user' })).toBeInTheDocument()
-      expectIconButton(screen.getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user', IconX)
+      expectFormCross(within(group()).getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user')
     })
 
     it('offers the databases of the instance and a new one, and asks for nothing more until one is chosen', async () => {
@@ -632,6 +663,20 @@ describe('the database users of a subdomain', () => {
       expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
     })
 
+    it.each([
+      ['an instance alone', null],
+      ['a database that exists', 'db-1'],
+      ['a new database', 'new']
+    ])('has one cross, at the head of the whole form, with %s chosen', async (_label, database) => {
+      await openCreate({ InstanceDatabases: POSTGRES })
+      await chooseInstance('ins-1')
+
+      if (database !== null) choose('Database', database)
+
+      expect(within(group()).getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
+      expectFormCross(within(group()).getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user')
+    })
+
     it('closes on Cancel, wherever the admin is, and sends nothing', async () => {
       const { stub } = await openCreate({ InstanceDatabases: POSTGRES })
       press('Cancel new database user')
@@ -641,14 +686,14 @@ describe('the database users of a subdomain', () => {
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
       await chooseInstance('ins-1')
       choose('Database', 'db-1')
-      press('Cancel user form')
+      press('Cancel new database user')
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
       await chooseInstance('ins-1')
       choose('Database', 'new')
-      press('Cancel database form')
+      press('Cancel new database user')
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(0)
       expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(0)
@@ -671,8 +716,8 @@ describe('the database users of a subdomain', () => {
         expect(screen.getByLabelText('Notes')).toHaveValue('')
         expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
         expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Create user' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Cancel user form' })).toBeInTheDocument()
+        expectSaveButton(screen.getByRole('button', { name: 'Save new user' }), 'Save new user')
+        expect(screen.queryByRole('button', { name: 'Cancel user form' })).not.toBeInTheDocument()
         expect(within(group()).getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
       })
 
@@ -702,7 +747,7 @@ describe('the database users of a subdomain', () => {
       it('asks for a username, and sends nothing', async () => {
         const { stub } = await openUser()
 
-        press('Create user')
+        press('Save new user')
 
         expect(await screen.findByText('Enter the username.')).toBeInTheDocument()
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(0)
@@ -721,7 +766,7 @@ describe('the database users of a subdomain', () => {
         fill('Username', ' fresh ')
         fill('Password', FAKE_PASSWORD)
 
-        press('Create user')
+        press('Save new user')
 
         await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]).toMatchObject({
@@ -763,7 +808,7 @@ describe('the database users of a subdomain', () => {
         fill('Username', 'fresh')
         fill('Host part', ' 10.0.% ')
 
-        press('Create user')
+        press('Save new user')
 
         await waitForCalls(stub.calls, 'CreateAppDatabaseUser')
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables).toMatchObject({ input: { hostPattern: '10.0.%' } })
@@ -781,7 +826,7 @@ describe('the database users of a subdomain', () => {
           fill('Username', 'fresh')
           fill('Password', FAKE_PASSWORD)
 
-          press('Create user')
+          press('Save new user')
 
           expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
           expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -803,7 +848,7 @@ describe('the database users of a subdomain', () => {
         )
         fill('Username', 'fresh')
 
-        press('Create user')
+        press('Save new user')
 
         await findToast(CREATED_NOT_LINKED, 'error')
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -829,7 +874,8 @@ describe('the database users of a subdomain', () => {
 
         expect(screen.getByLabelText('Database name')).toHaveValue('')
         expect(screen.getByText(DATABASE_NAME_HINT.POSTGRES)).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Create database' })).toBeInTheDocument()
+        expectSaveButton(screen.getByRole('button', { name: 'Save new database' }), 'Save new database')
+        expect(screen.queryByRole('button', { name: 'Cancel database form' })).not.toBeInTheDocument()
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
         expect(within(group()).getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
       })
@@ -843,7 +889,7 @@ describe('the database users of a subdomain', () => {
         expect(screen.getByLabelText('Database name')).toHaveValue('0')
         expect(screen.getByText(REDIS_CLUSTER_HINT)).toBeInTheDocument()
 
-        press('Create database')
+        press('Save new database')
 
         await waitForCalls(stub.calls, 'CreateAppDatabase')
         expect(callsOf(stub.calls, 'CreateAppDatabase')[0]?.variables).toEqual({ input: { idDbInstance: 'ins-2', name: '0' } })
@@ -856,7 +902,7 @@ describe('the database users of a subdomain', () => {
         const { stub } = await openName({}, instanceDatabases(Number(id.slice(-1)), engine, []), id)
         fill('Database name', engine === 'REDIS' ? '16' : 'my.shop')
 
-        press('Create database')
+        press('Save new database')
 
         expect(
           await screen.findByText(
@@ -880,7 +926,7 @@ describe('the database users of a subdomain', () => {
         })
         fill('Database name', '  orders  ')
 
-        press('Create database')
+        press('Save new database')
 
         await waitForCalls(stub.calls, 'CreateAppDatabase')
         expect(callsOf(stub.calls, 'CreateAppDatabase')[0]).toMatchObject({
@@ -904,7 +950,7 @@ describe('the database users of a subdomain', () => {
         })
         fill('Database name', 'orders')
 
-        press('Create database')
+        press('Save new database')
 
         expect(await screen.findByRole('alert')).toHaveTextContent(DATABASES_LOAD_UNAVAILABLE)
         expect(screen.queryByLabelText('Database')).not.toBeInTheDocument()
@@ -920,11 +966,11 @@ describe('the database users of a subdomain', () => {
           LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } }
         })
         fill('Database name', 'orders')
-        press('Create database')
+        press('Save new database')
         await screen.findByLabelText('Username')
         fill('Username', 'fresh')
 
-        press('Create user')
+        press('Save new user')
 
         await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables).toMatchObject({
@@ -943,13 +989,13 @@ describe('the database users of a subdomain', () => {
           LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true } }
         })
         fill('Database name', 'orders')
-        press('Create database')
+        press('Save new database')
         await screen.findByLabelText('Username')
         fill('Username', 'fresh')
 
-        press('Create user')
+        press('Save new user')
         expect(await screen.findByRole('alert')).toHaveTextContent('The user was refused: check the fields.')
-        press('Create user')
+        press('Save new user')
 
         await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
         expect(callsOf(stub.calls, 'CreateAppDatabase')).toHaveLength(1)
@@ -966,7 +1012,7 @@ describe('the database users of a subdomain', () => {
         await openName({ CreateAppDatabase: refusedWithCode(code, 'a message of the service') })
         fill('Database name', 'orders')
 
-        press('Create database')
+        press('Save new database')
 
         expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()

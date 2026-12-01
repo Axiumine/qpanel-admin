@@ -32,7 +32,7 @@ export const InstanceCreatePage = () => {
       <InstanceForm
         initial={EMPTY_INSTANCE}
         engineLocked={false}
-        submitLabel="Create instance"
+        submitLabel="Save new instance"
         cancel={
           <Link to="/instances">
             <IconX />

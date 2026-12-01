@@ -2,7 +2,7 @@ import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconArrowDown, IconArrowUp, IconMinus, IconPlus } from '@/components/ui/icons'
+import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { Option } from '@/domains/options'
@@ -95,6 +95,7 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
                 <IconArrowDown />
               </IconButton>
               <IconButton
+                variant="danger"
                 label={`Remove node ${number}`}
                 tooltip="Remove node"
                 disabled={last === 0}
@@ -102,7 +103,7 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
                   nodes.remove(index)
                 }}
               >
-                <IconMinus />
+                <IconTrash />
               </IconButton>
             </div>
           </div>

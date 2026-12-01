@@ -29,7 +29,7 @@ export const ClientCreatePage = () => {
       <h1 className="text-2xl font-semibold">New client</h1>
       <ClientForm
         initial={EMPTY_CLIENT}
-        submitLabel="Create client"
+        submitLabel="Save new client"
         cancel={
           <Link to="/clients">
             <IconX />

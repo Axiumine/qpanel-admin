@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`SortableHeader > is a column header with a button of its words, and says nothing of a sort it is not in 1`] = `
+exports[`SortableHeader > is a column header with a button of its words and arrows both ways, and says nothing of a sort it is not in 1`] = `
 <th
   class="px-3 py-2 font-semibold"
   scope="col"
@@ -11,6 +11,12 @@ exports[`SortableHeader > is a column header with a button of its words, and say
     type="button"
   >
     Name
+    <span
+      aria-hidden="true"
+      class="text-ink-muted"
+    >
+      ↕
+    </span>
   </button>
 </th>
 `;

@@ -123,7 +123,7 @@ describe('the instances page', () => {
       within(table())
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent)
-    ).toEqual(['Name', 'Engine', 'Topology', 'Datacenter', 'Environments', 'Nodes', 'Created'])
+    ).toEqual(['Name↕', 'Engine↕', 'Topology↕', 'Datacenter↕', 'Environments↕', 'Nodes↕', 'Created↕'])
   })
 
   it('wraps a long list of datacenters inside its column', async () => {

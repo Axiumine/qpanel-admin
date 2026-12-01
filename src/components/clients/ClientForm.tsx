@@ -6,9 +6,9 @@ import { useForm } from 'react-hook-form'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import type { ClientFormInput, ClientFormValues } from '@/clients/schemas'
 import { clientSchema } from '@/clients/schemas'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 
 export interface ClientFormProps {
@@ -42,32 +42,32 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-6">
-      {failure === null ? null : <FormError message={failure} />}
-      {CLIENT_FIELD_GROUPS.map((group) => (
-        <fieldset key={group.title} className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">
-          <legend className="px-2 text-lg font-semibold">{group.title}</legend>
-          {group.fields.map((field) => (
-            <TextField
-              key={field.name}
-              label={field.label}
-              hint={field.hint}
-              type={field.type}
-              autoComplete="off"
-              error={errors[field.name]?.message}
-              {...register(field.name)}
-            />
-          ))}
-        </fieldset>
-      ))}
-      <div className="flex gap-3">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
+      <FormCorner>
         <IconButton asChild label="Cancel client form">
           {cancel}
         </IconButton>
+      </FormCorner>
+      <div className="flex flex-col gap-6">
+        {failure === null ? null : <FormError message={failure} />}
+        {CLIENT_FIELD_GROUPS.map((group) => (
+          <fieldset key={group.title} className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">
+            <legend className="px-2 text-lg font-semibold">{group.title}</legend>
+            {group.fields.map((field) => (
+              <TextField
+                key={field.name}
+                label={field.label}
+                hint={field.hint}
+                type={field.type}
+                autoComplete="off"
+                error={errors[field.name]?.message}
+                {...register(field.name)}
+              />
+            ))}
+          </fieldset>
+        ))}
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

@@ -5,9 +5,11 @@ import { useForm } from 'react-hook-form'
 import type { AccountFormInput, AccountFormValues } from '@/accounts/schemas'
 import { accountSchema, passwordVariables } from '@/accounts/schemas'
 import { RoleEditor } from '@/components/instances/RoleEditor'
+import { RemovableSecret } from '@/components/ssh/RemovableSecret'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconKeyOff, IconSave, IconUndo, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
@@ -41,7 +43,8 @@ interface AccountFormProps {
   submitLabel: string
   /** Saves the account and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: AccountSaveValues) => Promise<string | null>
-  onCancel: () => void
+  /** None where what holds the form has the cross that leaves it. */
+  onCancel?: (() => void) | undefined
 }
 
 /**
@@ -90,79 +93,56 @@ export const AccountForm = ({
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
-      {variant === 'account' && engine === 'MONGODB' ? (
-        <TextField
-          label="Authentication database"
-          autoComplete="off"
-          hint="Optional. MongoDB's authSource, such as admin."
-          error={errors.authDatabase?.message}
-          {...register('authDatabase')}
-        />
-      ) : null}
-      {engine === 'MYSQL' ? (
-        <TextField
-          label="Host part"
-          autoComplete="off"
-          hint="Optional. Where the account may connect from; empty means any host (%)."
-          error={errors.hostPattern?.message}
-          {...register('hostPattern')}
-        />
-      ) : null}
-      <RoleEditor engine={engine} roles={roles} onChange={setRoles} />
-      {removing ? null : (
-        <PasswordField
-          label="Password"
-          subject={`${variant} password`}
-          autoComplete="new-password"
-          hint={
-            hasPassword
-              ? 'A password is stored. Leave this empty to keep it, or type a new one.'
-              : 'Optional. It is stored encrypted and can be revealed later.'
-          }
-          error={errors.password?.message}
-          {...register('password')}
-        />
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      {onCancel === undefined ? null : (
+        <FormCorner>
+          <IconButton label={`Cancel ${variant} form`} onClick={onCancel}>
+            <IconX />
+          </IconButton>
+        </FormCorner>
       )}
-      {hasPassword ? (
-        removing ? (
-          <div className="flex items-center gap-2">
-            <p role="status" className="text-sm">
-              The password will be removed when you save.
-            </p>
-            <IconButton
-              label="Keep password"
-              onClick={() => {
-                setRemoving(false)
-              }}
-            >
-              <IconUndo />
-            </IconButton>
-          </div>
-        ) : (
-          <div>
-            <IconButton
-              label="Remove password"
-              onClick={() => {
-                setRemoving(true)
-              }}
-            >
-              <IconKeyOff />
-            </IconButton>
-          </div>
-        )
-      ) : null}
-      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
-        <IconButton label={`Cancel ${variant} form`} onClick={onCancel}>
-          <IconX />
-        </IconButton>
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
+        {variant === 'account' && engine === 'MONGODB' ? (
+          <TextField
+            label="Authentication database"
+            autoComplete="off"
+            hint="Optional. MongoDB's authSource, such as admin."
+            error={errors.authDatabase?.message}
+            {...register('authDatabase')}
+          />
+        ) : null}
+        {engine === 'MYSQL' ? (
+          <TextField
+            label="Host part"
+            autoComplete="off"
+            hint="Optional. Where the account may connect from; empty means any host (%)."
+            error={errors.hostPattern?.message}
+            {...register('hostPattern')}
+          />
+        ) : null}
+        <RoleEditor engine={engine} roles={roles} onChange={setRoles} />
+        <RemovableSecret noun="password" stored={hasPassword} removing={removing} onRemoving={setRemoving}>
+          {(remove) => (
+            <PasswordField
+              label="Password"
+              subject={`${variant} password`}
+              autoComplete="new-password"
+              hint={
+                hasPassword
+                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
+                  : 'Optional. It is stored encrypted and can be revealed later.'
+              }
+              error={errors.password?.message}
+              beside={remove}
+              {...register('password')}
+            />
+          )}
+        </RemovableSecret>
+        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

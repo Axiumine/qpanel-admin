@@ -114,7 +114,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
             initial={EMPTY_ACCOUNT}
             initialRoles={[]}
             hasPassword={false}
-            submitLabel="Create account"
+            submitLabel="Save new account"
             onSave={create}
             onCancel={close}
           />

@@ -327,37 +327,6 @@ exports[`icons > draws IconKey 1`] = `
 </div>
 `;
 
-exports[`icons > draws IconKeyOff 1`] = `
-<div>
-  <svg
-    aria-hidden="true"
-    class="size-4"
-    fill="none"
-    focusable="false"
-    stroke="currentColor"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="1.75"
-    viewBox="0 0 24 24"
-  >
-    <circle
-      cx="7.5"
-      cy="15.5"
-      r="4.5"
-    />
-    <path
-      d="m10.7 12.3 9.8-9.8"
-    />
-    <path
-      d="m16 7 3 3"
-    />
-    <path
-      d="M4 4l16 16"
-    />
-  </svg>
-</div>
-`;
-
 exports[`icons > draws IconLink 1`] = `
 <div>
   <svg
@@ -455,26 +424,6 @@ exports[`icons > draws IconMail 1`] = `
     />
     <path
       d="m3 7 9 6 9-6"
-    />
-  </svg>
-</div>
-`;
-
-exports[`icons > draws IconMinus 1`] = `
-<div>
-  <svg
-    aria-hidden="true"
-    class="size-4"
-    fill="none"
-    focusable="false"
-    stroke="currentColor"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="1.75"
-    viewBox="0 0 24 24"
-  >
-    <path
-      d="M5 12h14"
     />
   </svg>
 </div>

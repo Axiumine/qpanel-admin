@@ -95,8 +95,9 @@ confirm button calls `logoutAll`.
 ## Actions: icon buttons and tooltips
 
 Every action is an icon with no words: `IconButton` (`src/components/ui/IconButton.tsx`; the icons are inline SVG in `src/components/ui/icons.tsx`,
-with no icon dependency), a square as high as a field. A new action is an `IconButton` too. Two buttons show their icon and a word instead: the one that
-confirms in a popup, and the login page's, at the right of its form, which says "Login" (parent ADR-042).
+with no icon dependency), a square as high as a field. A new action is an `IconButton` too. Three buttons show their icon and a word instead: the one
+that confirms in a popup, the one that saves a form (below, "Forms") and the two that send one off with another word, "Login" and "Send link"
+(parent ADR-042).
 
 - **Two texts.** `label` is the accessible name: the action, what it acts on and, in a row, the item ("Delete account root"; a client's note, which has
   no name, by the day it was written). `tooltip` is the shorter description ("Delete account"); without one the tooltip says the label. Neither is a
@@ -116,21 +117,20 @@ confirms in a popup, and the login page's, at the right of its form, which says 
   opens it. The button of a deletion is red; "Sign out everywhere" destroys nothing and is primary (`destroys={false}`). A toast's close button is
   a cross at its top right corner too.
 - **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`; a button with a
-  word (a popup's, the login page's) with `expectWordButton`.
+  word (a popup's, a form's) with `expectWordButton`.
 
 | Action | Icon |
 |---|---|
-| New, Add (an account, a node, a note, ...) | plus |
-| Add user, New database user, Create the admin account | person with a plus |
-| Save, and the button that creates what a form holds | floppy disk |
+| New, Add (an account, a node, a service, ...) | plus |
+| Add user, New database user | person with a plus |
+| Save (every form's button, with the word) | floppy disk |
 | Cancel | cross |
 | Edit, Rename | pencil |
-| Delete | trash, in the danger colour (a red button with the word "Delete" when it confirms) |
-| Remove (a role, a parameter, a node) | minus |
+| Delete, Remove (a role, a parameter, a node, a knock port, a login step, an icon, a stored secret) | trash, in the danger colour (a red button with the word "Delete" when it confirms) |
 | Move node up, down | arrow up, down |
 | Link a user, Unlink user | chain, broken chain |
 | Reveal or show a password, Hide it | eye, eye struck through |
-| Remove password, Keep password | key struck through, undo arrow |
+| Keep password (after "Remove password") | undo arrow |
 | Copy | two sheets |
 | Show connection, Hide connection | plug, chevron up |
 | Show, Hide event details (audit log) | chevron down, chevron up |
@@ -142,18 +142,30 @@ confirms in a popup, and the login page's, at the right of its form, which says 
 | Log out | arrow out of a door |
 | Sign out everywhere | screen with a cross |
 | Confirm new email address | check mark |
-| Change password, Send the confirmation link | key, envelope |
+| Send link (the email change, with the words) | envelope |
 
 **What keeps its words** is data or a label rather than an action: the side menu and a client's tabs (navigation), the sortable column headers
 (which have a tooltip all the same, §Sorting tables), the names
 in lists, trees, details and statistics that link to their page, the other links inside a sentence (a website, "Back to the dashboard", the setup page's
 "Go to the login page"), and the expiry filter's "30 days", "60 days", "90 days" and "Any time", which are the values of a choice.
 
+## Forms
+
+Every form is left and saved from the same two corners (parent ADR-042, `src/components/ui/FormButtons.tsx`):
+
+- **The cross** that leaves it comes first, at the top right of its card (`FormCorner`). A form held inside another has none: the new database user of a
+  subdomain has one cross for all it holds. The SSH address form's cross is in its card's heading. A form that is the page's own (a registrar, a domain, a
+  datacenter) is drawn as a card.
+- **The button that saves** comes last, at the bottom right (`SaveButton`): the floppy disk and "Save". Its accessible name begins with that word and says
+  what is saved ("Save new server", "Save server", "Save linked user"). While it cannot be pressed it is `disabled`.
+- A form that saves nothing yet says what it does instead: the email change's "Send link". Search and filters are not forms of a card: they keep their icons.
+
 ## Password fields
 
 Every password input is a `PasswordField` (`src/components/ui/PasswordField.tsx`): login, setup (the password, its repetition and the setup token),
 the two settings forms and the account and user forms. It starts hidden; the eye shows what was typed and the eye struck through hides it, each with a
-tooltip that names the field ("Show setup token"). ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
+tooltip that names the field ("Show setup token"). A shown password hides again after 30 seconds (`REVEAL_VISIBLE_MS`, the time of a revealed stored
+secret); hiding it by hand drops that count, so the next showing has its full time. A remove button of a stored secret sits on the field's own line. ESLint refuses a password input anywhere else in `src/` (`eslint.config.js`, proved by
 `test/restrictedSyntax.test.ts`). A password the service has stored is never in an input: `StoredPassword` writes it as text, masked until revealed
 (below, "Datacenters, database instances and their accounts"). The rule holds everywhere: what the admin cannot edit in place is text, never a
 read-only field.
@@ -161,7 +173,8 @@ read-only field.
 ## Sorting tables
 
 Every column of data in every table can be sorted: the five lists, the audit log, the nodes of an instance, the tables of accounts and database
-users, and the statistics tables. The icon, the actions and the details buttons have no sort. One header (`SortableHeader`, `src/components/ui/SortableHeader.tsx`) and one rule (`nextSort`,
+users, a subdomain's services and the statistics tables. Every header shows arrows (`↕` until the table is sorted by the column). The only columns
+with no sort are those of buttons (actions, details), whose headers are for a screen reader alone. One header (`SortableHeader`, `src/components/ui/SortableHeader.tsx`) and one rule (`nextSort`,
 `src/lists/sorting.ts`) serve them all; a new table uses them too.
 
 | Press on a header | The column before | After |
@@ -171,7 +184,7 @@ users, and the statistics tables. The icon, the actions and the details buttons 
 | the same with Shift | not in the sort | joins at the end, ascending |
 | the same with Shift | in the sort | ascending, then descending in its place, then out |
 
-- **The default order** is no column chosen, and no header shows an arrow. For a list it is the service's: by name (clients by legal name),
+- **The default order** is no column chosen, and every header shows both arrows. For a list it is the service's: by name (clients by legal name),
   Domains with "Expiring within" on soonest first, the audit log newest first. For a table sorted in the browser it is the order the rows come in:
   the nodes as saved, the other rows as the service answers them (the engines of the databases grid as the app lists them).
 - **What a sorted header says.** An arrow, and its place in the sort when there is more than one. `aria-sort` is on the column of the first key
@@ -179,7 +192,7 @@ users, and the statistics tables. The icon, the actions and the details buttons 
 - **Lists** (the five `DataTable`s and the audit log, `useSortedPaging`) send `sort: [{ field, direction }]` in order, an empty list for the
   default. The service sorts, breaks ties and puts missing values last. Another sort goes back to page 1; a page turn, a search or a filter keeps
   the sort. A domain's "Time left" sorts by the expiry day, as "Expires" does: both headers show it, and "Expires" carries `aria-sort`.
-- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid` and `CredentialTable`;
+- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable` and `ServiceTable`;
   `useSortedRows`) are sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
   (`9.6` before `17.2`); text without regard to case; a value there is none of (a dash, "Unknown") comes last in both directions; a total stays at
   the bottom; a column of the databases grid goes by databases, then users; the password column of accounts and users by whether one is stored,
@@ -302,8 +315,10 @@ search, sort or filter starts again from the first page.
   a registrar past the first 100) is added to the options. ⚠️ Only the first 100 of each are listed; the field says so when there are more.
 - **Delete** asks first and says what goes with the domain: its subdomains and services.
 - **The tree** (`DomainTree`, on `/domains/$id`) is the one `domain(id)` answers: the subdomains (the FQDN as a person reads it, the A-label as its
-  tooltip, an environment badge, notes), each with its services (`ServiceSummary`: name, server with its datacenter, address, billing line,
-  notes). The address is `host:port` (an IPv6 host in brackets), the host alone, or "Port 5432" (`src/domains/address.ts`). Add, edit and delete
+  tooltip, an environment badge, notes). Each subdomain has two titled parts. **Services**, with "Add service" at its top right, is a table
+  (`ServiceTable`) of one column per value: name, server with its datacenter, host, port, price, invoiced, days to pay and notes, a dash where a
+  service has none, a rule between the lines, sorted by any column in the browser. **Databases** lists the database users the subdomain uses, each
+  with its connection strings under its line (the password masked until revealed). Add, edit and delete
   work in place and are each followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed
   in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
 - **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
@@ -311,7 +326,8 @@ search, sort or filter starts again from the first page.
   "@ (the domain itself)". An empty environment is sent as `null`.
 - **A new subdomain** (`SubdomainCreateForm`) is filled in whole and saved once (`createSubdomain`, all or nothing): label, environment, notes,
   services, existing database users to link and new ones (on a database of an instance, or on a new one named there). Each service and user is
-  filled in a form of its own (the same fields and rules as elsewhere) and listed (a new user with its roles), with a button that takes it out
+  filled in a form of its own (the same fields and rules as elsewhere) and listed (`ServiceSummary` for a service: name, server, `host:port` from
+  `src/domains/address.ts`, billing line, notes; a new user with its roles), with a button that takes it out
   again; nothing is sent before the save. While such a form is open the subdomain cannot be saved, so that nothing typed there is dropped unnoticed. A new user's password stays in the
   form's state until the save and is shown nowhere.
 - **What a new subdomain is refused for before the save** (`src/domains/drafts.ts`). The service names no entry when it refuses, so each form refuses
@@ -535,6 +551,7 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
 
 The resource service's `appDatabase` module. `AppDatabases` (on `/instances/$id`, under the management accounts) lists the instance's databases, each with
 its users: add, rename and delete a database, add, edit and delete a user, one form open at a time, each change followed by a new read of the instance.
+A database's buttons, "Add user" first, stand at the top right of its card.
 Deleting a database says its users, their passwords and their subdomain links go with it.
 
 - **A database's name** is checked against its engine before the service is asked (`src/databases/schemas.ts`, the service's rules): PostgreSQL up to 63
@@ -546,7 +563,8 @@ Deleting a database says its users, their passwords and their subdomain links go
   host part (MySQL), write-only password, notes. Each database lists its users in a table of its own, the same as the accounts'
   (`CredentialTable`, `credentialColumns`).
 - **The connection panel** (`useConnectionDisclosure`: a "Show connection" button on every line of accounts and users, on the instance page and in a
-  subdomain's table, and the panel in a row of its own under that line)
+  subdomain's table, and the panel in a row of its own under that line; on a domain's page the panels are open from the start,
+  `connectionsOpen`, and the button closes them)
   asks the service for the credential's connection data (`dbAccount(id)` or `appDatabaseUser(id)`: engine, topology, nodes in order, TLS, SRV host,
   parameters, never a password), maps it (`src/connection/describe.ts`; the engine and the topology in lower case) and hands it to
   qpanel-common's `buildConnectionOutputs`. The library knows nothing of node roles, so the SPA chooses the nodes: of a MongoDB sharded cluster with a

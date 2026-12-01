@@ -362,11 +362,12 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                   </button>
                 </div>
               </div>
-              <div>
+              <div
+                class="flex justify-end"
+              >
                 <button
-                  aria-label="Change password"
-                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                  data-state="closed"
+                  aria-label="Save new password"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
                   type="submit"
                 >
                   <svg
@@ -380,18 +381,17 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                     stroke-width="1.75"
                     viewBox="0 0 24 24"
                   >
-                    <circle
-                      cx="7.5"
-                      cy="15.5"
-                      r="4.5"
+                    <path
+                      d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
                     />
                     <path
-                      d="m10.7 12.3 9.8-9.8"
+                      d="M17 21v-8H7v8"
                     />
                     <path
-                      d="m16 7 3 3"
+                      d="M7 3v5h8"
                     />
                   </svg>
+                  Save
                 </button>
               </div>
             </form>
@@ -480,11 +480,11 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                   </button>
                 </div>
               </div>
-              <div>
+              <div
+                class="flex justify-end"
+              >
                 <button
-                  aria-label="Send the confirmation link"
-                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                  data-state="closed"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
                   type="submit"
                 >
                   <svg
@@ -509,6 +509,7 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                       d="m3 7 9 6 9-6"
                     />
                   </svg>
+                  Send link
                 </button>
               </div>
             </form>

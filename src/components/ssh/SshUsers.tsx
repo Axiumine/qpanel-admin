@@ -109,7 +109,7 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
             initialLogins={DEFAULT_LOGINS}
             hasPassword={false}
             hasOtp={false}
-            submitLabel="Create SSH user"
+            submitLabel="Save new SSH user"
             onSave={create}
             onCancel={close}
           />

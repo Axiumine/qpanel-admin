@@ -9,9 +9,10 @@ import { ServiceForm } from '@/components/domains/ServiceForm'
 import { ServiceSummary } from '@/components/domains/ServiceSummary'
 import { SubdomainFields } from '@/components/domains/SubdomainFields'
 import { Badge } from '@/components/ui/Badge'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconLink, IconMinus, IconPlus, IconSave, IconUserPlus, IconX } from '@/components/ui/icons'
+import { IconLink, IconPlus, IconTrash, IconUserPlus, IconX } from '@/components/ui/icons'
 import type { LinkedDraft, NewSubdomain, NewUserDraft } from '@/domains/drafts'
 import { draftServiceSchema, newUserKey } from '@/domains/drafts'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN } from '@/domains/form'
@@ -55,8 +56,8 @@ const DraftSection = ({ title, actions, children }: DraftSectionProps) => (
 const DraftItem = ({ name, onRemove, children }: { name: string; onRemove: () => void; children: ReactNode }) => (
   <li className="flex items-center justify-between gap-2">
     <div className="min-w-0 break-words">{children}</div>
-    <IconButton label={`Remove ${name} from the new subdomain`} tooltip="Remove" onClick={onRemove}>
-      <IconMinus />
+    <IconButton variant="danger" label={`Remove ${name} from the new subdomain`} tooltip="Remove" onClick={onRemove}>
+      <IconTrash />
     </IconButton>
   </li>
 )
@@ -121,6 +122,11 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
 
   return (
     <div role="group" aria-label="New subdomain" className="flex flex-col gap-4">
+      <FormCorner>
+        <IconButton label="Cancel subdomain form" onClick={onCancel}>
+          <IconX />
+        </IconButton>
+      </FormCorner>
       <form id={formId} onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
         <SubdomainFields register={register} errors={errors} />
       </form>
@@ -162,7 +168,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
           <ServiceForm
             initial={EMPTY_SERVICE}
             schema={draftServiceSchema(services)}
-            submitLabel="Add this service"
+            submitLabel="Save this service"
             onSave={addService}
             onCancel={close}
           />
@@ -233,22 +239,9 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
 
       {failure === null ? null : <FormError message={failure} />}
       {open === null ? null : (
-        <p className="text-sm text-ink-muted">Add or cancel the open form before you create the subdomain.</p>
+        <p className="text-sm text-ink-muted">Save or cancel the open form before you save the subdomain.</p>
       )}
-      <div className="flex gap-2">
-        <IconButton
-          type="submit"
-          form={formId}
-          variant="primary"
-          label="Create subdomain"
-          disabled={isSubmitting || open !== null}
-        >
-          <IconSave />
-        </IconButton>
-        <IconButton label="Cancel subdomain form" onClick={onCancel}>
-          <IconX />
-        </IconButton>
-      </div>
+      <SaveButton label="Save new subdomain" form={formId} disabled={isSubmitting || open !== null} />
     </div>
   )
 }

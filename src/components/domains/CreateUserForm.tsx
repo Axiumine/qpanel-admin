@@ -11,6 +11,7 @@ import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
+import { FormCorner } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
@@ -62,28 +63,25 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
     return null
   }
 
-  const cancel = (
-    <div>
-      <IconButton label="Cancel new database user" onClick={onCancel}>
-        <IconX />
-      </IconButton>
-    </div>
-  )
-
   return (
-    <div role="group" aria-label="New database user" className="flex max-w-xl flex-col gap-3">
-      <InstancePicker value={idInstance} onChange={chooseInstance} />
+    <div role="group" aria-label="New database user" className="flex flex-col gap-3">
+      <FormCorner>
+        <IconButton label="Cancel new database user" onClick={onCancel}>
+          <IconX />
+        </IconButton>
+      </FormCorner>
+      <div className="max-w-xl">
+        <InstancePicker value={idInstance} onChange={chooseInstance} />
+      </div>
       {instance === undefined ? (
-        <>
-          <InstanceStatus idInstance={idInstance} failed={failed} />
-          {cancel}
-        </>
+        <InstanceStatus idInstance={idInstance} failed={failed} />
       ) : (
         <>
-          <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={setChoice} />
-          {choice === NO_DATABASE ? cancel : null}
+          <div className="max-w-xl">
+            <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={setChoice} />
+          </div>
           {choice === NEW_DATABASE ? (
-            <DatabaseNameForm instance={instance} submitLabel="Create database" onSave={createDatabase} onCancel={onCancel} />
+            <DatabaseNameForm instance={instance} submitLabel="Save new database" onSave={createDatabase} />
           ) : null}
           {choice !== NO_DATABASE && choice !== NEW_DATABASE ? (
             <AccountForm
@@ -93,9 +91,8 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
               initial={EMPTY_ACCOUNT}
               initialRoles={[]}
               hasPassword={false}
-              submitLabel="Create user"
+              submitLabel="Save new user"
               onSave={createUser}
-              onCancel={onCancel}
             />
           ) : null}
         </>

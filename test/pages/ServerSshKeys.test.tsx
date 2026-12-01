@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { COPY_UNAVAILABLE, nothingCopied, REVEAL_RATE_LIMITED } from '@/accounts/messages'
 import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
-import { IconCopy, IconEye, IconEyeOff, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconCopy, IconEye, IconEyeOff, IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import {
   SSH_KEY_DELETE_UNAVAILABLE,
   SSH_KEY_GONE,
@@ -15,10 +15,17 @@ import {
 } from '@/ssh/messages'
 
 import { stubClipboard } from '../helpers/clipboard'
-import { fill, press } from '../helpers/forms'
+import { expectOnLineOf, fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectPasswordToggle } from '../helpers/icons'
+import {
+  expectDeleteAnswers,
+  expectFormCross,
+  expectIconButton,
+  expectOff,
+  expectPasswordToggle,
+  expectSaveButton
+} from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshKey, sshServer, sshUser } from '../helpers/ssh'
 import { findToast } from '../helpers/toasts'
@@ -248,8 +255,8 @@ describe('adding a key', () => {
     expectPasswordToggle(screen.getByLabelText('Passphrase'), 'passphrase')
     expect(screen.queryByRole('button', { name: 'Remove private key' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove passphrase' })).not.toBeInTheDocument()
-    expectIconButton(button('Create key'), 'Create key', IconSave, 'primary')
-    expectIconButton(button('Cancel key form'), 'Cancel', IconX)
+    expectSaveButton(button('Save new key'), 'Save new key')
+    expectFormCross(button('Cancel key form'), 'Cancel')
 
     choose('SECURITY_KEY')
     expectPasswordToggle(screen.getByLabelText('PIN'), 'PIN')
@@ -273,7 +280,7 @@ describe('adding a key', () => {
     fill('Key file location', '~/.ssh/a')
     fill('Private key', 'made up')
     fill('Passphrase', PASSPHRASE)
-    press('Create key')
+    press('Save new key')
 
     expect(await sent(stub.calls, 'CreateSshKey')).toStrictEqual({
       idSshUser: 'usr-1',
@@ -298,7 +305,7 @@ describe('adding a key', () => {
     choose('CERTIFICATE')
     fill('Certificate', CERTIFICATE)
     fill('Label', 'c')
-    press('Create key')
+    press('Save new key')
 
     expect(await sent(stub.calls, 'CreateSshKey')).toMatchObject({
       input: { kind: 'CERTIFICATE', certificate: CERTIFICATE }
@@ -314,7 +321,7 @@ describe('adding a key', () => {
     choose('SECURITY_KEY')
     fill('PIN', '0000')
     fill('Label', 's')
-    press('Create key')
+    press('Save new key')
 
     expect(await sent(stub.calls, 'CreateSshKey')).toStrictEqual({
       idSshUser: 'usr-1',
@@ -331,7 +338,7 @@ describe('adding a key', () => {
     fill('Certificate', 'x')
     fill('Key file location', '-x')
     fill('Private key', ' ')
-    press('Create key')
+    press('Save new key')
 
     await waitFor(() => {
       expect(screen.getAllByRole('alert')).toHaveLength(5)
@@ -356,7 +363,7 @@ describe('adding a key', () => {
     fill('Passphrase', PASSPHRASE)
     fill('PIN', '0000')
 
-    press('Create key')
+    press('Save new key')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.getByLabelText('Label')).toHaveValue('a')
@@ -410,7 +417,7 @@ describe('editing a key', () => {
       SshServer: [withKeys([SECURITY]), withKeys([sshKey(1, { label: 'renamed' })])]
     })
     press('Edit key yubikey of user-1')
-    expectIconButton(button('Save key'), 'Save key', IconSave, 'primary')
+    expectSaveButton(button('Save key'), 'Save key')
 
     fill('Label', 'renamed')
     press('Save key')
@@ -426,6 +433,13 @@ describe('editing a key', () => {
   it('removes each stored secret, taken back before the save if wished', async () => {
     const { stub } = await open({ UpdateSshKey: UPDATED })
     press('Edit key yubikey of user-1')
+    for (const [remove, field] of [
+      ['Remove private key', 'Private key'],
+      ['Remove passphrase', 'Passphrase'],
+      ['Remove PIN', 'PIN']
+    ] as const) {
+      expectOnLineOf(screen.getByRole('button', { name: remove }), screen.getByLabelText(field))
+    }
     fill('Private key', 'typed and then removed')
 
     press('Remove private key')

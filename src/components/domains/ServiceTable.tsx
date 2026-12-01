@@ -1,0 +1,158 @@
+import type { ReactNode } from 'react'
+import { Fragment } from 'react'
+
+import { FormError } from '@/components/ui/FormError'
+import { NoteText } from '@/components/ui/NoteText'
+import { SortableHeader } from '@/components/ui/SortableHeader'
+import { WideRow } from '@/components/ui/WideRow'
+import type { InvoiceFrequencyName } from '@/domains/frequency'
+import { FREQUENCY_LABEL } from '@/domains/frequency'
+import { formatEur } from '@/domains/money'
+import { termsText } from '@/domains/price'
+import { EMPTY_CELL } from '@/lib/format'
+import type { SortValue } from '@/lists/sortRows'
+import { useSortedRows } from '@/lists/useSortedRows'
+import { serverLabel } from '@/servers/options'
+
+export interface ListedService {
+  readonly id: string
+  readonly name: string
+  readonly server?: { readonly id: string; readonly name: string; readonly datacenterName: string } | null
+  readonly host?: string | null
+  readonly port?: number | null
+  readonly priceCents?: number | null
+  readonly invoiceFrequency?: InvoiceFrequencyName | null
+  readonly paymentTermsDays?: number | null
+  readonly notes?: string | null
+}
+
+/** One value of a service: its header, what the column sorts by (`null` where the service has none) and what the cell shows. */
+interface Column {
+  readonly header: string
+  readonly value: (service: ListedService) => SortValue
+  /** What the cell shows instead of the value. */
+  readonly show?: (service: ListedService) => ReactNode
+}
+
+const serverOf = ({ server }: ListedService): string | null => (server ? serverLabel(server) : null)
+
+const serviceColumns = (): readonly Column[] => [
+  { header: 'Name', value: (service) => service.name },
+  { header: 'Server', value: serverOf },
+  { header: 'Host', value: (service) => service.host ?? null },
+  // A port is a number to sort by and a name to read: never written with a thousands separator.
+  { header: 'Port', value: (service) => service.port ?? null },
+  {
+    header: 'Price',
+    value: (service) => service.priceCents ?? null,
+    show: ({ priceCents }) => (priceCents == null ? null : formatEur(priceCents))
+  },
+  {
+    header: 'Invoiced',
+    value: ({ invoiceFrequency }) => (invoiceFrequency == null ? null : FREQUENCY_LABEL[invoiceFrequency])
+  },
+  {
+    header: 'Days to pay',
+    value: (service) => service.paymentTermsDays ?? null,
+    show: ({ paymentTermsDays }) => (paymentTermsDays == null ? null : termsText(paymentTermsDays))
+  },
+  {
+    header: 'Notes',
+    value: (service) => service.notes || null,
+    show: ({ notes }) => (notes ? <NoteText>{notes}</NoteText> : null)
+  }
+]
+
+interface ServiceTableProps<Service> {
+  /** Names the table for a screen reader. */
+  label: string
+  services: readonly Service[]
+  /** The buttons of a row. */
+  actions: (service: Service) => ReactNode
+  /** What stands in a row's place, across the table: its edit form. `null` for the row itself. */
+  editor: (service: Service) => ReactNode
+  /** Why an action on one of the rows was refused, said under it. */
+  problem: { readonly id: string; readonly message: string } | null
+}
+
+/**
+ * The services of a subdomain, one line each with a column for each value, a rule between the lines, and every column of data sorting
+ * them. A value a service does not have is a dash. A row being edited gives its place to the form.
+ */
+export const ServiceTable = <Service extends ListedService>({
+  label,
+  services,
+  actions,
+  editor,
+  problem
+}: ServiceTableProps<Service>) => {
+  const columns = serviceColumns()
+  const { sort, setSort, sorted } = useSortedRows(services, (service, header: string) => {
+    // A sort names a header of this table.
+    return (columns.find((column) => column.header === header) as Column).value(service)
+  })
+
+  return (
+    // `relative`: the hidden header text stays in the table's own scrolling area.
+    <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
+      <table aria-label={label} className="w-full text-left text-xs @3xl:text-sm">
+        <thead>
+          <tr className="border-b border-line">
+            {columns.map(({ header }) => (
+              <SortableHeader
+                key={header}
+                field={header}
+                sort={sort}
+                onSort={setSort}
+                className="px-2 py-2 font-semibold @3xl:px-3"
+              >
+                {header}
+              </SortableHeader>
+            ))}
+            {/* As wide as the buttons, at the right edge of what is seen: they stay there while a wide table is scrolled sideways. */}
+            <th scope="col" className="sticky right-0 w-px border-l border-line bg-surface px-2 py-2">
+              <span className="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((service) => {
+            const form = editor(service)
+
+            return (
+              <Fragment key={service.id}>
+                {form === null ? (
+                  <tr className="border-b border-line last:border-b-0">
+                    {columns.map(({ header, value, show = value }, position) => {
+                      const content = show(service) ?? EMPTY_CELL
+
+                      return position === 0 ? (
+                        <th key={header} scope="row" className="px-2 py-2 align-middle font-semibold @3xl:px-3">
+                          {content}
+                        </th>
+                      ) : (
+                        <td key={header} className="px-2 py-2 align-middle @3xl:px-3">
+                          {content}
+                        </td>
+                      )
+                    })}
+                    <td className="sticky right-0 w-px border-l border-line bg-surface px-2 py-2 align-middle">
+                      <div className="flex gap-1">{actions(service)}</div>
+                    </td>
+                  </tr>
+                ) : (
+                  <WideRow span={columns.length + 1}>{form}</WideRow>
+                )}
+                {problem?.id === service.id ? (
+                  <WideRow span={columns.length + 1}>
+                    <FormError message={problem.message} />
+                  </WideRow>
+                ) : null}
+              </Fragment>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}

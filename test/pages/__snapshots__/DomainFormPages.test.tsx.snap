@@ -186,273 +186,12 @@ exports[`the edit domain page > reads the domain named in the address and fills 
             Edit domain
           </h1>
           <form
-            class="flex max-w-xl flex-col gap-4"
+            class="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6"
             novalidate=""
           >
             <div
-              class="flex flex-col gap-1"
+              class="flex justify-end"
             >
-              <label
-                class="text-sm font-medium"
-                for=":id-0:"
-              >
-                Name
-              </label>
-              <input
-                aria-describedby=":id-0:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-0:"
-                name="name"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-0:-message"
-              >
-                Such as example.com, or müller.de: it is saved in its xn-- form.
-              </p>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-1:"
-              >
-                Registrar
-              </label>
-              <select
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-1:"
-                name="idRegistrar"
-              >
-                <option
-                  value=""
-                >
-                  Choose a registrar
-                </option>
-                <option
-                  value="reg-1"
-                >
-                  Registrar 1
-                </option>
-                <option
-                  value="reg-2"
-                >
-                  Registrar 2
-                </option>
-                <option
-                  value="reg-3"
-                >
-                  Registrar 3
-                </option>
-              </select>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-2:"
-              >
-                Client
-              </label>
-              <select
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-2:"
-                name="idClient"
-              >
-                <option
-                  value=""
-                >
-                  Choose a client
-                </option>
-                <option
-                  value="cli-1"
-                >
-                  Acme S.r.l.
-                </option>
-                <option
-                  value="cli-2"
-                >
-                  Beta S.p.A.
-                </option>
-                <option
-                  value="cli-3"
-                >
-                  Gamma S.r.l.
-                </option>
-              </select>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-3:"
-              >
-                Expires on
-              </label>
-              <input
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-3:"
-                name="expiresOn"
-                type="date"
-              />
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-4:"
-              >
-                Price (EUR)
-              </label>
-              <input
-                aria-describedby=":id-4:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-4:"
-                inputmode="decimal"
-                name="price"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-4:-message"
-              >
-                The amount of each invoice, in euro: 12.50.
-              </p>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-5:"
-              >
-                Invoiced
-              </label>
-              <select
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-5:"
-                name="invoiceFrequency"
-              >
-                <option
-                  value="MONTHLY"
-                >
-                  Monthly
-                </option>
-                <option
-                  value="QUARTERLY"
-                >
-                  Quarterly
-                </option>
-                <option
-                  value="SEMIANNUAL"
-                >
-                  Every six months
-                </option>
-                <option
-                  value="ANNUAL"
-                >
-                  Annual
-                </option>
-                <option
-                  value="ONE_OFF"
-                >
-                  One-off
-                </option>
-              </select>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-6:"
-              >
-                Days to pay
-              </label>
-              <input
-                aria-describedby=":id-6:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-6:"
-                inputmode="numeric"
-                name="paymentTermsDays"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-6:-message"
-              >
-                0 to 365 days from the invoice.
-              </p>
-            </div>
-            <label
-              class="flex items-center gap-2 text-sm"
-            >
-              <input
-                class="size-4 accent-brand"
-                name="autoRenew"
-                type="checkbox"
-              />
-              Renews automatically
-            </label>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-7:"
-              >
-                Notes
-              </label>
-              <textarea
-                aria-invalid="false"
-                class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-7:"
-                name="notes"
-              />
-            </div>
-            <div
-              class="flex gap-3"
-            >
-              <button
-                aria-label="Save domain"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                data-state="closed"
-                type="submit"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                  />
-                  <path
-                    d="M17 21v-8H7v8"
-                  />
-                  <path
-                    d="M7 3v5h8"
-                  />
-                </svg>
-              </button>
               <a
                 aria-current="page"
                 aria-label="Cancel domain form"
@@ -480,6 +219,275 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                   />
                 </svg>
               </a>
+            </div>
+            <div
+              class="flex flex-col gap-4"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  Name
+                </label>
+                <input
+                  aria-describedby=":id-0:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-0:"
+                  name="name"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-0:-message"
+                >
+                  Such as example.com, or müller.de: it is saved in its xn-- form.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-1:"
+                >
+                  Registrar
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-1:"
+                  name="idRegistrar"
+                >
+                  <option
+                    value=""
+                  >
+                    Choose a registrar
+                  </option>
+                  <option
+                    value="reg-1"
+                  >
+                    Registrar 1
+                  </option>
+                  <option
+                    value="reg-2"
+                  >
+                    Registrar 2
+                  </option>
+                  <option
+                    value="reg-3"
+                  >
+                    Registrar 3
+                  </option>
+                </select>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-2:"
+                >
+                  Client
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-2:"
+                  name="idClient"
+                >
+                  <option
+                    value=""
+                  >
+                    Choose a client
+                  </option>
+                  <option
+                    value="cli-1"
+                  >
+                    Acme S.r.l.
+                  </option>
+                  <option
+                    value="cli-2"
+                  >
+                    Beta S.p.A.
+                  </option>
+                  <option
+                    value="cli-3"
+                  >
+                    Gamma S.r.l.
+                  </option>
+                </select>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-3:"
+                >
+                  Expires on
+                </label>
+                <input
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-3:"
+                  name="expiresOn"
+                  type="date"
+                />
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-4:"
+                >
+                  Price (EUR)
+                </label>
+                <input
+                  aria-describedby=":id-4:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-4:"
+                  inputmode="decimal"
+                  name="price"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-4:-message"
+                >
+                  The amount of each invoice, in euro: 12.50.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-5:"
+                >
+                  Invoiced
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-5:"
+                  name="invoiceFrequency"
+                >
+                  <option
+                    value="MONTHLY"
+                  >
+                    Monthly
+                  </option>
+                  <option
+                    value="QUARTERLY"
+                  >
+                    Quarterly
+                  </option>
+                  <option
+                    value="SEMIANNUAL"
+                  >
+                    Every six months
+                  </option>
+                  <option
+                    value="ANNUAL"
+                  >
+                    Annual
+                  </option>
+                  <option
+                    value="ONE_OFF"
+                  >
+                    One-off
+                  </option>
+                </select>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-6:"
+                >
+                  Days to pay
+                </label>
+                <input
+                  aria-describedby=":id-6:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-6:"
+                  inputmode="numeric"
+                  name="paymentTermsDays"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-6:-message"
+                >
+                  0 to 365 days from the invoice.
+                </p>
+              </div>
+              <label
+                class="flex items-center gap-2 text-sm"
+              >
+                <input
+                  class="size-4 accent-brand"
+                  name="autoRenew"
+                  type="checkbox"
+                />
+                Renews automatically
+              </label>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-7:"
+                >
+                  Notes
+                </label>
+                <textarea
+                  aria-invalid="false"
+                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-7:"
+                  name="notes"
+                />
+              </div>
+            </div>
+            <div
+              class="flex justify-end"
+            >
+              <button
+                aria-label="Save domain"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    d="M17 21v-8H7v8"
+                  />
+                  <path
+                    d="M7 3v5h8"
+                  />
+                </svg>
+                Save
+              </button>
             </div>
           </form>
         </div>
@@ -675,273 +683,12 @@ exports[`the new domain page > shows the form with the service defaults, inside 
             New domain
           </h1>
           <form
-            class="flex max-w-xl flex-col gap-4"
+            class="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6"
             novalidate=""
           >
             <div
-              class="flex flex-col gap-1"
+              class="flex justify-end"
             >
-              <label
-                class="text-sm font-medium"
-                for=":id-0:"
-              >
-                Name
-              </label>
-              <input
-                aria-describedby=":id-0:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-0:"
-                name="name"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-0:-message"
-              >
-                Such as example.com, or müller.de: it is saved in its xn-- form.
-              </p>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-1:"
-              >
-                Registrar
-              </label>
-              <select
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-1:"
-                name="idRegistrar"
-              >
-                <option
-                  value=""
-                >
-                  Choose a registrar
-                </option>
-                <option
-                  value="reg-1"
-                >
-                  Registrar 1
-                </option>
-                <option
-                  value="reg-2"
-                >
-                  Registrar 2
-                </option>
-                <option
-                  value="reg-3"
-                >
-                  Registrar 3
-                </option>
-              </select>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-2:"
-              >
-                Client
-              </label>
-              <select
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-2:"
-                name="idClient"
-              >
-                <option
-                  value=""
-                >
-                  Choose a client
-                </option>
-                <option
-                  value="cli-1"
-                >
-                  Acme S.r.l.
-                </option>
-                <option
-                  value="cli-2"
-                >
-                  Beta S.p.A.
-                </option>
-                <option
-                  value="cli-3"
-                >
-                  Gamma S.r.l.
-                </option>
-              </select>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-3:"
-              >
-                Expires on
-              </label>
-              <input
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-3:"
-                name="expiresOn"
-                type="date"
-              />
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-4:"
-              >
-                Price (EUR)
-              </label>
-              <input
-                aria-describedby=":id-4:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-4:"
-                inputmode="decimal"
-                name="price"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-4:-message"
-              >
-                The amount of each invoice, in euro: 12.50.
-              </p>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-5:"
-              >
-                Invoiced
-              </label>
-              <select
-                aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-5:"
-                name="invoiceFrequency"
-              >
-                <option
-                  value="MONTHLY"
-                >
-                  Monthly
-                </option>
-                <option
-                  value="QUARTERLY"
-                >
-                  Quarterly
-                </option>
-                <option
-                  value="SEMIANNUAL"
-                >
-                  Every six months
-                </option>
-                <option
-                  value="ANNUAL"
-                >
-                  Annual
-                </option>
-                <option
-                  value="ONE_OFF"
-                >
-                  One-off
-                </option>
-              </select>
-            </div>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-6:"
-              >
-                Days to pay
-              </label>
-              <input
-                aria-describedby=":id-6:-message"
-                aria-invalid="false"
-                autocomplete="off"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-6:"
-                inputmode="numeric"
-                name="paymentTermsDays"
-              />
-              <p
-                class="text-xs text-ink-muted"
-                id=":id-6:-message"
-              >
-                0 to 365 days from the invoice.
-              </p>
-            </div>
-            <label
-              class="flex items-center gap-2 text-sm"
-            >
-              <input
-                class="size-4 accent-brand"
-                name="autoRenew"
-                type="checkbox"
-              />
-              Renews automatically
-            </label>
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-7:"
-              >
-                Notes
-              </label>
-              <textarea
-                aria-invalid="false"
-                class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-7:"
-                name="notes"
-              />
-            </div>
-            <div
-              class="flex gap-3"
-            >
-              <button
-                aria-label="Create domain"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                data-state="closed"
-                type="submit"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                  />
-                  <path
-                    d="M17 21v-8H7v8"
-                  />
-                  <path
-                    d="M7 3v5h8"
-                  />
-                </svg>
-              </button>
               <a
                 aria-current="page"
                 aria-label="Cancel domain form"
@@ -969,6 +716,275 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                   />
                 </svg>
               </a>
+            </div>
+            <div
+              class="flex flex-col gap-4"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  Name
+                </label>
+                <input
+                  aria-describedby=":id-0:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-0:"
+                  name="name"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-0:-message"
+                >
+                  Such as example.com, or müller.de: it is saved in its xn-- form.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-1:"
+                >
+                  Registrar
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-1:"
+                  name="idRegistrar"
+                >
+                  <option
+                    value=""
+                  >
+                    Choose a registrar
+                  </option>
+                  <option
+                    value="reg-1"
+                  >
+                    Registrar 1
+                  </option>
+                  <option
+                    value="reg-2"
+                  >
+                    Registrar 2
+                  </option>
+                  <option
+                    value="reg-3"
+                  >
+                    Registrar 3
+                  </option>
+                </select>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-2:"
+                >
+                  Client
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-2:"
+                  name="idClient"
+                >
+                  <option
+                    value=""
+                  >
+                    Choose a client
+                  </option>
+                  <option
+                    value="cli-1"
+                  >
+                    Acme S.r.l.
+                  </option>
+                  <option
+                    value="cli-2"
+                  >
+                    Beta S.p.A.
+                  </option>
+                  <option
+                    value="cli-3"
+                  >
+                    Gamma S.r.l.
+                  </option>
+                </select>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-3:"
+                >
+                  Expires on
+                </label>
+                <input
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-3:"
+                  name="expiresOn"
+                  type="date"
+                />
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-4:"
+                >
+                  Price (EUR)
+                </label>
+                <input
+                  aria-describedby=":id-4:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-4:"
+                  inputmode="decimal"
+                  name="price"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-4:-message"
+                >
+                  The amount of each invoice, in euro: 12.50.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-5:"
+                >
+                  Invoiced
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-5:"
+                  name="invoiceFrequency"
+                >
+                  <option
+                    value="MONTHLY"
+                  >
+                    Monthly
+                  </option>
+                  <option
+                    value="QUARTERLY"
+                  >
+                    Quarterly
+                  </option>
+                  <option
+                    value="SEMIANNUAL"
+                  >
+                    Every six months
+                  </option>
+                  <option
+                    value="ANNUAL"
+                  >
+                    Annual
+                  </option>
+                  <option
+                    value="ONE_OFF"
+                  >
+                    One-off
+                  </option>
+                </select>
+              </div>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-6:"
+                >
+                  Days to pay
+                </label>
+                <input
+                  aria-describedby=":id-6:-message"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-6:"
+                  inputmode="numeric"
+                  name="paymentTermsDays"
+                />
+                <p
+                  class="text-xs text-ink-muted"
+                  id=":id-6:-message"
+                >
+                  0 to 365 days from the invoice.
+                </p>
+              </div>
+              <label
+                class="flex items-center gap-2 text-sm"
+              >
+                <input
+                  class="size-4 accent-brand"
+                  name="autoRenew"
+                  type="checkbox"
+                />
+                Renews automatically
+              </label>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-7:"
+                >
+                  Notes
+                </label>
+                <textarea
+                  aria-invalid="false"
+                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-7:"
+                  name="notes"
+                />
+              </div>
+            </div>
+            <div
+              class="flex justify-end"
+            >
+              <button
+                aria-label="Save new domain"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    d="M17 21v-8H7v8"
+                  />
+                  <path
+                    d="M7 3v5h8"
+                  />
+                </svg>
+                Save
+              </button>
             </div>
           </form>
         </div>

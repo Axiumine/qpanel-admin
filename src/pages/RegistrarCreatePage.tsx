@@ -30,7 +30,7 @@ export const RegistrarCreatePage = () => {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New registrar</h1>
-      <RegistrarForm initial={NEW_REGISTRAR} submitLabel="Create registrar" onSave={save} />
+      <RegistrarForm initial={NEW_REGISTRAR} submitLabel="Save new registrar" onSave={save} />
     </div>
   )
 }

@@ -434,6 +434,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                       type="button"
                     >
                       Name
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -446,6 +452,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                       type="button"
                     >
                       Registrar
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -458,6 +470,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                       type="button"
                     >
                       Client
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -470,6 +488,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                       type="button"
                     >
                       Expires
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -482,6 +506,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                       type="button"
                     >
                       Time left
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -494,6 +524,12 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                       type="button"
                     >
                       Price
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                 </tr>

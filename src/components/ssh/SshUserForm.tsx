@@ -5,9 +5,10 @@ import { useForm } from 'react-hook-form'
 
 import { LoginsEditor } from '@/components/ssh/LoginsEditor'
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
@@ -90,54 +91,60 @@ export const SshUserForm = ({
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
-      <LoginsEditor
-        logins={logins}
-        problem={problem}
-        onChange={(next) => {
-          setProblem(null)
-          setLogins(next)
-        }}
-      />
-      <RemovableSecret noun="password" stored={hasPassword} removing={removingPassword} onRemoving={setRemovingPassword}>
-        <PasswordField
-          label="Password"
-          subject="SSH password"
-          autoComplete="new-password"
-          hint={
-            hasPassword
-              ? 'A password is stored. Leave this empty to keep it, or type a new one.'
-              : 'Optional. It is stored encrypted and can be revealed later.'
-          }
-          error={errors.password?.message}
-          {...register('password')}
-        />
-      </RemovableSecret>
-      <RemovableSecret noun="one-time code secret" stored={hasOtp} removing={removingOtp} onRemoving={setRemovingOtp}>
-        <PasswordField
-          label="One-time code secret"
-          subject="one-time code secret"
-          autoComplete="off"
-          hint={
-            hasOtp
-              ? 'A secret is stored. Leave this empty to keep it, or type a new one.'
-              : 'Optional: the seed or the recovery codes behind the one-time code.'
-          }
-          error={errors.otp?.message}
-          {...register('otp')}
-        />
-      </RemovableSecret>
-      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <FormCorner>
         <IconButton label="Cancel SSH user form" tooltip="Cancel" onClick={onCancel}>
           <IconX />
         </IconButton>
+      </FormCorner>
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
+        <LoginsEditor
+          logins={logins}
+          problem={problem}
+          onChange={(next) => {
+            setProblem(null)
+            setLogins(next)
+          }}
+        />
+        <RemovableSecret noun="password" stored={hasPassword} removing={removingPassword} onRemoving={setRemovingPassword}>
+          {(remove) => (
+            <PasswordField
+              label="Password"
+              subject="SSH password"
+              autoComplete="new-password"
+              hint={
+                hasPassword
+                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
+                  : 'Optional. It is stored encrypted and can be revealed later.'
+              }
+              error={errors.password?.message}
+              beside={remove}
+              {...register('password')}
+            />
+          )}
+        </RemovableSecret>
+        <RemovableSecret noun="one-time code secret" stored={hasOtp} removing={removingOtp} onRemoving={setRemovingOtp}>
+          {(remove) => (
+            <PasswordField
+              label="One-time code secret"
+              subject="one-time code secret"
+              autoComplete="off"
+              hint={
+                hasOtp
+                  ? 'A secret is stored. Leave this empty to keep it, or type a new one.'
+                  : 'Optional: the seed or the recovery codes behind the one-time code.'
+              }
+              error={errors.otp?.message}
+              beside={remove}
+              {...register('otp')}
+            />
+          )}
+        </RemovableSecret>
+        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

@@ -275,18 +275,18 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                     class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
-                    Icon
-                  </th>
-                  <th
-                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
-                    scope="col"
-                  >
                     <button
                       class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
                       data-state="closed"
                       type="button"
                     >
                       Name
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -299,6 +299,12 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       type="button"
                     >
                       Website
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
@@ -311,13 +317,23 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       type="button"
                     >
                       Created
+                      <span
+                        aria-hidden="true"
+                        class="text-ink-muted"
+                      >
+                        ↕
+                      </span>
                     </button>
                   </th>
                   <th
                     class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
                     scope="col"
                   >
-                    Actions
+                    <span
+                      class="sr-only"
+                    >
+                      Actions
+                    </span>
                   </th>
                 </tr>
               </thead>
@@ -328,16 +344,20 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
                   >
-                    <img
-                      alt=""
-                      class="size-8 object-contain"
-                      src="data:image/png;base64,iVBORw0KGgo="
-                    />
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                  >
-                    Registrar 1
+                    <span
+                      class="flex items-center gap-2"
+                    >
+                      <span
+                        class="flex size-8 shrink-0"
+                      >
+                        <img
+                          alt=""
+                          class="size-8 object-contain"
+                          src="data:image/png;base64,iVBORw0KGgo="
+                        />
+                      </span>
+                      Registrar 1
+                    </span>
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
@@ -432,11 +452,15 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
-                  />
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
                   >
-                    Registrar 2
+                    <span
+                      class="flex items-center gap-2"
+                    >
+                      <span
+                        class="flex size-8 shrink-0"
+                      />
+                      Registrar 2
+                    </span>
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"

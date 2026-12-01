@@ -4,9 +4,10 @@ import { useForm, useWatch } from 'react-hook-form'
 
 import { ServerSelect } from '@/components/domains/ServerSelect'
 import { CheckboxField } from '@/components/ui/CheckboxField'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
@@ -57,63 +58,63 @@ export const ServiceForm = ({
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
-      <ServerSelect saved={savedServer} error={errors.idServer?.message} {...register('idServer')} />
-      <TextField
-        label="IP or localhost"
-        autoComplete="off"
-        placeholder="10.0.0.5 or localhost"
-        hint="Where it listens. Needed with a server and a port."
-        error={errors.host?.message}
-        {...register('host')}
-      />
-      <TextField
-        label="Port"
-        autoComplete="off"
-        inputMode="numeric"
-        hint="1 to 65535, or empty for none."
-        error={errors.port?.message}
-        {...register('port')}
-      />
-      <CheckboxField label="Billed on its own" {...register('invoiced')} />
-      {invoiced ? (
-        <>
-          <TextField
-            label="Price (EUR)"
-            autoComplete="off"
-            inputMode="decimal"
-            hint={priceHint()}
-            error={errors.price?.message}
-            {...register('price')}
-          />
-          <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
-            {INVOICE_FREQUENCIES.map((frequency) => (
-              <option key={frequency} value={frequency}>
-                {FREQUENCY_LABEL[frequency]}
-              </option>
-            ))}
-          </SelectField>
-          <TextField
-            label="Days to pay"
-            autoComplete="off"
-            inputMode="numeric"
-            hint="0 to 365 days from the invoice."
-            error={errors.paymentTermsDays?.message}
-            {...register('paymentTermsDays')}
-          />
-        </>
-      ) : null}
-      <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <FormCorner>
         <IconButton label="Cancel service form" onClick={onCancel}>
           <IconX />
         </IconButton>
+      </FormCorner>
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+        <ServerSelect saved={savedServer} error={errors.idServer?.message} {...register('idServer')} />
+        <TextField
+          label="IP or localhost"
+          autoComplete="off"
+          placeholder="10.0.0.5 or localhost"
+          hint="Where it listens. Needed with a server and a port."
+          error={errors.host?.message}
+          {...register('host')}
+        />
+        <TextField
+          label="Port"
+          autoComplete="off"
+          inputMode="numeric"
+          hint="1 to 65535, or empty for none."
+          error={errors.port?.message}
+          {...register('port')}
+        />
+        <CheckboxField label="Billed on its own" {...register('invoiced')} />
+        {invoiced ? (
+          <>
+            <TextField
+              label="Price (EUR)"
+              autoComplete="off"
+              inputMode="decimal"
+              hint={priceHint()}
+              error={errors.price?.message}
+              {...register('price')}
+            />
+            <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
+              {INVOICE_FREQUENCIES.map((frequency) => (
+                <option key={frequency} value={frequency}>
+                  {FREQUENCY_LABEL[frequency]}
+                </option>
+              ))}
+            </SelectField>
+            <TextField
+              label="Days to pay"
+              autoComplete="off"
+              inputMode="numeric"
+              hint="0 to 365 days from the invoice."
+              error={errors.paymentTermsDays?.message}
+              {...register('paymentTermsDays')}
+            />
+          </>
+        ) : null}
+        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

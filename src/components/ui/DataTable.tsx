@@ -31,15 +31,16 @@ interface DataTableProps<Row extends RowData & TableRow, Field extends string> {
   rows: readonly Row[]
   /** The sort the page asks the service for. */
   sort: SortOrder<Field>
-  /** Which columns can be sorted, by column id, and by what field of the service: a column that is not here has a plain header. */
+  /** Which columns can be sorted, by column id, and by what field of the service: every column but one of buttons is here. */
   sortFields: Readonly<Partial<Record<string, Field>>>
   onSort: (sort: SortOrder<Field>) => void
 }
 
 /**
  * A table of one page of rows. The headers of the columns in `sortFields` are `SortableHeader`s, which ask for a sort and say how the
- * list is sorted; every other header is plain text, because a sort the service does not offer must not be promised. Two columns may
- * sort by one field: both say so, and the first of them carries `aria-sort`.
+ * list is sorted. The only other column a table has is the one of its buttons, which there is nothing to sort by: its header is for a
+ * screen reader alone, so that every header seen has its arrows. Two columns may sort by one field: both say so, and the first of them
+ * carries `aria-sort`.
  */
 export const DataTable = <Row extends RowData & TableRow, Field extends string>({
   label,
@@ -66,7 +67,7 @@ export const DataTable = <Row extends RowData & TableRow, Field extends string>(
 
                   return field === undefined ? (
                     <th key={header.id} scope="col" className={HEADER_CLASS}>
-                      {title}
+                      <span className="sr-only">{title}</span>
                     </th>
                   ) : (
                     <SortableHeader

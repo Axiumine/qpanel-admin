@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconSave, IconX } from '@/components/ui/icons'
 import {
   DOMAIN_EXISTS,
   DOMAIN_GONE,
@@ -16,7 +15,7 @@ import { clientOptions, domainReply, PICKERS, registrarOptions } from '../helper
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const created = { data: { createDomain: { id: 'dom-9' } } }
@@ -69,8 +68,8 @@ describe('the new domain page', () => {
     expect(screen.getByRole('link', { name: 'Cancel domain form' })).toHaveAttribute('href', '/domains')
     expect(stub.calls.map((call) => call.operationName).sort()).toEqual(['ClientOptions', 'RegistrarOptions'])
     expect(container).toMatchSnapshot()
-    expectIconButton(screen.getByRole('button', { name: 'Create domain' }), 'Create domain', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save new domain' }), 'Save new domain')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form')
   })
 
   it('reads the registrars and the clients that are not archived', async () => {
@@ -141,7 +140,7 @@ describe('the new domain page', () => {
     it('says what is missing beside each field, and sends nothing', async () => {
       const { stub } = await openNew()
 
-      press('Create domain')
+      press('Save new domain')
 
       await waitFor(() => {
         expect(screen.getAllByRole('alert')).toHaveLength(5)
@@ -166,7 +165,7 @@ describe('the new domain page', () => {
       fill('Price (EUR)', '12.505')
       fill('Days to pay', '400')
       fill('Notes', 'n'.repeat(10_001))
-      press('Create domain')
+      press('Save new domain')
 
       await waitFor(() => {
         expect(screen.getAllByRole('alert')).toHaveLength(4)
@@ -185,7 +184,7 @@ describe('the new domain page', () => {
     await openNew()
 
     fill('Expires on', '2026-02-30')
-    press('Create domain')
+    press('Save new domain')
 
     expect(await screen.findByText('Enter the expiry date.')).toBeInTheDocument()
   })
@@ -195,7 +194,7 @@ describe('the new domain page', () => {
       const { stub, router } = await openNew({ CreateDomain: created, Domain: { pending: true } })
 
       fillNew()
-      press('Create domain')
+      press('Save new domain')
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/domains/dom-9')
@@ -225,7 +224,7 @@ describe('the new domain page', () => {
       choose('Client', 'cli-1')
       fill('Expires on', '2027-03-15')
       fill('Price (EUR)', '0')
-      press('Create domain')
+      press('Save new domain')
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/domains/dom-9')
@@ -253,10 +252,10 @@ describe('the new domain page', () => {
       const { router } = await openNew({ CreateDomain: { ...created, gate }, Domain: { pending: true } })
 
       fillNew()
-      press('Create domain')
+      press('Save new domain')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Create domain' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save new domain' }))
       })
       release()
       await waitFor(() => {
@@ -273,21 +272,21 @@ describe('the new domain page', () => {
       const { router } = await openNew({ CreateDomain: refusedWithCode(code, 'a message of the service') })
 
       fillNew()
-      press('Create domain')
+      press('Save new domain')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/domains/new')
       expect(screen.getByLabelText('Name')).toHaveValue('  Müller.de  ')
       expect(screen.getByLabelText('Client')).toHaveValue('cli-3')
-      expectOn(screen.getByRole('button', { name: 'Create domain' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save new domain' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
       await openNew({ CreateDomain: { networkError: 'offline' } })
 
       fillNew()
-      press('Create domain')
+      press('Save new domain')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DOMAIN_SAVE_UNAVAILABLE)
     })
@@ -296,9 +295,9 @@ describe('the new domain page', () => {
       const { router } = await openNew({ CreateDomain: [refusedWithCode('CONFLICT', 'x'), created], Domain: { pending: true } })
 
       fillNew()
-      press('Create domain')
+      press('Save new domain')
       await screen.findByRole('alert')
-      press('Create domain')
+      press('Save new domain')
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/domains/dom-9')
@@ -339,8 +338,8 @@ describe('the edit domain page', () => {
       variables: { id: 'dom-1' }
     })
     expect(container).toMatchSnapshot()
-    expectIconButton(screen.getByRole('button', { name: 'Save domain' }), 'Save domain', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save domain' }), 'Save domain')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form')
   })
 
   it('shows an empty field for notes the domain does not have, and a price of nothing', async () => {

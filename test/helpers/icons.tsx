@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect } from 'vitest'
 
-import { IconEye, IconEyeOff, IconTrash, IconX } from '@/components/ui/icons'
+import { IconEye, IconEyeOff, IconSave, IconTrash, IconX } from '@/components/ui/icons'
 
 /** The class that tells one look of a button from the others. */
 const LOOK_CLASS = {
@@ -68,6 +68,48 @@ export const expectWordButton = (
   expect(element.innerHTML).toBe(`${markupOf(Icon)}${word}`)
   expect(element).toHaveClass('px-4', LOOK_CLASS[look])
   expect(element).not.toHaveAttribute('title')
+}
+
+/**
+ * The button that saves a form: the save icon and the word "Save", under a name that begins with that word and says what is saved, at
+ * the right of the last line of what holds the form (the form itself, or the group around it where the button stands outside).
+ */
+export const expectSaveButton = (element: HTMLElement, name: string) => {
+  expect(element).toHaveAccessibleName(name)
+  expect(name).toMatch(/^Save /)
+  expectWordButton(element, 'Save', IconSave)
+
+  const foot = element.parentElement
+
+  expect(foot).toHaveClass('flex', 'justify-end')
+  expect(foot?.childElementCount).toBe(1)
+  expect(element.closest('form, [role="group"]')?.lastElementChild).toBe(foot)
+}
+
+/** A save button that cannot be pressed: the element's own `disabled`, which a word button has in place of an icon button's mark. */
+export const expectSaveOff = (element: HTMLElement) => {
+  expect(element).toBeDisabled()
+}
+
+/** A save button that can be pressed. */
+export const expectSaveOn = (element: HTMLElement) => {
+  expect(element).toBeEnabled()
+  expect(element).not.toHaveAttribute('aria-disabled')
+}
+
+/**
+ * The cross that leaves a form: the first thing in what holds the form, alone on a line of its own, at the right. An action like every
+ * other, with the cross for its icon.
+ */
+export const expectFormCross = (cross: HTMLElement, tooltip: string) => {
+  expectIconButton(cross, tooltip, IconX)
+
+  const corner = cross.parentElement
+  const holder = cross.closest('form, [role="group"]')
+
+  expect(corner).toHaveClass('flex', 'justify-end')
+  expect(corner?.childElementCount).toBe(1)
+  expect(holder?.firstElementChild).toBe(corner)
 }
 
 /**

@@ -22,6 +22,12 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
             type="button"
           >
             Name
+            <span
+              aria-hidden="true"
+              class="text-ink-muted"
+            >
+              ↕
+            </span>
           </button>
         </th>
         <th
@@ -34,6 +40,12 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
             type="button"
           >
             Amount
+            <span
+              aria-hidden="true"
+              class="text-ink-muted"
+            >
+              ↕
+            </span>
           </button>
         </th>
       </tr>

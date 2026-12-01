@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconKey, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconKey, IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { DATACENTER_GONE } from '@/datacenters/messages'
 import {
   SERVER_DELETE_UNAVAILABLE,
@@ -19,7 +19,7 @@ import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serverRow, serversPage } from '../helpers/servers'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
@@ -201,8 +201,8 @@ describe('the servers of a datacenter', () => {
       const form = within(section().getByRole('group', { name: 'New server' }))
       expect(form.getByLabelText('Server name')).toHaveValue('')
       expect(form.getByLabelText('Server notes')).toHaveValue('')
-      expectIconButton(form.getByRole('button', { name: 'Create server' }), 'Create server', IconSave, 'primary')
-      expectIconButton(form.getByRole('button', { name: 'Cancel server form' }), 'Cancel server form', IconX)
+      expectSaveButton(form.getByRole('button', { name: 'Save new server' }), 'Save new server')
+      expectFormCross(form.getByRole('button', { name: 'Cancel server form' }), 'Cancel server form')
       press('Cancel server form')
 
       expect(section().queryByRole('group', { name: 'New server' })).not.toBeInTheDocument()
@@ -213,7 +213,7 @@ describe('the servers of a datacenter', () => {
       const { stub } = await open()
       pressHere('Add server')
 
-      press('Create server')
+      press('Save new server')
 
       expect(await screen.findByText('Enter the server name.')).toBeInTheDocument()
       expect(screen.getByLabelText('Server name')).toBeInvalid()
@@ -227,7 +227,7 @@ describe('the servers of a datacenter', () => {
 
       fill('Server name', ' db-1 ')
       fill('Server notes', ' ')
-      press('Create server')
+      press('Save new server')
 
       expect(await section().findByText('db-1')).toBeInTheDocument()
       expect(section().queryByRole('group', { name: 'New server' })).not.toBeInTheDocument()
@@ -251,7 +251,7 @@ describe('the servers of a datacenter', () => {
       pressHere('Add server')
 
       fill('Server name', 'db-1')
-      press('Create server')
+      press('Save new server')
 
       expect(await section().findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -271,7 +271,7 @@ describe('the servers of a datacenter', () => {
       const first = within(section().getByRole('group', { name: 'Server server-1' }))
       expect(first.getByLabelText('Server name')).toHaveValue('server-1')
       expect(first.getByLabelText('Server notes')).toHaveValue('Rack 3.')
-      expectIconButton(first.getByRole('button', { name: 'Save server' }), 'Save server', IconSave, 'primary')
+      expectSaveButton(first.getByRole('button', { name: 'Save server' }), 'Save server')
       fill('Server name', 'changed')
       pressHere('Edit server server-2')
 

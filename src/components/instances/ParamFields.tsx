@@ -2,7 +2,7 @@ import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import { FieldRowAction } from '@/components/ui/FieldRowAction'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconMinus, IconPlus } from '@/components/ui/icons'
+import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import { defaultParamValue, EMPTY_PARAM } from '@/instances/form'
@@ -61,8 +61,8 @@ const ParamRow = ({ index, onRemove }: ParamRowProps) => {
         />
       )}
       <FieldRowAction>
-        <IconButton label={`Remove parameter ${number}`} tooltip="Remove parameter" onClick={onRemove}>
-          <IconMinus />
+        <IconButton variant="danger" label={`Remove parameter ${number}`} tooltip="Remove parameter" onClick={onRemove}>
+          <IconTrash />
         </IconButton>
       </FieldRowAction>
     </div>

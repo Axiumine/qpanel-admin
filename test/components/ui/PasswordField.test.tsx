@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { PasswordField } from '@/components/ui/PasswordField'
 
 import { press } from '../../helpers/forms'
@@ -80,5 +81,82 @@ describe('PasswordField', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(screen.getByLabelText('Password')).toBeInvalid()
     expect(screen.getByRole('alert')).toHaveTextContent('Too short.')
+  })
+
+  describe('how long it stays shown', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    /** Moves the clock, inside `act`, so that React renders what the timers did. */
+    const wait = (ms: number) => {
+      act(() => {
+        vi.advanceTimersByTime(ms)
+      })
+    }
+    const type = () => screen.getByLabelText('Password').getAttribute('type')
+
+    it('hides the text again 30 seconds after it was shown, and not before', () => {
+      render(<PasswordField label="Password" subject="password" />)
+      press('Show password')
+
+      wait(REVEAL_VISIBLE_MS - 1)
+      expect(type()).toBe('text')
+
+      wait(1)
+      expect(type()).toBe('password')
+      expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument()
+      expect(REVEAL_VISIBLE_MS).toBe(30_000)
+    })
+
+    it('counts nothing while the text is hidden', () => {
+      render(<PasswordField label="Password" subject="password" />)
+      expect(vi.getTimerCount()).toBe(0)
+
+      press('Show password')
+      expect(vi.getTimerCount()).toBe(1)
+      press('Hide password')
+
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('gives the next showing its full time after the text was hidden by hand', () => {
+      render(<PasswordField label="Password" subject="password" />)
+      press('Show password')
+      wait(REVEAL_VISIBLE_MS - 1000)
+      press('Hide password')
+      wait(500)
+
+      press('Show password')
+      wait(REVEAL_VISIBLE_MS - 1)
+      expect(type()).toBe('text')
+
+      wait(1)
+      expect(type()).toBe('password')
+    })
+
+    it('keeps its count while the field is drawn again', () => {
+      const { rerender } = render(<PasswordField label="Password" subject="password" />)
+      press('Show password')
+      wait(REVEAL_VISIBLE_MS - 1000)
+
+      rerender(<PasswordField label="Password" subject="password" error="Too short." />)
+      wait(1000)
+
+      expect(type()).toBe('password')
+    })
+
+    it('stops counting when the field goes', () => {
+      const { unmount } = render(<PasswordField label="Password" subject="password" />)
+      press('Show password')
+
+      unmount()
+
+      expect(vi.getTimerCount()).toBe(0)
+    })
   })
 })

@@ -1,6 +1,6 @@
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconArrowUp, IconMinus, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import type { Logins } from '@/ssh/logins'
 import {
@@ -77,14 +77,14 @@ export const LoginsEditor = ({ logins, problem, onChange }: LoginsEditorProps) =
                       <IconArrowUp />
                     </IconButton>
                     <IconButton
-                      variant="bare"
+                      variant="danger"
                       label={`Remove ${place}`}
                       tooltip="Remove step"
                       onClick={() => {
                         onChange(removeStep(logins, way, step))
                       }}
                     >
-                      <IconMinus />
+                      <IconTrash />
                     </IconButton>
                   </li>
                 )

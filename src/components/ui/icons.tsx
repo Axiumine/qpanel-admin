@@ -122,13 +122,6 @@ export const IconPlus = () => (
   </svg>
 )
 
-/** Remove a row from what is being edited. */
-export const IconMinus = () => (
-  <svg {...ICON_PROPS}>
-    <path d="M5 12h14" />
-  </svg>
-)
-
 /** Save what a form holds, new or changed. */
 export const IconSave = () => (
   <svg {...ICON_PROPS}>
@@ -177,16 +170,6 @@ export const IconKey = () => (
     <circle cx="7.5" cy="15.5" r="4.5" />
     <path d="m10.7 12.3 9.8-9.8" />
     <path d="m16 7 3 3" />
-  </svg>
-)
-
-/** Remove a password. */
-export const IconKeyOff = () => (
-  <svg {...ICON_PROPS}>
-    <circle cx="7.5" cy="15.5" r="4.5" />
-    <path d="m10.7 12.3 9.8-9.8" />
-    <path d="m16 7 3 3" />
-    <path d="M4 4l16 16" />
   </svg>
 )
 

@@ -1,4 +1,5 @@
 import { fireEvent, within } from '@testing-library/react'
+import { expect } from 'vitest'
 
 const headersOf = (table: HTMLElement) => within(table).getAllByRole('columnheader')
 
@@ -20,10 +21,33 @@ export const sortableColumns = (table: HTMLElement) =>
     .filter((header) => header.querySelector('button') !== null)
     .map(wordsOf)
 
-/** The sorted columns as the table shows them, left to right: the words, the arrow with its number, and `aria-sort`. */
+/** The arrows of a header the table is not sorted by. */
+const UNSORTED = '↕'
+
+/**
+ * The sorted columns as the table shows them, left to right: the words, the arrow with its number, and `aria-sort`.
+ *
+ * It holds every header of the table to the rule on the way: one that can be pressed shows arrows, both ways and with no `aria-sort`
+ * while the table is not sorted by it, and any other (the one of the buttons) is for a screen reader alone.
+ */
 export const sortedColumns = (table: HTMLElement) =>
   headersOf(table).flatMap((header) => {
-    const mark = header.querySelector('[aria-hidden="true"]')
+    if (header.querySelector('button') === null) {
+      expect(header.childElementCount).toBe(1)
+      expect(header.firstElementChild).toHaveClass('sr-only')
+      expect(header.firstElementChild?.textContent).toBe(header.textContent)
 
-    return mark === null ? [] : [[wordsOf(header), mark.textContent, header.getAttribute('aria-sort')]]
+      return []
+    }
+    const marks = header.querySelectorAll('[aria-hidden="true"]')
+    expect(marks).toHaveLength(1)
+    const mark = marks[0]?.textContent
+
+    if (mark === UNSORTED) {
+      expect(header).not.toHaveAttribute('aria-sort')
+
+      return []
+    }
+
+    return [[wordsOf(header), mark, header.getAttribute('aria-sort')]]
   })

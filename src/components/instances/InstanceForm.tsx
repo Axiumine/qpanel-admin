@@ -7,9 +7,9 @@ import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
 import { ParamFields } from '@/components/instances/ParamFields'
 import { CheckboxField } from '@/components/ui/CheckboxField'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
@@ -100,71 +100,75 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-6">
-        {failure === null ? null : <FormError message={failure} />}
-        <div className="flex max-w-xl flex-col gap-4">
-          <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
-          {engineLocked ? (
-            <div className="flex flex-col gap-1">
-              <span className="text-sm font-medium">Engine</span>
-              <span className="text-sm">{ENGINE_LABEL[engine]}</span>
-              <p className="text-xs text-ink-muted">An instance keeps its engine.</p>
-            </div>
-          ) : (
-            <SelectField label="Engine" error={errors.engine?.message} {...register('engine', { onChange: changeEngine })}>
-              {ENGINES.map((name) => (
-                <option key={name} value={name}>
-                  {ENGINE_LABEL[name]}
-                </option>
-              ))}
-            </SelectField>
-          )}
-          <TextField
-            label="Version"
-            autoComplete="off"
-            hint="Optional. Such as 8.0 or 16.4."
-            error={errors.version?.message}
-            {...register('version')}
-          />
-          <SelectField label="Topology" error={errors.topology?.message} {...register('topology', { onChange: changeTopology })}>
-            {ENGINE_TOPOLOGIES[engine].map((name) => (
-              <option key={name} value={name}>
-                {topologyLabel(engine, name)}
-              </option>
-            ))}
-          </SelectField>
-          {named === null ? null : (
-            <TextField
-              label={named.label}
-              autoComplete="off"
-              hint={named.hint}
-              error={errors.replicaSetName?.message}
-              {...register('replicaSetName')}
-            />
-          )}
-          <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
-          <CheckboxField label="Uses TLS" {...register('tls')} />
-          {hasSrvHost(engine) ? (
-            <TextField
-              label="SRV host"
-              autoComplete="off"
-              hint="Optional. The SRV record host of a mongodb+srv connection."
-              error={errors.srvHost?.message}
-              {...register('srvHost')}
-            />
-          ) : null}
-          <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
-        </div>
-        <NodeFields datacenters={withSaved(datacenters, saved)} datacentersHint={moreThanListed(datacenters)} />
-        <ParamFields />
-        <div className="flex gap-3">
-          <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-            <IconSave />
-          </IconButton>
+      <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
+        <FormCorner>
           <IconButton asChild label="Cancel instance form">
             {cancel}
           </IconButton>
+        </FormCorner>
+        <div className="flex flex-col gap-6">
+          {failure === null ? null : <FormError message={failure} />}
+          <div className="flex max-w-xl flex-col gap-4">
+            <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+            {engineLocked ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-sm font-medium">Engine</span>
+                <span className="text-sm">{ENGINE_LABEL[engine]}</span>
+                <p className="text-xs text-ink-muted">An instance keeps its engine.</p>
+              </div>
+            ) : (
+              <SelectField label="Engine" error={errors.engine?.message} {...register('engine', { onChange: changeEngine })}>
+                {ENGINES.map((name) => (
+                  <option key={name} value={name}>
+                    {ENGINE_LABEL[name]}
+                  </option>
+                ))}
+              </SelectField>
+            )}
+            <TextField
+              label="Version"
+              autoComplete="off"
+              hint="Optional. Such as 8.0 or 16.4."
+              error={errors.version?.message}
+              {...register('version')}
+            />
+            <SelectField
+              label="Topology"
+              error={errors.topology?.message}
+              {...register('topology', { onChange: changeTopology })}
+            >
+              {ENGINE_TOPOLOGIES[engine].map((name) => (
+                <option key={name} value={name}>
+                  {topologyLabel(engine, name)}
+                </option>
+              ))}
+            </SelectField>
+            {named === null ? null : (
+              <TextField
+                label={named.label}
+                autoComplete="off"
+                hint={named.hint}
+                error={errors.replicaSetName?.message}
+                {...register('replicaSetName')}
+              />
+            )}
+            <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
+            <CheckboxField label="Uses TLS" {...register('tls')} />
+            {hasSrvHost(engine) ? (
+              <TextField
+                label="SRV host"
+                autoComplete="off"
+                hint="Optional. The SRV record host of a mongodb+srv connection."
+                error={errors.srvHost?.message}
+                {...register('srvHost')}
+              />
+            ) : null}
+            <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
+          </div>
+          <NodeFields datacenters={withSaved(datacenters, saved)} datacentersHint={moreThanListed(datacenters)} />
+          <ParamFields />
         </div>
+        <SaveButton label={submitLabel} disabled={isSubmitting} />
       </form>
     </FormProvider>
   )

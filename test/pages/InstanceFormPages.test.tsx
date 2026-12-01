@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconArrowDown, IconArrowUp, IconMinus, IconPlus, IconSave, IconX } from '@/components/ui/icons'
+import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
 import { DATACENTER_OPTIONS_UNAVAILABLE } from '@/datacenters/messages'
 import {
   INSTANCE_GONE,
@@ -16,7 +16,15 @@ import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import {
+  expectFormCross,
+  expectIconButton,
+  expectOff,
+  expectOn,
+  expectSaveButton,
+  expectSaveOff,
+  expectSaveOn
+} from '../helpers/icons'
 import { instanceDetail, node } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 
@@ -103,9 +111,9 @@ describe('the new instance page', () => {
     expect(screen.queryByRole('group', { name: 'Node 2' })).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: /Parameter/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cancel instance form' })).toHaveAttribute('href', '/instances')
-    expectOn(screen.getByRole('button', { name: 'Create instance' }))
-    expectIconButton(screen.getByRole('button', { name: 'Create instance' }), 'Create instance', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form', IconX)
+    expectSaveOn(screen.getByRole('button', { name: 'Save new instance' }))
+    expectSaveButton(screen.getByRole('button', { name: 'Save new instance' }), 'Save new instance')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form')
     expectIconButton(screen.getByRole('button', { name: 'Add node' }), 'Add node', IconPlus)
     expectIconButton(screen.getByRole('button', { name: 'Move node 1 up' }), 'Move node up', IconArrowUp)
     expectIconButton(screen.getByRole('button', { name: 'Move node 1 down' }), 'Move node down', IconArrowDown)
@@ -210,7 +218,7 @@ describe('the new instance page', () => {
       choose('Topology', 'CLUSTER')
 
       choose('Engine', 'MONGODB')
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toMatchObject({
@@ -229,7 +237,7 @@ describe('the new instance page', () => {
         expect(optionsOf('Topology')).toContain('Redis Cluster')
       })
       expect(screen.getByLabelText('Topology')).toHaveValue('CLUSTER')
-      press('Create instance')
+      press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub)).toMatchObject({ engine: 'REDIS', topology: 'CLUSTER' })
     })
@@ -245,7 +253,7 @@ describe('the new instance page', () => {
 
       expect(await screen.findByLabelText(label)).toHaveAccessibleDescription(hint)
       fill(label, ' main ')
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub)).toMatchObject({ topology, replicaSetName: 'main' })
@@ -281,7 +289,7 @@ describe('the new instance page', () => {
       choose('Topology', 'SENTINEL')
 
       fill('Master name', 'm'.repeat(101))
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('The master name is at most 100 characters.')).toBeInTheDocument()
       expect(screen.getByLabelText('Master name')).toBeInvalid()
@@ -298,7 +306,7 @@ describe('the new instance page', () => {
       choose('Topology', 'SENTINEL')
 
       expect(await screen.findByLabelText('Master name')).toHaveValue('')
-      press('Create instance')
+      press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub)).toMatchObject({ topology: 'SENTINEL', replicaSetName: null })
     })
@@ -333,7 +341,7 @@ describe('the new instance page', () => {
         fill('SRV host', typed)
 
         choose('Engine', 'MYSQL')
-        press('Create instance')
+        press('Save new instance')
 
         await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
         expect(sentInput(stub)).toMatchObject({ engine: 'MYSQL', srvHost: null })
@@ -395,7 +403,7 @@ describe('the new instance page', () => {
       choose('Topology', 'SHARDED')
       choose('Node 1 role', 'mongos')
 
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual(['mongos'])
@@ -417,7 +425,7 @@ describe('the new instance page', () => {
       expect(screen.getByLabelText('Topology')).toHaveValue('REPLICA_SET')
       expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
-      press('Create instance')
+      press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null, null])
     })
@@ -437,7 +445,7 @@ describe('the new instance page', () => {
       })
       expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
       expect(screen.getByLabelText('Node 2 role')).toHaveValue('proxy')
-      press('Create instance')
+      press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null, 'proxy'])
     })
@@ -457,7 +465,7 @@ describe('the new instance page', () => {
       expect(await screen.findByLabelText('Node 1 role')).toHaveValue('')
       choose('Node 1 role', 'replica')
       choose('Topology', 'STANDALONE')
-      press('Create instance')
+      press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null])
     })
@@ -478,7 +486,7 @@ describe('the new instance page', () => {
       await openNew()
       choose('Topology', 'REPLICA_SET')
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter the host.')).toBeInTheDocument()
       expect(screen.getByLabelText('Node 1 role')).toBeValid()
@@ -492,7 +500,7 @@ describe('the new instance page', () => {
       fill('Name', 'Main database')
       fillNode(1, 'dc-1', 'db1.example.test', '5432')
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Choose at least one environment.')
       expect(screen.getByRole('group', { name: 'Environments' })).toHaveAccessibleDescription('Choose at least one environment.')
@@ -513,7 +521,7 @@ describe('the new instance page', () => {
       fillValid()
 
       tick('Production')
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Choose at least one environment.')).toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DatacenterOptions'])
@@ -526,7 +534,7 @@ describe('the new instance page', () => {
       tick('Development')
       expect(ticked()).toEqual(['Development', 'Staging', 'Production'])
 
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toMatchObject({
@@ -539,7 +547,7 @@ describe('the new instance page', () => {
     it('asks for the name, an environment and each field of the node, and sends nothing', async () => {
       const { stub } = await openNew()
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter the instance name.')).toBeInTheDocument()
       expect(screen.getByText('Choose at least one environment.')).toBeInTheDocument()
@@ -555,12 +563,12 @@ describe('the new instance page', () => {
       fillValid()
 
       fill('Name', 'n'.repeat(101))
-      press('Create instance')
+      press('Save new instance')
       expect(await screen.findByText('The name is at most 100 characters.')).toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DatacenterOptions'])
 
       fill('Name', 'n'.repeat(100))
-      press('Create instance')
+      press('Save new instance')
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbInstance')
       })
@@ -574,12 +582,12 @@ describe('the new instance page', () => {
       fillValid()
 
       fill(label, 'x'.repeat(max + 1))
-      press('Create instance')
+      press('Save new instance')
       expect(await screen.findByText(sentence)).toBeInTheDocument()
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DatacenterOptions'])
 
       fill(label, 'x'.repeat(max))
-      press('Create instance')
+      press('Save new instance')
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateDbInstance')
       })
@@ -595,7 +603,7 @@ describe('the new instance page', () => {
       fillValid()
 
       fill('Node 1 host', host)
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter a host name or an IP address, with no port or scheme.')).toBeInTheDocument()
       expect(screen.getByLabelText('Node 1 host')).toBeInvalid()
@@ -607,7 +615,7 @@ describe('the new instance page', () => {
       fillValid()
 
       fill('Node 1 port', port)
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
       expect(screen.getByLabelText('Node 1 port')).toBeInvalid()
@@ -619,7 +627,7 @@ describe('the new instance page', () => {
       choose('Engine', 'MONGODB')
 
       fill('SRV host', 'cluster0:27017')
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter a host name or an IP address, with no port or scheme.')).toBeInTheDocument()
       expect(screen.getByLabelText('SRV host')).toBeInvalid()
@@ -631,7 +639,7 @@ describe('the new instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fillNode(2, 'dc-2', 'db2.example.test', '0')
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
       expect(screen.getByLabelText('Node 2 port')).toBeInvalid()
@@ -645,7 +653,7 @@ describe('the new instance page', () => {
       const remove = (number: number) => screen.getByRole('button', { name: `Remove node ${String(number)}` })
 
       expectOff(remove(1))
-      expectIconButton(remove(1), 'Remove node', IconMinus)
+      expectIconButton(remove(1), 'Remove node', IconTrash)
 
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
@@ -708,7 +716,7 @@ describe('the new instance page', () => {
       addParam()
 
       const remove = screen.getByRole('button', { name: 'Remove parameter 1' })
-      expectIconButton(remove, 'Remove parameter', IconMinus)
+      expectIconButton(remove, 'Remove parameter', IconTrash)
       // The row starts its items at the top, and the button sits a label's height below it, whatever is written under a field.
       expect(remove.parentElement).toHaveClass('mt-6')
       expect(remove.parentElement?.parentElement).toHaveClass('items-start')
@@ -768,7 +776,7 @@ describe('the new instance page', () => {
       choose('Parameter 1 type', 'number')
       fill('Parameter 1 value', 'abc')
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(
         await screen.findByText('A key starts with a letter and has up to 64 letters, digits or underscores.')
@@ -776,7 +784,7 @@ describe('the new instance page', () => {
       expect(screen.getByLabelText('Parameter 1 key')).toBeInvalid()
 
       fill('Parameter 1 key', 'good')
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('Enter a number.')).toBeInTheDocument()
       expect(screen.getByLabelText('Parameter 1 value')).toBeInvalid()
@@ -791,7 +799,7 @@ describe('the new instance page', () => {
       fill('Parameter 1 key', 'same')
       fill('Parameter 2 key', 'same')
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByText('This key is used twice.')).toBeInTheDocument()
       expect(screen.getByLabelText('Parameter 2 key')).toBeInvalid()
@@ -805,7 +813,7 @@ describe('the new instance page', () => {
       fill('Parameter 1 key', 'big')
       fill('Parameter 1 value', 'x'.repeat(5000))
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('The parameters are at most 4096 bytes as JSON.')
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DatacenterOptions'])
@@ -844,7 +852,7 @@ describe('the new instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add parameter' }))
       fill('Parameter 3 key', 'appName')
       fill('Parameter 3 value', ' text kept ')
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(router.state.location.pathname).toBe('/instances/ins-9')
@@ -874,7 +882,7 @@ describe('the new instance page', () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       fillValid()
 
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toStrictEqual({
@@ -902,7 +910,7 @@ describe('the new instance page', () => {
       fill('Replica set name', 'rs0')
       choose('Topology', 'STANDALONE')
 
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(stub.calls.find((call) => call.operationName === 'CreateDbInstance')?.variables).toMatchObject({
@@ -918,10 +926,10 @@ describe('the new instance page', () => {
       await openNew({ CreateDbInstance: { ...created, gate }, DbInstance: instanceDetail(9) })
       fillValid()
 
-      press('Create instance')
+      press('Save new instance')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Create instance' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save new instance' }))
       })
       release()
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
@@ -936,20 +944,20 @@ describe('the new instance page', () => {
       const { router } = await openNew({ CreateDbInstance: refusedWithCode(code, 'a message of the service') })
       fillValid()
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/instances/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Main database')
-      expectOn(screen.getByRole('button', { name: 'Create instance' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save new instance' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
       await openNew({ CreateDbInstance: { networkError: 'offline' } })
       fillValid()
 
-      press('Create instance')
+      press('Save new instance')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(INSTANCE_SAVE_UNAVAILABLE)
     })
@@ -958,9 +966,9 @@ describe('the new instance page', () => {
       await openNew({ CreateDbInstance: [refusedWithCode('CONFLICT', 'x'), created], DbInstance: instanceDetail(9) })
       fillValid()
 
-      press('Create instance')
+      press('Save new instance')
       await screen.findByRole('alert')
-      press('Create instance')
+      press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -1341,7 +1349,7 @@ describe('the edit instance page', () => {
     await openEdit()
 
     expect(screen.getByRole('link', { name: 'Cancel instance form' })).toHaveAttribute('href', '/instances/ins-1')
-    expectIconButton(screen.getByRole('button', { name: 'Save instance' }), 'Save instance', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save instance' }), 'Save instance')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form')
   })
 })

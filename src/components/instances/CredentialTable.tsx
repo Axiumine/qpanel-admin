@@ -8,6 +8,7 @@ import { StoredPassword } from '@/components/instances/StoredPassword'
 import { FormError } from '@/components/ui/FormError'
 import { OneLine } from '@/components/ui/OneLine'
 import { SortableHeader } from '@/components/ui/SortableHeader'
+import { WideRow } from '@/components/ui/WideRow'
 import { EMPTY_CELL } from '@/lib/format'
 import type { SortValue } from '@/lists/sortRows'
 import { useSortedRows } from '@/lists/useSortedRows'
@@ -59,6 +60,8 @@ interface CredentialTableProps<Row extends ListedCredential> {
   editor?: (row: Row) => ReactNode
   /** Why an action on one of the rows was refused, said under it. */
   problem: { readonly id: string; readonly message: string } | null
+  /** Each row starts with its connection panel open, where the connections are what the page is read for. */
+  connectionsOpen?: boolean
 }
 
 // A line is one line: no cell wraps, and each cell cuts a text longer than its room. A narrow table draws smaller and closer.
@@ -70,29 +73,25 @@ const SHARE_CLASS = 'w-[18%] max-w-0'
 // As wide as the buttons, at the right edge of what is seen: they stay there should a table ever be wider than its room.
 const ACTIONS_CLASS = 'sticky right-0 w-px border-l border-line bg-surface'
 
-/**
- * A line across the whole table, under or in the place of a row. What it holds is as wide as the part of the table that is seen, and
- * stays there while the table is scrolled sideways: the box around the table is its measure (`@container`).
- */
-const WideRow = ({ span, children }: { span: number; children: ReactNode }) => (
-  <tr className="border-b border-line last:border-b-0">
-    <td colSpan={span} className="px-3 py-3">
-      <div className="sticky left-3 w-[calc(100cqw-1.5rem)]">{children}</div>
-    </td>
-  </tr>
-)
-
 interface CredentialRowProps<Row> {
   kind: CredentialKind
   row: Row
   name: string
   columns: readonly CredentialColumn<Row>[]
   actions: ReactNode
+  connectionsOpen: boolean
 }
 
 /** One credential on one line: its cells, its buttons, and under it its connection panel while the admin has it open. */
-const CredentialRow = <Row extends ListedCredential>({ kind, row, name, columns, actions }: CredentialRowProps<Row>) => {
-  const { button, panel } = useConnectionDisclosure({ kind, id: row.id, label: name })
+const CredentialRow = <Row extends ListedCredential>({
+  kind,
+  row,
+  name,
+  columns,
+  actions,
+  connectionsOpen
+}: CredentialRowProps<Row>) => {
+  const { button, panel } = useConnectionDisclosure({ kind, id: row.id, label: name, initiallyOpen: connectionsOpen })
 
   return (
     <>
@@ -138,7 +137,8 @@ export const CredentialTable = <Row extends ListedCredential>({
   columns,
   actions,
   editor,
-  problem
+  problem,
+  connectionsOpen = false
 }: CredentialTableProps<Row>) => {
   const all: readonly CredentialColumn<Row>[] = [
     {
@@ -197,7 +197,7 @@ export const CredentialTable = <Row extends ListedCredential>({
               </SortableHeader>
             ))}
             <th scope="col" className={`${HEADER_CLASS} ${ACTIONS_CLASS}`}>
-              Actions
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
@@ -208,7 +208,14 @@ export const CredentialTable = <Row extends ListedCredential>({
             return (
               <Fragment key={row.id}>
                 {form === null ? (
-                  <CredentialRow kind={kind} row={row} name={nameOf(row)} columns={all} actions={actions(row)} />
+                  <CredentialRow
+                    kind={kind}
+                    row={row}
+                    name={nameOf(row)}
+                    columns={all}
+                    actions={actions(row)}
+                    connectionsOpen={connectionsOpen}
+                  />
                 ) : (
                   <WideRow span={all.length + 1}>{form}</WideRow>
                 )}

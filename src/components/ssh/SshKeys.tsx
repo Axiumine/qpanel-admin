@@ -123,7 +123,7 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
 
       {editor?.kind === 'add' ? (
         <div role="group" aria-label="New key" className="rounded-box border border-line bg-canvas p-3">
-          <SshKeyForm initial={EMPTY_SSH_KEY} saved={null} submitLabel="Create key" onSave={create} onCancel={close} />
+          <SshKeyForm initial={EMPTY_SSH_KEY} saved={null} submitLabel="Save new key" onSave={create} onCancel={close} />
         </div>
       ) : null}
       {refusal === null ? null : <FormError message={refusal} />}

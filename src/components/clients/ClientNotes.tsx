@@ -11,9 +11,10 @@ import { noteDeleteFailure, noteSaveFailure } from '@/clients/messages'
 import type { NoteFormInput, NoteFormValues } from '@/clients/schemas'
 import { noteSchema } from '@/clients/schemas'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconPen, IconTrash, IconX } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { dayOf } from '@/lib/format'
@@ -62,11 +63,7 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       {failure === null ? null : <FormError message={failure} />}
       <TextareaField label="New note" error={errors.body?.message} {...register('body')} />
-      <div>
-        <IconButton type="submit" variant="primary" label="Add note" disabled={isSubmitting}>
-          <IconPlus />
-        </IconButton>
-      </div>
+      <SaveButton label="Save new note" disabled={isSubmitting} />
     </form>
   )
 }
@@ -131,15 +128,13 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
       {failure === null ? null : <FormError message={failure} />}
       {editing ? (
         <form onSubmit={save} noValidate className="flex flex-col gap-3">
-          <TextareaField label="Note" error={errors.body?.message} {...register('body')} />
-          <div className="flex gap-2">
-            <IconButton type="submit" variant="primary" label="Save note" disabled={isSubmitting}>
-              <IconSave />
-            </IconButton>
+          <FormCorner>
             <IconButton label="Cancel editing note" onClick={cancel}>
               <IconX />
             </IconButton>
-          </div>
+          </FormCorner>
+          <TextareaField label="Note" error={errors.body?.message} {...register('body')} />
+          <SaveButton label="Save note" disabled={isSubmitting} />
         </form>
       ) : (
         <>

@@ -14,14 +14,21 @@ import {
   NOTE_REFUSED,
   NOTE_SAVE_UNAVAILABLE
 } from '@/clients/messages'
-import { IconArchive, IconPen, IconPlus, IconSave, IconTrash, IconUnarchive, IconX } from '@/components/ui/icons'
+import { IconArchive, IconPen, IconTrash, IconUnarchive } from '@/components/ui/icons'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, note } from '../helpers/clients'
 import { clientDomain } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import {
+  expectDeleteAnswers,
+  expectFormCross,
+  expectIconButton,
+  expectSaveButton,
+  expectSaveOff,
+  expectSaveOn
+} from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
@@ -71,7 +78,7 @@ describe('the client page', () => {
     expectIconButton(screen.getByRole('link', { name: 'Edit client' }), 'Edit client', IconPen)
     expectIconButton(screen.getByRole('button', { name: 'Archive client' }), 'Archive client', IconArchive)
     expectIconButton(screen.getByRole('button', { name: 'Delete client' }), 'Delete client', IconTrash)
-    expectIconButton(screen.getByRole('button', { name: 'Add note' }), 'Add note', IconPlus, 'primary')
+    expectSaveButton(screen.getByRole('button', { name: 'Save new note' }), 'Save new note')
   })
 
   it('lists the lines of each group under its heading', async () => {
@@ -397,7 +404,7 @@ describe('the client page', () => {
         })
 
         fill('New note', '  Called back  ')
-        press('Add note')
+        press('Save new note')
 
         expect(await screen.findByText('Called back')).toBeInTheDocument()
         expect(screen.getByLabelText('New note')).toHaveValue('')
@@ -414,7 +421,7 @@ describe('the client page', () => {
         const { stub } = await open()
 
         fill('New note', '   ')
-        press('Add note')
+        press('Save new note')
 
         expect(await screen.findByText('Write something first.')).toBeInTheDocument()
         expect(screen.getByLabelText('New note')).toBeInvalid()
@@ -425,7 +432,7 @@ describe('the client page', () => {
         const { stub } = await open()
 
         fill('New note', 'n'.repeat(10_001))
-        press('Add note')
+        press('Save new note')
 
         expect(await screen.findByText('A note is at most 10000 characters.')).toBeInTheDocument()
         expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
@@ -439,7 +446,7 @@ describe('the client page', () => {
         const { stub } = await open({ AddClientNote: refusedWithCode(code, 'a message of the service') })
 
         fill('New note', 'Called back')
-        press('Add note')
+        press('Save new note')
 
         const form = within(screen.getByRole('region', { name: 'Notes' }))
         expect(await form.findByRole('alert')).toHaveTextContent(sentence)
@@ -455,9 +462,9 @@ describe('the client page', () => {
         })
 
         fill('New note', 'Called back')
-        press('Add note')
+        press('Save new note')
         await screen.findByRole('alert')
-        press('Add note')
+        press('Save new note')
 
         await screen.findByText('Note 1')
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -471,14 +478,14 @@ describe('the client page', () => {
         await open({ AddClientNote: { data: { addClientNote: { id: 'note-1' } }, gate } })
 
         fill('New note', 'Called back')
-        press('Add note')
+        press('Save new note')
 
         await waitFor(() => {
-          expectOff(screen.getByRole('button', { name: 'Add note' }))
+          expectSaveOff(screen.getByRole('button', { name: 'Save new note' }))
         })
         release()
         await waitFor(() => {
-          expectOn(screen.getByRole('button', { name: 'Add note' }))
+          expectSaveOn(screen.getByRole('button', { name: 'Save new note' }))
         })
       })
     })
@@ -507,8 +514,8 @@ describe('the client page', () => {
         expect(item(0).getByLabelText('Note')).toHaveValue('Note 2')
         expect(item(0).queryByRole('button', { name: EDIT })).not.toBeInTheDocument()
         expect(item(1).queryByLabelText('Note')).not.toBeInTheDocument()
-        expectIconButton(screen.getByRole('button', { name: 'Save note' }), 'Save note', IconSave, 'primary')
-        expectIconButton(screen.getByRole('button', { name: 'Cancel editing note' }), 'Cancel editing note', IconX)
+        expectSaveButton(screen.getByRole('button', { name: 'Save note' }), 'Save note')
+        expectFormCross(screen.getByRole('button', { name: 'Cancel editing note' }), 'Cancel editing note')
 
         fill('Note', 'Something else')
         fireEvent.click(item(0).getByRole('button', { name: 'Cancel editing note' }))
@@ -532,7 +539,7 @@ describe('the client page', () => {
           UpdateClientNote: { data: { updateClientNote: { id: 'note-1' } } }
         })
         fill('New note', 'Another')
-        press('Add note')
+        press('Save new note')
         await screen.findByText('Rewritten elsewhere')
 
         fireEvent.click(item(1).getByRole('button', { name: EDIT }))

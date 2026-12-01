@@ -33,7 +33,7 @@ const CITY_UP = { field: 'CITY', direction: 'ASC' } as const
 const marks = (button: HTMLElement) => button.querySelector('[aria-hidden="true"]')?.textContent
 
 describe('SortableHeader', () => {
-  it('is a column header with a button of its words, and says nothing of a sort it is not in', () => {
+  it('is a column header with a button of its words and arrows both ways, and says nothing of a sort it is not in', () => {
     const { header, button } = open([CITY_UP])
 
     expect(header).toMatchSnapshot()
@@ -41,8 +41,11 @@ describe('SortableHeader', () => {
     expect(header).not.toHaveAttribute('aria-sort')
     expect(button).toHaveAttribute('type', 'button')
     expect(button).toHaveAccessibleName('Name')
-    expect(button).toHaveTextContent(/^Name$/)
-    expect(marks(button)).toBeUndefined()
+    // The arrows are for the eye alone: the name of the button is the words.
+    expect(button).toHaveTextContent(/^Name↕$/)
+    expect(marks(button)).toBe('↕')
+    expect(button.querySelector('[aria-hidden="true"]')).toHaveClass('text-ink-muted')
+    expect(button.querySelector('sup')).toBeNull()
   })
 
   it('explains a click and a Shift+click in its tooltip', () => {
@@ -62,6 +65,7 @@ describe('SortableHeader', () => {
     expect(header).toHaveAttribute('aria-sort', direction)
     expect(button).toHaveAccessibleName(`Name, sorted ${direction}`)
     expect(marks(button)).toBe(arrow)
+    expect(button).not.toHaveTextContent('↕')
     expect(button.querySelector('sup')).toBeNull()
   })
 

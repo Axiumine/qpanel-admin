@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { SubdomainFields } from '@/components/domains/SubdomainFields'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import type { SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
 
@@ -38,17 +39,17 @@ export const SubdomainForm = ({ domainName, initial, submitLabel, onSave, onCanc
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <SubdomainFields register={register} errors={errors} />
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <FormCorner>
         <IconButton label="Cancel subdomain form" onClick={onCancel}>
           <IconX />
         </IconButton>
+      </FormCorner>
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <SubdomainFields register={register} errors={errors} />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

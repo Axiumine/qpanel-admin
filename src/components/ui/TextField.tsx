@@ -9,6 +9,8 @@ export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   error?: string | undefined
   /** A control that sits inside the right end of the input, such as the toggle of `PasswordField`. It places itself there. */
   action?: ReactNode
+  /** A control on the input's own line, after it, such as the button that removes what is stored. */
+  beside?: ReactNode
 }
 
 const INPUT_CLASS = 'rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger'
@@ -25,7 +27,7 @@ const FILE_CLASS =
  * hint or the error is tied to the input with `aria-describedby`, and the error is a `role="alert"` so that it is read out
  * when validation puts it there.
  */
-export const TextField = ({ label, hint, error, action, ...input }: TextFieldProps) => {
+export const TextField = ({ label, hint, error, action, beside, ...input }: TextFieldProps) => {
   const id = useId()
   const messageId = `${id}-message`
   const message = error ?? hint
@@ -39,18 +41,27 @@ export const TextField = ({ label, hint, error, action, ...input }: TextFieldPro
       className={[INPUT_CLASS, action === undefined ? '' : 'pr-10', input.type === 'file' ? FILE_CLASS : ''].join(' ').trim()}
     />
   )
+  const box =
+    action === undefined ? (
+      control
+    ) : (
+      <div className="relative flex flex-col">
+        {control}
+        {action}
+      </div>
+    )
 
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      {action === undefined ? (
-        control
+      {beside === undefined ? (
+        box
       ) : (
-        <div className="relative flex flex-col">
-          {control}
-          {action}
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-col">{box}</div>
+          {beside}
         </div>
       )}
       {message === undefined ? null : (

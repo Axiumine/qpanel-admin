@@ -6,6 +6,7 @@ import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
+import { FormCorner } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
@@ -81,49 +82,45 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
     return null
   }
 
-  const cancel = (
-    <div>
-      <IconButton label="Cancel new database user" onClick={onCancel}>
-        <IconX />
-      </IconButton>
-    </div>
-  )
-
   const database = instance?.appDatabases.find((candidate) => candidate.id === choice)
 
   return (
-    <div role="group" aria-label="New database user" className="flex max-w-xl flex-col gap-3">
-      <InstancePicker value={idInstance} onChange={chooseInstance} />
+    <div role="group" aria-label="New database user" className="flex flex-col gap-3">
+      <FormCorner>
+        <IconButton label="Cancel new database user" onClick={onCancel}>
+          <IconX />
+        </IconButton>
+      </FormCorner>
+      <div className="max-w-xl">
+        <InstancePicker value={idInstance} onChange={chooseInstance} />
+      </div>
       {instance === undefined ? (
-        <>
-          <InstanceStatus idInstance={idInstance} failed={failed} />
-          {cancel}
-        </>
+        <InstanceStatus idInstance={idInstance} failed={failed} />
       ) : (
         <>
-          <DatabaseSelect
-            databases={instance.appDatabases}
-            value={choice}
-            onChange={(value) => {
-              chooseDatabase(instance, value)
-            }}
-          />
-          {choice === NEW_DATABASE ? (
-            <TextField
-              label="Database name"
-              autoComplete="off"
-              hint={databaseNameHint(instance)}
-              error={nameProblem}
-              value={databaseName}
-              onChange={(event) => {
-                setDatabaseName(event.target.value)
-                setNameProblem(undefined)
+          <div className="flex max-w-xl flex-col gap-3">
+            <DatabaseSelect
+              databases={instance.appDatabases}
+              value={choice}
+              onChange={(value) => {
+                chooseDatabase(instance, value)
               }}
             />
-          ) : null}
-          {choice === NO_DATABASE ? (
-            cancel
-          ) : (
+            {choice === NEW_DATABASE ? (
+              <TextField
+                label="Database name"
+                autoComplete="off"
+                hint={databaseNameHint(instance)}
+                error={nameProblem}
+                value={databaseName}
+                onChange={(event) => {
+                  setDatabaseName(event.target.value)
+                  setNameProblem(undefined)
+                }}
+              />
+            ) : null}
+          </div>
+          {choice === NO_DATABASE ? null : (
             <AccountForm
               key={choice}
               variant="user"
@@ -132,9 +129,8 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
               schema={database === undefined ? undefined : draftUserSchema(instance.engine, database, listed)}
               initialRoles={[]}
               hasPassword={false}
-              submitLabel="Add this user"
+              submitLabel="Save this user"
               onSave={(values) => Promise.resolve(add(instance, database, values))}
-              onCancel={onCancel}
             />
           )}
         </>

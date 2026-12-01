@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import {
   DOMAIN_GONE,
   SERVICE_DELETE_UNAVAILABLE,
@@ -22,7 +22,7 @@ import { domainReply, serviceRow, subdomainRow } from '../helpers/domains'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serverOptions } from '../helpers/servers'
 
@@ -57,6 +57,14 @@ const open = async (subdomains: readonly unknown[], replies: GraphQLReplies = {}
 
 const tree = () => within(screen.getByRole('region', { name: 'Subdomains' }))
 const subdomainItem = (fqdn: string) => tree().getByRole('heading', { level: 3, name: fqdn }).closest('li') as HTMLElement
+/** The part of a subdomain that holds its services, and the table in it. */
+const servicesRegion = (fqdn = 'label1.müller.de') => screen.getByRole('region', { name: `Services of ${fqdn}` })
+const servicesTable = (fqdn = 'label1.müller.de') => screen.getByRole('table', { name: `Services of ${fqdn}` })
+/** The line of a service, found by its name. */
+const serviceLine = (name: string) => within(servicesTable()).getByRole('rowheader', { name }).closest('tr') as HTMLElement
+const queryServiceLine = (name: string) => screen.queryByRole('rowheader', { name })
+/** What each cell of a service's line says, but for the cell of its buttons. */
+const valuesOf = (name: string) => [...serviceLine(name).children].slice(0, -1).map((cell) => cell.textContent)
 const confirm = async (title: string) => {
   fireEvent.click(
     within(await screen.findByRole('alertdialog', { name: title })).getByRole('button', {
@@ -122,11 +130,12 @@ describe('the tree of a domain', () => {
       const first = within(subdomainItem('label1.müller.de'))
       expect(first.getByText('Staging')).toHaveClass('border-line')
       expect(first.getByText('The staging area.')).toBeInTheDocument()
-      expect(first.getByRole('list', { name: 'Services of label1.müller.de' })).toBeInTheDocument()
+      expect(first.getByRole('table', { name: 'Services of label1.müller.de' })).toBeInTheDocument()
       expect(first.queryByText('No services.')).not.toBeInTheDocument()
       const second = within(subdomainItem('münchen.müller.de'))
       expect(second.queryByText('Staging')).not.toBeInTheDocument()
       expect(second.getByText('No services.')).toBeInTheDocument()
+      expect(second.queryByRole('table')).not.toBeInTheDocument()
       expect(second.queryByRole('list')).not.toBeInTheDocument()
     })
 
@@ -156,21 +165,37 @@ describe('the tree of a domain', () => {
       expect(await screen.findByRole('heading', { level: 3, name: 'www.example.com' })).not.toHaveAttribute('title')
     })
 
-    it('shows each service with its port, its billing and its notes, and leaves out what it has not', async () => {
+    it('gives each subdomain a part for its services and one for its databases, each under its own heading', async () => {
       await open(TWO)
-      const services = within(
-        within(subdomainItem('label1.müller.de')).getByRole('list', { name: 'Services of label1.müller.de' })
-      )
-      const [api, web] = services.getAllByRole('listitem')
 
-      expect(api?.textContent).toContain('api')
-      expect(within(api as HTMLElement).getByText('Port 8080')).toBeInTheDocument()
-      expect(within(api as HTMLElement).getByText('€5.50 monthly, due in 15 days')).toBeInTheDocument()
-      expect(within(api as HTMLElement).getByText('Behind the proxy.')).toBeInTheDocument()
-      expect(within(web as HTMLElement).getByText('web')).toBeInTheDocument()
-      expect(within(web as HTMLElement).queryByText(/Port/)).not.toBeInTheDocument()
-      expect(within(web as HTMLElement).queryByText(/€/)).not.toBeInTheDocument()
-      expect(web?.textContent).toBe('web')
+      for (const fqdn of ['label1.müller.de', 'münchen.müller.de']) {
+        const item = within(subdomainItem(fqdn))
+        expect(item.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual([
+          'Services',
+          'Databases'
+        ])
+        expect(item.getByRole('region', { name: `Services of ${fqdn}` })).toBe(servicesRegion(fqdn))
+        // The button that adds a service stands on the heading's line, at its right.
+        const heading = within(servicesRegion(fqdn)).getByRole('heading', { level: 4, name: 'Services' })
+        const add = within(servicesRegion(fqdn)).getByRole('button', { name: `Add service to ${fqdn}` })
+        expect(add.parentElement).toBe(heading.parentElement)
+        expect(heading.parentElement).toHaveClass('flex', 'justify-between')
+        expect(heading.parentElement?.lastElementChild).toBe(add)
+        expect(servicesRegion(fqdn).firstElementChild).toBe(heading.parentElement)
+      }
+    })
+
+    it('shows each service on a line, with a column for each of its values and a dash for one it has not', async () => {
+      await open(TWO)
+
+      expect(
+        within(servicesTable())
+          .getAllByRole('columnheader')
+          .map((header) => (header.querySelector('button') ?? header).firstChild?.textContent)
+      ).toEqual(['Name', 'Server', 'Host', 'Port', 'Price', 'Invoiced', 'Days to pay', 'Notes', 'Actions'])
+      expect(within(servicesTable()).getAllByRole('row')).toHaveLength(3)
+      expect(valuesOf('api')).toEqual(['api', '—', '—', '8080', '€5.50', 'Monthly', '15 days', 'Behind the proxy.'])
+      expect(valuesOf('web')).toEqual(['web', '—', '—', '—', '—', '—', '—', '—'])
     })
 
     it('offers the actions of each subdomain and service as icons, named after it', async () => {
@@ -228,11 +253,11 @@ describe('the tree of a domain', () => {
       expect(
         Array.from((screen.getByLabelText('Environment') as HTMLSelectElement).options).map((option) => option.textContent)
       ).toEqual(['No environment', 'Development', 'Testing', 'Staging', 'Production'])
-      expect(screen.getByRole('button', { name: 'Create subdomain' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Save new subdomain' })).toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
-      expectIconButton(screen.getByRole('button', { name: 'Create subdomain' }), 'Create subdomain', IconSave, 'primary')
-      expectIconButton(screen.getByRole('button', { name: 'Cancel subdomain form' }), 'Cancel subdomain form', IconX)
+      expectSaveButton(screen.getByRole('button', { name: 'Save new subdomain' }), 'Save new subdomain')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel subdomain form' }), 'Cancel subdomain form')
       press('Cancel subdomain form')
 
       expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
@@ -243,11 +268,11 @@ describe('the tree of a domain', () => {
       const { stub } = await open([])
       press('Add subdomain')
 
-      press('Create subdomain')
+      press('Save new subdomain')
       expect(await screen.findByText('Enter the label.')).toBeInTheDocument()
 
       fill('Label', 'not a label')
-      press('Create subdomain')
+      press('Save new subdomain')
       expect(
         await screen.findByText('Enter a label such as staging or api.staging, or @ for the domain itself.')
       ).toBeInTheDocument()
@@ -260,7 +285,7 @@ describe('the tree of a domain', () => {
       press('Add subdomain')
 
       fill('Label', [63, 63, 63, 50].map((length) => 'a'.repeat(length)).join('.'))
-      press('Create subdomain')
+      press('Save new subdomain')
 
       expect(
         await screen.findByText('Enter a label such as staging or api.staging, or @ for the domain itself.')
@@ -279,7 +304,7 @@ describe('the tree of a domain', () => {
       fill('Label', '  API.Staging  ')
       choose('Environment', 'STAGING')
       fill('Notes', '  A note.  ')
-      press('Create subdomain')
+      press('Save new subdomain')
 
       expect(await screen.findByRole('heading', { level: 3, name: 'api.staging.müller.de' })).toBeInTheDocument()
       expect(screen.queryByLabelText('Label')).not.toBeInTheDocument()
@@ -299,7 +324,7 @@ describe('the tree of a domain', () => {
       press('Add subdomain')
 
       fill('Label', 'München')
-      press('Create subdomain')
+      press('Save new subdomain')
 
       await waitForCalls(stub.calls, 'CreateSubdomain', 1)
       expect(callsOf(stub.calls, 'CreateSubdomain')[0]?.variables).toStrictEqual({
@@ -317,7 +342,7 @@ describe('the tree of a domain', () => {
       press('Add subdomain')
 
       fill('Label', 'staging')
-      press('Create subdomain')
+      press('Save new subdomain')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -330,7 +355,7 @@ describe('the tree of a domain', () => {
       press('Add subdomain')
 
       fill('Label', 'staging')
-      press('Create subdomain')
+      press('Save new subdomain')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(SUBDOMAIN_SAVE_UNAVAILABLE)
     })
@@ -344,9 +369,9 @@ describe('the tree of a domain', () => {
       press('Add subdomain')
 
       fill('Label', 'staging')
-      press('Create subdomain')
+      press('Save new subdomain')
       await screen.findByRole('alert')
-      press('Create subdomain')
+      press('Save new subdomain')
 
       await waitForCalls(stub.calls, 'Domain', 2)
       await waitFor(() => {
@@ -370,6 +395,8 @@ describe('the tree of a domain', () => {
       expect(screen.getByRole('button', { name: 'Edit subdomain münchen.müller.de' })).toBeInTheDocument()
       expect(within(subdomainItem('münchen.müller.de')).queryByLabelText('Label')).not.toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expectSaveButton(screen.getByRole('button', { name: 'Save subdomain' }), 'Save subdomain')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel subdomain form' }), 'Cancel subdomain form')
     })
 
     it('still shows the services of the subdomain being edited', async () => {
@@ -377,7 +404,7 @@ describe('the tree of a domain', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Edit subdomain label1.müller.de' }))
 
-      expect(screen.getByRole('list', { name: 'Services of label1.müller.de' })).toBeInTheDocument()
+      expect(servicesTable()).toBeInTheDocument()
     })
 
     it('puts the form back to what is saved, and sends nothing, on Cancel', async () => {
@@ -548,7 +575,25 @@ describe('the tree of a domain', () => {
       expect(
         within(subdomainItem('label1.müller.de')).getByRole('button', { name: 'Add service to label1.müller.de' })
       ).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Add service to münchen.müller.de' })).not.toBeInTheDocument()
+      // The button stays where it is, and the form stands under the heading's line.
+      const add = within(servicesRegion('münchen.müller.de')).getByRole('button', { name: 'Add service to münchen.müller.de' })
+      expect(servicesRegion('münchen.müller.de').children[1]).toBe(screen.getByLabelText('Name').closest('form'))
+      expect(add.parentElement).toBe(servicesRegion('münchen.müller.de').children[0])
+    })
+
+    it('keeps the form above the services the subdomain has, and as it is when the button is pressed again', async () => {
+      await open(TWO)
+      const add = () => screen.getByRole('button', { name: 'Add service to label1.müller.de' })
+
+      fireEvent.click(add())
+      fill('Name', 'typed')
+      fireEvent.click(add())
+
+      expect(screen.getAllByLabelText('Name')).toHaveLength(1)
+      expect(screen.getByLabelText('Name')).toHaveValue('typed')
+      const form = screen.getByLabelText('Name').closest('form') as HTMLFormElement
+      expect(servicesRegion().children[1]).toBe(form)
+      expect(servicesRegion().children[2]).toBe(servicesTable().parentElement)
     })
 
     it('shows the billing group with its defaults when the box is ticked, and takes it away when it is not', async () => {
@@ -577,8 +622,8 @@ describe('the tree of a domain', () => {
       const { stub } = await open(TWO)
       fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
 
-      expectIconButton(screen.getByRole('button', { name: 'Create service' }), 'Create service', IconSave, 'primary')
-      expectIconButton(screen.getByRole('button', { name: 'Cancel service form' }), 'Cancel service form', IconX)
+      expectSaveButton(screen.getByRole('button', { name: 'Save new service' }), 'Save new service')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel service form' }), 'Cancel service form')
       press('Cancel service form')
 
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
@@ -593,7 +638,7 @@ describe('the tree of a domain', () => {
       fill('Name', '   ')
       fill('Port', '70000')
       fill('Notes', 'n'.repeat(10_001))
-      press('Create service')
+      press('Save new service')
 
       expect(await screen.findByText('Enter the service name.')).toBeInTheDocument()
       expect(screen.getByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
@@ -609,7 +654,7 @@ describe('the tree of a domain', () => {
       tick('Billed on its own')
       fill('Price (EUR)', '12.505')
       fill('Days to pay', '400')
-      press('Create service')
+      press('Save new service')
 
       expect(await screen.findByText('Enter the price in euro, such as 12.50.')).toBeInTheDocument()
       expect(screen.getByText('Enter a whole number of days, 0 to 365.')).toBeInTheDocument()
@@ -624,7 +669,7 @@ describe('the tree of a domain', () => {
       tick('Billed on its own')
       fill('Price (EUR)', 'not a price')
       tick('Billed on its own')
-      press('Create service')
+      press('Save new service')
 
       await waitForCalls(stub.calls, 'CreateService', 1)
       expect(callsOf(stub.calls, 'CreateService')[0]).toMatchObject({
@@ -660,7 +705,7 @@ describe('the tree of a domain', () => {
       fill('Price (EUR)', '5.5')
       choose('Invoiced', 'MONTHLY')
       fill('Days to pay', '15')
-      press('Create service')
+      press('Save new service')
 
       expect(await within(subdomainItem('münchen.müller.de')).findByText('api')).toBeInTheDocument()
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
@@ -690,7 +735,7 @@ describe('the tree of a domain', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
 
       fill('Name', 'api')
-      press('Create service')
+      press('Save new service')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -703,7 +748,7 @@ describe('the tree of a domain', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
 
       fill('Name', 'api')
-      press('Create service')
+      press('Save new service')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(SERVICE_SAVE_UNAVAILABLE)
     })
@@ -728,7 +773,13 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('Days to pay')).toHaveValue('15')
       expect(screen.getByLabelText('Notes')).toHaveValue('Behind the proxy.')
       expect(screen.getByRole('button', { name: 'Edit service web' })).toBeInTheDocument()
-      expect(screen.queryByText('Port 8080')).not.toBeInTheDocument()
+      // The form stands in the place of the service's line, across the table.
+      expect(queryServiceLine('api')).not.toBeInTheDocument()
+      const form = screen.getByLabelText('Name').closest('td') as HTMLElement
+      expect(form).toHaveAttribute('colspan', '9')
+      expect(form.closest('tr')?.nextElementSibling).toBe(serviceLine('web'))
+      expectSaveButton(screen.getByRole('button', { name: 'Save service' }), 'Save service')
+      expectFormCross(screen.getByRole('button', { name: 'Cancel service form' }), 'Cancel service form')
     })
 
     it('shows the billing group off, and empty fields, for a service that has none of it', async () => {
@@ -764,7 +815,7 @@ describe('the tree of a domain', () => {
       fill('Name', 'changed')
       press('Cancel service form')
 
-      expect(screen.getByText('Port 8080')).toBeInTheDocument()
+      expect(valuesOf('api')).toContain('8080')
       expect(asked(stub.calls)).toHaveLength(1)
     })
 
@@ -905,7 +956,7 @@ describe('the tree of a domain', () => {
       await confirm('Delete this service?')
 
       await waitFor(() => {
-        expect(screen.queryByText('Port 8080')).not.toBeInTheDocument()
+        expect(queryServiceLine('api')).not.toBeInTheDocument()
       })
       expect(callsOf(stub.calls, 'DeleteService')[0]).toMatchObject({
         url: ENDPOINT.adminResource,
@@ -926,10 +977,12 @@ describe('the tree of a domain', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       await confirm('Delete this service?')
 
-      const services = within(screen.getByRole('list', { name: 'Services of label1.müller.de' }))
-      const [api, web] = services.getAllByRole('listitem') as HTMLElement[]
-      expect(await within(api as HTMLElement).findByRole('alert')).toHaveTextContent(sentence)
-      expect(within(web as HTMLElement).queryByRole('alert')).not.toBeInTheDocument()
+      const alert = await within(servicesTable()).findByRole('alert')
+      expect(alert).toHaveTextContent(sentence)
+      // Under that service's line, across the table, and before the next one.
+      expect(alert.closest('td')).toHaveAttribute('colspan', '9')
+      expect(alert.closest('tr')?.previousElementSibling).toBe(serviceLine('api'))
+      expect(alert.closest('tr')?.nextElementSibling).toBe(serviceLine('web'))
       expect(within(subdomainItem('label1.müller.de')).getAllByRole('alert')).toHaveLength(1)
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
     })
@@ -1014,16 +1067,14 @@ describe('the tree of a domain', () => {
 
     it('says its server, and the address it listens on', async () => {
       await open(HOSTED)
-      const item = within(screen.getByRole('list', { name: 'Services of label1.müller.de' }))
 
-      expect(item.getByText('Server web-2 (Falkenstein)')).toBeInTheDocument()
-      expect(item.getByText('[fd00::1]:5432')).toBeInTheDocument()
+      expect(valuesOf('db')).toEqual(['db', 'web-2 (Falkenstein)', 'fd00::1', '5432', '—', '—', '—', '—'])
     })
 
-    it('says nothing of a server for a service on none', async () => {
+    it('shows a dash for the server of a service on none', async () => {
       await open(TWO)
 
-      expect(tree().queryByText(/^Server /)).not.toBeInTheDocument()
+      expect(valuesOf('api')[1]).toBe('—')
     })
 
     it('offers the servers by datacenter, on the saved one, and sends it with the host', async () => {
@@ -1135,7 +1186,7 @@ describe('the tree of a domain', () => {
       expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
       expect(screen.getByLabelText('IP or localhost')).toHaveAttribute('placeholder', '10.0.0.5 or localhost')
       fill('Name', 'api')
-      press('Create service')
+      press('Save new service')
       await waitForCalls(stub.calls, 'CreateService', 1)
       expect(callsOf(stub.calls, 'CreateService')[0]?.variables).toMatchObject({ input: { idServer: null, host: null } })
     })
@@ -1150,7 +1201,7 @@ describe('the tree of a domain', () => {
 
       fill('Name', 'api')
       fill('IP or localhost', 'localhost')
-      press('Create service')
+      press('Save new service')
 
       expect(await screen.findByText('Choose the server this address is on.')).toHaveAttribute('role', 'alert')
       expect(callsOf(stub.calls, 'CreateService')).toHaveLength(0)
@@ -1189,7 +1240,7 @@ describe('the tree of a domain', () => {
       fill('Name', 'api')
       choose('Server', 'srv-1')
       fill('IP or localhost', 'localhost')
-      press('Create service')
+      press('Save new service')
 
       await waitForCalls(stub.calls, 'CreateService', 1)
       expect(callsOf(stub.calls, 'CreateService')[0]?.variables).toMatchObject({

@@ -2,9 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconSave, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 import type { DatabaseInstance, DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
 import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
@@ -20,7 +21,8 @@ interface DatabaseNameFormProps {
   submitLabel: string
   /** Saves the name and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (name: string) => Promise<string | null>
-  onCancel: () => void
+  /** None where what holds the form has the cross that leaves it. */
+  onCancel?: (() => void) | undefined
 }
 
 /** The form of an application database: its name, which is all it has, checked against its instance before the service is asked. */
@@ -41,23 +43,25 @@ export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCan
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <TextField
-        label="Database name"
-        autoComplete="off"
-        hint={databaseNameHint(instance)}
-        error={errors.name?.message}
-        {...register('name')}
-      />
-      <div className="flex gap-2">
-        <IconButton type="submit" variant="primary" label={submitLabel} disabled={isSubmitting}>
-          <IconSave />
-        </IconButton>
-        <IconButton label="Cancel database form" onClick={onCancel}>
-          <IconX />
-        </IconButton>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      {onCancel === undefined ? null : (
+        <FormCorner>
+          <IconButton label="Cancel database form" onClick={onCancel}>
+            <IconX />
+          </IconButton>
+        </FormCorner>
+      )}
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <TextField
+          label="Database name"
+          autoComplete="off"
+          hint={databaseNameHint(instance)}
+          error={errors.name?.message}
+          {...register('name')}
+        />
       </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
   )
 }

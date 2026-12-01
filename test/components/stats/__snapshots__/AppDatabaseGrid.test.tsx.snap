@@ -11,6 +11,12 @@ exports[`AppDatabaseGrid > lists the engines as they are given, with every colum
     type="button"
   >
     Engine
+    <span
+      aria-hidden="true"
+      class="text-ink-muted"
+    >
+      ↕
+    </span>
   </button>
 </th>
 `;

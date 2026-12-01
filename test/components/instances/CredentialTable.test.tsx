@@ -7,6 +7,7 @@ import { CredentialTable } from '@/components/instances/CredentialTable'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 
 import { cellsOf, columnsOf, credentialRow } from '../../helpers/credentials'
+import { stubGraphQL } from '../../helpers/graphql'
 import { clientWithSpy } from '../../helpers/render'
 import { pressHeader } from '../../helpers/sorting'
 
@@ -27,7 +28,7 @@ const row = (number: number, overrides: Partial<Row> = {}): Row => ({
 const ROWS = [row(1, { roles: ['a', 'c'], notes: 'First.' }), row(2, { roles: ['ab'], secretId: null }), row(3)]
 
 /** The table with a column of its own, an action on every line, the second line in an editor and a problem under the third. */
-const mount = (rows: readonly Row[] = ROWS) =>
+const mount = (rows: readonly Row[] = ROWS, connectionsOpen?: boolean) =>
   render(
     <UrqlProvider value={clientWithSpy().client}>
       <CredentialTable
@@ -39,6 +40,7 @@ const mount = (rows: readonly Row[] = ROWS) =>
         actions={(credential) => <button type="button">{`Act on ${credential.username}`}</button>}
         editor={(credential) => (credential.id === 'usr-2' ? <p>The editor</p> : null)}
         problem={{ id: 'usr-3', message: 'It was refused.' }}
+        {...(connectionsOpen === undefined ? {} : { connectionsOpen })}
       />
     </UrqlProvider>,
     { wrapper: ToastProvider }
@@ -60,6 +62,29 @@ describe('CredentialTable', () => {
     expect(alert.closest('td')).toHaveAttribute('colspan', '6')
     expect(alert.closest('tr')?.previousElementSibling).toBe(credentialRow('app3'))
     expect(container).toMatchSnapshot()
+  })
+
+  it('keeps every connection panel closed until it is asked for', () => {
+    mount()
+
+    expect(screen.queryByRole('region', { name: /^Connection of / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Hide connection of / })).not.toBeInTheDocument()
+  })
+
+  it('starts each line with its connection panel open where it is asked to, and closes them one at a time', () => {
+    stubGraphQL({ AppDatabaseUserConnection: { pending: true } })
+    mount(ROWS, true)
+
+    // The second line is in the editor: it has no panel.
+    expect(screen.getAllByRole('region', { name: /^Connection of / }).map((panel) => panel.getAttribute('aria-label'))).toEqual([
+      'Connection of app1 there',
+      'Connection of app3 there'
+    ])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide connection of app1 there' }))
+
+    expect(screen.queryByRole('region', { name: 'Connection of app1 there' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Connection of app3 there' })).toBeInTheDocument()
   })
 
   it('has no column for notes where no line has any', () => {

@@ -1,15 +1,19 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`DataTable > offers a sort on the columns that have a field, and a plain header on the others 1`] = `
+exports[`DataTable > offers a sort on the columns that have a field, and hides from the eye the header of the one of buttons 1`] = `
 <th
   class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
   scope="col"
 >
-  Actions
+  <span
+    class="sr-only"
+  >
+    Actions
+  </span>
 </th>
 `;
 
-exports[`DataTable > offers a sort on the columns that have a field, and a plain header on the others 2`] = `
+exports[`DataTable > offers a sort on the columns that have a field, and hides from the eye the header of the one of buttons 2`] = `
 <th
   class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
   scope="col"
@@ -20,6 +24,12 @@ exports[`DataTable > offers a sort on the columns that have a field, and a plain
     type="button"
   >
     Name
+    <span
+      aria-hidden="true"
+      class="text-ink-muted"
+    >
+      ↕
+    </span>
   </button>
 </th>
 `;

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconArrowDown, IconArrowUp, IconMinus, IconPen, IconPlus, IconSave, IconTrash, IconX } from '@/components/ui/icons'
+import { IconArrowDown, IconArrowUp, IconPen, IconPlus, IconTrash, IconX } from '@/components/ui/icons'
 import { SERVER_GONE } from '@/servers/messages'
 import {
   ENDPOINT_DELETE_UNAVAILABLE,
@@ -18,7 +18,7 @@ import { datacenterDetail } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serversPage } from '../helpers/servers'
 import { knockPort, sshEndpoint, sshHop, sshJumpUsers, sshServer } from '../helpers/ssh'
@@ -206,6 +206,12 @@ describe('the form of the SSH address', () => {
     expect(card().queryByRole('textbox')).not.toBeInTheDocument()
     expect(card().queryByRole('button', { name: 'Add SSH address' })).not.toBeInTheDocument()
     expectIconButton(button('Cancel SSH address form'), 'Cancel', IconX)
+    // The cross stands at the right of the card's heading, and is the only way out there is.
+    const head = card().getByRole('heading', { level: 2, name: 'SSH address' }).parentElement
+    expect(head).toHaveClass('flex', 'justify-between')
+    expect(button('Cancel SSH address form').parentElement).toBe(head)
+    expect(head?.lastElementChild).toBe(button('Cancel SSH address form'))
+    expect(card().getAllByRole('button')).toHaveLength(1)
 
     press('Cancel SSH address form')
 
@@ -219,6 +225,7 @@ describe('the form of the SSH address', () => {
 
     expect(await card().findByRole('alert')).toHaveTextContent(JUMP_USERS_UNAVAILABLE)
     expect(card().queryByText('Loading the form…')).not.toBeInTheDocument()
+    expect(card().getAllByRole('button')).toHaveLength(1)
     press('Cancel SSH address form')
     expect(card().queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -238,7 +245,8 @@ describe('the form of the SSH address', () => {
     expect(screen.queryByLabelText('Port of knock 1')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Pause between knocks (ms)')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add closing port' })).not.toBeInTheDocument()
-    expectIconButton(button('Save SSH address'), 'Save SSH address', IconSave, 'primary')
+    expectSaveButton(button('Save SSH address'), 'Save SSH address')
+    expect(card().getAllByRole('button', { name: /^Cancel/ })).toHaveLength(1)
     expectIconButton(button('Add knock port'), 'Add knock port', IconPlus)
   })
 
@@ -280,7 +288,7 @@ describe('the form of the SSH address', () => {
     expect(screen.getByLabelText('Port stays open for (seconds)')).toHaveValue('30')
     expectIconButton(button('Move knock 2 up'), 'Move up', IconArrowUp)
     expectIconButton(button('Move knock 2 down'), 'Move down', IconArrowDown)
-    expectIconButton(button('Remove knock 2'), 'Remove port', IconMinus)
+    expectIconButton(button('Remove knock 2'), 'Remove port', IconTrash)
     expectOff(button('Move knock 1 up'))
     expectOn(button('Move knock 1 down'))
     expectOff(button('Move knock 3 down'))

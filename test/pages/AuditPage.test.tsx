@@ -163,7 +163,7 @@ describe('the audit log page', () => {
         within(table())
           .getAllByRole('columnheader')
           .map((header) => header.textContent)
-      ).toEqual(['When', 'Action', 'About', 'IP address', 'Details'])
+      ).toEqual(['When↕', 'Action↕', 'About↕', 'IP address↕', 'Details'])
       expect(cells()).toEqual([
         ['28/11/2026, 14:05:09 UTC', 'secret_revealed', 'secret sec-7', '192.0.2.3', ''],
         ['28/11/2026, 09:30:02 UTC', 'master_key_rewrapped', 'secret', '—', ''],

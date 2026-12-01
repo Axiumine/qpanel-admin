@@ -4,12 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { getAccessToken } from '@/api/tokenStore'
 import { getSession } from '@/auth/session'
-import { IconUserPlus } from '@/components/ui/icons'
 
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedBy, setupAdminOk, setupStatus, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectPasswordToggle } from '../helpers/icons'
+import { expectPasswordToggle, expectSaveButton, expectSaveOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -92,15 +91,10 @@ describe('the setup page', () => {
       expect(screen.getByLabelText('Repeat the password')).toHaveAttribute('autocomplete', 'new-password')
       expect(screen.getByLabelText('Setup token')).toHaveAttribute('type', 'password')
       expect(screen.getByLabelText('Setup token')).toHaveAttribute('autocomplete', 'off')
-      expect(screen.getByRole('button', { name: 'Create the admin account' })).toHaveAttribute('type', 'submit')
+      expect(screen.getByRole('button', { name: 'Save the admin account' })).toHaveAttribute('type', 'submit')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(container).toMatchSnapshot()
-      expectIconButton(
-        screen.getByRole('button', { name: 'Create the admin account' }),
-        'Create the admin account',
-        IconUserPlus,
-        'primary'
-      )
+      expectSaveButton(screen.getByRole('button', { name: 'Save the admin account' }), 'Save the admin account')
       expectPasswordToggle(screen.getByLabelText('Password'), 'password')
       expectPasswordToggle(screen.getByLabelText('Repeat the password'), 'repeated password')
       expectPasswordToggle(screen.getByLabelText('Setup token'), 'setup token')
@@ -121,7 +115,7 @@ describe('the setup page', () => {
       )
 
       fill('Password', 'short')
-      press('Create the admin account')
+      press('Save the admin account')
 
       await screen.findByText('The password must be at least 12 characters long.')
       expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('The password must be at least 12 characters long.')
@@ -189,7 +183,7 @@ describe('the setup page', () => {
       const { stub, router, onSessionLost } = await openSetup({ SetupAdmin: setupAdminOk('tok-1') })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(setupCalls(stub.calls)).toEqual([
@@ -213,7 +207,7 @@ describe('the setup page', () => {
       const { stub } = await openSetup({ SetupAdmin: setupAdminOk('tok-1') })
 
       fillIn({ Email: '  Admin@Example.TEST ', 'Setup token': `  ${SETUP_TOKEN}\n` })
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(setupCalls(stub.calls)[0]?.variables).toEqual({
@@ -228,7 +222,7 @@ describe('the setup page', () => {
       await openSetup({ SetupAdmin: setupAdminOk('tok-1') })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(window.localStorage).toHaveLength(0)
@@ -239,10 +233,10 @@ describe('the setup page', () => {
       await openSetup({ SetupAdmin: { pending: true } })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Create the admin account' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save the admin account' }))
       })
     })
   })
@@ -252,7 +246,7 @@ describe('the setup page', () => {
       const { stub, container } = await openSetup({})
 
       fillIn({ Email: 'not an email', Password: 'short', 'Setup token': '  ' })
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
       expect(screen.getByText('The password must be at least 12 characters long.')).toBeInTheDocument()
@@ -268,7 +262,7 @@ describe('the setup page', () => {
       const { stub } = await openSetup({})
 
       fillIn({ 'Repeat the password': `${PASSWORD}?` })
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByText('The two passwords are not the same.')).toBeInTheDocument()
       expect(screen.getByLabelText('Repeat the password')).toBeInvalid()
@@ -280,7 +274,7 @@ describe('the setup page', () => {
       const { stub } = await openSetup({})
 
       fillIn({ 'Repeat the password': '' })
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByText('Repeat the password.')).toBeInTheDocument()
       expect(setupCalls(stub.calls)).toEqual([])
@@ -290,7 +284,7 @@ describe('the setup page', () => {
       await openSetup({})
 
       fillIn({ Email: 'not an email' })
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByText('Enter a valid email address.')
 
       expect(screen.getByLabelText('Password')).toBeValid()
@@ -302,7 +296,7 @@ describe('the setup page', () => {
       const { stub } = await openSetup({})
 
       fillIn({ Password: 'alllowercaseletters' })
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByText(/must mix at least three of/)).toBeInTheDocument()
       expect(setupCalls(stub.calls)).toEqual([])
@@ -316,7 +310,7 @@ describe('the setup page', () => {
       })
 
       fillIn({ Email: 'administrator@example.test', Password: 'Administrator-1234' })
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'The password must not contain the name part of your email address.'
@@ -338,7 +332,7 @@ describe('the setup page', () => {
       await openSetup({ SetupAdmin: refusedBy(403, 'Forbidden', 'Whatever else the service says.') })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
 
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent('The setup token is not valid.')
@@ -350,7 +344,7 @@ describe('the setup page', () => {
       const { container } = await openSetup({ SetupAdmin: refusedBy(409, 'Conflict', 'The admin account already exists.') })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('The admin account already exists.')
       expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
@@ -369,7 +363,7 @@ describe('the setup page', () => {
       await openSetup({ SetupAdmin: reply })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
 
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent(message)
@@ -381,7 +375,7 @@ describe('the setup page', () => {
       const { router } = await openSetup({ SetupAdmin: { data: null } })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Could not create the account. Try again in a moment.')
       expect(router.state.location.pathname).toBe('/setup')
@@ -394,11 +388,11 @@ describe('the setup page', () => {
       })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByRole('link', { name: 'Go to the login page' })
 
       fillIn()
-      press('Create the admin account')
+      press('Save the admin account')
 
       await waitFor(() => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -412,13 +406,13 @@ describe('the setup page', () => {
       })
 
       fillIn({ 'Setup token': 'the wrong one' })
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByRole('alert')
 
       fill('Password', PASSWORD)
       fill('Repeat the password', PASSWORD)
       fill('Setup token', SETUP_TOKEN)
-      press('Create the admin account')
+      press('Save the admin account')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(setupCalls(stub.calls).map((call) => call.variables.setupToken)).toEqual(['the wrong one', SETUP_TOKEN])

@@ -186,581 +186,12 @@ exports[`the edit client page > reads the client named in the address and fills 
             Edit client
           </h1>
           <form
-            class="flex max-w-3xl flex-col gap-6"
+            class="flex max-w-3xl flex-col gap-4"
             novalidate=""
           >
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Identity
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-0:"
-                >
-                  Legal name
-                </label>
-                <input
-                  aria-describedby=":id-0:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-0:"
-                  name="legalName"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-0:-message"
-                >
-                  Required.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-1:"
-                >
-                  Trading name
-                </label>
-                <input
-                  aria-describedby=":id-1:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-1:"
-                  name="tradingName"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-1:-message"
-                >
-                  The name the client trades under, when it is not the legal name.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-2:"
-                >
-                  VAT number
-                </label>
-                <input
-                  aria-describedby=":id-2:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-2:"
-                  name="vatNumber"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-2:-message"
-                >
-                  VAT number (partita IVA). Leave it empty for a foreign client.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-3:"
-                >
-                  Tax code
-                </label>
-                <input
-                  aria-describedby=":id-3:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-3:"
-                  name="taxCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-3:-message"
-                >
-                  Tax code (codice fiscale).
-                </p>
-              </div>
-            </fieldset>
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Address
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-4:"
-                >
-                  Address
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-4:"
-                  name="addressLine"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-5:"
-                >
-                  Postal code
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-5:"
-                  name="postalCode"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-6:"
-                >
-                  City
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-6:"
-                  name="city"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-7:"
-                >
-                  Province
-                </label>
-                <input
-                  aria-describedby=":id-7:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-7:"
-                  name="province"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-7:-message"
-                >
-                  An Italian client writes the two-letter code.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-8:"
-                >
-                  Country code
-                </label>
-                <input
-                  aria-describedby=":id-8:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-8:"
-                  name="countryCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-8:-message"
-                >
-                  Two letters (ISO 3166-1), such as IT.
-                </p>
-              </div>
-            </fieldset>
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Contacts
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-9:"
-                >
-                  Email
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-9:"
-                  name="email"
-                  type="email"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-10:"
-                >
-                  Phone
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-10:"
-                  name="phone"
-                  type="tel"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-11:"
-                >
-                  Certified email (PEC)
-                </label>
-                <input
-                  aria-describedby=":id-11:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-11:"
-                  name="pec"
-                  type="email"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-11:-message"
-                >
-                  Italian certified email (PEC).
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-12:"
-                >
-                  Contact name
-                </label>
-                <input
-                  aria-describedby=":id-12:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-12:"
-                  name="contactName"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-12:-message"
-                >
-                  The person to talk to.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-13:"
-                >
-                  Contact phone
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-13:"
-                  name="contactPhone"
-                  type="tel"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-14:"
-                >
-                  Contact email
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-14:"
-                  name="contactEmail"
-                  type="email"
-                />
-              </div>
-            </fieldset>
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Billing
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-15:"
-                >
-                  Billing email
-                </label>
-                <input
-                  aria-describedby=":id-15:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-15:"
-                  name="billingEmail"
-                  type="email"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-15:-message"
-                >
-                  Where invoices go.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-16:"
-                >
-                  SDI code
-                </label>
-                <input
-                  aria-describedby=":id-16:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-16:"
-                  name="sdiCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-16:-message"
-                >
-                  SDI code (e-invoicing): the Italian recipient code.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-17:"
-                >
-                  IBAN
-                </label>
-                <input
-                  aria-describedby=":id-17:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-17:"
-                  name="iban"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-17:-message"
-                >
-                  Spaces are ignored.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-18:"
-                >
-                  Billing address
-                </label>
-                <input
-                  aria-describedby=":id-18:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-18:"
-                  name="billingAddressLine"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-18:-message"
-                >
-                  Only when it differs from the address.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-19:"
-                >
-                  Billing postal code
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-19:"
-                  name="billingPostalCode"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-20:"
-                >
-                  Billing city
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-20:"
-                  name="billingCity"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-21:"
-                >
-                  Billing province
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-21:"
-                  name="billingProvince"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-22:"
-                >
-                  Billing country code
-                </label>
-                <input
-                  aria-describedby=":id-22:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-22:"
-                  name="billingCountryCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-22:-message"
-                >
-                  Two letters (ISO 3166-1), such as IT.
-                </p>
-              </div>
-            </fieldset>
             <div
-              class="flex gap-3"
+              class="flex justify-end"
             >
-              <button
-                aria-label="Save client"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                data-state="closed"
-                type="submit"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                  />
-                  <path
-                    d="M17 21v-8H7v8"
-                  />
-                  <path
-                    d="M7 3v5h8"
-                  />
-                </svg>
-              </button>
               <a
                 aria-current="page"
                 aria-label="Cancel client form"
@@ -788,6 +219,583 @@ exports[`the edit client page > reads the client named in the address and fills 
                   />
                 </svg>
               </a>
+            </div>
+            <div
+              class="flex flex-col gap-6"
+            >
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Identity
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-0:"
+                  >
+                    Legal name
+                  </label>
+                  <input
+                    aria-describedby=":id-0:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-0:"
+                    name="legalName"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-0:-message"
+                  >
+                    Required.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-1:"
+                  >
+                    Trading name
+                  </label>
+                  <input
+                    aria-describedby=":id-1:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-1:"
+                    name="tradingName"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-1:-message"
+                  >
+                    The name the client trades under, when it is not the legal name.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-2:"
+                  >
+                    VAT number
+                  </label>
+                  <input
+                    aria-describedby=":id-2:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-2:"
+                    name="vatNumber"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-2:-message"
+                  >
+                    VAT number (partita IVA). Leave it empty for a foreign client.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-3:"
+                  >
+                    Tax code
+                  </label>
+                  <input
+                    aria-describedby=":id-3:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-3:"
+                    name="taxCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-3:-message"
+                  >
+                    Tax code (codice fiscale).
+                  </p>
+                </div>
+              </fieldset>
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Address
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-4:"
+                  >
+                    Address
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-4:"
+                    name="addressLine"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-5:"
+                  >
+                    Postal code
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-5:"
+                    name="postalCode"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-6:"
+                  >
+                    City
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-6:"
+                    name="city"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-7:"
+                  >
+                    Province
+                  </label>
+                  <input
+                    aria-describedby=":id-7:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-7:"
+                    name="province"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-7:-message"
+                  >
+                    An Italian client writes the two-letter code.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-8:"
+                  >
+                    Country code
+                  </label>
+                  <input
+                    aria-describedby=":id-8:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-8:"
+                    name="countryCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-8:-message"
+                  >
+                    Two letters (ISO 3166-1), such as IT.
+                  </p>
+                </div>
+              </fieldset>
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Contacts
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-9:"
+                  >
+                    Email
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-9:"
+                    name="email"
+                    type="email"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-10:"
+                  >
+                    Phone
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-10:"
+                    name="phone"
+                    type="tel"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-11:"
+                  >
+                    Certified email (PEC)
+                  </label>
+                  <input
+                    aria-describedby=":id-11:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-11:"
+                    name="pec"
+                    type="email"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-11:-message"
+                  >
+                    Italian certified email (PEC).
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-12:"
+                  >
+                    Contact name
+                  </label>
+                  <input
+                    aria-describedby=":id-12:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-12:"
+                    name="contactName"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-12:-message"
+                  >
+                    The person to talk to.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-13:"
+                  >
+                    Contact phone
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-13:"
+                    name="contactPhone"
+                    type="tel"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-14:"
+                  >
+                    Contact email
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-14:"
+                    name="contactEmail"
+                    type="email"
+                  />
+                </div>
+              </fieldset>
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Billing
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-15:"
+                  >
+                    Billing email
+                  </label>
+                  <input
+                    aria-describedby=":id-15:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-15:"
+                    name="billingEmail"
+                    type="email"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-15:-message"
+                  >
+                    Where invoices go.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-16:"
+                  >
+                    SDI code
+                  </label>
+                  <input
+                    aria-describedby=":id-16:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-16:"
+                    name="sdiCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-16:-message"
+                  >
+                    SDI code (e-invoicing): the Italian recipient code.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-17:"
+                  >
+                    IBAN
+                  </label>
+                  <input
+                    aria-describedby=":id-17:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-17:"
+                    name="iban"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-17:-message"
+                  >
+                    Spaces are ignored.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-18:"
+                  >
+                    Billing address
+                  </label>
+                  <input
+                    aria-describedby=":id-18:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-18:"
+                    name="billingAddressLine"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-18:-message"
+                  >
+                    Only when it differs from the address.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-19:"
+                  >
+                    Billing postal code
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-19:"
+                    name="billingPostalCode"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-20:"
+                  >
+                    Billing city
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-20:"
+                    name="billingCity"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-21:"
+                  >
+                    Billing province
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-21:"
+                    name="billingProvince"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-22:"
+                  >
+                    Billing country code
+                  </label>
+                  <input
+                    aria-describedby=":id-22:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-22:"
+                    name="billingCountryCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-22:-message"
+                  >
+                    Two letters (ISO 3166-1), such as IT.
+                  </p>
+                </div>
+              </fieldset>
+            </div>
+            <div
+              class="flex justify-end"
+            >
+              <button
+                aria-label="Save client"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    d="M17 21v-8H7v8"
+                  />
+                  <path
+                    d="M7 3v5h8"
+                  />
+                </svg>
+                Save
+              </button>
             </div>
           </form>
         </div>
@@ -983,581 +991,12 @@ exports[`the new client page > shows the empty form in four groups, inside the s
             New client
           </h1>
           <form
-            class="flex max-w-3xl flex-col gap-6"
+            class="flex max-w-3xl flex-col gap-4"
             novalidate=""
           >
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Identity
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-0:"
-                >
-                  Legal name
-                </label>
-                <input
-                  aria-describedby=":id-0:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-0:"
-                  name="legalName"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-0:-message"
-                >
-                  Required.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-1:"
-                >
-                  Trading name
-                </label>
-                <input
-                  aria-describedby=":id-1:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-1:"
-                  name="tradingName"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-1:-message"
-                >
-                  The name the client trades under, when it is not the legal name.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-2:"
-                >
-                  VAT number
-                </label>
-                <input
-                  aria-describedby=":id-2:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-2:"
-                  name="vatNumber"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-2:-message"
-                >
-                  VAT number (partita IVA). Leave it empty for a foreign client.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-3:"
-                >
-                  Tax code
-                </label>
-                <input
-                  aria-describedby=":id-3:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-3:"
-                  name="taxCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-3:-message"
-                >
-                  Tax code (codice fiscale).
-                </p>
-              </div>
-            </fieldset>
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Address
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-4:"
-                >
-                  Address
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-4:"
-                  name="addressLine"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-5:"
-                >
-                  Postal code
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-5:"
-                  name="postalCode"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-6:"
-                >
-                  City
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-6:"
-                  name="city"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-7:"
-                >
-                  Province
-                </label>
-                <input
-                  aria-describedby=":id-7:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-7:"
-                  name="province"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-7:-message"
-                >
-                  An Italian client writes the two-letter code.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-8:"
-                >
-                  Country code
-                </label>
-                <input
-                  aria-describedby=":id-8:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-8:"
-                  name="countryCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-8:-message"
-                >
-                  Two letters (ISO 3166-1), such as IT.
-                </p>
-              </div>
-            </fieldset>
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Contacts
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-9:"
-                >
-                  Email
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-9:"
-                  name="email"
-                  type="email"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-10:"
-                >
-                  Phone
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-10:"
-                  name="phone"
-                  type="tel"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-11:"
-                >
-                  Certified email (PEC)
-                </label>
-                <input
-                  aria-describedby=":id-11:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-11:"
-                  name="pec"
-                  type="email"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-11:-message"
-                >
-                  Italian certified email (PEC).
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-12:"
-                >
-                  Contact name
-                </label>
-                <input
-                  aria-describedby=":id-12:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-12:"
-                  name="contactName"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-12:-message"
-                >
-                  The person to talk to.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-13:"
-                >
-                  Contact phone
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-13:"
-                  name="contactPhone"
-                  type="tel"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-14:"
-                >
-                  Contact email
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-14:"
-                  name="contactEmail"
-                  type="email"
-                />
-              </div>
-            </fieldset>
-            <fieldset
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <legend
-                class="px-2 text-lg font-semibold"
-              >
-                Billing
-              </legend>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-15:"
-                >
-                  Billing email
-                </label>
-                <input
-                  aria-describedby=":id-15:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-15:"
-                  name="billingEmail"
-                  type="email"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-15:-message"
-                >
-                  Where invoices go.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-16:"
-                >
-                  SDI code
-                </label>
-                <input
-                  aria-describedby=":id-16:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-16:"
-                  name="sdiCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-16:-message"
-                >
-                  SDI code (e-invoicing): the Italian recipient code.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-17:"
-                >
-                  IBAN
-                </label>
-                <input
-                  aria-describedby=":id-17:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-17:"
-                  name="iban"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-17:-message"
-                >
-                  Spaces are ignored.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-18:"
-                >
-                  Billing address
-                </label>
-                <input
-                  aria-describedby=":id-18:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-18:"
-                  name="billingAddressLine"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-18:-message"
-                >
-                  Only when it differs from the address.
-                </p>
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-19:"
-                >
-                  Billing postal code
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-19:"
-                  name="billingPostalCode"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-20:"
-                >
-                  Billing city
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-20:"
-                  name="billingCity"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-21:"
-                >
-                  Billing province
-                </label>
-                <input
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-21:"
-                  name="billingProvince"
-                  type="text"
-                />
-              </div>
-              <div
-                class="flex flex-col gap-1"
-              >
-                <label
-                  class="text-sm font-medium"
-                  for=":id-22:"
-                >
-                  Billing country code
-                </label>
-                <input
-                  aria-describedby=":id-22:-message"
-                  aria-invalid="false"
-                  autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-22:"
-                  name="billingCountryCode"
-                  type="text"
-                />
-                <p
-                  class="text-xs text-ink-muted"
-                  id=":id-22:-message"
-                >
-                  Two letters (ISO 3166-1), such as IT.
-                </p>
-              </div>
-            </fieldset>
             <div
-              class="flex gap-3"
+              class="flex justify-end"
             >
-              <button
-                aria-label="Create client"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                data-state="closed"
-                type="submit"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                  />
-                  <path
-                    d="M17 21v-8H7v8"
-                  />
-                  <path
-                    d="M7 3v5h8"
-                  />
-                </svg>
-              </button>
               <a
                 aria-current="page"
                 aria-label="Cancel client form"
@@ -1585,6 +1024,583 @@ exports[`the new client page > shows the empty form in four groups, inside the s
                   />
                 </svg>
               </a>
+            </div>
+            <div
+              class="flex flex-col gap-6"
+            >
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Identity
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-0:"
+                  >
+                    Legal name
+                  </label>
+                  <input
+                    aria-describedby=":id-0:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-0:"
+                    name="legalName"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-0:-message"
+                  >
+                    Required.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-1:"
+                  >
+                    Trading name
+                  </label>
+                  <input
+                    aria-describedby=":id-1:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-1:"
+                    name="tradingName"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-1:-message"
+                  >
+                    The name the client trades under, when it is not the legal name.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-2:"
+                  >
+                    VAT number
+                  </label>
+                  <input
+                    aria-describedby=":id-2:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-2:"
+                    name="vatNumber"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-2:-message"
+                  >
+                    VAT number (partita IVA). Leave it empty for a foreign client.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-3:"
+                  >
+                    Tax code
+                  </label>
+                  <input
+                    aria-describedby=":id-3:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-3:"
+                    name="taxCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-3:-message"
+                  >
+                    Tax code (codice fiscale).
+                  </p>
+                </div>
+              </fieldset>
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Address
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-4:"
+                  >
+                    Address
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-4:"
+                    name="addressLine"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-5:"
+                  >
+                    Postal code
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-5:"
+                    name="postalCode"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-6:"
+                  >
+                    City
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-6:"
+                    name="city"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-7:"
+                  >
+                    Province
+                  </label>
+                  <input
+                    aria-describedby=":id-7:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-7:"
+                    name="province"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-7:-message"
+                  >
+                    An Italian client writes the two-letter code.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-8:"
+                  >
+                    Country code
+                  </label>
+                  <input
+                    aria-describedby=":id-8:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-8:"
+                    name="countryCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-8:-message"
+                  >
+                    Two letters (ISO 3166-1), such as IT.
+                  </p>
+                </div>
+              </fieldset>
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Contacts
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-9:"
+                  >
+                    Email
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-9:"
+                    name="email"
+                    type="email"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-10:"
+                  >
+                    Phone
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-10:"
+                    name="phone"
+                    type="tel"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-11:"
+                  >
+                    Certified email (PEC)
+                  </label>
+                  <input
+                    aria-describedby=":id-11:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-11:"
+                    name="pec"
+                    type="email"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-11:-message"
+                  >
+                    Italian certified email (PEC).
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-12:"
+                  >
+                    Contact name
+                  </label>
+                  <input
+                    aria-describedby=":id-12:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-12:"
+                    name="contactName"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-12:-message"
+                  >
+                    The person to talk to.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-13:"
+                  >
+                    Contact phone
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-13:"
+                    name="contactPhone"
+                    type="tel"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-14:"
+                  >
+                    Contact email
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-14:"
+                    name="contactEmail"
+                    type="email"
+                  />
+                </div>
+              </fieldset>
+              <fieldset
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <legend
+                  class="px-2 text-lg font-semibold"
+                >
+                  Billing
+                </legend>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-15:"
+                  >
+                    Billing email
+                  </label>
+                  <input
+                    aria-describedby=":id-15:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-15:"
+                    name="billingEmail"
+                    type="email"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-15:-message"
+                  >
+                    Where invoices go.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-16:"
+                  >
+                    SDI code
+                  </label>
+                  <input
+                    aria-describedby=":id-16:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-16:"
+                    name="sdiCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-16:-message"
+                  >
+                    SDI code (e-invoicing): the Italian recipient code.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-17:"
+                  >
+                    IBAN
+                  </label>
+                  <input
+                    aria-describedby=":id-17:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-17:"
+                    name="iban"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-17:-message"
+                  >
+                    Spaces are ignored.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-18:"
+                  >
+                    Billing address
+                  </label>
+                  <input
+                    aria-describedby=":id-18:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-18:"
+                    name="billingAddressLine"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-18:-message"
+                  >
+                    Only when it differs from the address.
+                  </p>
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-19:"
+                  >
+                    Billing postal code
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-19:"
+                    name="billingPostalCode"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-20:"
+                  >
+                    Billing city
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-20:"
+                    name="billingCity"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-21:"
+                  >
+                    Billing province
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-21:"
+                    name="billingProvince"
+                    type="text"
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium"
+                    for=":id-22:"
+                  >
+                    Billing country code
+                  </label>
+                  <input
+                    aria-describedby=":id-22:-message"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-22:"
+                    name="billingCountryCode"
+                    type="text"
+                  />
+                  <p
+                    class="text-xs text-ink-muted"
+                    id=":id-22:-message"
+                  >
+                    Two letters (ISO 3166-1), such as IT.
+                  </p>
+                </div>
+              </fieldset>
+            </div>
+            <div
+              class="flex justify-end"
+            >
+              <button
+                aria-label="Save new client"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                  />
+                  <path
+                    d="M17 21v-8H7v8"
+                  />
+                  <path
+                    d="M7 3v5h8"
+                  />
+                </svg>
+                Save
+              </button>
             </div>
           </form>
         </div>

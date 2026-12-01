@@ -10,7 +10,7 @@ import { DeleteSubdomainDocument } from '@/api/operations/adminResource/deleteSu
 import { UpdateServiceDocument } from '@/api/operations/adminResource/updateService'
 import { UpdateSubdomainDocument } from '@/api/operations/adminResource/updateSubdomain'
 import { ServiceForm } from '@/components/domains/ServiceForm'
-import { ServiceSummary } from '@/components/domains/ServiceSummary'
+import { ServiceTable } from '@/components/domains/ServiceTable'
 import { SubdomainCreateForm } from '@/components/domains/SubdomainCreateForm'
 import { SubdomainDatabases } from '@/components/domains/SubdomainDatabases'
 import { SubdomainForm } from '@/components/domains/SubdomainForm'
@@ -79,6 +79,9 @@ type Editor =
   | { readonly kind: 'addService'; readonly idSubdomain: string }
   | { readonly kind: 'editService'; readonly id: string }
 
+/** The server a service runs on, as its form's picker offers it, if it has one. */
+const savedServerOf = ({ server }: TreeService) => (server ? { id: server.id, label: serverLabel(server) } : undefined)
+
 /** A refusal of a delete, said under the item it was about. */
 interface Problem {
   readonly id: string
@@ -86,7 +89,8 @@ interface Problem {
 }
 
 /**
- * A domain's subdomains, each with its services, and what can be done to them in place: add, edit, delete. One form is open at a time.
+ * A domain's subdomains, each with its services (a table, `ServiceTable`) and its databases, and what can be done to them in place:
+ * add, edit, delete. One form is open at a time.
  * Every save and every delete is followed by a new read of the domain (`onChanged`), so the tree always shows what the service has.
  */
 export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) => {
@@ -255,74 +259,12 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
 
               {problem?.id === subdomain.id ? <FormError message={problem.message} /> : null}
 
-              {subdomain.services.length === 0 ? (
-                <p className="text-sm text-ink-muted">No services.</p>
-              ) : (
-                <ul
-                  aria-label={`Services of ${subdomain.unicodeFqdn}`}
-                  className="flex flex-col gap-2 border-l border-line pl-4"
-                >
-                  {subdomain.services.map((service) => {
-                    const server = service.server ? { id: service.server.id, label: serverLabel(service.server) } : undefined
-
-                    return (
-                      <li key={service.id} className="flex flex-col gap-2">
-                        {editor?.kind === 'editService' && editor.id === service.id ? (
-                          <ServiceForm
-                            initial={serviceToFormInput(service)}
-                            savedServer={server}
-                            submitLabel="Save service"
-                            onSave={(values) => updateService(service.id, values)}
-                            onCancel={close}
-                          />
-                        ) : (
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <ServiceSummary service={service} server={server?.label} />
-                            <div className="flex gap-2">
-                              <IconButton
-                                label={`Edit service ${service.name}`}
-                                tooltip="Edit service"
-                                onClick={() => {
-                                  open({ kind: 'editService', id: service.id })
-                                }}
-                              >
-                                <IconPen />
-                              </IconButton>
-                              <ConfirmDialog
-                                trigger={
-                                  <IconButton variant="danger" label={`Delete service ${service.name}`} tooltip="Delete service">
-                                    <IconTrash />
-                                  </IconButton>
-                                }
-                                title="Delete this service?"
-                                description="The service will be deleted. This cannot be undone."
-                                confirmText="Delete"
-                                confirmLabel="Delete service"
-                                confirmIcon={<IconTrash />}
-                                cancelLabel="Cancel deletion"
-                                onConfirm={() => void deleteService(service.id)}
-                              />
-                            </div>
-                          </div>
-                        )}
-                        {problem?.id === service.id ? <FormError message={problem.message} /> : null}
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-
-              <SubdomainDatabases subdomain={subdomain} users={subdomain.databaseUsers} onChanged={onChanged} />
-
-              {editor?.kind === 'addService' && editor.idSubdomain === subdomain.id ? (
-                <ServiceForm
-                  initial={EMPTY_SERVICE}
-                  submitLabel="Create service"
-                  onSave={(values) => createService(subdomain.id, values)}
-                  onCancel={close}
-                />
-              ) : (
-                <div>
+              <section
+                aria-label={`Services of ${subdomain.unicodeFqdn}`}
+                className="flex flex-col gap-2 border-l border-line pl-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-sm font-semibold">Services</h4>
                   <IconButton
                     label={`Add service to ${subdomain.unicodeFqdn}`}
                     tooltip="Add service"
@@ -333,7 +275,66 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                     <IconPlus />
                   </IconButton>
                 </div>
-              )}
+
+                {editor?.kind === 'addService' && editor.idSubdomain === subdomain.id ? (
+                  <ServiceForm
+                    initial={EMPTY_SERVICE}
+                    submitLabel="Save new service"
+                    onSave={(values) => createService(subdomain.id, values)}
+                    onCancel={close}
+                  />
+                ) : null}
+
+                {subdomain.services.length === 0 ? (
+                  <p className="text-sm text-ink-muted">No services.</p>
+                ) : (
+                  <ServiceTable
+                    label={`Services of ${subdomain.unicodeFqdn}`}
+                    services={subdomain.services}
+                    problem={problem}
+                    editor={(service) =>
+                      editor?.kind === 'editService' && editor.id === service.id ? (
+                        <ServiceForm
+                          initial={serviceToFormInput(service)}
+                          savedServer={savedServerOf(service)}
+                          submitLabel="Save service"
+                          onSave={(values) => updateService(service.id, values)}
+                          onCancel={close}
+                        />
+                      ) : null
+                    }
+                    actions={(service) => (
+                      <>
+                        <IconButton
+                          label={`Edit service ${service.name}`}
+                          tooltip="Edit service"
+                          onClick={() => {
+                            open({ kind: 'editService', id: service.id })
+                          }}
+                        >
+                          <IconPen />
+                        </IconButton>
+                        <ConfirmDialog
+                          trigger={
+                            <IconButton variant="danger" label={`Delete service ${service.name}`} tooltip="Delete service">
+                              <IconTrash />
+                            </IconButton>
+                          }
+                          title="Delete this service?"
+                          description="The service will be deleted. This cannot be undone."
+                          confirmText="Delete"
+                          confirmLabel="Delete service"
+                          confirmIcon={<IconTrash />}
+                          cancelLabel="Cancel deletion"
+                          onConfirm={() => void deleteService(service.id)}
+                        />
+                      </>
+                    )}
+                  />
+                )}
+              </section>
+
+              <SubdomainDatabases subdomain={subdomain} users={subdomain.databaseUsers} onChanged={onChanged} />
             </li>
           ))}
         </ul>

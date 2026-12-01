@@ -1,4 +1,4 @@
-import { act, render, renderHook } from '@testing-library/react'
+import { act, render, renderHook, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -129,10 +129,10 @@ describe('useCopyNotice', () => {
       expect(shownToasts()).toStrictEqual([[COPYING, 'notice']])
 
       answer({ text: 'the text' })
-      await settle()
 
+      // Waited for, not timed: the text goes through a Blob, which a busy machine reads late.
+      await waitFor(() => expect(shownToasts()).toStrictEqual([[COPIED, 'notice']]))
       expect(clipboard.written).toEqual(['the text'])
-      expect(shownToasts()).toStrictEqual([[COPIED, 'notice']])
     })
 
     it('writes nothing and says why when there is no text', async () => {

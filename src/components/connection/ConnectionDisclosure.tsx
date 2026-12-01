@@ -67,15 +67,17 @@ interface ConnectionDisclosureProps {
   id: string
   /** Names the button and the panel for a screen reader: the username, with the database when the page lists several. */
   label: string
+  /** Whether the panel is open before anything is pressed. */
+  initiallyOpen: boolean
 }
 
 /**
  * A "Connection" button that opens the connection panel of a credential, and closes it, with the two parts apart: the button belongs
  * among a row's actions, the panel in a row below. The panel is `null` while closed. It asks the service for what it needs only when it
- * is opened, and everything it holds (the data, a revealed password) goes when it is closed, or with what called this.
+ * is opened (at once where it starts open), and everything it holds (the data, a revealed password) goes when it is closed, or with what called this.
  */
-export const useConnectionDisclosure = ({ kind, id, label }: ConnectionDisclosureProps) => {
-  const [open, setOpen] = useState(false)
+export const useConnectionDisclosure = ({ kind, id, label, initiallyOpen }: ConnectionDisclosureProps) => {
+  const [open, setOpen] = useState(initiallyOpen)
 
   const button = (
     <IconButton

@@ -694,11 +694,12 @@ exports[`the client page > shows the client with every field in its group, insid
                   name="body"
                 />
               </div>
-              <div>
+              <div
+                class="flex justify-end"
+              >
                 <button
-                  aria-label="Add note"
-                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                  data-state="closed"
+                  aria-label="Save new note"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
                   type="submit"
                 >
                   <svg
@@ -713,12 +714,16 @@ exports[`the client page > shows the client with every field in its group, insid
                     viewBox="0 0 24 24"
                   >
                     <path
-                      d="M12 5v14"
+                      d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
                     />
                     <path
-                      d="M5 12h14"
+                      d="M17 21v-8H7v8"
+                    />
+                    <path
+                      d="M7 3v5h8"
                     />
                   </svg>
+                  Save
                 </button>
               </div>
             </form>

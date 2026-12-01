@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { IconButton } from '@/components/ui/IconButton'
-import { IconKeyOff, IconUndo } from '@/components/ui/icons'
+import { IconTrash, IconUndo } from '@/components/ui/icons'
 
 interface RemovableSecretProps {
   /** What the secret is, in lower case: it names the buttons. */
@@ -10,8 +10,11 @@ interface RemovableSecretProps {
   stored: boolean
   removing: boolean
   onRemoving: (removing: boolean) => void
-  /** The field a new one is typed in. It is hidden while the stored one is to be removed: what is on the screen is what is sent. */
-  children: ReactNode
+  /**
+   * The field a new one is typed in, given the button that removes the stored one, to put on its own line (`beside`): `undefined`
+   * where nothing is stored. The field is hidden while the stored one is to be removed: what is on the screen is what is sent.
+   */
+  children: (remove: ReactNode) => ReactNode
 }
 
 /** A write-only secret of a form: its field, and the way to remove the stored one instead, which can be taken back before the save. */
@@ -31,19 +34,17 @@ export const RemovableSecret = ({ noun, stored, removing, onRemoving, children }
       </IconButton>
     </div>
   ) : (
-    <div className="flex flex-col gap-1">
-      {children}
-      {stored ? (
-        <div>
-          <IconButton
-            label={`Remove ${noun}`}
-            onClick={() => {
-              onRemoving(true)
-            }}
-          >
-            <IconKeyOff />
-          </IconButton>
-        </div>
-      ) : null}
-    </div>
+    children(
+      stored ? (
+        <IconButton
+          variant="danger"
+          label={`Remove ${noun}`}
+          onClick={() => {
+            onRemoving(true)
+          }}
+        >
+          <IconTrash />
+        </IconButton>
+      ) : undefined
+    )
   )

@@ -31,7 +31,7 @@ export const DatacenterCreatePage = () => {
       <h1 className="text-2xl font-semibold">New datacenter</h1>
       <DatacenterForm
         initial={EMPTY_DATACENTER}
-        submitLabel="Create datacenter"
+        submitLabel="Save new datacenter"
         cancel={
           <Link to="/datacenters">
             <IconX />

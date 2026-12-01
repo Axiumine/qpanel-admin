@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconSave, IconX } from '@/components/ui/icons'
 import {
   DATACENTER_GONE,
   DATACENTER_LOAD_UNAVAILABLE,
@@ -14,7 +13,7 @@ import {
 import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serversPage } from '../helpers/servers'
 
@@ -32,11 +31,11 @@ describe('the new datacenter page', () => {
     for (const label of ['Name', 'Provider', 'Region', 'Notes']) expect(screen.getByLabelText(label)).toHaveValue('')
     expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
     expect(screen.getByRole('link', { name: 'Cancel datacenter form' })).toHaveAttribute('href', '/datacenters')
-    expectOn(screen.getByRole('button', { name: 'Create datacenter' }))
+    expectSaveOn(screen.getByRole('button', { name: 'Save new datacenter' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
-    expectIconButton(screen.getByRole('button', { name: 'Create datacenter' }), 'Create datacenter', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save new datacenter' }), 'Save new datacenter')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form')
   })
 
   describe('before anything is sent', () => {
@@ -44,7 +43,7 @@ describe('the new datacenter page', () => {
       const stub = stubGraphQL({})
       await renderRoute('/datacenters/new')
 
-      press('Create datacenter')
+      press('Save new datacenter')
 
       expect(await screen.findByText('Enter the datacenter name.')).toBeInTheDocument()
       expect(screen.getByLabelText('Name')).toBeInvalid()
@@ -62,12 +61,12 @@ describe('the new datacenter page', () => {
 
       fill('Name', 'Home')
       fill(label, 'x'.repeat(max + 1))
-      press('Create datacenter')
+      press('Save new datacenter')
       expect(await screen.findByText(sentence)).toBeInTheDocument()
       expect(stub.calls).toEqual([])
 
       fill(label, 'x'.repeat(max))
-      press('Create datacenter')
+      press('Save new datacenter')
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateDatacenter')
       })
@@ -83,7 +82,7 @@ describe('the new datacenter page', () => {
       fill('Provider', ' Hetzner ')
       fill('Region', ' fsn1 ')
       fill('Notes', ' rack 3 ')
-      press('Create datacenter')
+      press('Save new datacenter')
 
       await screen.findByRole('region', { name: 'Servers' })
       expect(screen.getByRole('heading', { level: 1, name: 'Datacenter 9' })).toBeInTheDocument()
@@ -103,7 +102,7 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
-      press('Create datacenter')
+      press('Save new datacenter')
 
       await screen.findByRole('region', { name: 'Servers' })
       expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'Home', provider: null, region: null, notes: null } })
@@ -118,10 +117,10 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
-      press('Create datacenter')
+      press('Save new datacenter')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Create datacenter' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save new datacenter' }))
       })
       release()
       await screen.findByRole('region', { name: 'Servers' })
@@ -137,13 +136,13 @@ describe('the new datacenter page', () => {
       const { router } = await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
-      press('Create datacenter')
+      press('Save new datacenter')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/datacenters/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Home')
-      expectOn(screen.getByRole('button', { name: 'Create datacenter' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save new datacenter' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -151,7 +150,7 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
-      press('Create datacenter')
+      press('Save new datacenter')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_SAVE_UNAVAILABLE)
     })
@@ -161,9 +160,9 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
-      press('Create datacenter')
+      press('Save new datacenter')
       await screen.findByRole('alert')
-      press('Create datacenter')
+      press('Save new datacenter')
 
       await screen.findByRole('region', { name: 'Servers' })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -182,8 +181,8 @@ describe('the edit datacenter page', () => {
     expect(screen.getByLabelText('Region')).toHaveValue('region-1')
     expect(screen.getByLabelText('Notes')).toHaveValue('Notes 1')
     expect(screen.getByRole('button', { name: 'Save datacenter' })).toBeInTheDocument()
-    expectIconButton(screen.getByRole('button', { name: 'Save datacenter' }), 'Save datacenter', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form', IconX)
+    expectSaveButton(screen.getByRole('button', { name: 'Save datacenter' }), 'Save datacenter')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form')
     expect(screen.queryByRole('region', { name: 'Servers' })).not.toBeInTheDocument()
     expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenter'])
     expect(stub.calls[0]).toMatchObject({

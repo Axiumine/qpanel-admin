@@ -2,9 +2,10 @@ import { useState } from 'react'
 
 import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconLink, IconX } from '@/components/ui/icons'
+import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import type { LinkedDraft } from '@/domains/drafts'
 import { useInstanceDatabases } from '@/instances/options'
@@ -82,22 +83,22 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
   }
 
   return (
-    <div role="group" aria-label="Link a database user" className="flex max-w-xl flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
-      <InstancePicker value={idInstance} onChange={chooseInstance} />
-      {instance === undefined ? (
-        <InstanceStatus idInstance={idInstance} failed={failed} />
-      ) : (
-        <UserChoice instance={instance} value={user.id} onChange={setUser} />
-      )}
-      <div className="flex gap-2">
-        <IconButton variant="primary" label="Link user" disabled={user.id === '' || pending} onClick={() => void link()}>
-          <IconLink />
-        </IconButton>
+    <div role="group" aria-label="Link a database user" className="flex flex-col gap-3">
+      <FormCorner>
         <IconButton label="Cancel linking a user" onClick={onCancel}>
           <IconX />
         </IconButton>
+      </FormCorner>
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <InstancePicker value={idInstance} onChange={chooseInstance} />
+        {instance === undefined ? (
+          <InstanceStatus idInstance={idInstance} failed={failed} />
+        ) : (
+          <UserChoice instance={instance} value={user.id} onChange={setUser} />
+        )}
       </div>
+      <SaveButton type="button" label="Save linked user" disabled={user.id === '' || pending} onClick={() => void link()} />
     </div>
   )
 }

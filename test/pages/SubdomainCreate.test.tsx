@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconLink, IconMinus, IconPlus, IconSave, IconUserPlus, IconX } from '@/components/ui/icons'
+import { IconLink, IconPlus, IconTrash, IconUserPlus } from '@/components/ui/icons'
 import { DATABASE_NAME_TAKEN, DATABASE_REFUSED, DATABASES_LOAD_UNAVAILABLE, USER_NAME_TAKEN } from '@/databases/messages'
 import { DATABASE_NAME_HINT, DATABASE_NAME_REQUIRED, REDIS_CLUSTER_HINT } from '@/databases/schemas'
 import {
@@ -22,7 +22,7 @@ import { domainReply, subdomainRow } from '../helpers/domains'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectFormCross, expectIconButton, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { serverOptions } from '../helpers/servers'
@@ -33,7 +33,7 @@ const choose = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-const NOTICE = 'Add or cancel the open form before you create the subdomain.'
+const NOTICE = 'Save or cancel the open form before you save the subdomain.'
 const CREATED = { data: { createSubdomain: { id: 'sub-9' } } }
 
 const SHOP = { id: 'db-1', name: 'shop', users: [['usr-1', 'app'] as const, ['usr-2', 'reports'] as const] }
@@ -67,7 +67,7 @@ const form = () => within(screen.getByRole('group', { name: 'New subdomain' }))
 const servicesPart = () => within(form().getByRole('region', { name: 'Services to create' }))
 const usersPart = () => within(form().getByRole('region', { name: 'Database users to add' }))
 const entriesOf = (part: ReturnType<typeof usersPart>) => part.queryAllByRole('listitem').map((item) => item.textContent)
-const createButton = () => form().getByRole('button', { name: 'Create subdomain' })
+const createButton = () => form().getByRole('button', { name: 'Save new subdomain' })
 
 const sent = (calls: readonly GraphQLCall[]) => callsOf(calls, 'CreateSubdomain')
 
@@ -75,9 +75,9 @@ const sent = (calls: readonly GraphQLCall[]) => callsOf(calls, 'CreateSubdomain'
 const addService = async (name: string) => {
   press('Add a service')
   fill('Name', name)
-  press('Add this service')
+  press('Save this service')
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Add this service' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save this service' })).not.toBeInTheDocument()
   })
 }
 
@@ -93,7 +93,7 @@ const linkUser = async (idUser: string) => {
   await chooseInstance('ins-1')
   await screen.findByLabelText('User')
   choose('User', idUser)
-  press('Link user')
+  press('Save linked user')
 }
 
 /** Opens the form of a new database user on the first instance, with this database chosen. */
@@ -106,7 +106,7 @@ const openNewUser = async (database: string, instance = 'ins-1') => {
 
 const addUser = async (username: string) => {
   fill('Username', username)
-  press('Add this user')
+  press('Save this user')
   await waitFor(() => {
     expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
   })
@@ -132,9 +132,12 @@ describe('the form of a new subdomain', () => {
         'Add a new database user',
         IconUserPlus
       )
-      expectIconButton(createButton(), 'Create subdomain', IconSave, 'primary')
-      expectIconButton(form().getByRole('button', { name: 'Cancel subdomain form' }), 'Cancel subdomain form', IconX)
-      expectOn(createButton())
+      expectSaveButton(createButton(), 'Save new subdomain')
+      expectFormCross(form().getByRole('button', { name: 'Cancel subdomain form' }), 'Cancel subdomain form')
+      // The button stands outside the element of the fields, and submits it all the same.
+      expect(createButton()).toHaveAttribute('type', 'submit')
+      expect(createButton()).toHaveAttribute('form', form().getByLabelText('Label').closest('form')?.id)
+      expectSaveOn(createButton())
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
       expect(form().queryByRole('alert')).not.toBeInTheDocument()
     })
@@ -162,13 +165,13 @@ describe('the form of a new subdomain', () => {
       press(add)
 
       expect(form().getByText(NOTICE)).toBeInTheDocument()
-      expectOff(createButton())
+      expectSaveOff(createButton())
       fireEvent.click(createButton())
       press(cancel)
 
       expect(screen.queryByRole('button', { name: cancel })).not.toBeInTheDocument()
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
-      expectOn(createButton())
+      expectSaveOn(createButton())
       expect(sent(stub.calls)).toHaveLength(0)
     })
 
@@ -177,7 +180,7 @@ describe('the form of a new subdomain', () => {
 
       press('Add a service')
       press('Link an existing user')
-      expect(screen.queryByRole('button', { name: 'Add this service' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Save this service' })).not.toBeInTheDocument()
       expect(screen.getByRole('group', { name: 'Link a database user' })).toBeInTheDocument()
 
       press('Add a new database user')
@@ -186,7 +189,7 @@ describe('the form of a new subdomain', () => {
 
       press('Add a service')
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Add this service' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Save this service' })).toBeInTheDocument()
     })
   })
 
@@ -203,10 +206,10 @@ describe('the form of a new subdomain', () => {
       tick('Billed on its own')
       fill('Price (EUR)', '5.5')
       fireEvent.change(servicesPart().getByLabelText('Notes'), { target: { value: 'Behind the proxy.' } })
-      press('Add this service')
+      press('Save this service')
 
       await waitFor(() => {
-        expect(servicesPart().queryByRole('button', { name: 'Add this service' })).not.toBeInTheDocument()
+        expect(servicesPart().queryByRole('button', { name: 'Save this service' })).not.toBeInTheDocument()
       })
       const [api] = servicesPart().getAllByRole('listitem')
       const item = within(api as HTMLElement)
@@ -215,7 +218,7 @@ describe('the form of a new subdomain', () => {
       expect(item.getByText('10.0.0.5:8080')).toBeInTheDocument()
       expect(item.getByText('€5.50 annual, due in 30 days')).toBeInTheDocument()
       expect(item.getByText('Behind the proxy.')).toHaveClass('italic')
-      expectIconButton(item.getByRole('button', { name: 'Remove service api from the new subdomain' }), 'Remove', IconMinus)
+      expectIconButton(item.getByRole('button', { name: 'Remove service api from the new subdomain' }), 'Remove', IconTrash)
       expect(servicesPart().queryByText('No services.')).not.toBeInTheDocument()
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
     })
@@ -238,7 +241,7 @@ describe('the form of a new subdomain', () => {
       expect(await screen.findByText(SERVER_OPTIONS_UNAVAILABLE)).toBeInTheDocument()
 
       fill('Name', 'worker')
-      press('Add this service')
+      press('Save this service')
 
       await waitFor(() => {
         expect(entriesOf(servicesPart())).toEqual(['worker'])
@@ -251,14 +254,14 @@ describe('the form of a new subdomain', () => {
 
       press('Add a service')
       fill('Name', 'web')
-      press('Add this service')
+      press('Save this service')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(SERVICE_DRAFT_TWICE)
       expect(screen.getByLabelText('Name')).toHaveAccessibleDescription(SERVICE_DRAFT_TWICE)
       expect(screen.getByLabelText('Name')).toHaveValue('web')
       expect(entriesOf(servicesPart())).toEqual(['web'])
       fill('Name', 'api')
-      press('Add this service')
+      press('Save this service')
       await waitFor(() => {
         expect(entriesOf(servicesPart())).toEqual(['web', 'api'])
       })
@@ -273,7 +276,7 @@ describe('the form of a new subdomain', () => {
         choose('Server', server)
         fill('IP or localhost', 'localhost')
         fill('Port', '80')
-        press('Add this service')
+        press('Save this service')
       }
       await fillAt('web', 'srv-2')
       await waitFor(() => {
@@ -286,7 +289,7 @@ describe('the form of a new subdomain', () => {
       expect(screen.getByLabelText('Port')).toHaveAccessibleDescription(ADDRESS_DRAFT_TWICE)
       expect(entriesOf(servicesPart())).toHaveLength(1)
       fill('Port', '81')
-      press('Add this service')
+      press('Save this service')
       await waitFor(() => {
         expect(entriesOf(servicesPart())).toHaveLength(2)
       })
@@ -319,7 +322,7 @@ describe('the form of a new subdomain', () => {
       expectIconButton(
         usersPart().getByRole('button', { name: 'Remove writer of blog on Main PostgreSQL from the new subdomain' }),
         'Remove',
-        IconMinus
+        IconTrash
       )
     })
 
@@ -336,7 +339,7 @@ describe('the form of a new subdomain', () => {
       expect(screen.getByRole('group', { name: 'Link a database user' })).toBeInTheDocument()
       expect(entriesOf(usersPart())).toHaveLength(1)
       choose('User', 'usr-2')
-      press('Link user')
+      press('Save linked user')
       await waitFor(() => {
         expect(entriesOf(usersPart())).toEqual([
           'app of shop on Main PostgreSQLExisting user',
@@ -350,18 +353,18 @@ describe('the form of a new subdomain', () => {
       press('Link an existing user')
       await chooseInstance('ins-1')
       await screen.findByLabelText('User')
-      const link = () => screen.getByRole('button', { name: 'Link user' })
-      expectOff(link())
+      const link = () => screen.getByRole('button', { name: 'Save linked user' })
+      expectSaveOff(link())
 
       choose('User', 'usr-1')
-      expectOn(link())
+      expectSaveOn(link())
       choose('User', '')
-      expectOff(link())
+      expectSaveOff(link())
       choose('User', 'usr-2')
       choose('Instance', 'ins-2')
 
       await screen.findByRole('option', { name: 'writer' })
-      expectOff(link())
+      expectSaveOff(link())
     })
 
     it('takes out the user whose button is pressed, and no other', async () => {
@@ -390,19 +393,24 @@ describe('the form of a new subdomain', () => {
       expect(group.queryByLabelText('Database')).not.toBeInTheDocument()
       expect(group.queryByRole('status')).not.toBeInTheDocument()
       expect(group.queryByRole('alert')).not.toBeInTheDocument()
-      expect(group.getByRole('button', { name: 'Cancel new database user' })).toBeInTheDocument()
+      const crosses = () => group.getAllByRole('button', { name: /^Cancel/ })
+      expect(crosses()).toHaveLength(1)
+      expectFormCross(group.getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user')
       await chooseInstance('ins-1')
       await screen.findByLabelText('Database')
       expect(group.getByLabelText('Database')).toHaveValue('')
       expect(group.queryByLabelText('Username')).not.toBeInTheDocument()
       expect(group.queryByLabelText('Database name')).not.toBeInTheDocument()
-      expectIconButton(group.getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user', IconX)
+      expectFormCross(group.getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user')
       choose('Database', 'db-1')
       expect(group.getByLabelText('Username')).toHaveValue('')
       expect(group.queryByLabelText('Database name')).not.toBeInTheDocument()
-      expect(group.queryByRole('button', { name: 'Cancel new database user' })).not.toBeInTheDocument()
+      // The form of the user has no cross of its own: the one at the head of the whole group leaves it.
+      expect(crosses()).toHaveLength(1)
+      expectFormCross(group.getByRole('button', { name: 'Cancel new database user' }), 'Cancel new database user')
+      expectSaveButton(group.getByRole('button', { name: 'Save this user' }), 'Save this user')
 
-      press('Cancel user form')
+      press('Cancel new database user')
 
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
     })
@@ -524,7 +532,7 @@ describe('the form of a new subdomain', () => {
       await openNewUser('new')
       fill('Username', 'owner')
 
-      press('Add this user')
+      press('Save this user')
 
       expect(await screen.findByText(DATABASE_NAME_REQUIRED)).toBeInTheDocument()
       expect(screen.getByLabelText('Database name')).toBeInvalid()
@@ -535,7 +543,7 @@ describe('the form of a new subdomain', () => {
       expect(screen.queryByText(DATABASE_NAME_REQUIRED)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Database name')).toBeValid()
 
-      press('Add this user')
+      press('Save this user')
       expect(await screen.findByText(DATABASE_NAME_REQUIRED)).toBeInTheDocument()
       choose('Database', 'db-1')
       choose('Database', 'new')
@@ -551,7 +559,7 @@ describe('the form of a new subdomain', () => {
       await openNewUser('new')
       fill('Database name', 'catalog')
       fill('Username', 'second')
-      press('Add this user')
+      press('Save this user')
 
       expect(await screen.findByText(DATABASE_DRAFT_TWICE)).toBeInTheDocument()
       expect(screen.getByLabelText('Database name')).toHaveAccessibleDescription(DATABASE_DRAFT_TWICE)
@@ -560,7 +568,7 @@ describe('the form of a new subdomain', () => {
 
       fill('Database name', ' shop ')
       fill('Username', 'second')
-      press('Add this user')
+      press('Save this user')
       expect(await screen.findByText(DATABASE_NAME_TAKEN)).toBeInTheDocument()
       expect(screen.getByLabelText('Database name')).toHaveAccessibleDescription(DATABASE_NAME_TAKEN)
       expect(entriesOf(usersPart())).toHaveLength(1)
@@ -577,12 +585,12 @@ describe('the form of a new subdomain', () => {
 
       await openNewUser('db-1')
       fill('Username', ' app ')
-      press('Add this user')
+      press('Save this user')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(USER_NAME_TAKEN)
       expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(USER_NAME_TAKEN)
       fill('Username', 'editor')
-      press('Add this user')
+      press('Save this user')
       await waitFor(() => {
         expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(USERNAME_DRAFT_TWICE)
       })
@@ -620,7 +628,7 @@ describe('the form of a new subdomain', () => {
       choose('Server', 'srv-1')
       fill('IP or localhost', 'localhost')
       fill('Port', '80')
-      press('Add this service')
+      press('Save this service')
       await waitFor(() => {
         expect(entriesOf(servicesPart())).toHaveLength(1)
       })
@@ -702,7 +710,7 @@ describe('the form of a new subdomain', () => {
       fireEvent.click(createButton())
 
       await waitFor(() => {
-        expectOff(createButton())
+        expectSaveOff(createButton())
       })
       fireEvent.click(createButton())
       expect(sent(stub.calls)).toHaveLength(1)
@@ -724,7 +732,7 @@ describe('the form of a new subdomain', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(form().getByLabelText('Label')).toHaveValue('staging')
       expect(entriesOf(servicesPart())).toEqual(['web'])
-      expectOn(createButton())
+      expectSaveOn(createButton())
     })
   })
 })

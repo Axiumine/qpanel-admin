@@ -10,7 +10,7 @@ import { SshEndpointForm } from '@/components/ssh/SshEndpointForm'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconTrash, IconX } from '@/components/ui/icons'
 import { EMPTY_CELL } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
 import { describeHop, describeKnock } from '@/ssh/describe'
@@ -112,7 +112,17 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
     <section aria-label="SSH address" className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">SSH address</h2>
-        {editing ? null : (
+        {editing ? (
+          <IconButton
+            label="Cancel SSH address form"
+            tooltip="Cancel"
+            onClick={() => {
+              setEditing(false)
+            }}
+          >
+            <IconX />
+          </IconButton>
+        ) : (
           <div className="flex gap-2">
             <IconButton
               label={endpoint === null ? 'Add SSH address' : 'Edit SSH address'}
@@ -144,14 +154,7 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
       </div>
       {refusal === null ? null : <FormError message={refusal} />}
       {editing ? (
-        <SshEndpointForm
-          idServer={idServer}
-          initial={endpointToFormInput(endpoint)}
-          onSave={save}
-          onCancel={() => {
-            setEditing(false)
-          }}
-        />
+        <SshEndpointForm idServer={idServer} initial={endpointToFormInput(endpoint)} onSave={save} />
       ) : endpoint === null ? (
         <p className="text-sm text-ink-muted">No SSH address yet.</p>
       ) : (

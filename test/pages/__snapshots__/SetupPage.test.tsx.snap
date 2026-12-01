@@ -238,12 +238,11 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
         </p>
       </div>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Create the admin account"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          aria-label="Save the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -257,21 +256,17 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
             stroke-width="1.75"
             viewBox="0 0 24 24"
           >
-            <circle
-              cx="9"
-              cy="7"
-              r="4"
+            <path
+              d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
             />
             <path
-              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+              d="M17 21v-8H7v8"
             />
             <path
-              d="M19 8v6"
-            />
-            <path
-              d="M22 11h-6"
+              d="M7 3v5h8"
             />
           </svg>
+          Save
         </button>
       </div>
     </form>
@@ -493,12 +488,11 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
         </p>
       </div>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Create the admin account"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          aria-label="Save the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -512,21 +506,17 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
             stroke-width="1.75"
             viewBox="0 0 24 24"
           >
-            <circle
-              cx="9"
-              cy="7"
-              r="4"
+            <path
+              d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
             />
             <path
-              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+              d="M17 21v-8H7v8"
             />
             <path
-              d="M19 8v6"
-            />
-            <path
-              d="M22 11h-6"
+              d="M7 3v5h8"
             />
           </svg>
+          Save
         </button>
       </div>
     </form>
@@ -754,12 +744,11 @@ exports[`the setup page > when the service refuses > says the account exists, an
         </p>
       </div>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Create the admin account"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          aria-label="Save the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -773,21 +762,17 @@ exports[`the setup page > when the service refuses > says the account exists, an
             stroke-width="1.75"
             viewBox="0 0 24 24"
           >
-            <circle
-              cx="9"
-              cy="7"
-              r="4"
+            <path
+              d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
             />
             <path
-              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+              d="M17 21v-8H7v8"
             />
             <path
-              d="M19 8v6"
-            />
-            <path
-              d="M22 11h-6"
+              d="M7 3v5h8"
             />
           </svg>
+          Save
         </button>
       </div>
     </form>
@@ -1003,12 +988,11 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
         </p>
       </div>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Create the admin account"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          aria-label="Save the admin account"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -1022,21 +1006,17 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
             stroke-width="1.75"
             viewBox="0 0 24 24"
           >
-            <circle
-              cx="9"
-              cy="7"
-              r="4"
+            <path
+              d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
             />
             <path
-              d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+              d="M17 21v-8H7v8"
             />
             <path
-              d="M19 8v6"
-            />
-            <path
-              d="M22 11h-6"
+              d="M7 3v5h8"
             />
           </svg>
+          Save
         </button>
       </div>
     </form>

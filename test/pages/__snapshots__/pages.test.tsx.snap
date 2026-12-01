@@ -275,6 +275,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Belongs to
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -287,6 +293,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Passwords
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
             </tr>
@@ -500,6 +512,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Client
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -512,6 +530,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Yearly revenue
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -524,6 +548,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   One-off revenue
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
             </tr>
@@ -611,6 +641,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Engine
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -623,6 +659,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Instances
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -635,6 +677,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Nodes
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
             </tr>
@@ -775,6 +823,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Engine
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -787,6 +841,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Development
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -799,6 +859,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Testing
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -811,6 +877,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Staging
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -823,6 +895,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Production
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
               <th
@@ -835,6 +913,12 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   type="button"
                 >
                   Shared
+                  <span
+                    aria-hidden="true"
+                    class="text-ink-muted"
+                  >
+                    ↕
+                  </span>
                 </button>
               </th>
             </tr>

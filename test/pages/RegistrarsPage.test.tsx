@@ -27,7 +27,7 @@ const names = () =>
   within(table())
     .getAllByRole('row')
     .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[1]?.textContent)
+    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
 
 describe('the registrars page', () => {
   it('lists the registrars, in the shell, and asks for the first page by name', async () => {
@@ -72,19 +72,27 @@ describe('the registrars page', () => {
     expect(link).toHaveClass('truncate')
     expect(link).toHaveAttribute('title', 'https://registrar-1.example.test')
     expect(within(rowOf('Registrar 2')).queryByRole('link', { name: /registrar-2/ })).not.toBeInTheDocument()
-    expect(within(rowOf('Registrar 2')).getAllByRole('cell')[2]).toHaveTextContent('—')
+    expect(within(rowOf('Registrar 2')).getAllByRole('cell')[1]).toHaveTextContent('—')
   })
 
-  it('shows the created day, and a thumbnail where the registrar has an icon', async () => {
+  it('shows the created day, and a thumbnail before the name where the registrar has an icon', async () => {
     stubGraphQL({ Registrars: registrarsPage([registrar(1, { iconDataUrl: ICON_DATA_URL }), registrar(2)]) })
     await renderRoute('/registrars')
     await screen.findByRole('table')
 
     const [withIcon, without] = [rowOf('Registrar 1'), rowOf('Registrar 2')] as [HTMLElement, HTMLElement]
-    expect(within(withIcon).getAllByRole('cell')[3]).toHaveTextContent('28/11/2026')
+    expect(within(withIcon).getAllByRole('cell')[2]).toHaveTextContent('28/11/2026')
     expect(withIcon.querySelector('img')).toHaveAttribute('src', ICON_DATA_URL)
     expect(withIcon.querySelector('img')).toHaveAttribute('alt', '')
     expect(without.querySelector('img')).toBeNull()
+    // The icon has a room of its own in the name's cell, kept where there is none, so that the names stand in one line.
+    for (const row of [withIcon, without]) {
+      const [name] = within(row).getAllByRole('cell')
+      const room = name?.firstElementChild?.firstElementChild
+      expect(room).toHaveClass('size-8', 'shrink-0')
+      expect(room?.nextSibling?.textContent).toMatch(/^Registrar \d$/)
+    }
+    expect(withIcon.querySelector('img')?.closest('td')).toBe(within(withIcon).getAllByRole('cell')[0])
   })
 
   it('says so when nothing matches', async () => {

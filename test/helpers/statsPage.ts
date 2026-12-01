@@ -9,11 +9,14 @@ export const figures = (container: HTMLElement = screen.getByRole('main')) =>
     .getAllByRole('term')
     .map((term) => [term.textContent, term.nextElementSibling?.textContent])
 
-/** The rows of a table, its header row first, as the text of their cells. */
+/**
+ * The rows of a table, its header row first, as the text of their cells: of a header that sorts, its words, without the arrows it shows
+ * while the table is not sorted by it.
+ */
 export const rowsOf = (name: string) =>
   within(screen.getByRole('table', { name }))
     .getAllByRole('row')
-    .map((row) => Array.from(row.querySelectorAll('th, td'), (cell) => cell.textContent))
+    .map((row) => Array.from(row.querySelectorAll('th, td'), (cell) => cell.textContent?.replace(/↕$/u, '')))
 
 /** Each bar of a chart: its text, and the width it is drawn with. */
 export const barsOf = (name: string) =>

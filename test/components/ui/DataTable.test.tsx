@@ -60,16 +60,21 @@ describe('DataTable', () => {
   it('draws a row for each of the rows it is given, and a header for each column', () => {
     render(table([A, B]))
 
-    expect(headers().map((header) => header.textContent)).toEqual(['Name', 'Day', 'Time left', 'Actions'])
+    // Every header that sorts shows arrows; the one of the buttons is for a screen reader alone.
+    expect(headers().map((header) => header.textContent)).toEqual(['Name↕', 'Day↕', 'Time left↕', 'Actions'])
     expect(bodyRows().map((row) => row.textContent)).toEqual(['Alpha12Edit', 'Beta34Edit'])
   })
 
-  it('offers a sort on the columns that have a field, and a plain header on the others', () => {
+  it('offers a sort on the columns that have a field, and hides from the eye the header of the one of buttons', () => {
     render(table([A]))
 
     const [name, day, left, actions] = headers() as [HTMLElement, HTMLElement, HTMLElement, HTMLElement]
     for (const header of [name, day, left]) expect(within(header).getByRole('button')).toBeInTheDocument()
     expect(within(actions).queryByRole('button')).not.toBeInTheDocument()
+    // Its words are for a screen reader: every header that is seen has its arrows.
+    expect(actions.childElementCount).toBe(1)
+    expect(actions.firstElementChild).toHaveClass('sr-only')
+    expect(actions.firstElementChild).toHaveTextContent('Actions')
     expect(actions).toMatchSnapshot()
     expect(name).toMatchSnapshot()
   })

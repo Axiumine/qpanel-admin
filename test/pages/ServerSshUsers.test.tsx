@@ -4,16 +4,12 @@ import { describe, expect, it } from 'vitest'
 import {
   IconArrowUp,
   IconChevronUp,
-  IconKeyOff,
-  IconMinus,
   IconPen,
   IconPlug,
   IconPlus,
-  IconSave,
   IconTrash,
   IconUndo,
-  IconUserPlus,
-  IconX
+  IconUserPlus
 } from '@/components/ui/icons'
 import { SERVER_GONE } from '@/servers/messages'
 import {
@@ -28,10 +24,18 @@ import {
 } from '@/ssh/messages'
 
 import { stubClipboard } from '../helpers/clipboard'
-import { fill, press } from '../helpers/forms'
+import { expectOnLineOf, fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
+import {
+  expectDeleteAnswers,
+  expectFormCross,
+  expectIconButton,
+  expectOff,
+  expectOn,
+  expectPasswordToggle,
+  expectSaveButton
+} from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshEndpoint, sshServer, sshUser } from '../helpers/ssh'
 import { findToast } from '../helpers/toasts'
@@ -191,7 +195,7 @@ describe('the ways to log in, in the form', () => {
     expectIconButton(button('Remove way 1'), 'Remove way', IconTrash)
     expectIconButton(button('Move step 1 of way 1 earlier'), 'Ask earlier', IconArrowUp, 'bare')
     expectOff(button('Move step 1 of way 1 earlier'))
-    expectIconButton(button('Remove step 1 of way 1'), 'Remove step', IconMinus, 'bare')
+    expectIconButton(button('Remove step 1 of way 1'), 'Remove step', IconTrash)
     expectIconButton(button('Add way to log in'), 'Add way to log in', IconPlus)
     expect(screen.queryByText('No step yet.')).not.toBeInTheDocument()
   })
@@ -252,7 +256,7 @@ describe('the ways to log in, in the form', () => {
     fill('Username', 'ada')
     press('Add way to log in')
 
-    press('Create SSH user')
+    press('Save new SSH user')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Every way to log in needs at least one step.')
     expect(callsOf(stub.calls, 'CreateSshUser')).toHaveLength(0)
@@ -260,7 +264,7 @@ describe('the ways to log in, in the form', () => {
     addStep(2, 'PASSWORD')
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    press('Create SSH user')
+    press('Save new SSH user')
     expect(await sent(stub.calls, 'CreateSshUser')).toMatchObject({ input: { logins: [['PUBLICKEY'], ['PASSWORD']] } })
   })
 })
@@ -273,13 +277,13 @@ describe('adding an SSH user', () => {
     })
     press('Add SSH user')
     expect(screen.getByRole('group', { name: 'New SSH user' })).toBeInTheDocument()
-    expectIconButton(button('Create SSH user'), 'Create SSH user', IconSave, 'primary')
-    expectIconButton(button('Cancel SSH user form'), 'Cancel', IconX)
+    expectSaveButton(button('Save new SSH user'), 'Save new SSH user')
+    expectFormCross(button('Cancel SSH user form'), 'Cancel')
     expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove one-time code secret' })).not.toBeInTheDocument()
 
     fill('Username', ' ada ')
-    press('Create SSH user')
+    press('Save new SSH user')
 
     expect(await sent(stub.calls, 'CreateSshUser')).toStrictEqual({
       input: { idServer: 'srv-1', username: 'ada', notes: null, logins: [['PUBLICKEY']] }
@@ -303,7 +307,7 @@ describe('adding an SSH user', () => {
     fill('Password', PASSWORD)
     fill('One-time code secret', OTP)
     fill('Notes', 'n')
-    press('Create SSH user')
+    press('Save new SSH user')
 
     expect(await sent(stub.calls, 'CreateSshUser')).toStrictEqual({
       input: { idServer: 'srv-1', username: 'ada', notes: 'n', logins: [['PUBLICKEY']], password: PASSWORD, otp: OTP }
@@ -323,7 +327,7 @@ describe('adding an SSH user', () => {
     fill('Username', 'ada')
     fill('Password', PASSWORD)
     fill('One-time code secret', OTP)
-    press('Create SSH user')
+    press('Save new SSH user')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.getByLabelText('Username')).toHaveValue('ada')
@@ -377,7 +381,7 @@ describe('editing an SSH user', () => {
       SshServer: [withUsers([FULL]), withUsers([sshUser(1, { username: 'renamed' })])]
     })
     press('Edit SSH user user-1')
-    expectIconButton(button('Save SSH user'), 'Save SSH user', IconSave, 'primary')
+    expectSaveButton(button('Save SSH user'), 'Save SSH user')
 
     fill('Username', 'renamed')
     press('Save SSH user')
@@ -397,7 +401,9 @@ describe('editing an SSH user', () => {
   it('removes the stored secrets, each taken back before the save if wished', async () => {
     const { stub } = await open({ UpdateSshUser: UPDATED })
     press('Edit SSH user user-1')
-    expectIconButton(button('Remove password'), 'Remove password', IconKeyOff)
+    expectIconButton(button('Remove password'), 'Remove password', IconTrash)
+    expectOnLineOf(button('Remove password'), screen.getByLabelText('Password'))
+    expectOnLineOf(button('Remove one-time code secret'), screen.getByLabelText('One-time code secret'))
     fill('Password', 'typed and then removed')
 
     press('Remove password')

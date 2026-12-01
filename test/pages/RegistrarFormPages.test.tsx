@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import { IconMinus, IconSave, IconX } from '@/components/ui/icons'
+import { IconTrash } from '@/components/ui/icons'
 import { ICON_MAX_BYTES, ICON_TOO_LARGE, ICON_UNREADABLE, ICON_WRONG_TYPE } from '@/registrars/icon'
 import {
   REGISTRAR_GONE,
@@ -24,7 +24,7 @@ import {
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReply } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectFormCross, expectIconButton, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { ICON_DATA_URL, registrar, registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 
@@ -68,8 +68,8 @@ describe('the new registrar page', () => {
     expect(screen.getByRole('link', { name: 'Cancel registrar form' })).toHaveAttribute('href', '/registrars')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
-    expectIconButton(button('Create registrar'), 'Create registrar', IconSave, 'primary')
-    expectIconButton(screen.getByRole('link', { name: 'Cancel registrar form' }), 'Cancel registrar form', IconX)
+    expectSaveButton(button('Save new registrar'), 'Save new registrar')
+    expectFormCross(screen.getByRole('link', { name: 'Cancel registrar form' }), 'Cancel registrar form')
   })
 
   describe('before anything is sent', () => {
@@ -77,7 +77,7 @@ describe('the new registrar page', () => {
       const stub = stubGraphQL({})
       await renderRoute('/registrars/new')
 
-      press('Create registrar')
+      press('Save new registrar')
 
       expect(await screen.findByText('Enter the registrar name.')).toBeInTheDocument()
       expect(screen.getByLabelText('Name')).toBeInvalid()
@@ -89,12 +89,12 @@ describe('the new registrar page', () => {
       await renderRoute('/registrars/new')
 
       fill('Name', 'n'.repeat(101))
-      press('Create registrar')
+      press('Save new registrar')
       expect(await screen.findByText('The name is at most 100 characters.')).toBeInTheDocument()
       expect(stub.calls).toEqual([])
 
       fill('Name', 'n'.repeat(100))
-      press('Create registrar')
+      press('Save new registrar')
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateRegistrar')
       })
@@ -111,7 +111,7 @@ describe('the new registrar page', () => {
 
       fill('Name', 'Gandi')
       fill('Website', address)
-      press('Create registrar')
+      press('Save new registrar')
 
       expect(await screen.findByText('Enter an address that starts with http:// or https://.')).toBeInTheDocument()
       expect(stub.calls).toEqual([])
@@ -124,12 +124,12 @@ describe('the new registrar page', () => {
 
       fill('Name', 'Gandi')
       fill('Website', address(2049))
-      press('Create registrar')
+      press('Save new registrar')
       expect(await screen.findByText('The address is at most 2048 characters.')).toBeInTheDocument()
       expect(stub.calls).toEqual([])
 
       fill('Website', address(2048))
-      press('Create registrar')
+      press('Save new registrar')
       await waitFor(() => {
         expect(stub.calls.map((call) => call.operationName)).toContain('CreateRegistrar')
       })
@@ -143,7 +143,7 @@ describe('the new registrar page', () => {
 
       fill('Name', '  Gandi  ')
       fill('Website', ' https://gandi.example.test ')
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(router.state.location.pathname).toBe('/registrars')
@@ -160,7 +160,7 @@ describe('the new registrar page', () => {
       await renderRoute('/registrars/new')
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'Gandi', websiteUrl: null } })
@@ -175,10 +175,10 @@ describe('the new registrar page', () => {
       await renderRoute('/registrars/new')
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Create registrar' }))
+        expectSaveOff(screen.getByRole('button', { name: 'Save new registrar' }))
       })
       release()
       await screen.findByRole('table', { name: 'Registrars' })
@@ -194,13 +194,13 @@ describe('the new registrar page', () => {
       const { router } = await renderRoute('/registrars/new')
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/registrars/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Gandi')
-      expectOn(screen.getByRole('button', { name: 'Create registrar' }))
+      expectSaveOn(screen.getByRole('button', { name: 'Save new registrar' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
@@ -208,7 +208,7 @@ describe('the new registrar page', () => {
       await renderRoute('/registrars/new')
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(REGISTRAR_SAVE_UNAVAILABLE)
     })
@@ -221,9 +221,9 @@ describe('the new registrar page', () => {
       await renderRoute('/registrars/new')
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
       await screen.findByRole('alert')
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -245,7 +245,7 @@ describe('the new registrar page', () => {
       expect(screen.getByLabelText('Icon')).toHaveValue('')
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(stub.calls[0]?.variables).toStrictEqual({
@@ -367,7 +367,7 @@ describe('the new registrar page', () => {
       expect(screen.queryByRole('button', { name: 'Remove icon' })).not.toBeInTheDocument()
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'Gandi', websiteUrl: null, icon: null } })
@@ -413,7 +413,7 @@ describe('the new registrar page', () => {
       expect(canvas.drawImage.mock.calls).toEqual([[image, 5, 0, 20, 20, 0, 0, 20, 20]])
 
       fill('Name', 'Gandi')
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(stub.calls[0]?.variables).toStrictEqual({
@@ -435,7 +435,7 @@ describe('the new registrar page', () => {
 
       expect(await screen.findByText(ICON_TOO_LARGE)).toBeInTheDocument()
       expect(preview()).toHaveAttribute('src', 'data:image/png;base64,AQID')
-      expectOn(button('Create registrar'))
+      expectSaveOn(button('Save new registrar'))
     })
 
     it('says so when the file is not an image, and keeps the icon chosen before', async () => {
@@ -451,7 +451,7 @@ describe('the new registrar page', () => {
 
       expect(await screen.findByText(ICON_UNREADABLE)).toBeInTheDocument()
       expect(preview()).toHaveAttribute('src', 'data:image/png;base64,AQID')
-      expectOn(button('Create registrar'))
+      expectSaveOn(button('Save new registrar'))
     })
   })
 
@@ -461,20 +461,20 @@ describe('the new registrar page', () => {
       const pending = stubPendingImages()
       await renderRoute('/registrars/new')
       fill('Name', 'Gandi')
-      expectOn(button('Create registrar'))
+      expectSaveOn(button('Save new registrar'))
 
       choose('Icon', [THREE_BYTES])
 
-      expectOff(button('Create registrar'))
-      press('Create registrar')
+      expectSaveOff(button('Save new registrar'))
+      press('Save new registrar')
       await settle()
       expect(stub.calls).toEqual([])
 
       pending[0]?.finish()
       await waitFor(() => {
-        expectOn(button('Create registrar'))
+        expectSaveOn(button('Save new registrar'))
       })
-      press('Create registrar')
+      press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
       expect(stub.calls[0]?.variables).toStrictEqual({
@@ -494,7 +494,7 @@ describe('the new registrar page', () => {
       await waitFor(() => {
         expect(preview()).toHaveAttribute('src', 'data:image/png;base64,BAUG')
       })
-      expectOn(button('Create registrar'))
+      expectSaveOn(button('Save new registrar'))
 
       pending[0]?.finish()
       await waitFor(() => {
@@ -518,13 +518,13 @@ describe('the new registrar page', () => {
       })
 
       expect(preview()).not.toBeInTheDocument()
-      expectOff(button('Create registrar'))
+      expectSaveOff(button('Save new registrar'))
 
       pending[1]?.finish()
       await waitFor(() => {
         expect(preview()).toHaveAttribute('src', 'data:image/png;base64,BAUG')
       })
-      expectOn(button('Create registrar'))
+      expectSaveOn(button('Save new registrar'))
     })
 
     it('says nothing of an earlier file that fails after a later one was chosen', async () => {
@@ -538,7 +538,7 @@ describe('the new registrar page', () => {
       await settle()
 
       expect(screen.queryByText(ICON_UNREADABLE)).not.toBeInTheDocument()
-      expectOff(button('Create registrar'))
+      expectSaveOff(button('Save new registrar'))
     })
 
     it('drops an earlier file when the later one is refused, and can be saved', async () => {
@@ -550,7 +550,7 @@ describe('the new registrar page', () => {
       choose('Icon', [THREE_BYTES])
       choose('Icon', [fileOf('image/gif', 10)])
       expect(await screen.findByText(ICON_WRONG_TYPE)).toBeInTheDocument()
-      expectOn(button('Create registrar'))
+      expectSaveOn(button('Save new registrar'))
 
       pending[0]?.finish()
       await waitFor(() => {
@@ -571,7 +571,7 @@ describe('the new registrar page', () => {
 
       choose('Icon', [THREE_BYTES])
       choose('Icon', files)
-      expectOff(button('Create registrar'))
+      expectSaveOff(button('Save new registrar'))
       pending[0]?.finish()
 
       await waitFor(() => {
@@ -596,8 +596,8 @@ describe('the edit registrar page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Edit registrar' })).toBeInTheDocument()
     expect(screen.getByLabelText('Website')).toHaveValue('https://gandi.example.test')
     expect(preview()).toHaveAttribute('src', ICON_DATA_URL)
-    expectIconButton(button('Remove icon'), 'Remove icon', IconMinus)
-    expectIconButton(button('Save registrar'), 'Save registrar', IconSave, 'primary')
+    expectIconButton(button('Remove icon'), 'Remove icon', IconTrash)
+    expectSaveButton(button('Save registrar'), 'Save registrar')
     expect(stub.calls).toHaveLength(1)
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Registrar',
@@ -741,9 +741,9 @@ describe('the edit registrar page', () => {
     await screen.findByLabelText('Icon')
 
     choose('Icon', [THREE_BYTES])
-    expectOff(button('Save registrar'))
+    expectSaveOff(button('Save registrar'))
     fireEvent.click(button('Remove icon'))
-    expectOn(button('Save registrar'))
+    expectSaveOn(button('Save registrar'))
 
     pending[0]?.finish()
     await waitFor(() => {
