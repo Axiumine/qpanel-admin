@@ -547,11 +547,11 @@ docker image inspect "$LINTER" > /dev/null 2>&1 ||
 	push_block "linter image $LINTER not present locally." \
 		"docker pull $LINTER"
 
-# Metadata check only — no value is ever read here. qodana.sh loads the token into
-# the process env without printing it, and accepts one that is already exported,
-# which is why an exported token satisfies this check with no dotenv file present.
-[ -n "${QODANA_TOKEN:-}" ] || { [ -f "$ENV_FILE" ] && grep -q '^[[:space:]]*QODANA_TOKEN=' "$ENV_FILE"; } ||
-	push_block "no QODANA_TOKEN, in the environment or in $ENV_FILE — Qodana 2023.2+ refuses to start without one." \
+# Metadata check only: no value is read here. qodana.sh takes the token from the environment, this tree's env file or
+# Infisical (ADR-041), and never prints it.
+[ -n "${QODANA_TOKEN:-}" ] || grep -qsE "^[[:space:]]*QODANA_TOKEN[=][\"']?[^\"'[:space:]]" "$ENV_FILE" ||
+	node .githooks/gate-env.mjs --configured ||
+	push_block "no QODANA_TOKEN in the environment or in $ENV_FILE, and Infisical is not set up — Qodana 2023.2+ refuses to start without one." \
 		'# create this repo'"'"'s own project on https://qodana.cloud (never reuse a' \
 		'# backend service token — reports would land in that project), then:' \
 		"echo 'QODANA_TOKEN=<token>' >> $ENV_FILE"

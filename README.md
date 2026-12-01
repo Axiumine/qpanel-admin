@@ -388,9 +388,17 @@ Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: 
 | `DEV_PROXY_TARGET_*` | Vite dev server only | where `yarn dev` forwards each endpoint; required for `yarn dev` |
 | `VITE_SENTRY_DSN` | bundle | optional: turns error reporting on ("Error reports") |
 | `VITE_SENTRY_ENVIRONMENT` | bundle | the environment a report is filed under, `development` when empty |
-| `QODANA_TOKEN` | Qodana gate | this repo's own Qodana project |
+| `QODANA_TOKEN` | Qodana gate | this repo's own Qodana project; Infisical may hold it ("Infisical") |
 
 Every `VITE_` value is compiled into the public bundle: never put a secret in one (Semgrep refuses the obvious names).
+
+### Infisical
+
+The Qodana gate takes `QODANA_TOKEN` from `.env`, from the environment or, with the `INFISICAL_*` settings of the
+workspace's `env.shared.example` in the shell or an env file, from the folders `/shared` and `/qpanel-admin` of the
+Infisical project, which must both exist (`.githooks/gate-env.mjs`, parent ADR-041).
+
+The app itself takes nothing from Infisical, and the tests need nothing: whatever a `VITE_` variable holds is public.
 
 ## Commands
 

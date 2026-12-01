@@ -17,41 +17,41 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# The token lives in this repo's env file (see env.example) and is read from there. An
-# already-exported token is accepted first, which is also what makes the script usable
-# where the token arrives as a masked variable and no file exists.
+# The token lives in this repo's env file (see env.example) or in Infisical (ADR-041). An already-exported token is
+# accepted first, which is also what makes the script usable where the token arrives as a masked variable and no file exists.
 if [[ -z "${QODANA_TOKEN:-}" ]]; then
 	# This tree's env file; a linked worktree without one reads the main working tree's (ADR-029).
 	# shellcheck source=.githooks/env-file.sh
 	. .githooks/env-file.sh
 	ENV_FILE="$(qpanel_env_file .env "$PWD")"
 
-	if [[ ! -f $ENV_FILE ]]; then
-		cat >&2 << 'EOF'
-qodana.sh: no QODANA_TOKEN in the environment, and no .env next to this script or in the main working tree.
+	# Read QODANA_TOKEN only. Take everything after the first '=', strip one optional
+	# layer of surrounding single/double quotes. Never echo the value.
+	token=''
+	if [[ -f $ENV_FILE ]]; then
+		token="$(grep -E '^[[:space:]]*QODANA_TOKEN[[:space:]]*=' "$ENV_FILE" | tail -n1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//" || true)"
+	fi
+	[[ -z $token ]] || QODANA_TOKEN="$token"
+fi
+if [[ -z "${QODANA_TOKEN:-}" && -z "${QPANEL_GATE_ENV:-}" ]]; then
+	# Once: this script again, with what gate-env fetched in its environment.
+	QPANEL_GATE_ENV=1 exec node .githooks/gate-env.mjs QODANA_TOKEN -- ./qodana.sh "$@"
+fi
+if [[ -z "${QODANA_TOKEN:-}" ]]; then
+	cat >&2 << 'EOF'
+qodana.sh: no QODANA_TOKEN in the environment, in this repo's env file or in Infisical.
 
 Qodana 2023.2+ refuses to start without a project token, and the token is what
 unlocks the Ultimate tier this scan set depends on (SAST, SCA, license audit).
 
 Create the project on https://qodana.cloud (it is per-repository — the other
 repos' tokens belong to their own projects and filing this repo's reports
-under one of them would corrupt that project's baseline), then either:
+under one of them would corrupt that project's baseline), then either put it in
+Infisical, folder /qpanel-admin (README, "Infisical"), or:
 
     echo 'QODANA_TOKEN=<token>' >> .env
-
-or export it in the shell that runs the scan.
 EOF
-		exit 1
-	fi
-
-	# Read QODANA_TOKEN only. Take everything after the first '=', strip one optional
-	# layer of surrounding single/double quotes. Never echo the value.
-	QODANA_TOKEN="$(grep -E '^[[:space:]]*QODANA_TOKEN[[:space:]]*=' "$ENV_FILE" | tail -n1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//")"
-
-	if [[ -z "${QODANA_TOKEN:-}" ]]; then
-		echo "qodana.sh: QODANA_TOKEN missing or empty in $ENV_FILE" >&2
-		exit 1
-	fi
+	exit 1
 fi
 export QODANA_TOKEN
 
