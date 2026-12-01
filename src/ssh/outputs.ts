@@ -47,7 +47,7 @@ export const sshOutputs = (name: string, endpoint: SshEndpoint, user: SshUser): 
     return buildSshOutputs({
       target,
       jumps,
-      logins: user.logins.map((steps) => steps.map((method) => CATALOGUE_METHOD[method]))
+      logins: user.logins.map(({ methods }) => methods.map((method) => CATALOGUE_METHOD[method]))
     })
   } catch {
     // The library refuses what it cannot write safely, with a message that quotes nothing: the page says its own sentence.

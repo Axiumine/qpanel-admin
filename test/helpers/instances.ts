@@ -97,7 +97,17 @@ export const appDatabase = (number: number, users: readonly unknown[] = [], over
   id: `db-${String(number)}`,
   idDbInstance: 'ins-1',
   name: `shop${String(number)}`,
+  subdomains: [],
   users,
+  ...overrides
+})
+
+/** A subdomain that uses a database, as `appDatabases.subdomains` answers it: `www` of its own domain. */
+export const usingSubdomain = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `sub-${String(number)}`,
+  idDomain: `dom-${String(number)}`,
+  fqdn: `www.site${String(number)}.example.test`,
+  unicodeFqdn: `www.site${String(number)}.example.test`,
   ...overrides
 })
 

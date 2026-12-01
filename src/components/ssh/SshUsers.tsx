@@ -12,7 +12,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { IconUserPlus } from '@/components/ui/icons'
 import { useToasts } from '@/lib/toasts'
 import { EMPTY_SSH_USER } from '@/ssh/form'
-import { DEFAULT_LOGINS } from '@/ssh/logins'
+import { newUserWays } from '@/ssh/logins'
 import { sshUserCreateFailure, sshUserDeleteFailure, sshUserUpdateFailure } from '@/ssh/messages'
 import type { SshServer, SshUser } from '@/ssh/outputs'
 
@@ -106,9 +106,7 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
         <div role="group" aria-label="New SSH user" className="rounded-box border border-line bg-surface p-4">
           <SshUserForm
             initial={EMPTY_SSH_USER}
-            initialLogins={DEFAULT_LOGINS}
-            hasPassword={false}
-            hasOtp={false}
+            initialWays={newUserWays()}
             submitLabel="Save new SSH user"
             onSave={create}
             onCancel={close}

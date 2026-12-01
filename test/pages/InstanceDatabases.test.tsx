@@ -40,7 +40,7 @@ import {
   expectPasswordToggle,
   expectSaveButton
 } from '../helpers/icons'
-import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail } from '../helpers/instances'
+import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail, usingSubdomain } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 
@@ -106,6 +106,44 @@ describe('the application databases of an instance', () => {
       expect(within(databaseCard('shop1')).getByRole('table', { name: 'Users of shop1' })).toBeInTheDocument()
       expect(within(databaseCard('shop2')).getByText('No users.')).toBeInTheDocument()
       expect(within(databaseCard('shop2')).queryByRole('table')).not.toBeInTheDocument()
+    })
+
+    it('says under each name which subdomains use the database, each a link to the page of its domain', async () => {
+      const using = [
+        usingSubdomain(7),
+        usingSubdomain(8, { fqdn: 'api.xn--mller-kva.de', unicodeFqdn: 'api.müller.de' }),
+        // Two subdomains of one domain are two links to it.
+        usingSubdomain(9, { idDomain: 'dom-7' })
+      ]
+      await open({ appDatabases: [appDatabase(1, [appUser(1)], { subdomains: using }), appDatabase(2, [])] })
+      const card = within(databaseCard('shop1'))
+
+      expect(card.getByRole('heading', { level: 4, name: 'Used by' })).toBeInTheDocument()
+      const list = card.getByRole('list', { name: 'Subdomains using shop1' })
+      const links = within(list).getAllByRole('link')
+      expect(links.map((link) => [link.textContent, link.getAttribute('href'), link.getAttribute('title')])).toStrictEqual([
+        ['www.site7.example.test', '/domains/dom-7', null],
+        ['api.müller.de', '/domains/dom-8', 'api.xn--mller-kva.de'],
+        ['www.site9.example.test', '/domains/dom-7', null]
+      ])
+      expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+      expect(card.queryByText('No subdomain.')).not.toBeInTheDocument()
+      // Between the line of the name and the users.
+      const usedBy = list.parentElement as HTMLElement
+      expect(usedBy.previousElementSibling).toBe(databaseCard('shop1').firstElementChild)
+      expect(usedBy.nextElementSibling).toContainElement(card.getByRole('table', { name: 'Users of shop1' }))
+    })
+
+    it('says that no subdomain uses a database that none uses, whether it has users or not', async () => {
+      await open({ appDatabases: [SHOP, appDatabase(2, [])] })
+
+      for (const name of ['shop1', 'shop2']) {
+        const card = within(databaseCard(name))
+        expect(card.getByRole('heading', { level: 4, name: 'Used by' })).toBeInTheDocument()
+        expect(card.getByText('No subdomain.')).toBeInTheDocument()
+        expect(card.queryByRole('list', { name: `Subdomains using ${name}` })).not.toBeInTheDocument()
+        expect(card.queryByRole('link')).not.toBeInTheDocument()
+      }
     })
 
     it('offers the actions of each database as icons, named after it', async () => {

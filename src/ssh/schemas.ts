@@ -125,9 +125,13 @@ const fitsASecret = (text: string) => new TextEncoder().encode(text).length <= P
 /** A secret as typed: kept exactly, and empty means "no change". */
 const secretText = z.string().refine(fitsASecret, SECRET_TOO_LONG)
 
-/** The user form. The ways to log in are not a field: the form keeps them as a list of its own. */
+/** The user form. The ways to log in are not fields of it: the form keeps them as a list of its own, checked by `sshWaySchema`. */
 export const sshUserSchema = z.object({
-  username: z.string().trim().refine(isSshUsername, USERNAME_MESSAGE),
+  username: z.string().trim().refine(isSshUsername, USERNAME_MESSAGE)
+})
+
+/** What is typed for one way to log in. */
+export const sshWaySchema = z.object({
   password: secretText,
   otp: secretText,
   notes: optionalText(NOTE_BODY_MAX)

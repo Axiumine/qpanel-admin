@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { EMPTY_SSH_KEY, EMPTY_SSH_USER, endpointToFormInput, sshKeyToFormInput, sshUserToFormInput } from '@/ssh/form'
+import {
+  EMPTY_SSH_KEY,
+  EMPTY_SSH_USER,
+  endpointToFormInput,
+  sshKeyToFormInput,
+  sshUserToFormInput,
+  sshUserToWays
+} from '@/ssh/form'
 import type { SshEndpoint, SshKey, SshUser } from '@/ssh/outputs'
 
-import { knockPort, sshEndpoint, sshKey, sshUser } from '../helpers/ssh'
+import { knockPort, sshEndpoint, sshKey, sshLogin, sshUser } from '../helpers/ssh'
 
 describe('the form of an endpoint', () => {
   it('is blank on port 22 for a server with none', () => {
@@ -48,15 +55,37 @@ describe('the form of an endpoint', () => {
 })
 
 describe('the form of a user', () => {
+  const saved = sshUser(1, {
+    logins: [
+      sshLogin(7, { methods: ['PUBLICKEY', 'PASSWORD'], passwordSecretId: 'sec-1', notes: 'From the office.' }),
+      sshLogin(3, { methods: ['KEYBOARD_INTERACTIVE'], otpSecretId: 'sec-2' }),
+      sshLogin(5, { passwordSecretId: undefined, otpSecretId: undefined, notes: undefined })
+    ]
+  }) as SshUser
+  const UNTYPED = { password: '', otp: '', removingPassword: false, removingOtp: false }
+
   it('starts empty', () => {
-    expect(EMPTY_SSH_USER).toStrictEqual({ username: '', password: '', otp: '', notes: '' })
+    expect(EMPTY_SSH_USER).toStrictEqual({ username: '' })
   })
 
-  it('holds the name and the notes of a saved one, never a secret', () => {
-    const saved = sshUser(1, { notes: 'n', passwordSecretId: 'sec-1', otpSecretId: 'sec-2' }) as SshUser
+  it('holds the name of a saved one', () => {
+    expect(sshUserToFormInput(saved)).toStrictEqual({ username: 'user-1' })
+  })
 
-    expect(sshUserToFormInput(saved)).toStrictEqual({ username: 'user-1', password: '', otp: '', notes: 'n' })
-    expect(sshUserToFormInput(sshUser(2) as SshUser).notes).toBe('')
+  it('holds the ways of a saved one in order, each under a key of its own, with its note and what it stores, never a secret', () => {
+    expect(sshUserToWays(saved)).toStrictEqual([
+      {
+        ...UNTYPED,
+        key: 1,
+        id: 'way-7',
+        steps: ['PUBLICKEY', 'PASSWORD'],
+        notes: 'From the office.',
+        hasPassword: true,
+        hasOtp: false
+      },
+      { ...UNTYPED, key: 2, id: 'way-3', steps: ['KEYBOARD_INTERACTIVE'], notes: '', hasPassword: false, hasOtp: true },
+      { ...UNTYPED, key: 3, id: 'way-5', steps: ['PUBLICKEY'], notes: '', hasPassword: false, hasOtp: false }
+    ])
   })
 })
 

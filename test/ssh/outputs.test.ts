@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { describeHop, describeKnock } from '@/ssh/describe'
 import { type SshEndpoint, sshOutputs, type SshUser } from '@/ssh/outputs'
 
-import { knockPort, sshEndpoint, sshHop, sshKey, sshUser } from '../helpers/ssh'
+import { knockPort, sshEndpoint, sshHop, sshKey, sshLogin, sshUser } from '../helpers/ssh'
 
 const endpoint = (overrides: Record<string, unknown> = {}) => sshEndpoint(overrides) as SshEndpoint
 const user = (overrides: Record<string, unknown> = {}) => sshUser(1, overrides) as SshUser
@@ -28,7 +28,7 @@ describe('sshOutputs', () => {
         ]
       }),
       user({
-        logins: [['PUBLICKEY', 'KEYBOARD_INTERACTIVE'], ['PASSWORD']],
+        logins: [sshLogin(1, { methods: ['PUBLICKEY', 'KEYBOARD_INTERACTIVE'] }), sshLogin(2, { methods: ['PASSWORD'] })],
         keys: [sshKey(1, { location: '~/.ssh/first' }), sshKey(2), sshKey(3, { location: '~/.ssh/third' })]
       })
     )

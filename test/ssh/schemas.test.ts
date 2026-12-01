@@ -21,6 +21,7 @@ import {
   type SshKeyFormInput,
   sshKeySchema,
   sshUserSchema,
+  sshWaySchema,
   USERNAME_MESSAGE
 } from '@/ssh/schemas'
 
@@ -146,31 +147,36 @@ describe('the endpoint form', () => {
 })
 
 describe('the user form', () => {
-  const user = (input: Record<string, string> = {}) =>
-    sshUserSchema.safeParse({ username: 'ada', password: '', otp: '', notes: '', ...input })
+  const user = (username: string) => sshUserSchema.safeParse({ username })
 
-  it('reads the name and the notes trimmed, and the secrets as typed', () => {
-    expect(user({ username: ' CORP\\ada$ ', password: ' p ', otp: ' o ', notes: ' n ' }).data).toStrictEqual({
-      username: 'CORP\\ada$',
-      password: ' p ',
-      otp: ' o ',
-      notes: 'n'
+  it('reads the name trimmed, and nothing of the ways to log in, which are not fields of it', () => {
+    expect(sshUserSchema.safeParse({ username: ' CORP\\ada$ ', password: 'p', otp: 'o', notes: 'n' }).data).toStrictEqual({
+      username: 'CORP\\ada$'
     })
-    expect(user().data?.notes).toBeNull()
-  })
-
-  it('takes a secret of 64 KB, counted in bytes', () => {
-    expect(user({ password: 'é'.repeat(32_768), otp: 'o'.repeat(65_536) }).success).toBe(true)
-    expect(issuesOf(user({ password: `${'é'.repeat(32_768)}a` }))).toStrictEqual([['password', SECRET_TOO_LONG]])
-    expect(issuesOf(user({ otp: 'o'.repeat(65_537) }))).toStrictEqual([['otp', SECRET_TOO_LONG]])
   })
 
   it.each(['', '-a', 'a b', 'a'.repeat(129)])('refuses the name %j', (username) => {
-    expect(issuesOf(user({ username }))).toStrictEqual([['username', USERNAME_MESSAGE]])
+    expect(issuesOf(user(username))).toStrictEqual([['username', USERNAME_MESSAGE]])
+  })
+})
+
+describe('what is typed for a way to log in', () => {
+  const way = (input: Record<string, string> = {}) => sshWaySchema.safeParse({ password: '', otp: '', notes: '', ...input })
+
+  it('reads the note trimmed, and the secrets as typed', () => {
+    expect(way({ password: ' p ', otp: ' o ', notes: ' n ' }).data).toStrictEqual({ password: ' p ', otp: ' o ', notes: 'n' })
+    expect(way({ notes: '  ' }).data).toStrictEqual({ password: '', otp: '', notes: null })
   })
 
-  it('refuses notes that are too long', () => {
-    expect(user({ notes: 'n'.repeat(10_001) }).success).toBe(false)
+  it('takes a secret of 64 KB, counted in bytes', () => {
+    expect(way({ password: 'é'.repeat(32_768), otp: 'o'.repeat(65_536) }).success).toBe(true)
+    expect(issuesOf(way({ password: `${'é'.repeat(32_768)}a` }))).toStrictEqual([['password', SECRET_TOO_LONG]])
+    expect(issuesOf(way({ otp: 'o'.repeat(65_537) }))).toStrictEqual([['otp', SECRET_TOO_LONG]])
+  })
+
+  it('takes a note at its cap, and refuses a longer one', () => {
+    expect(way({ notes: 'n'.repeat(10_000) }).success).toBe(true)
+    expect(issuesOf(way({ notes: 'n'.repeat(10_001) }))).toStrictEqual([['notes', 'Use at most 10000 characters.']])
   })
 })
 

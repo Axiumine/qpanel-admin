@@ -7,11 +7,46 @@ import {
   SSH_LOGIN_MAX_STEPS
 } from '@thedoctorweb_agency/qpanel-common/catalogues/ssh'
 
+/** The steps of one way to log in: methods the server asks one after the other (`ssh`'s `AuthenticationMethods`). */
+export type Steps = readonly SshAuthMethod[]
+
+/** A user's ways to log in, as the library checks them: a list of alternatives, any one of which is enough. */
+export type Logins = readonly Steps[]
+
 /**
- * A user's ways to log in, as the form edits them and the page says them: a list of alternatives, any one of which is enough, each a
- * list of methods the server asks one after the other (`ssh`'s `AuthenticationMethods`).
+ * One way to log in as the form edits it: its steps, what it stores and what has been typed for it. The password, the one-time code
+ * secret and the note are the way's own.
  */
-export type Logins = readonly (readonly SshAuthMethod[])[]
+export interface WayDraft {
+  /** Names the way among those of the form, saved or not: it stays when another is removed. */
+  readonly key: number
+  /** The saved way this is, or `null` for a new one. */
+  readonly id: string | null
+  readonly steps: Steps
+  /** ⚠️ A secret field starts empty and is never filled from the service: empty means "no change". */
+  readonly password: string
+  readonly otp: string
+  readonly notes: string
+  /** Whether each secret is stored: only then is there one to remove. */
+  readonly hasPassword: boolean
+  readonly hasOtp: boolean
+  readonly removingPassword: boolean
+  readonly removingOtp: boolean
+}
+
+/** A way that is not saved, with these steps and nothing else. */
+export const newWay = (key: number, steps: Steps): WayDraft => ({
+  key,
+  id: null,
+  steps,
+  password: '',
+  otp: '',
+  notes: '',
+  hasPassword: false,
+  hasOtp: false,
+  removingPassword: false,
+  removingOtp: false
+})
 
 /** What the library calls each method of the service. */
 export const CATALOGUE_METHOD: Readonly<Record<SshAuthMethod, CatalogueMethod>> = {
@@ -24,45 +59,43 @@ export const METHODS: readonly SshAuthMethod[] = ['PUBLICKEY', 'PASSWORD', 'KEYB
 
 export const methodLabel = (method: SshAuthMethod): string => SSH_AUTH_METHOD_LABELS[CATALOGUE_METHOD[method]]
 
-/** What a new user starts with: a public key alone. */
-export const DEFAULT_LOGINS: Logins = [['PUBLICKEY']]
+/** What a new user starts with: one way, a public key alone. */
+export const newUserWays = (): readonly WayDraft[] => [newWay(1, ['PUBLICKEY'])]
 
 /** One way to log in, in words, its steps in order, as one sentence: only the first begins with a capital. */
-export const describeLogin = (steps: readonly SshAuthMethod[]): string =>
+export const describeLogin = (steps: Steps): string =>
   steps.map((method, index) => (index === 0 ? methodLabel(method) : methodLabel(method).toLowerCase())).join(', then ')
 
 /** A password or a one-time prompt is asked once in a way to log in; two public keys are two different keys. */
-export const canAddStep = (steps: readonly SshAuthMethod[], method: SshAuthMethod): boolean =>
+export const canAddStep = (steps: Steps, method: SshAuthMethod): boolean =>
   steps.length < SSH_LOGIN_MAX_STEPS && (method === 'PUBLICKEY' || !steps.includes(method))
 
-export const canAddLogin = (logins: Logins): boolean => logins.length < SSH_LOGIN_MAX_ALTERNATIVES
+export const canAddWay = (ways: readonly WayDraft[]): boolean => ways.length < SSH_LOGIN_MAX_ALTERNATIVES
 
-const replaceAt = (logins: Logins, way: number, steps: readonly SshAuthMethod[]): Logins =>
-  logins.map((current, index) => (index === way ? steps : current))
+/** A new way to log in, with no step yet, under a key no way of the form has. */
+export const addWay = (ways: readonly WayDraft[]): readonly WayDraft[] => [
+  ...ways,
+  newWay(Math.max(0, ...ways.map((way) => way.key)) + 1, [])
+]
 
-/** A new way to log in, with no step yet. */
-export const addLogin = (logins: Logins): Logins => [...logins, []]
+export const removeWay = (ways: readonly WayDraft[], key: number): readonly WayDraft[] => ways.filter((way) => way.key !== key)
 
-export const removeLogin = (logins: Logins, way: number): Logins => logins.filter((_, index) => index !== way)
+/** The way of that key, with `change` made to it. */
+export const changeWay = (ways: readonly WayDraft[], key: number, change: Partial<WayDraft>): readonly WayDraft[] =>
+  ways.map((way) => (way.key === key ? { ...way, ...change } : way))
 
-/** `method` asked after the steps the way has. */
-export const addStep = (logins: Logins, way: number, method: SshAuthMethod): Logins =>
-  replaceAt(logins, way, [...logins[way]!, method])
+/** `method` asked after the steps there are. */
+export const addStep = (steps: Steps, method: SshAuthMethod): Steps => [...steps, method]
 
-export const removeStep = (logins: Logins, way: number, step: number): Logins =>
-  replaceAt(
-    logins,
-    way,
-    logins[way]!.filter((_, index) => index !== step)
-  )
+export const removeStep = (steps: Steps, step: number): Steps => steps.filter((_, index) => index !== step)
 
 /** The step changes place with the one before it. */
-export const moveStepUp = (logins: Logins, way: number, step: number): Logins => {
-  const steps = [...logins[way]!]
+export const moveStepUp = (steps: Steps, step: number): Steps => {
+  const moved = [...steps]
 
-  steps.splice(step - 1, 2, steps[step]!, steps[step - 1]!)
+  moved.splice(step - 1, 2, moved[step]!, moved[step - 1]!)
 
-  return replaceAt(logins, way, steps)
+  return moved
 }
 
 const PROBLEM: Readonly<Record<SshLoginProblem, string>> = {

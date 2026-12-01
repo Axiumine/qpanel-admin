@@ -11,7 +11,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronUp, IconPen, IconPlug, IconTrash } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
-import { sshUserToFormInput } from '@/ssh/form'
+import { sshUserToFormInput, sshUserToWays } from '@/ssh/form'
 import { describeLogin } from '@/ssh/logins'
 import type { SshServer, SshUser } from '@/ssh/outputs'
 
@@ -30,7 +30,7 @@ interface SshUserCardProps {
 }
 
 /**
- * One SSH user of a server: how they log in, their stored secrets, their keys, and the commands that log them in, which open and close
+ * One SSH user of a server: the ways they log in, each with its stored secrets and note, their keys, and the commands that log them in, which open and close
  * with their button. Editing gives the card to the form, which drops a revealed value with it.
  */
 export const SshUserCard = ({
@@ -54,9 +54,7 @@ export const SshUserCard = ({
       {editing ? (
         <SshUserForm
           initial={sshUserToFormInput(user)}
-          initialLogins={user.logins}
-          hasPassword={Boolean(user.passwordSecretId)}
-          hasOtp={Boolean(user.otpSecretId)}
+          initialWays={sshUserToWays(user)}
           submitLabel="Save SSH user"
           onSave={onSave}
           onCancel={onCancel}
@@ -101,24 +99,35 @@ export const SshUserCard = ({
               <SshCommands serverName={server.name} endpoint={server.sshEndpoint ?? null} user={user} />
             </section>
           ) : null}
-          <div>
+          <div className="flex flex-col gap-2">
             <p className="text-xs text-ink-muted">Ways to log in (any one)</p>
-            <ul aria-label={`Ways ${user.username} logs in`} className="list-inside list-disc text-sm">
-              {user.logins.map((steps) => {
-                const way = describeLogin(steps)
+            <ul aria-label={`Ways ${user.username} logs in`} className="flex flex-col gap-2">
+              {user.logins.map((way, index) => {
+                const owner = `${user.username} (way ${String(index + 1)})`
 
-                return <li key={way}>{way}</li>
+                return (
+                  <li key={way.id} className="flex flex-col gap-2 rounded-box border border-line p-3">
+                    <p className="text-sm font-semibold">{describeLogin(way.methods)}</p>
+                    {/* A way that asks a password says when none is stored; one that does not has the line only to show one. */}
+                    {way.passwordSecretId || way.methods.includes('PASSWORD') ? (
+                      <div>
+                        <p className="text-xs text-ink-muted">Password</p>
+                        <StoredPassword secretId={way.passwordSecretId ?? null} owner={owner} />
+                      </div>
+                    ) : null}
+                    {way.otpSecretId ? (
+                      <StoredSecret secretId={way.otpSecretId} noun="one-time code secret" owner={owner} />
+                    ) : null}
+                    {way.notes ? (
+                      <p className="text-sm">
+                        <NoteText>{way.notes}</NoteText>
+                      </p>
+                    ) : null}
+                  </li>
+                )
               })}
             </ul>
           </div>
-          <div>
-            <p className="text-xs text-ink-muted">Password</p>
-            <StoredPassword secretId={user.passwordSecretId ?? null} owner={user.username} />
-          </div>
-          {user.otpSecretId ? (
-            <StoredSecret secretId={user.otpSecretId} noun="one-time code secret" owner={user.username} />
-          ) : null}
-          {user.notes ? <NoteText>{user.notes}</NoteText> : null}
         </>
       )}
       <SshKeys user={user} onChanged={onChanged} />

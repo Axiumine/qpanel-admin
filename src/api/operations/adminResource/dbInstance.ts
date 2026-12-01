@@ -48,6 +48,12 @@ export const DbInstanceDocument = graphql(`
         id
         idDbInstance
         name
+        subdomains {
+          id
+          idDomain
+          fqdn
+          unicodeFqdn
+        }
         users {
           id
           idAppDatabase

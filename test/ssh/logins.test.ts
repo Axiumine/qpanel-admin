@@ -1,20 +1,24 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  addLogin,
   addStep,
-  canAddLogin,
+  addWay,
   canAddStep,
+  canAddWay,
   CATALOGUE_METHOD,
-  DEFAULT_LOGINS,
+  changeWay,
   describeLogin,
   type Logins,
   loginsProblem,
   methodLabel,
   METHODS,
   moveStepUp,
-  removeLogin,
-  removeStep
+  newUserWays,
+  newWay,
+  removeStep,
+  removeWay,
+  type Steps,
+  type WayDraft
 } from '@/ssh/logins'
 
 describe('the methods', () => {
@@ -26,10 +30,6 @@ describe('the methods', () => {
       KEYBOARD_INTERACTIVE: 'keyboard-interactive'
     })
     expect(METHODS.map(methodLabel)).toStrictEqual(['Public key', 'Password', 'One-time code'])
-  })
-
-  it('start a new user with a public key alone', () => {
-    expect(DEFAULT_LOGINS).toStrictEqual([['PUBLICKEY']])
   })
 
   it('describe a way in the order of its steps', () => {
@@ -52,37 +52,97 @@ describe('what can be added', () => {
   })
 
   it('stops at eight ways', () => {
-    const ways = (count: number): Logins => Array.from({ length: count }, () => ['PUBLICKEY'])
+    const ways = (count: number) => Array.from({ length: count }, (_, index) => newWay(index + 1, ['PUBLICKEY']))
 
-    expect(canAddLogin(ways(7))).toBe(true)
-    expect(canAddLogin(ways(8))).toBe(false)
+    expect(canAddWay(ways(7))).toBe(true)
+    expect(canAddWay(ways(8))).toBe(false)
   })
 })
 
-describe('the edits', () => {
-  const logins: Logins = [['PUBLICKEY'], ['PASSWORD', 'KEYBOARD_INTERACTIVE', 'PUBLICKEY']]
+const BLANK = {
+  id: null,
+  password: '',
+  otp: '',
+  notes: '',
+  hasPassword: false,
+  hasOtp: false,
+  removingPassword: false,
+  removingOtp: false
+}
 
-  it('add an empty way at the end, and remove one', () => {
-    expect(addLogin(logins)).toStrictEqual([...logins, []])
-    expect(removeLogin(logins, 0)).toStrictEqual([logins[1]])
-    expect(removeLogin(logins, 1)).toStrictEqual([logins[0]])
+describe('a way as the form edits it', () => {
+  it('is not saved, and holds nothing but its steps', () => {
+    expect(newWay(4, ['PASSWORD'])).toStrictEqual({ ...BLANK, key: 4, steps: ['PASSWORD'] })
   })
 
-  it('add a step at the end of one way, and remove one', () => {
-    expect(addStep(logins, 0, 'PASSWORD')).toStrictEqual([['PUBLICKEY', 'PASSWORD'], logins[1]])
-    expect(removeStep(logins, 1, 1)).toStrictEqual([logins[0], ['PASSWORD', 'PUBLICKEY']])
+  it('is one for a new user, a public key alone', () => {
+    expect(newUserWays()).toStrictEqual([{ ...BLANK, key: 1, steps: ['PUBLICKEY'] }])
+  })
+})
+
+describe('the edits of the ways', () => {
+  const first: WayDraft = { ...newWay(1, ['PUBLICKEY']), id: 'way-1', password: 'typed' }
+  const second: WayDraft = { ...newWay(2, ['PASSWORD']), notes: 'n' }
+  const third: WayDraft = newWay(3, [])
+  const ways = [first, second, third]
+
+  it('add an empty way at the end, under a key past every key there is', () => {
+    expect(addWay(ways)).toStrictEqual([...ways, { ...BLANK, key: 4, steps: [] }])
+    // The highest key, wherever it stands: neither the last one nor the number of ways says it.
+    expect(addWay([third, first]).map((way) => way.key)).toStrictEqual([3, 1, 4])
+    expect(addWay([]).map((way) => way.key)).toStrictEqual([1])
   })
 
-  it('move a step before the one before it', () => {
-    expect(moveStepUp(logins, 1, 1)).toStrictEqual([logins[0], ['KEYBOARD_INTERACTIVE', 'PASSWORD', 'PUBLICKEY']])
-    expect(moveStepUp(logins, 1, 2)).toStrictEqual([logins[0], ['PASSWORD', 'PUBLICKEY', 'KEYBOARD_INTERACTIVE']])
+  it('remove the way of that key, and leave the others as they were', () => {
+    expect(removeWay(ways, 1)).toStrictEqual([second, third])
+    expect(removeWay(ways, 2)).toStrictEqual([first, third])
+    expect(removeWay([third, first], 3)).toStrictEqual([first])
+    expect(removeWay(ways, 9)).toStrictEqual(ways)
+  })
+
+  it('change the way of that key, and no other', () => {
+    expect(changeWay(ways, 2, { otp: 'o', removingOtp: true })).toStrictEqual([
+      first,
+      { ...second, otp: 'o', removingOtp: true },
+      third
+    ])
+    expect(changeWay([third, first], 1, { steps: ['PASSWORD'] })).toStrictEqual([third, { ...first, steps: ['PASSWORD'] }])
+    expect(changeWay(ways, 9, { otp: 'o' })).toStrictEqual(ways)
   })
 
   it('leave what they were given as it was', () => {
-    moveStepUp(logins, 1, 1)
-    addStep(logins, 0, 'PASSWORD')
+    addWay(ways)
+    removeWay(ways, 1)
+    changeWay(ways, 1, { password: 'other' })
 
-    expect(logins).toStrictEqual([['PUBLICKEY'], ['PASSWORD', 'KEYBOARD_INTERACTIVE', 'PUBLICKEY']])
+    expect(ways).toStrictEqual([
+      { ...BLANK, key: 1, id: 'way-1', steps: ['PUBLICKEY'], password: 'typed' },
+      { ...BLANK, key: 2, steps: ['PASSWORD'], notes: 'n' },
+      { ...BLANK, key: 3, steps: [] }
+    ])
+  })
+})
+
+describe('the edits of the steps', () => {
+  const steps: Steps = ['PASSWORD', 'KEYBOARD_INTERACTIVE', 'PUBLICKEY']
+
+  it('add a step at the end, and remove one', () => {
+    expect(addStep(['PUBLICKEY'], 'PASSWORD')).toStrictEqual(['PUBLICKEY', 'PASSWORD'])
+    expect(removeStep(steps, 1)).toStrictEqual(['PASSWORD', 'PUBLICKEY'])
+    expect(removeStep(steps, 0)).toStrictEqual(['KEYBOARD_INTERACTIVE', 'PUBLICKEY'])
+  })
+
+  it('move a step before the one before it', () => {
+    expect(moveStepUp(steps, 1)).toStrictEqual(['KEYBOARD_INTERACTIVE', 'PASSWORD', 'PUBLICKEY'])
+    expect(moveStepUp(steps, 2)).toStrictEqual(['PASSWORD', 'PUBLICKEY', 'KEYBOARD_INTERACTIVE'])
+  })
+
+  it('leave what they were given as it was', () => {
+    addStep(steps, 'PUBLICKEY')
+    removeStep(steps, 0)
+    moveStepUp(steps, 1)
+
+    expect(steps).toStrictEqual(['PASSWORD', 'KEYBOARD_INTERACTIVE', 'PUBLICKEY'])
   })
 })
 

@@ -1,3 +1,5 @@
+import type { WayDraft } from '@/ssh/logins'
+import { newWay } from '@/ssh/logins'
 import type { SshEndpoint, SshKey, SshUser } from '@/ssh/outputs'
 import { type EndpointFormInput, SSH_DEFAULT_PORT, type SshKeyFormInput, type SshUserFormInput } from '@/ssh/schemas'
 
@@ -17,14 +19,20 @@ export const endpointToFormInput = (endpoint: SshEndpoint | null): EndpointFormI
 })
 
 /** The form of a user who does not exist yet. */
-export const EMPTY_SSH_USER: SshUserFormInput = { username: '', password: '', otp: '', notes: '' }
+export const EMPTY_SSH_USER: SshUserFormInput = { username: '' }
 
-/** What a saved user puts in the form. ⚠️ Never a secret: no operation answers one. */
-export const sshUserToFormInput = (user: SshUser): SshUserFormInput => ({
-  ...EMPTY_SSH_USER,
-  username: user.username,
-  notes: user.notes ?? ''
-})
+/** What a saved user puts in the form's fields. */
+export const sshUserToFormInput = (user: SshUser): SshUserFormInput => ({ username: user.username })
+
+/** The ways of a saved user as the form edits them. ⚠️ Never a secret: no operation answers one. */
+export const sshUserToWays = (user: SshUser): readonly WayDraft[] =>
+  user.logins.map((way, index) => ({
+    ...newWay(index + 1, way.methods),
+    id: way.id,
+    notes: way.notes ?? '',
+    hasPassword: Boolean(way.passwordSecretId),
+    hasOtp: Boolean(way.otpSecretId)
+  }))
 
 /** The form of a key that does not exist yet. */
 export const EMPTY_SSH_KEY: SshKeyFormInput = {

@@ -43,14 +43,21 @@ export const sshKey = (number: number, overrides: Record<string, unknown> = {}) 
   ...overrides
 })
 
+/** A way to log in as `server.sshUsers.logins` answers it: a public key alone, with nothing stored and no note, unless told otherwise. */
+export const sshLogin = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `way-${String(number)}`,
+  methods: ['PUBLICKEY'],
+  passwordSecretId: null,
+  otpSecretId: null,
+  notes: null,
+  ...overrides
+})
+
 /** An SSH user who logs in with a public key, with nothing stored and no key, unless told otherwise. */
 export const sshUser = (number: number, overrides: Record<string, unknown> = {}) => ({
   id: `usr-${String(number)}`,
   username: `user-${String(number)}`,
-  logins: [['PUBLICKEY']],
-  passwordSecretId: null,
-  otpSecretId: null,
-  notes: null,
+  logins: [sshLogin(1)],
   keys: [],
   ...overrides
 })

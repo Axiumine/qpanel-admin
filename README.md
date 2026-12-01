@@ -539,11 +539,15 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
   between knocks and how long the port stays open. The closing sequence and the times exist only with a knock, and go with its last port.
 - **Ways to log in** (`LoginsEditor`): any one way is enough, and the steps of a way are asked in order (public key, password, one-time
   code), as sshd's `AuthenticationMethods`. The rules are qpanel-common's (`catalogues/ssh`), checked before the save.
+- **Each way has its own password, one-time code secret and note** (parent ADR-043), edited in the way's box and shown in its box on the
+  user's card, where the password's line stands for a way that asks a password or stores one. A saved way is sent with its id, which is what keeps its secrets: a secret left empty stays, the trash beside it sends
+  `null`, and a way left out of the list is deleted with what it stores. What is typed in each way is checked by `sshWaySchema`
+  (`readWays`, `SshUserForm`), and the problems show under the fields of that way.
 - **Users and keys** (`SshUsers`, `SshUserCard`, `SshKeys`): any number of users, each with any number of keys (key file, security key
   or passkey, certificate). One form at a time in each list; a user's keys stay in reach while its form is open.
-- **Secrets** (password, one-time code secret, private key, passphrase, PIN) behave as every stored password: masked, revealed or copied by
-  `revealSecret` alone (`StoredSecret`, `useSecretReveal`), write-only in the forms, emptied after every attempt, and removed only by
-  asking ("Remove …", sent as `null`).
+- **Secrets** (a way's password and one-time code secret; a key's private key, passphrase and PIN) behave as every stored password: masked,
+  revealed or copied by `revealSecret` alone (`StoredSecret`, `useSecretReveal`), write-only in the forms, emptied after every attempt, and
+  removed only by asking ("Remove …", sent as `null`).
 - **Commands** (`SshCommands`, `src/ssh/outputs.ts`): the knock of each host, one `ssh` command per way to log in and an `~/.ssh/config`
   block, built in the browser by qpanel-common's `connection/ssh`. They hold no secret.
 
@@ -552,6 +556,8 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
 The resource service's `appDatabase` module. `AppDatabases` (on `/instances/$id`, under the management accounts) lists the instance's databases, each with
 its users: add, rename and delete a database, add, edit and delete a user, one form open at a time, each change followed by a new read of the instance.
 A database's buttons, "Add user" first, stand at the top right of its card.
+Under them the card says which subdomains use the database ("Used by", `DatabaseSubdomains`: each a link to its domain's page, a subdomain
+once whatever the number of its users; the service answers them as `AppDatabase.subdomains`).
 Deleting a database says its users, their passwords and their subdomain links go with it.
 
 - **A database's name** is checked against its engine before the service is asked (`src/databases/schemas.ts`, the service's rules): PostgreSQL up to 63

@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 
 import { expectSaveButton, expectSaveOff, expectSaveOn } from '../../helpers/icons'
 
-const form = (button: React.ReactNode, onSubmit = vi.fn()) =>
+const form = (button: ReactNode, onSubmit = vi.fn()) =>
   render(
     <form
       aria-label="A form"

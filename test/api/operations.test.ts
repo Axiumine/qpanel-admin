@@ -30,6 +30,7 @@ import { InstanceDatabasesDocument } from '@/api/operations/adminResource/instan
 import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
 import { SessionDocument } from '@/api/operations/adminResource/session'
+import { SshServerDocument } from '@/api/operations/adminResource/sshServer'
 import { UnlinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/unlinkSubdomainDatabaseUser'
 import { UpdateAppDatabaseDocument } from '@/api/operations/adminResource/updateAppDatabase'
 import { UpdateAppDatabaseUserDocument } from '@/api/operations/adminResource/updateAppDatabaseUser'
@@ -237,6 +238,30 @@ describe('the operations the SPA sends', () => {
       expect(stub.calls.map((call) => [call.url, call.authorization])).toEqual(
         Object.keys(DOCUMENTS).map(() => [ENDPOINT.adminResource, 'Bearer access:tok-1'])
       )
+    })
+  })
+
+  describe('what a page asks for with its read', () => {
+    /** The selection of one field of a document, on one line. */
+    const selectionOf = (document: DocumentNode, field: string): string | undefined => {
+      let found: string | undefined
+      visit(document, {
+        Field(node) {
+          if (node.name.value === field && node.selectionSet !== undefined) {
+            found = print(node.selectionSet).replace(/\s+/g, ' ')
+          }
+        }
+      })
+
+      return found
+    }
+
+    it('asks each application database which subdomains use it, with what names and links them', () => {
+      expect(selectionOf(DbInstanceDocument, 'subdomains')).toBe('{ id idDomain fqdn unicodeFqdn }')
+    })
+
+    it('asks each way a user logs in for its steps, the pointers to its secrets and its note', () => {
+      expect(selectionOf(SshServerDocument, 'logins')).toBe('{ id methods passwordSecretId otpSecretId notes }')
     })
   })
 })

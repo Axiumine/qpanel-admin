@@ -10,6 +10,8 @@ import { DeleteAppDatabaseUserDocument } from '@/api/operations/adminResource/de
 import { UpdateAppDatabaseDocument } from '@/api/operations/adminResource/updateAppDatabase'
 import { UpdateAppDatabaseUserDocument } from '@/api/operations/adminResource/updateAppDatabaseUser'
 import { DatabaseNameForm } from '@/components/databases/DatabaseNameForm'
+import type { LinkedSubdomain } from '@/components/databases/DatabaseSubdomains'
+import { DatabaseSubdomains } from '@/components/databases/DatabaseSubdomains'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
 import { CredentialActions } from '@/components/instances/CredentialActions'
@@ -33,6 +35,7 @@ import type { EngineName, TopologyName } from '@/instances/engines'
 interface AppDatabase {
   readonly id: string
   readonly name: string
+  readonly subdomains: readonly LinkedSubdomain[]
   readonly users: readonly Credential[]
 }
 
@@ -222,6 +225,8 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                 </div>
               )}
               {problem?.id === database.id ? <FormError message={problem.message} /> : null}
+
+              <DatabaseSubdomains database={database.name} subdomains={database.subdomains} />
 
               {database.users.length === 0 ? (
                 <p className="text-sm text-ink-muted">No users.</p>
