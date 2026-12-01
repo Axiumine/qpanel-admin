@@ -223,6 +223,15 @@ describe('the form of a new subdomain', () => {
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
     })
 
+    it('gives a listed service a line only for what it has: a name alone is one line', async () => {
+      await open()
+
+      await addService('worker')
+
+      const name = await servicesPart().findByText('worker')
+      expect(name.parentElement?.children).toHaveLength(1)
+    })
+
     it('says in the form of a service that there is no server yet, and where one is added', async () => {
       await open({ ServerOptions: serverOptions([]) })
       press('Add a service')
