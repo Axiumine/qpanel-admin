@@ -9,7 +9,7 @@ import { IconLogIn } from '@/components/ui/icons'
 import { fill, press, tick } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { loginAdminOk, refusedBy, setupStatus, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff, expectOn, expectPasswordToggle } from '../helpers/icons'
+import { expectPasswordToggle, expectWordButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const SIGNED_OUT = { token: null, session: null } as const
@@ -64,11 +64,12 @@ describe('the login page', () => {
       expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
       expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
       expect(screen.getByLabelText('Keep me signed in for 30 days')).not.toBeChecked()
-      expect(screen.getByRole('button', { name: 'Log in' })).toHaveAttribute('type', 'submit')
+      expect(screen.getByRole('button', { name: 'Login' })).toHaveAttribute('type', 'submit')
       expect(screen.queryByRole('status')).not.toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(container).toMatchSnapshot()
-      expectIconButton(screen.getByRole('button', { name: 'Log in' }), 'Log in', IconLogIn, 'primary')
+      expectWordButton(screen.getByRole('button', { name: 'Login' }), 'Login', IconLogIn)
+      expect(screen.getByRole('button', { name: 'Login' }).parentElement).toHaveClass('flex', 'justify-end')
       expectPasswordToggle(screen.getByLabelText('Password'), 'password')
     })
 
@@ -160,7 +161,7 @@ describe('the login page', () => {
       await renderRoute('/login?signout=unconfirmed', SIGNED_OUT)
       await screen.findByLabelText('Email')
       fillIn()
-      press('Log in')
+      press('Login')
 
       await screen.findByRole('heading', { name: 'Dashboard' })
       expect(getAccessToken()).toBe('tok-9')
@@ -174,7 +175,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
 
       await screen.findByRole('heading', { name: 'Dashboard' })
 
@@ -201,7 +202,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn('  Admin@Example.TEST ')
-      press('Log in')
+      press('Login')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(loginCalls(stub.calls)[0]?.variables.email).toBe('admin@example.test')
@@ -214,7 +215,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn('admin@example.test', '  a made-up password  ')
-      press('Log in')
+      press('Login')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(loginCalls(stub.calls)[0]?.variables.password).toBe('  a made-up password  ')
@@ -228,7 +229,7 @@ describe('the login page', () => {
       fillIn()
       tick('Keep me signed in for 30 days')
       expect(screen.getByLabelText('Keep me signed in for 30 days')).toBeChecked()
-      press('Log in')
+      press('Login')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(loginCalls(stub.calls)[0]?.variables.rememberMe).toBe(true)
@@ -240,7 +241,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
 
       await waitFor(() => {
         expect(router.state.location.href).toBe('/clients?page=2')
@@ -257,7 +258,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(router.state.location.pathname).toBe('/')
@@ -270,7 +271,7 @@ describe('the login page', () => {
 
       fillIn()
       tick('Keep me signed in for 30 days')
-      press('Log in')
+      press('Login')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(window.localStorage).toHaveLength(0)
@@ -283,11 +284,11 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      expectOn(screen.getByRole('button', { name: 'Log in' }))
-      press('Log in')
+      expect(screen.getByRole('button', { name: 'Login' })).toBeEnabled()
+      press('Login')
 
       await waitFor(() => {
-        expectOff(screen.getByRole('button', { name: 'Log in' }))
+        expect(screen.getByRole('button', { name: 'Login' })).toBeDisabled()
       })
     })
   })
@@ -298,7 +299,7 @@ describe('the login page', () => {
       const { container } = await renderRoute('/login', SIGNED_OUT)
       await screen.findByLabelText('Email')
 
-      press('Log in')
+      press('Login')
 
       expect(await screen.findByText('Enter your email address.')).toBeInTheDocument()
       expect(screen.getByText('Enter your password.')).toBeInTheDocument()
@@ -313,7 +314,7 @@ describe('the login page', () => {
       await renderRoute('/login', SIGNED_OUT)
       await screen.findByLabelText('Email')
 
-      press('Log in')
+      press('Login')
       await screen.findByText('Enter your email address.')
 
       expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter your email address.')
@@ -326,7 +327,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fill('Email', 'admin@example.test')
-      press('Log in')
+      press('Login')
       await screen.findByText('Enter your password.')
 
       expect(screen.getByLabelText('Email')).toBeValid()
@@ -344,7 +345,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.')
       expect(router.state.location.pathname).toBe('/login')
@@ -361,7 +362,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
       await screen.findByRole('alert')
 
       expect(screen.getByLabelText('Email')).toHaveValue('admin@example.test')
@@ -378,7 +379,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
 
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent('Invalid email or password.')
@@ -403,7 +404,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(message)
       expect(screen.getByRole('alert')).not.toHaveTextContent(/dev team|offline/i)
@@ -416,7 +417,7 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Could not log in. Try again in a moment.')
       expect(router.state.location.pathname).toBe('/login')
@@ -432,11 +433,11 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
       await screen.findByRole('alert')
 
       fill('Password', 'another made-up password')
-      press('Log in')
+      press('Login')
 
       await waitFor(() => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -452,11 +453,11 @@ describe('the login page', () => {
       await screen.findByLabelText('Email')
 
       fillIn()
-      press('Log in')
+      press('Login')
       await screen.findByRole('alert')
 
       fill('Password', 'another made-up password')
-      press('Log in')
+      press('Login')
       await screen.findByRole('heading', { name: 'Dashboard' })
 
       expect(loginCalls(stub.calls).map((call) => call.variables.password)).toEqual([PASSWORD, 'another made-up password'])

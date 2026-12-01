@@ -95,8 +95,8 @@ confirm button calls `logoutAll`.
 ## Actions: icon buttons and tooltips
 
 Every action is an icon with no words: `IconButton` (`src/components/ui/IconButton.tsx`; the icons are inline SVG in `src/components/ui/icons.tsx`,
-with no icon dependency), a square as high as a field. A new action is an `IconButton` too. The one exception is the button that confirms in a popup,
-which shows its icon and a word.
+with no icon dependency), a square as high as a field. A new action is an `IconButton` too. Two buttons show their icon and a word instead: the one that
+confirms in a popup, and the login page's, at the right of its form, which says "Login" (parent ADR-042).
 
 - **Two texts.** `label` is the accessible name: the action, what it acts on and, in a row, the item ("Delete account root"; a client's note, which has
   no name, by the day it was written). `tooltip` is the shorter description ("Delete account"); without one the tooltip says the label. Neither is a
@@ -115,8 +115,8 @@ which shows its icon and a word.
   other cancel button. One Escape closes the dialog and the cross's tooltip, which stays closed when the popup opens: a pointer or the keyboard
   opens it. The button of a deletion is red; "Sign out everywhere" destroys nothing and is primary (`destroys={false}`). A toast's close button is
   a cross at its top right corner too.
-- **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`; the button of a
-  popup with `expectWordButton`.
+- **Tests** assert each button with `expectIconButton` (`test/helpers/icons.tsx`): its icon, its look, its tooltip and no `title`; a button with a
+  word (a popup's, the login page's) with `expectWordButton`.
 
 | Action | Icon |
 |---|---|

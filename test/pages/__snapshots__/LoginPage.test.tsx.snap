@@ -131,12 +131,10 @@ exports[`the login page > when the fields are not filled in > says what is missi
         Keep me signed in for 30 days
       </label>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Log in"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -160,6 +158,7 @@ exports[`the login page > when the fields are not filled in > says what is missi
               d="M15 12H3"
             />
           </svg>
+          Login
         </button>
       </div>
     </form>
@@ -268,12 +267,10 @@ exports[`the login page > when the service refuses > says one sentence for a wro
         Keep me signed in for 30 days
       </label>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Log in"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -297,6 +294,7 @@ exports[`the login page > when the service refuses > says one sentence for a wro
               d="M15 12H3"
             />
           </svg>
+          Login
         </button>
       </div>
     </form>
@@ -399,12 +397,10 @@ exports[`the login page > with an admin account > shows the form 1`] = `
         Keep me signed in for 30 days
       </label>
       <div
-        class="flex"
+        class="flex justify-end"
       >
         <button
-          aria-label="Log in"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-          data-state="closed"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
           type="submit"
         >
           <svg
@@ -428,6 +424,7 @@ exports[`the login page > with an admin account > shows the form 1`] = `
               d="M15 12H3"
             />
           </svg>
+          Login
         </button>
       </div>
     </form>

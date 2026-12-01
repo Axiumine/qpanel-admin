@@ -56,8 +56,8 @@ export const expectIconButton = (
 }
 
 /**
- * An action of a popup: a button that shows that icon and a word, which is all it says, in no tooltip or `title`. Without a `look` said,
- * the one with the trash is red all over and every other is the primary one.
+ * A button with a word (a popup's action, the login button): it shows that icon and the word, which is all it says, in no tooltip or
+ * `title`. Without a `look` said, the one with the trash is red all over and every other is the primary one.
  */
 export const expectWordButton = (
   element: HTMLElement,
