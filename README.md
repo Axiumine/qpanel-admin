@@ -647,4 +647,4 @@ A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited)
 trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate.
 
 Never lower a threshold, never exclude a file from Stryker or coverage (`coverage-exempt.txt` takes exact paths with a reason), never skip
-a gate. The traps of this repo are in [`CLAUDE.md`](./CLAUDE.md).
+a gate. The traps of this repo are in [`docs/traps.md`](./docs/traps.md); what every change must know is in [`CLAUDE.md`](./CLAUDE.md).
