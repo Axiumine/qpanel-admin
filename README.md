@@ -658,3 +658,6 @@ Report a vulnerability in private: see [`SECURITY.md`](./SECURITY.md).
 ## License
 
 AGPL-3.0-or-later (parent ADR-047): the full text is in [`LICENSE`](./LICENSE).
+
+The agent skills vendored under `.agents/` (linked from `.claude/`) are not part of the application and keep their own licences:
+read the `LICENSE` files inside each skill.
