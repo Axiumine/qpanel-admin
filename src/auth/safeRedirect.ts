@@ -13,12 +13,16 @@ const SIGN_IN_PATHS: readonly string[] = ['/login', '/setup']
  * resolved against this page's own origin, by the parser the browser will use, and anything that lands elsewhere, or
  * does not parse, is replaced by the home page. What is returned is the path, query and hash of the *parsed* URL, never
  * the candidate's own text.
+ *
+ * That path must start with exactly one slash. `/.//host` stays on this origin and parses to the path `//host`, which read
+ * again on its own names another site; a `blob:` URL of this origin has a whole address as its path.
  */
 export const safeRedirect = (candidate: string | undefined): string => {
   if (candidate === undefined || !URL.canParse(candidate, window.location.origin)) return HOME_PATH
 
   const url = new URL(candidate, window.location.origin)
   if (url.origin !== window.location.origin || SIGN_IN_PATHS.includes(url.pathname)) return HOME_PATH
+  if (!url.pathname.startsWith('/') || url.pathname.startsWith('//')) return HOME_PATH
 
   return `${url.pathname}${url.search}${url.hash}`
 }

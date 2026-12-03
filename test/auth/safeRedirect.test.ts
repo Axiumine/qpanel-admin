@@ -29,7 +29,10 @@ describe('safeRedirect', () => {
     ['a data URL', 'data:text/html,<script>alert(1)</script>'],
     ['something that does not parse', '//'],
     ['a host that does not parse', 'http://'],
-    ['a different port of the same host', `${window.location.protocol}//${window.location.hostname}:1/x`]
+    ['a different port of the same host', `${window.location.protocol}//${window.location.hostname}:1/x`],
+    ['a dot segment that leaves a protocol-relative path', '/.//evil.example'],
+    ['an absolute URL of this origin with a doubled slash', `${window.location.origin}//evil.example`],
+    ['a blob URL of this origin', `blob:${window.location.origin}/login`]
   ])('goes home instead of %s', (_label, candidate) => {
     expect(safeRedirect(candidate)).toBe(HOME_PATH)
   })
