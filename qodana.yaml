@@ -16,9 +16,10 @@ profile:
 image: jetbrains/qodana-js:2026.2
 
 # ── SCA: third-party license audit (Ultimate Plus) ────────────────────────────
-# The project has no `license` field (private, never published), which Qodana reads as PROPRIETARY-LICENSE. `keys` must
-# carry the key Qodana derives, not the package.json string: a rule keyed on anything else matches no project and
-# silently does nothing while the audit still reports green.
+# Scans npm/Yarn deps and surfaces license conflicts as problems. qpanel-admin is AGPL-3.0-or-later
+# (parent ADR-047): `keys` is that project license, as `package.json` declares it, and `allowed` the dependency licenses
+# accepted against it besides the permissive ones. A key that matches no project makes the rule silently do nothing, so
+# keep the key and the package.json in step.
 #
 # MPL-2.0 covers lightningcss, which arrives as `vite -> lightningcss` and again under tailwindcss. Build-time only: never
 # imported by src/, never present on a running host. MPL is per-file copyleft and triggers on distributing *modified*
@@ -30,8 +31,8 @@ image: jetbrains/qodana-js:2026.2
 # green. Same list as the four services. Added at the owner's instruction (2026-11-28).
 raiseLicenseProblems: true
 licenseRules:
-  - keys: ['PROPRIETARY-LICENSE']
-    allowed: ['PROPRIETARY-LICENSE', 'MPL-2.0', 'AGPL-3.0-or-later']
+  - keys: ['AGPL-3.0-or-later']
+    allowed: ['AGPL-3.0-or-later', 'MPL-2.0']
 
 # ── Quality gate: 100% test coverage required on every metric ─────────────────
 # If coverage is below 100%, the fix is to add tests or delete dead code until it returns to 100%, never to lower these

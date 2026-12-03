@@ -1,5 +1,7 @@
 # qpanel-admin
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Axiumine/qpanel-admin/badge)](https://scorecard.dev/viewer/?uri=github.com/Axiumine/qpanel-admin)
+
 qPanel's only frontend: a React 19 single-page app for the one admin of the back office. It talks to four GraphQL services through
 one origin and keeps no secret anywhere the browser could read it back.
 
@@ -648,3 +650,11 @@ trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else
 
 Never lower a threshold, never exclude a file from Stryker or coverage (`coverage-exempt.txt` takes exact paths with a reason), never skip
 a gate. The traps of this repo are in [`docs/traps.md`](./docs/traps.md); what every change must know is in [`CLAUDE.md`](./CLAUDE.md).
+
+## Security
+
+Report a vulnerability in private: see [`SECURITY.md`](./SECURITY.md).
+
+## License
+
+AGPL-3.0-or-later (parent ADR-047): the full text is in [`LICENSE`](./LICENSE).

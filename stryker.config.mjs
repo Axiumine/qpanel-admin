@@ -13,7 +13,8 @@ import process from 'node:process'
  */
 export default {
   testRunner: 'vitest',
-  vitest: { configFile: 'vitest.config.ts' },
+  // The suite without the property tests (`test/property/`): see the file.
+  vitest: { configFile: 'vitest.mutation.config.ts' },
   coverageAnalysis: 'perTest',
   reporters: ['clear-text', 'progress', 'html'],
   /**

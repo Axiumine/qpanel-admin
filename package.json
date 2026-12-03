@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "qPanel admin SPA: the only frontend of qPanel",
+  "license": "AGPL-3.0-or-later",
   "homepage": "https://github.com/Axiumine/qpanel-admin#readme",
   "repository": {
     "type": "git",
@@ -75,6 +76,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
+    "fast-check": "^4.11.0",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
     "prettier": "^3.9.10",
@@ -82,5 +84,11 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
+  },
+  "resolutions": {
+    "minimatch@npm:^10.0.0": "npm:^11.0.9",
+    "minimatch@npm:~10.2.4": "npm:^11.0.9",
+    "qs@npm:6.15.1": "npm:^6.17.1",
+    "tar@npm:^7.5.7": "npm:^8.0.5"
   }
 }
