@@ -1,10 +1,10 @@
-import type { KnockProtocol, SshKeyKind } from '@gql/adminResource/graphql'
 import {
   isSshUsername,
   KNOCK_MAX_DELAY_MS,
   KNOCK_MAX_OPEN_SECONDS,
   KNOCK_MAX_PORTS
-} from '@thedoctorweb_agency/qpanel-common/catalogues/ssh'
+} from '@axiumine/qpanel-common/catalogues/ssh'
+import type { KnockProtocol, SshKeyKind } from '@gql/adminResource/graphql'
 import { z } from 'zod'
 
 import { PASSWORD_MAX_BYTES } from '@/accounts/schemas'

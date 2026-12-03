@@ -23,7 +23,7 @@ Full map: `docs/traps.md#layout`.
 - An error report carries no text: Sentry is imported by `src/reporting/` only; no breadcrumbs, tracing, replay, tag, user or extra (ADR-028). (docs/traps.md#error-reporting)
 - Every endpoint and port comes from Vite env, never a literal host; `preferGetMethod` stays `false`. (docs/traps.md#endpoints-and-requests)
 - `schema/*.graphql` copy the services' schemas: a changed operation means SDL, `src/api/operations/`, `yarn codegen` and the `src/gql/` commit in the same change. (docs/traps.md#schema-and-codegen)
-- Import only the browser-safe parts of `@thedoctorweb_agency/qpanel-common` (`auth/*`, `catalogues/*`, `connection/*`, ADR-010); the password policy is its, never copied. (docs/traps.md#imports-from-qpanel-common)
+- Import only the browser-safe parts of `@axiumine/qpanel-common` (`auth/*`, `catalogues/*`, `connection/*`, ADR-010); the password policy is its, never copied. (docs/traps.md#imports-from-qpanel-common)
 - Run tests through the package scripts (`TZ=UTC`), not `vitest` directly; coverage and mutation stay at 100. (docs/traps.md#mutation-gate)
 
 ## Read before you

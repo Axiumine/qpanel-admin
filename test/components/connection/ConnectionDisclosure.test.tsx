@@ -1,5 +1,5 @@
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { Provider as UrqlProvider } from 'urql'
 import { describe, expect, it } from 'vitest'
 

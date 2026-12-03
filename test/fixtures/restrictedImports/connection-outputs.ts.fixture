@@ -1,4 +1,4 @@
-import { buildConnectionOutputs } from '@thedoctorweb_agency/qpanel-common/connection/outputs'
-import type { ConnectionInput } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outputs'
+import type { ConnectionInput } from '@axiumine/qpanel-common/connection/types'
 
 export const build = (input: ConnectionInput) => buildConnectionOutputs(input)

@@ -1,4 +1,4 @@
-import { buildSshOutputs } from '@thedoctorweb_agency/qpanel-common/connection/ssh'
+import { buildSshOutputs } from '@axiumine/qpanel-common/connection/ssh'
 import { describe, expect, it } from 'vitest'
 
 import { describeHop, describeKnock } from '@/ssh/describe'

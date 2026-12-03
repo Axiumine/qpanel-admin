@@ -1,4 +1,4 @@
-import { KNOCK_MAX_PORTS } from '@thedoctorweb_agency/qpanel-common/catalogues/ssh'
+import { KNOCK_MAX_PORTS } from '@axiumine/qpanel-common/catalogues/ssh'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 
 import { IconButton } from '@/components/ui/IconButton'

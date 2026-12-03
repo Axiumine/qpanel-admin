@@ -25,7 +25,7 @@ image: jetbrains/qodana-js:2026.2
 # imported by src/, never present on a running host. MPL is per-file copyleft and triggers on distributing *modified*
 # covered files, which we neither modify nor distribute.
 #
-# AGPL-3.0-or-later covers `@thedoctorweb_agency/qpanel-common` and `@axiumine/koa-utils`, which the services carry. The
+# AGPL-3.0-or-later covers `@axiumine/qpanel-common` and `@axiumine/koa-utils`, which the services carry. The
 # SPA imports the browser-safe parts of qpanel-common (the credential rules, the role catalogues and the connection-string
 # builders, ADR-010; ESLint refuses every other subpath) and never koa-utils; the licence is allowed here so that the scan stays
 # green. Same list as the four services. Added at the owner's instruction (2026-11-28).

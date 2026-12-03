@@ -1,5 +1,5 @@
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
 import { describe, expect, it } from 'vitest'
 
 import { PASSWORD_COPIED } from '@/accounts/messages'

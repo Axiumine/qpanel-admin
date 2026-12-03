@@ -1,4 +1,4 @@
-import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 

@@ -36,7 +36,7 @@ const CONFIG_ROOT = ['*.{ts,js,mjs}', 'scripts/*.mjs']
  *
  * `no-restricted-imports` does not read a dynamic `import()`, so the same rule is a selector of `no-restricted-syntax` below.
  */
-const QPANEL_COMMON = '@thedoctorweb_agency/qpanel-common'
+const QPANEL_COMMON = '@axiumine/qpanel-common'
 
 const QPANEL_COMMON_MESSAGE =
   'The SPA may import only the browser-safe parts of qpanel-common: auth/*, catalogues/* and connection/* (ADR-010). Every other subpath is for the services.'

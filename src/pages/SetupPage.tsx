@@ -1,6 +1,6 @@
+import { PASSWORD_MIN_LENGTH } from '@axiumine/qpanel-common/auth/credentials'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, Navigate, useRouter } from '@tanstack/react-router'
-import { PASSWORD_MIN_LENGTH } from '@thedoctorweb_agency/qpanel-common/auth/credentials'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useClient, useQuery } from 'urql'

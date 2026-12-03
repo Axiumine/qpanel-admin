@@ -498,7 +498,7 @@ passwords included, go with it; an application database that still uses it is `C
 - **The accounts** (`InstanceAccounts`, on `/instances/$id`) are a table with one line each (`CredentialTable`): user, roles, password,
   authentication database (MongoDB) or host part (MySQL), notes (only when some account has any) and the line's buttons (connection, edit, delete).
   Accounts are added, edited and deleted in place, one form open at a time (an edited account's line gives way to the form), each change followed by a
-  new read of the instance. Roles come from `ROLE_CATALOGUES` of `@thedoctorweb_agency/qpanel-common` (a picker of the engine's catalogue and a free field);
+  new read of the instance. Roles come from `ROLE_CATALOGUES` of `@axiumine/qpanel-common` (a picker of the engine's catalogue and a free field);
   one the catalogue does not know is allowed and shown with a warning. The authentication database is MongoDB's, the host part is MySQL's.
 - **One line stays one line** (`CredentialTable`, every table of accounts and users). No cell wraps, a revealed password excepted (below). The
   columns of text share the width the password and the buttons leave (the roles take the most, then the username; a linked user's database

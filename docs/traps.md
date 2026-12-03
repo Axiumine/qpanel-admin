@@ -144,7 +144,7 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 ## Imports from qpanel-common
 
-- ⚠️ **Only the browser-safe parts of `@thedoctorweb_agency/qpanel-common`** (`auth/*`, `catalogues/*`, `connection/*`; ADR-010) may be imported here. The rest is Node
+- ⚠️ **Only the browser-safe parts of `@axiumine/qpanel-common`** (`auth/*`, `catalogues/*`, `connection/*`; ADR-010) may be imported here. The rest is Node
   code (`pg`, `kysely`, `node:crypto`). `no-restricted-imports` and a `no-restricted-syntax` selector for `import()` refuse the other subpaths and the bare
   package; `test/restrictedImports.test.ts` proves both.
 - **The password policy is qpanel-common's** (`auth/credentials`, `checkPassword`): never copy it here. The SPA's job is to say the services'

@@ -1,4 +1,4 @@
-import type { InstanceDescription } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import type { InstanceDescription } from '@axiumine/qpanel-common/connection/types'
 
 /** The database engines qPanel keeps instances of: the service's `DbEngine`, in the order a picker lists it. */
 export const ENGINES = ['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL'] as const
@@ -70,7 +70,7 @@ export const hasSrvHost = (engine: EngineName): boolean => engine === 'MONGODB'
 /** The engine a filter's `<select>` chose, or `''` for "all": a value that is none of the engines is "all" too. */
 export const engineOf = (value: string): EngineName | '' => ENGINES.find((name) => name === value) ?? ''
 
-/** The engine as `@thedoctorweb_agency/qpanel-common` names it (lower case): the input of its connection builders. */
+/** The engine as `@axiumine/qpanel-common` names it (lower case): the input of its connection builders. */
 export const ENGINE_KEY = {
   MONGODB: 'mongodb',
   REDIS: 'redis',
@@ -81,7 +81,7 @@ export const ENGINE_KEY = {
 /** The engine an address names (`/engines/postgres`: its lower-case name), or `undefined` when it names none. */
 export const engineBySlug = (slug: string): EngineName | undefined => ENGINES.find((name) => ENGINE_KEY[name] === slug)
 
-/** The topology as `@thedoctorweb_agency/qpanel-common` names it (lower case). */
+/** The topology as `@axiumine/qpanel-common` names it (lower case). */
 export const TOPOLOGY_KEY = {
   STANDALONE: 'standalone',
   REPLICA_SET: 'replica_set',

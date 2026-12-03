@@ -1,4 +1,4 @@
-import { formatKnockPort } from '@thedoctorweb_agency/qpanel-common/catalogues/ssh'
+import { formatKnockPort } from '@axiumine/qpanel-common/catalogues/ssh'
 
 import type { SshEndpoint } from '@/ssh/outputs'
 

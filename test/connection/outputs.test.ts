@@ -1,5 +1,5 @@
-import { buildConnectionOutputs } from '@thedoctorweb_agency/qpanel-common/connection/outputs'
-import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outputs'
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import { describe, expect, it } from 'vitest'
 
 import type { ConnectionInstance, ConnectionSource } from '@/connection/describe'

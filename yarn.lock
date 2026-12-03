@@ -37,6 +37,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@axiumine/qpanel-common@npm:^0.11.0":
+  version: 0.11.0
+  resolution: "@axiumine/qpanel-common@npm:0.11.0"
+  dependencies:
+    "@types/pg": "npm:^8.23.1"
+    kysely: "npm:^0.29.9"
+    pg: "npm:^8.23.1"
+  checksum: 10c0/a3f6620d8eb6c9a0ab22b94e5ed222243eb1c58db99d89d02b52e203ecc51b2b05cb465013ea3173b951b203d4cdfad7ff076fad0ea66c0e98e1b3e89fc53d06
+  languageName: node
+  linkType: hard
+
 "@babel/code-frame@npm:^7.0.0, @babel/code-frame@npm:^7.10.4, @babel/code-frame@npm:^7.29.7":
   version: 7.29.7
   resolution: "@babel/code-frame@npm:7.29.7"
@@ -3123,17 +3134,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@thedoctorweb_agency/qpanel-common@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "@thedoctorweb_agency/qpanel-common@npm:0.9.0"
-  dependencies:
-    "@types/pg": "npm:^8.23.1"
-    kysely: "npm:^0.29.9"
-    pg: "npm:^8.23.1"
-  checksum: 10c0/2337d52aa5c6dbc278bbf74c6583cf1e9361106daea2e169afcc1b88511942bb8ed76d781d07cb7559e9d9b4d4a419ad5df1d8ec55dd04fa9b8ebeedc50c9ce4
-  languageName: node
-  linkType: hard
-
 "@tybys/wasm-util@npm:^0.10.3":
   version: 0.10.5
   resolution: "@tybys/wasm-util@npm:0.10.5"
@@ -6127,6 +6127,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "qpanel-admin@workspace:."
   dependencies:
+    "@axiumine/qpanel-common": "npm:^0.11.0"
     "@eslint/js": "npm:^10.0.1"
     "@graphql-codegen/cli": "npm:^8.0.0"
     "@graphql-codegen/client-preset": "npm:^7.0.0"
@@ -6144,7 +6145,6 @@ __metadata:
     "@testing-library/dom": "npm:^10.4.1"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.2"
-    "@thedoctorweb_agency/qpanel-common": "npm:^0.9.0"
     "@types/node": "npm:^26.6.6"
     "@types/react": "npm:^19.2.7"
     "@types/react-dom": "npm:^19.2.3"

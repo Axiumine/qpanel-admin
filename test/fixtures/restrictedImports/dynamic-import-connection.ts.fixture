@@ -1,1 +1,1 @@
-export const load = () => import('@thedoctorweb_agency/qpanel-common/connection/outputs')
+export const load = () => import('@axiumine/qpanel-common/connection/outputs')

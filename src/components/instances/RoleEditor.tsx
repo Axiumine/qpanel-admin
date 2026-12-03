@@ -16,7 +16,7 @@ interface RoleEditorProps {
 }
 
 /**
- * The roles of an account: what is listed, a picker of the engine's catalogue (`@thedoctorweb_agency/qpanel-common`), and a field for a
+ * The roles of an account: what is listed, a picker of the engine's catalogue (`@axiumine/qpanel-common`), and a field for a
  * free entry. A catalogue is advice and never a gate: a free entry is allowed and shows a warning. The entries are what the engine
  * reads (MongoDB `role` or `role@db`, PostgreSQL attributes and memberships, MySQL privileges, a Redis ACL rule).
  */

@@ -1,4 +1,4 @@
-import type { ConnectionOutput, OutputKind } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import type { ConnectionOutput, OutputKind } from '@axiumine/qpanel-common/connection/types'
 
 import { COPIED_WITHOUT_PASSWORD, nothingCopied } from '@/accounts/messages'
 import type { SecretAnswer } from '@/accounts/useSecretReveal'

@@ -1,1 +1,1 @@
-export const load = () => import('@thedoctorweb_agency/qpanel-common/session/lifecycle')
+export const load = () => import('@axiumine/qpanel-common/session/lifecycle')

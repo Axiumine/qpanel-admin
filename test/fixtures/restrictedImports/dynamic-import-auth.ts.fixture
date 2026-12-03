@@ -1,1 +1,1 @@
-export const load = () => import('@thedoctorweb_agency/qpanel-common/auth/credentials')
+export const load = () => import('@axiumine/qpanel-common/auth/credentials')

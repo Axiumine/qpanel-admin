@@ -1,4 +1,4 @@
-import type { ConnectionInput } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import type { ConnectionInput } from '@axiumine/qpanel-common/connection/types'
 
 import type { EngineName, TopologyName } from '@/instances/engines'
 import { ENGINE_KEY, TOPOLOGY_KEY } from '@/instances/engines'

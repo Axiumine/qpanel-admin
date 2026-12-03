@@ -1,5 +1,5 @@
-import { buildConnectionOutputs } from '@thedoctorweb_agency/qpanel-common/connection/outputs'
-import type { ConnectionOutput } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outputs'
+import type { ConnectionOutput } from '@axiumine/qpanel-common/connection/types'
 
 import type { ConnectionDescription } from '@/connection/describe'
 

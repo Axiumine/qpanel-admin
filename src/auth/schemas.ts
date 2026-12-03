@@ -1,4 +1,4 @@
-import { checkPassword } from '@thedoctorweb_agency/qpanel-common/auth/credentials'
+import { checkPassword } from '@axiumine/qpanel-common/auth/credentials'
 import { z } from 'zod'
 
 /**

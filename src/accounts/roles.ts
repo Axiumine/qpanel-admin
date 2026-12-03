@@ -1,4 +1,4 @@
-import { checkRoles, ROLE_CATALOGUES } from '@thedoctorweb_agency/qpanel-common/catalogues/roles'
+import { checkRoles, ROLE_CATALOGUES } from '@axiumine/qpanel-common/catalogues/roles'
 
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_KEY } from '@/instances/engines'
@@ -8,7 +8,7 @@ export const ROLES_MAX = 100
 export const ROLE_MAX = 500
 
 /**
- * What the form offers for an engine: its role catalogue in `@thedoctorweb_agency/qpanel-common/catalogues/roles` (browser-safe,
+ * What the form offers for an engine: its role catalogue in `@axiumine/qpanel-common/catalogues/roles` (browser-safe,
  * ADR-010), found by `ENGINE_KEY` because the library names its engines in lower case and the service's enum is in upper case. For
  * Redis they are examples of an ACL rule, which is free text.
  */

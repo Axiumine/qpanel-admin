@@ -1,4 +1,4 @@
-import { buildConnectionOutputs } from '@thedoctorweb_agency/qpanel-common/connection/outputs'
+import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outputs'
 import { describe, expect, it } from 'vitest'
 
 import type { ConnectionSource } from '@/connection/describe'

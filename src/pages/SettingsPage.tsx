@@ -1,5 +1,5 @@
+import { PASSWORD_MIN_LENGTH } from '@axiumine/qpanel-common/auth/credentials'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { PASSWORD_MIN_LENGTH } from '@thedoctorweb_agency/qpanel-common/auth/credentials'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'

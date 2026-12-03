@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { warmedLinter } from './helpers/eslint'
 
 /*
- * The `no-restricted-imports` block of `eslint.config.js`: the SPA may import `@thedoctorweb_agency/qpanel-common` only from its three
+ * The `no-restricted-imports` block of `eslint.config.js`: the SPA may import `@axiumine/qpanel-common` only from its three
  * browser-safe folders, `auth/*`, `catalogues/*` and `connection/*` (ADR-010). Every other subpath imports Node code (`pg`,
  * `kysely`, `node:crypto`), and the bare package name has no export.
  *

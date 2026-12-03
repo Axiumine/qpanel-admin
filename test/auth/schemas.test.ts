@@ -1,8 +1,4 @@
-import {
-  PASSWORD_MAX_BYTES,
-  PASSWORD_MIN_CLASSES,
-  PASSWORD_MIN_LENGTH
-} from '@thedoctorweb_agency/qpanel-common/auth/credentials'
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN_CLASSES, PASSWORD_MIN_LENGTH } from '@axiumine/qpanel-common/auth/credentials'
 import { describe, expect, it } from 'vitest'
 
 import { changeEmailSchema, createChangePasswordSchema, loginSchema, setupSchema } from '@/auth/schemas'

@@ -1,4 +1,4 @@
-import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import { useId } from 'react'
 
 import { nothingCopied } from '@/accounts/messages'

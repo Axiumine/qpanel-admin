@@ -1,4 +1,4 @@
-import { MASK } from '@thedoctorweb_agency/qpanel-common/connection/types'
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import type { CombinedError } from '@urql/core'
 
 import { codeOf, ERROR_CODE, isRateLimited } from '@/api/errors'

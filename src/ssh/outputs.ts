@@ -1,7 +1,7 @@
+import type { SshHostDescription } from '@axiumine/qpanel-common/connection/ssh'
+import { buildSshOutputs } from '@axiumine/qpanel-common/connection/ssh'
+import type { ConnectionOutput } from '@axiumine/qpanel-common/connection/types'
 import type { SshServerQuery } from '@gql/adminResource/graphql'
-import type { SshHostDescription } from '@thedoctorweb_agency/qpanel-common/connection/ssh'
-import { buildSshOutputs } from '@thedoctorweb_agency/qpanel-common/connection/ssh'
-import type { ConnectionOutput } from '@thedoctorweb_agency/qpanel-common/connection/types'
 
 import { CATALOGUE_METHOD } from '@/ssh/logins'
 

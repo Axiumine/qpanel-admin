@@ -1,11 +1,11 @@
-import type { SshAuthMethod } from '@gql/adminResource/graphql'
-import type { SshAuthMethod as CatalogueMethod, SshLoginProblem } from '@thedoctorweb_agency/qpanel-common/catalogues/ssh'
+import type { SshAuthMethod as CatalogueMethod, SshLoginProblem } from '@axiumine/qpanel-common/catalogues/ssh'
 import {
   checkSshLogins,
   SSH_AUTH_METHOD_LABELS,
   SSH_LOGIN_MAX_ALTERNATIVES,
   SSH_LOGIN_MAX_STEPS
-} from '@thedoctorweb_agency/qpanel-common/catalogues/ssh'
+} from '@axiumine/qpanel-common/catalogues/ssh'
+import type { SshAuthMethod } from '@gql/adminResource/graphql'
 
 /** The steps of one way to log in: methods the server asks one after the other (`ssh`'s `AuthenticationMethods`). */
 export type Steps = readonly SshAuthMethod[]
