@@ -18,8 +18,19 @@ export const setSignOutUnconfirmed = (unconfirmed: boolean): void => {
   signOutUnconfirmed = unconfirmed
 }
 
+let announcer: (() => void) | undefined
+
 /**
- * Drops everything the browser holds about the admin and returns to the login page.
+ * How a departure is told to the other tabs of the browser (`createTabLink`'s `announceSignOut`), set once by `main.tsx`. Without
+ * one (a lone tab, the tests) a departure tells nobody.
+ */
+export const setSignOutAnnouncer = (announce: (() => void) | undefined): void => {
+  announcer = announce
+}
+
+/**
+ * Drops everything the browser holds about the admin and returns to the login page, and tells the other tabs, which leave too.
+ * A tab that leaves because a sibling told it passes `announce: false`: it must not tell the others again.
  *
  * ⚠️ **`location.assign`, not a router navigation, and the reload is the point.** The urql client is a module
  * singleton built once per page load, and `cacheExchange` is a document cache keyed by query and variables: nothing
@@ -31,7 +42,9 @@ export const setSignOutUnconfirmed = (unconfirmed: boolean): void => {
  * The state is cleared first, because `assign` is asynchronous: anything rendering between the call and the unload
  * must see a signed-out app, not an identity with no session behind it.
  */
-export const leaveSession = (): void => {
+export const leaveSession = ({ announce = true }: { announce?: boolean } = {}): void => {
+  if (announce) announcer?.()
+
   clearAccessToken()
   clearSession()
   window.location.assign(signOutUnconfirmed ? UNCONFIRMED_SIGN_OUT_PATH : LOGIN_PATH)

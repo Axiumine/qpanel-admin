@@ -137,7 +137,7 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
               <PasswordField
                 label={`Password of way ${number}`}
                 subject={`password of way ${number}`}
-                autoComplete="new-password"
+                stored
                 hint={
                   way.hasPassword
                     ? 'A password is stored. Leave this empty to keep it, or type a new one.'
@@ -164,7 +164,7 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
               <PasswordField
                 label={`One-time code secret of way ${number}`}
                 subject={`one-time code secret of way ${number}`}
-                autoComplete="off"
+                stored
                 hint={
                   way.hasOtp
                     ? 'A secret is stored. Leave this empty to keep it, or type a new one.'

@@ -42,3 +42,12 @@ body {
     Roboto,
     sans-serif;
 }
+
+/*
+ * A credential the admin keeps for another system is a text input drawn as dots, not a password input: a browser's password
+ * manager offers to save and to fill a password input, and what the vault keeps must not go there. `PasswordField` sets the
+ * attribute only where the browser can draw it this way, and takes it off while the text is shown.
+ */
+input[data-masked-secret] {
+  -webkit-text-security: disc;
+}

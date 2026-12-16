@@ -3,7 +3,7 @@
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
 # this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-01 (service commit dd20c97) and
 # pasted below the header.
-# Today the service has sixteen modules: `session`, `account` (me, changePassword, requestEmailChange), `registrar` (registrars, registrar,
+# Today the service has sixteen modules: `session`, `account` (me, changePassword, confirmPassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
 # deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
@@ -174,6 +174,12 @@ type Mutation {
   current password is wrong), WEAK_PASSWORD (the new one breaks the policy), RATE_LIMITED.
   """
   changePassword(currentPassword: String!, newPassword: String!): PasswordChange!
+
+  """
+  Types the password again, so that revealSecret works for the next ten minutes. Answers true. Errors: INVALID_PASSWORD (wrong, audited),
+  RATE_LIMITED, UNAUTHENTICATED.
+  """
+  confirmPassword(password: String!): Boolean!
 
   """
   Starts an email change: a notice goes to the current address and a confirmation link, valid for 24 hours, to the new one. The

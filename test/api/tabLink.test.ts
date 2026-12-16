@@ -106,6 +106,89 @@ describe('createTabLink', () => {
     })
   })
 
+  describe('announceSignOut', () => {
+    it('posts a message that says a sign-out and nothing else', () => {
+      const { end, link } = tab()
+
+      link.announceSignOut()
+
+      expect(end.sent).toEqual([{ type: 'sign-out' }])
+    })
+
+    it('does nothing where the browser has no channel', () => {
+      expect(() => createTabLink().announceSignOut()).not.toThrow()
+    })
+  })
+
+  describe('a sign-out from a sibling tab', () => {
+    /** A tab that answers a sibling's sign-out with a function of its own. */
+    const listening = () => {
+      const end = fakeChannels()()
+      const onSignOut = vi.fn()
+
+      return { end, onSignOut, link: createTabLink({ channel: end }, { onSignOut }) }
+    }
+
+    it('is answered once, whatever the tab holds, and does not touch the token store by itself', () => {
+      setAccessToken('tok-1')
+      const { end, onSignOut } = listening()
+
+      end.deliver({ type: 'sign-out' })
+
+      expect(onSignOut).toHaveBeenCalledTimes(1)
+      expect(getAccessToken()).toBe('tok-1')
+    })
+
+    it('is answered by a tab that holds no token as well', () => {
+      const { end, onSignOut } = listening()
+
+      end.deliver({ type: 'sign-out' })
+
+      expect(onSignOut).toHaveBeenCalledTimes(1)
+    })
+
+    it('is answered each time it comes', () => {
+      const { end, onSignOut } = listening()
+
+      end.deliver({ type: 'sign-out' })
+      end.deliver({ type: 'sign-out' })
+
+      expect(onSignOut).toHaveBeenCalledTimes(2)
+    })
+
+    it('is no token: it leaves the refresh that is waiting with nothing', () => {
+      const { end, link } = listening()
+      const since = link.watch()
+
+      end.deliver({ type: 'sign-out', accessToken: 'tok-9' })
+
+      expect(since()).toBeNull()
+    })
+
+    it('is ignored by a tab that has nothing to answer it with', () => {
+      const { end } = tab()
+
+      expect(() => end.deliver({ type: 'sign-out' })).not.toThrow()
+    })
+
+    it.each([
+      ['nothing', undefined],
+      ['null', null],
+      ['a bare string', 'sign-out'],
+      ['a number', 9],
+      ['no type', {}],
+      ['a type that only looks like it', { type: 'sign-out ' }],
+      ['another case', { type: 'Sign-Out' }],
+      ['the type of a token', { type: 'access-token', accessToken: 'tok-9' }]
+    ])('is not read in %s', (_label, data) => {
+      const { end, onSignOut } = listening()
+
+      end.deliver(data)
+
+      expect(onSignOut).not.toHaveBeenCalled()
+    })
+  })
+
   describe('a token from a sibling tab', () => {
     it('replaces the one a signed-in tab holds', () => {
       setAccessToken('tok-1')

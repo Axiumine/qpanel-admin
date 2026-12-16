@@ -357,7 +357,7 @@ describe('instanceSchema', () => {
     it.each([
       ['a name in upper case', 'DB1.Example.TEST', 'db1.example.test'],
       ['a final dot', 'db1.example.test.', 'db1.example.test'],
-      ['an IPv4 address', '192.168.100.20', '192.168.100.20'],
+      ['an IPv4 address', '192.0.2.20', '192.0.2.20'],
       ['an IPv6 address', '2001:DB8::1', '2001:db8::1']
     ])('write %s as the service does', (_label, host, written) => {
       expect(node({ host }).data?.nodes[0]?.host).toBe(written)

@@ -75,6 +75,28 @@ describe('the registrars page', () => {
     expect(within(rowOf('Registrar 2')).getAllByRole('cell')[1]).toHaveTextContent('—')
   })
 
+  // The service refuses such an address and the table now refuses it too: a row written some other way must not become a script.
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:x',
+    'ftp://registrar.example.test',
+    'registrar.example.test',
+    'HTTPS://REGISTRAR.EXAMPLE.TEST'
+  ])('shows %s as plain text unless it is a web address, and never as the href of a link', async (websiteUrl) => {
+    stubGraphQL({ Registrars: registrarsPage([registrar(1, { websiteUrl })]) })
+    await renderRoute('/registrars')
+    await screen.findByRole('table')
+
+    const row = rowOf('Registrar 1')
+    const isWeb = /^https?:\/\//iu.test(websiteUrl)
+
+    expect(within(row).queryAllByRole('link', { name: websiteUrl })).toHaveLength(isWeb ? 1 : 0)
+    expect(within(row).getByText(websiteUrl)).toBeInTheDocument()
+    for (const link of row.querySelectorAll('a[href]'))
+      expect(link.getAttribute('href')).not.toMatch(/^(javascript|data|vbscript):/iu)
+  })
+
   it('shows the created day, and a thumbnail before the name where the registrar has an icon', async () => {
     stubGraphQL({ Registrars: registrarsPage([registrar(1, { iconDataUrl: ICON_DATA_URL }), registrar(2)]) })
     await renderRoute('/registrars')

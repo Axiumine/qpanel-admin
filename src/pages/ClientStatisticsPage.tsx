@@ -2,6 +2,7 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { ClientHeadingDocument } from '@/api/operations/adminResource/clientHeading'
 import { ClientStatisticsDocument } from '@/api/operations/adminResource/clientStatistics'
 import { ClientTabs } from '@/components/clients/ClientTabs'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
@@ -18,16 +19,27 @@ import { clientStatsLoadFailure } from '@/stats/messages'
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/clients/$id/statistics')
 
-/** The figures of the client with this id, asked of the service every time (`network-only`). */
+/**
+ * The figures of the client with this id and the name that heads them, asked of the service every time (`network-only`): two
+ * requests, because the service takes one root field per operation. Nothing is shown until both have answered, and the first
+ * refusal is the page's.
+ */
 const ClientStatistics = ({ id }: { id: string }) => {
-  const [{ data, error }] = useQuery({
+  const [{ data: heading, error: headingError }] = useQuery({
+    query: ClientHeadingDocument,
+    variables: { id },
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const [{ data, error: statsError }] = useQuery({
     query: ClientStatisticsDocument,
     variables: { id },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
+  const error = headingError ?? statsError
 
-  if (!data) {
+  if (!heading || !data) {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-semibold">Client statistics</h1>
@@ -40,7 +52,8 @@ const ClientStatistics = ({ id }: { id: string }) => {
     )
   }
 
-  const { client, clientStats: stats } = data
+  const { client } = heading
+  const { clientStats: stats } = data
   const next = stats.nextExpiry
 
   return (

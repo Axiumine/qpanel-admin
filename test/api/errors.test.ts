@@ -66,6 +66,7 @@ describe('ERROR_CODE', () => {
       rateLimited: 'RATE_LIMITED',
       refreshRaceRetry: 'REFRESH_RACE_RETRY',
       invalidPassword: 'INVALID_PASSWORD',
+      passwordRequired: 'PASSWORD_REQUIRED',
       weakPassword: 'WEAK_PASSWORD',
       mailUnavailable: 'MAIL_UNAVAILABLE',
       mailFailed: 'MAIL_FAILED',

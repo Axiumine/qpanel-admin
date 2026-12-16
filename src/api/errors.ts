@@ -44,6 +44,8 @@ export const ERROR_CODE = {
    * the session: the forms branch on them and say a sentence of their own (`src/auth/accountMessages.ts`).
    */
   invalidPassword: 'INVALID_PASSWORD',
+  /** `revealSecret` when the password was not typed in the last ten minutes: the SPA asks for it (`PasswordConfirm`) and asks again. */
+  passwordRequired: 'PASSWORD_REQUIRED',
   weakPassword: 'WEAK_PASSWORD',
   mailUnavailable: 'MAIL_UNAVAILABLE',
   mailFailed: 'MAIL_FAILED',

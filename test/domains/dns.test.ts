@@ -179,7 +179,7 @@ describe('normalizeHost', () => {
     ['octets in the 100s', '199.199.199.199', '199.199.199.199'],
     ['octets in the 200s', '249.249.249.249', '249.249.249.249'],
     ['the highest IPv4 address', '255.255.255.255', '255.255.255.255'],
-    ['an IPv4 address of a private network', '192.168.100.20', '192.168.100.20'],
+    ['an IPv4 address of a private network', '192.0.2.20', '192.0.2.20'],
     ['the IPv6 loopback', '::1', '::1'],
     ['an IPv6 address', '2001:db8::1', '2001:db8::1'],
     ['an IPv6 address in upper case, written in lower case', 'FE80::1', 'fe80::1'],

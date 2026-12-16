@@ -16,6 +16,7 @@ import {
   COPYING,
   nothingCopied,
   REVEAL_GONE,
+  REVEAL_PASSWORD_REQUIRED,
   REVEAL_RATE_LIMITED,
   REVEAL_UNAVAILABLE,
   revealFailure
@@ -36,6 +37,7 @@ describe('the account sentences', () => {
     expect(REVEAL_RATE_LIMITED).toBe('Too many reveals. Wait a minute.')
     expect(REVEAL_GONE).toBe('This password is no longer stored.')
     expect(REVEAL_UNAVAILABLE).toBe('Could not reveal the password. Try again in a moment.')
+    expect(REVEAL_PASSWORD_REQUIRED).toBe('Type your password to show a stored one.')
     expect(COPIED).toBe('Copied.')
     expect(COPY_UNAVAILABLE).toBe('Could not copy.')
     expect(COPYING).toBe('Copying…')
@@ -92,6 +94,10 @@ describe('revealFailure', () => {
   it('says "wait a minute" for the service rate limit and for a 429 of the edge', () => {
     expect(revealFailure(coded('RATE_LIMITED'))).toBe(REVEAL_RATE_LIMITED)
     expect(revealFailure(tooManyRequests)).toBe(REVEAL_RATE_LIMITED)
+  })
+
+  it('says the password is needed when the admin gave up typing it', () => {
+    expect(revealFailure(coded('PASSWORD_REQUIRED'))).toBe(REVEAL_PASSWORD_REQUIRED)
   })
 
   it('says a secret that is gone is gone', () => {

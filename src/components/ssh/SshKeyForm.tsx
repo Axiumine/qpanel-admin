@@ -148,7 +148,7 @@ export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: Ss
             <PasswordField
               label="Passphrase"
               subject="passphrase"
-              autoComplete="off"
+              stored
               hint={saved?.hasPassphrase === true ? 'A passphrase is stored. Leave this empty to keep it.' : 'Optional.'}
               error={errors.passphrase?.message}
               beside={remove}
@@ -162,7 +162,7 @@ export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: Ss
               <PasswordField
                 label="PIN"
                 subject="PIN"
-                autoComplete="off"
+                stored
                 hint={saved?.hasPin === true ? 'A PIN is stored. Leave this empty to keep it.' : 'Optional.'}
                 error={errors.pin?.message}
                 beside={remove}

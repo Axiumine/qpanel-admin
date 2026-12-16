@@ -273,7 +273,7 @@ describe('the ways to log in, in the form', () => {
       expect(way(number).getByLabelText(`One-time code secret of way ${name}`)).toHaveAccessibleDescription(
         'Optional: the seed or the recovery codes behind the one-time code.'
       )
-      expect(way(number).getByLabelText(`Password of way ${name}`)).toHaveAttribute('autocomplete', 'new-password')
+      expect(way(number).getByLabelText(`Password of way ${name}`)).toHaveAttribute('autocomplete', 'off')
       expect(way(number).getByLabelText(`One-time code secret of way ${name}`)).toHaveAttribute('autocomplete', 'off')
       expectPasswordToggle(field(`Password of way ${name}`), `password of way ${name}`)
       expectPasswordToggle(field(`One-time code secret of way ${name}`), `one-time code secret of way ${name}`)

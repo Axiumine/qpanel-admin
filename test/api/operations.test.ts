@@ -6,6 +6,7 @@ import { createGraphQLClient } from '@/api/client'
 import { CTX_ADMIN_AUTHORIZATION, CTX_ADMIN_RESOURCE, CTX_LOGOUT, CTX_PUBLIC_AUTHORIZATION, ENDPOINT } from '@/api/endpoints'
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
 import { AppDatabaseUserConnectionDocument } from '@/api/operations/adminResource/appDatabaseUserConnection'
+import { ClientHeadingDocument } from '@/api/operations/adminResource/clientHeading'
 import { ClientStatisticsDocument } from '@/api/operations/adminResource/clientStatistics'
 import { CreateAppDatabaseDocument } from '@/api/operations/adminResource/createAppDatabase'
 import { CreateAppDatabaseUserDocument } from '@/api/operations/adminResource/createAppDatabaseUser'
@@ -154,6 +155,7 @@ describe('the operations the SPA sends', () => {
     // Phase 10: the statistics count the passwords and name whose they are. They select numbers only.
     const PHASE_10 = {
       GlobalStats: GlobalStatsDocument,
+      ClientHeading: ClientHeadingDocument,
       ClientStatistics: ClientStatisticsDocument,
       EngineStats: EngineStatsDocument
     } as const

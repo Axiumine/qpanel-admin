@@ -16,6 +16,7 @@ export const ACCOUNT_DELETE_UNAVAILABLE = 'Could not delete the account. Try aga
 export const REVEAL_RATE_LIMITED = 'Too many reveals. Wait a minute.'
 export const REVEAL_GONE = 'This password is no longer stored.'
 export const REVEAL_UNAVAILABLE = 'Could not reveal the password. Try again in a moment.'
+export const REVEAL_PASSWORD_REQUIRED = 'Type your password to show a stored one.'
 export const COPIED = 'Copied.'
 export const PASSWORD_COPIED = 'Password copied.'
 export const NO_PASSWORD_STORED = 'No password stored'
@@ -60,6 +61,7 @@ export const accountDeleteFailure = (error: CombinedError | undefined): string =
  */
 export const revealFailure = (error: CombinedError | undefined): string => {
   if (isRateLimited(error)) return REVEAL_RATE_LIMITED
+  if (codeOf(error) === ERROR_CODE.passwordRequired) return REVEAL_PASSWORD_REQUIRED
 
   return codeOf(error) === ERROR_CODE.notFound ? REVEAL_GONE : REVEAL_UNAVAILABLE
 }

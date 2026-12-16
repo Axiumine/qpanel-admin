@@ -13,7 +13,7 @@
 
 type Query {
   """
-  Whether the admin account exists yet.
+  Whether the admin account exists yet. Limited per client network (60 a minute): the login page asks once a load.
   """
   setupStatus: SetupStatus!
 }

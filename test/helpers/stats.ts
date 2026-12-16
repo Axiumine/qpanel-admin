@@ -67,10 +67,12 @@ export const noRevenue = (overrides: Record<string, unknown> = {}) => ({
   ...overrides
 })
 
-/** The answer of the client statistics page: the client's name and its figures. */
-export const clientStatistics = (overrides: Record<string, unknown> = {}, id = 'cli-1', legalName = 'Acme S.r.l.') => ({
+/** The answer of the name that heads the client statistics page. */
+export const clientHeading = (id = 'cli-1', legalName = 'Acme S.r.l.') => ({ data: { client: { id, legalName } } })
+
+/** The answer of the client statistics page: the client's figures. */
+export const clientStatistics = (overrides: Record<string, unknown> = {}) => ({
   data: {
-    client: { id, legalName },
     clientStats: {
       domains: 3,
       subdomains: 7,

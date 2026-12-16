@@ -549,7 +549,7 @@ describe('the management accounts of an instance', () => {
 
       for (const label of ['Username', 'Password', 'Notes']) expect(screen.getByLabelText(label)).toHaveValue('')
       expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
-      expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password')
+      expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'off')
       expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
         'Optional. It is stored encrypted and can be revealed later.'
       )

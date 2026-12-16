@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   changePasswordFailure,
+  confirmPasswordFailure,
   CURRENT_PASSWORD_WRONG,
   EMAIL_CHANGE_UNAVAILABLE,
   emailChangeFailure,
@@ -11,6 +12,8 @@ import {
   MAIL_NOT_SENT,
   NEW_EMAIL_REFUSED,
   PASSWORD_CHANGE_UNAVAILABLE,
+  PASSWORD_CONFIRM_UNAVAILABLE,
+  PASSWORD_CONFIRM_WRONG,
   PASSWORD_POLICY_REFUSED,
   passwordChanged
 } from '@/auth/accountMessages'
@@ -35,6 +38,31 @@ describe('the sentences of the settings forms', () => {
     expect(MAIL_NOT_CONFIGURED).toBe('Email is not configured on this server.')
     expect(MAIL_NOT_SENT).toBe('The confirmation email could not be sent. Try again later.')
     expect(EMAIL_CHANGE_UNAVAILABLE).toBe('Could not start the email change. Try again in a moment.')
+  })
+})
+
+describe('confirmPasswordFailure', () => {
+  it('has fixed sentences', () => {
+    expect(PASSWORD_CONFIRM_WRONG).toBe('That is not your password.')
+    expect(PASSWORD_CONFIRM_UNAVAILABLE).toBe('Could not check the password. Try again in a moment.')
+  })
+
+  it("says the password is wrong for INVALID_PASSWORD, in its own words and not the service's", () => {
+    expect(confirmPasswordFailure(coded('INVALID_PASSWORD', 'A message the service may reword.'))).toBe(PASSWORD_CONFIRM_WRONG)
+  })
+
+  it('says to wait when the rate limit answers, as a code or as a status', () => {
+    expect(confirmPasswordFailure(coded('RATE_LIMITED', 'Too many requests'))).toBe(TOO_MANY_ATTEMPTS)
+    expect(confirmPasswordFailure(refused(429))).toBe(TOO_MANY_ATTEMPTS)
+  })
+
+  it.each([
+    coded('INTERNAL_SERVER_ERROR', 'Internal server error'),
+    coded('UNAUTHENTICATED', 'Authentication required'),
+    unreachable,
+    undefined
+  ])('says only that it could not check, for anything else', (error) => {
+    expect(confirmPasswordFailure(error)).toBe(PASSWORD_CONFIRM_UNAVAILABLE)
   })
 })
 

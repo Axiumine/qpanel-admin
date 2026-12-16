@@ -1,5 +1,6 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
 
+import { PasswordConfirmProvider } from '@/auth/PasswordConfirm'
 import { useIdentity } from '@/auth/useIdentity'
 import { useSignOut } from '@/auth/useSignOut'
 import { Header } from '@/components/layout/Header'
@@ -15,16 +16,18 @@ export const AppShell = () => {
   useIdentity()
 
   return (
-    <div className="flex h-full">
-      <SideMenu pathname={pathname} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header onLogout={signOut} onLogoutAll={signOutEverywhere} pending={pending} />
-        {/* `relative`: what a page places absolutely, such as text for a screen reader, stays in this scrolling area. Without it that
+    <PasswordConfirmProvider>
+      <div className="flex h-full">
+        <SideMenu pathname={pathname} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Header onLogout={signOut} onLogoutAll={signOutEverywhere} pending={pending} />
+          {/* `relative`: what a page places absolutely, such as text for a screen reader, stays in this scrolling area. Without it that
             text widens or lengthens the whole document, which then scrolls a second time. */}
-        <main className="relative flex-1 overflow-auto p-6">
-          <Outlet />
-        </main>
+          <main className="relative flex-1 overflow-auto p-6">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </PasswordConfirmProvider>
   )
 }

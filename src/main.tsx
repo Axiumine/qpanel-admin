@@ -7,7 +7,7 @@ import { Provider as UrqlProvider } from 'urql'
 
 import { createGraphQLClient, createRefreshClient } from '@/api/client'
 import { browserTabApis, createTabLink } from '@/api/tabLink'
-import { leaveSession } from '@/auth/leaveSession'
+import { leaveSession, setSignOutAnnouncer } from '@/auth/leaveSession'
 import { createSessionRestorer } from '@/auth/restoreSession'
 import { env } from '@/env'
 import { startReporting } from '@/reporting/startReporting'
@@ -28,7 +28,10 @@ import { createAppRouter } from '@/router'
 const rootOptions = startReporting(env)
 
 // One link for the page: the restore and the client refresh one tab at a time, and share what they mint.
-const tabs = createTabLink(browserTabApis(window))
+// A sign-out in one tab ends the session of all of them: a tab that is told leaves at once, and does not tell the others again.
+const tabs = createTabLink(browserTabApis(window), { onSignOut: () => leaveSession({ announce: false }) })
+
+setSignOutAnnouncer(tabs.announceSignOut)
 
 const router = createAppRouter({ restoreSession: createSessionRestorer(createRefreshClient(), { tabs }) })
 

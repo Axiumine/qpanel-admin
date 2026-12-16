@@ -19,6 +19,7 @@ import { useToasts } from '@/lib/toasts'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import { registrarDeleteFailure, REGISTRARS_LOAD_UNAVAILABLE } from '@/registrars/messages'
+import { isWebAddress } from '@/registrars/schemas'
 
 interface Row {
   readonly id: string
@@ -94,9 +95,12 @@ export const RegistrarsPage = () => {
       cell: (info) => {
         const url = info.getValue()
 
-        return url == null ? (
-          EMPTY_CELL
-        ) : (
+        if (url == null) return EMPTY_CELL
+
+        // ⚠️ A link only for a web address: a stored `javascript:` or `data:` text is shown as text, never as the `href` of a link.
+        if (!isWebAddress(url)) return <span className="block max-w-40 truncate @3xl:max-w-80">{url}</span>
+
+        return (
           // Cut to its room, and whole in its tooltip, so that the columns after it stay in sight.
           <a
             href={url}

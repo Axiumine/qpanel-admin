@@ -15,6 +15,9 @@ import { delay } from '@/lib/delay'
  * ⚠️ **A sign-out, or a session that ended, is never undone by a late message**: a tab that has dropped its token takes
  * none from a sibling until it holds one of its own again.
  *
+ * ⚠️ **A sign-out is told to the other tabs**, which would otherwise sit signed in on a session that no longer exists until their
+ * next request fails. The message carries nothing: each tab that hears it leaves the session on its own (`onSignOut`).
+ *
  * A browser without either API (and jsdom) gets what a lone tab gets: it refreshes when it needs to, and waits for nobody.
  */
 
@@ -27,8 +30,11 @@ export const TOKEN_CHANNEL = 'qpanel:session'
 /** How long a tab that has just taken the lock listens before it acts. */
 export const SETTLE_MS = 50
 
-/** The one kind of message: the access token a tab has just minted. */
+/** The kind of message that carries the access token a tab has just minted. */
 const MESSAGE_TYPE = 'access-token'
+
+/** The kind of message that says this tab has signed out. It holds nothing else. */
+const SIGN_OUT_TYPE = 'sign-out'
 
 /** The shape of a token (the service mints a uuid). Nothing else is taken, and so nothing else reaches a header. */
 const TOKEN = /^[\w-]{1,128}$/
@@ -54,12 +60,22 @@ export interface TabLink {
   exclusively: <T>(task: () => Promise<T>) => Promise<T>
   /** Tells the sibling tabs the access token this tab has just minted. */
   share: (accessToken: string) => void
+  /** Tells the sibling tabs that this one has signed out: each answers with its own `onSignOut`. */
+  announceSignOut: () => void
   /**
    * For a tab with no token of its own: the function answered says which token a sibling has sent since this call, or
    * `null`.
    */
   watch: () => () => string | null
 }
+
+/** What a tab does when a sibling says it has signed out. Without one the message is ignored. */
+export interface TabHandlers {
+  onSignOut?: (() => void) | undefined
+}
+
+/** `true` for the message of a sign-out, and for nothing else: the message is input like any other. */
+const isSignOut = (data: unknown): boolean => ((data ?? {}) as { type?: unknown }).type === SIGN_OUT_TYPE
 
 /** The token a message carries, or `null` for anything that is not one: the message is input like any other. */
 const tokenOf = (data: unknown): string | null => {
@@ -69,11 +85,16 @@ const tokenOf = (data: unknown): string | null => {
 }
 
 /** This page's link to its sibling tabs. One per page load: `main.tsx` hands the same one to everything that refreshes. */
-export const createTabLink = ({ locks, channel }: TabApis = {}): TabLink => {
+export const createTabLink = ({ locks, channel }: TabApis = {}, { onSignOut }: TabHandlers = {}): TabLink => {
   const openedAt = getTokenEpoch()
   let waiting: string | null = null
 
   channel?.addEventListener('message', ({ data }) => {
+    if (isSignOut(data)) {
+      onSignOut?.()
+      return
+    }
+
     const accessToken = tokenOf(data)
     if (accessToken === null) return
 
@@ -99,6 +120,8 @@ export const createTabLink = ({ locks, channel }: TabApis = {}): TabLink => {
           }),
 
     share: (accessToken) => channel?.postMessage({ type: MESSAGE_TYPE, accessToken }),
+
+    announceSignOut: () => channel?.postMessage({ type: SIGN_OUT_TYPE }),
 
     watch: () => {
       const before = waiting

@@ -3,7 +3,9 @@ import { useClient } from 'urql'
 
 import { revealFailure } from '@/accounts/messages'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { codeOf, ERROR_CODE } from '@/api/errors'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
+import { useAskPassword } from '@/auth/PasswordConfirm'
 
 /** How long a revealed password stays on the screen. */
 export const REVEAL_VISIBLE_MS = 30_000
@@ -32,6 +34,8 @@ export interface SecretReveal {
  *   a mutation is not cached by urql's document cache, so it leaves no entry behind;
  * - the value lives in this state only: it goes with the component when the page changes, when the account is opened for editing, and
  *   after 30 seconds, and it is never in a log, an error, a URL or an attribute;
+ * - when the service answers that the password was not typed lately (`PASSWORD_REQUIRED`), the admin is asked for it once
+ *   (`PasswordConfirm`) and the reveal is sent once more; giving up says why, in one sentence, and reveals nothing;
  * - a failure says one fixed sentence (`revealFailure`, or what `failureOf` answers for another kind of secret), never the
  *   service's text.
  *
@@ -39,6 +43,7 @@ export interface SecretReveal {
  */
 export const useSecretReveal = (secretId: string, failureOf: typeof revealFailure = revealFailure): SecretReveal => {
   const client = useClient()
+  const askPassword = useAskPassword()
   const [revealed, setRevealed] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -57,7 +62,12 @@ export const useSecretReveal = (secretId: string, failureOf: typeof revealFailur
   }, [revealed])
 
   const read = async (): Promise<SecretAnswer> => {
-    const result = await client.mutation(RevealSecretDocument, { id: secretId }, CTX_ADMIN_RESOURCE).toPromise()
+    const attempt = () => client.mutation(RevealSecretDocument, { id: secretId }, CTX_ADMIN_RESOURCE).toPromise()
+    let result = await attempt()
+
+    // The service wants the password typed again (it was not typed in the last ten minutes): one question, and one more try.
+    if (codeOf(result.error) === ERROR_CODE.passwordRequired && (await askPassword())) result = await attempt()
+
     const value = result.data?.revealSecret
 
     return value === undefined ? { problem: failureOf(result.error) } : { value }

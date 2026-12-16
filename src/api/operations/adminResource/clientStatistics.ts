@@ -1,15 +1,12 @@
 import { graphql } from '@gql/adminResource'
 
 /**
- * One client's figures, with the name the page is headed by. Both are asked in one request, so a client that is gone is one
- * `NOT_FOUND` for the whole page. `appDatabases` are the databases reached through the links of the client's subdomains.
+ * One client's figures. The name the page is headed by is `ClientHeadingDocument`, a request of its own: the service takes one root
+ * field per operation (an alias runs a field again, and a request of many would be many runs). `appDatabases` are the databases
+ * reached through the links of the client's subdomains.
  */
 export const ClientStatisticsDocument = graphql(`
   query ClientStatistics($id: ID!) {
-    client(id: $id) {
-      id
-      legalName
-    }
     clientStats(id: $id) {
       domains
       subdomains

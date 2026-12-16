@@ -17,6 +17,8 @@ export const NEW_EMAIL_REFUSED = 'Enter a valid email address that is not your c
 export const MAIL_NOT_CONFIGURED = 'Email is not configured on this server.'
 export const MAIL_NOT_SENT = 'The confirmation email could not be sent. Try again later.'
 export const EMAIL_CHANGE_UNAVAILABLE = 'Could not start the email change. Try again in a moment.'
+export const PASSWORD_CONFIRM_WRONG = 'That is not your password.'
+export const PASSWORD_CONFIRM_UNAVAILABLE = 'Could not check the password. Try again in a moment.'
 
 /**
  * Why `changePassword` refused. The rate limit first, as everywhere: it can answer as a 429 from the edge and as a code from the
@@ -34,6 +36,13 @@ export const changePasswordFailure = (error: CombinedError | undefined): string 
     default:
       return PASSWORD_CHANGE_UNAVAILABLE
   }
+}
+
+/** Why `confirmPassword`, the password typed again for a reveal, refused. */
+export const confirmPasswordFailure = (error: CombinedError | undefined): string => {
+  if (isRateLimited(error)) return TOO_MANY_ATTEMPTS
+
+  return codeOf(error) === ERROR_CODE.invalidPassword ? PASSWORD_CONFIRM_WRONG : PASSWORD_CONFIRM_UNAVAILABLE
 }
 
 /**

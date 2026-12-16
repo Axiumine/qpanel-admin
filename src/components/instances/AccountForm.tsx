@@ -128,7 +128,7 @@ export const AccountForm = ({
             <PasswordField
               label="Password"
               subject={`${variant} password`}
-              autoComplete="new-password"
+              stored
               hint={
                 hasPassword
                   ? 'A password is stored. Leave this empty to keep it, or type a new one.'

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
-import { PasswordField } from '@/components/ui/PasswordField'
+import { MASKED_ATTRIBUTE, PasswordField } from '@/components/ui/PasswordField'
 
 import { press } from '../../helpers/forms'
 import { expectPasswordToggle, tooltipOf } from '../../helpers/icons'
@@ -55,6 +55,91 @@ describe('PasswordField', () => {
       expect(input).toHaveAttribute('autocorrect', 'off')
       press(toggle)
     }
+  })
+
+  // A browser's password manager offers to save and fill a password input. A credential kept for another system is not this app's.
+  describe('a stored credential', () => {
+    /** Makes `CSS.supports('-webkit-text-security', ...)` answer as a browser that can, or cannot, draw text as dots. */
+    const browser = (canMask: boolean) => {
+      const supports = vi.fn((property: string) => canMask && property === '-webkit-text-security')
+
+      vi.stubGlobal('CSS', { supports })
+
+      return supports
+    }
+    const input = () => screen.getByLabelText('Secret')
+
+    it('is a text input drawn as dots where the browser can, so no password manager takes it for a password', () => {
+      const supports = browser(true)
+      render(<PasswordField label="Secret" subject="secret" stored autoComplete="new-password" />)
+
+      expect(supports).toHaveBeenCalledWith('-webkit-text-security', 'disc')
+      expect(input()).toHaveAttribute('type', 'text')
+      expect(input()).toHaveAttribute(MASKED_ATTRIBUTE, '')
+    })
+
+    it('says to every common password manager that the field is none of theirs, and that the browser may not complete it', () => {
+      browser(true)
+      render(<PasswordField label="Secret" subject="secret" stored autoComplete="new-password" />)
+
+      expect(input()).toHaveAttribute('autocomplete', 'off')
+      expect(input()).toHaveAttribute('data-1p-ignore', 'true')
+      expect(input()).toHaveAttribute('data-lpignore', 'true')
+      expect(input()).toHaveAttribute('data-bwignore', 'true')
+      expect(input()).toHaveAttribute('data-form-type', 'other')
+    })
+
+    it('is shown in clear without the mask, and masked again when it is hidden', () => {
+      browser(true)
+      render(<PasswordField label="Secret" subject="secret" stored />)
+
+      press('Show secret')
+      expect(input()).toHaveAttribute('type', 'text')
+      expect(input()).not.toHaveAttribute(MASKED_ATTRIBUTE)
+
+      press('Hide secret')
+      expect(input()).toHaveAttribute('type', 'text')
+      expect(input()).toHaveAttribute(MASKED_ATTRIBUTE, '')
+    })
+
+    // Text in clear is worse than a manager's offer to save it: where the browser cannot draw dots, the field stays a password input.
+    it('stays a password input where the browser cannot draw text as dots, with the hints all the same', () => {
+      browser(false)
+      render(<PasswordField label="Secret" subject="secret" stored />)
+
+      expect(input()).toHaveAttribute('type', 'password')
+      expect(input()).not.toHaveAttribute(MASKED_ATTRIBUTE)
+      expect(input()).toHaveAttribute('data-1p-ignore', 'true')
+      expect(input()).toHaveAttribute('autocomplete', 'off')
+    })
+
+    it('stays a password input where the browser has no CSS object at all', () => {
+      vi.stubGlobal('CSS', undefined)
+      render(<PasswordField label="Secret" subject="secret" stored />)
+
+      expect(input()).toHaveAttribute('type', 'password')
+    })
+
+    it('leaves a password of this app a password input, with the autocomplete it was given and no hint', () => {
+      browser(true)
+      render(<PasswordField label="Secret" subject="secret" autoComplete="current-password" />)
+
+      expect(input()).toHaveAttribute('type', 'password')
+      expect(input()).toHaveAttribute('autocomplete', 'current-password')
+      expect(input()).not.toHaveAttribute(MASKED_ATTRIBUTE)
+      for (const hint of ['data-1p-ignore', 'data-lpignore', 'data-bwignore', 'data-form-type']) {
+        expect(input()).not.toHaveAttribute(hint)
+      }
+    })
+
+    it('still never lets the browser check or change the text', () => {
+      browser(true)
+      render(<PasswordField label="Secret" subject="secret" stored />)
+
+      expect(input()).toHaveAttribute('spellcheck', 'false')
+      expect(input()).toHaveAttribute('autocapitalize', 'none')
+      expect(input()).toHaveAttribute('autocorrect', 'off')
+    })
   })
 
   it('does not submit the form it is in', () => {
