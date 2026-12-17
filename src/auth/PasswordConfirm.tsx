@@ -1,6 +1,6 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import type { ReactNode, SyntheticEvent } from 'react'
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -125,23 +125,22 @@ export const PasswordConfirmProvider = ({ children }: { children: ReactNode }) =
   /** Everybody who is waiting for the answer to the one dialog that is open. */
   const waiting = useRef<((confirmed: boolean) => void)[]>([])
 
-  const ask = useCallback<AskPassword>(
-    () =>
-      new Promise<boolean>((resolve) => {
-        waiting.current.push(resolve)
-        setAsking(true)
-      }),
-    []
-  )
+  // Both are plain functions, not `useCallback`s: they reach the queue through a ref and the state through its setter, so an
+  // older copy does the same as a new one and nothing keys on their identity (a dependency list here is one no test can tell apart).
+  const ask: AskPassword = () =>
+    new Promise<boolean>((resolve) => {
+      waiting.current.push(resolve)
+      setAsking(true)
+    })
 
-  const done = useCallback((confirmed: boolean) => {
+  const done = (confirmed: boolean) => {
     const everybody = waiting.current
 
     waiting.current = []
     setAsking(false)
 
     for (const settle of everybody) settle(confirmed)
-  }, [])
+  }
 
   return (
     <ContextOfAsk value={ask}>
