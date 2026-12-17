@@ -91,6 +91,7 @@ describe('PasswordConfirm', () => {
     expect(screen.getByText(/asked again after ten minutes/)).toBeInTheDocument()
     expect(field()).toHaveAttribute('type', 'password')
     expect(field()).toHaveAttribute('autocomplete', 'current-password')
+    expect(screen.queryByRole('alert')).toBeNull()
 
     type(SECRET)
     fireEvent.click(confirm())
@@ -265,6 +266,56 @@ describe('PasswordConfirm', () => {
 
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
     expect(field()).toHaveValue('')
+
+    type(SECRET)
+    fireEvent.click(confirm())
+
+    await waitFor(() => {
+      expect(answers()).toEqual(['confirmed', 'not asked'])
+    })
+
+    ask(1)
+    await screen.findByRole('alertdialog')
+    type(SECRET)
+    fireEvent.click(confirm())
+
+    await waitFor(() => {
+      expect(answers()).toEqual(['confirmed', 'confirmed'])
+    })
+  })
+
+  it('takes the submit over from the browser, which would reload the page', async () => {
+    stubGraphQL({ ConfirmPassword: { data: { confirmPassword: true } } })
+
+    mount()
+    ask()
+    await screen.findByRole('alertdialog')
+    type(SECRET)
+
+    // `false` is what dispatching answers when the handler prevented the default.
+    expect(fireEvent.submit(field().closest('form') as HTMLFormElement)).toBe(false)
+
+    await waitFor(() => {
+      expect(answers()).toEqual(['confirmed', 'not asked'])
+    })
+  })
+
+  it('takes the refusal of the last try away while the next one is on its way', async () => {
+    stubGraphQL({ ConfirmPassword: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), { pending: true }] })
+
+    mount()
+    ask()
+    await screen.findByRole('alertdialog')
+    type('not-the-password')
+    fireEvent.click(confirm())
+    await screen.findByRole('alert')
+
+    type(SECRET)
+    fireEvent.click(confirm())
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
   })
 
   it('never writes the password into the page, an attribute or the answer', async () => {
