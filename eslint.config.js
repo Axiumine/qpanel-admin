@@ -19,7 +19,7 @@ import globals from 'globals'
  *
  * Every block below is scoped to a glob from this list, and that is deliberate. A flat-config entry with no `files`
  * key applies to **every file eslint walks into**, so `js.configs.recommended` without one would lint any stray `.js`
- * under the repo root: the Qodana HTML report `--results-dir` writes is minified browser code nobody here wrote.
+ * under the repo root: a scan report written there is minified browser code nobody here wrote (`.qodana/`).
  * Ignoring the directory patches that one case; scoping is what makes the next one impossible, because a path that
  * matches no `files` glob is never linted whether or not anyone thought to ignore it.
  */

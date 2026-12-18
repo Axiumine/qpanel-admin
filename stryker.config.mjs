@@ -34,8 +34,8 @@ export default {
   //
   // `.qodana` is the scan output and the largest of them. `disableTypeChecks` descends into dotted directories, so
   // copying it logs a `ParseError` for Qodana's own HTML report on every run. The env files hold this repo's own
-  // settings (and a Qodana token): keeping them out of the sandbox keeps them out of one more place, and the tests read
-  // none of them (`envDir: false` in vitest.config.ts).
+  // settings: keeping them out of the sandbox keeps them out of one more place, and the tests read none of them
+  // (`envDir: false` in vitest.config.ts).
   ignorePatterns: ['.agents', '.claude', '.qodana', 'coverage', 'dist', '.env', '.env.*'],
   mutate: [
     'src/**/*.{ts,tsx}',

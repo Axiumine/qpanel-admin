@@ -35,7 +35,7 @@ Full map: `docs/traps.md#layout`.
 | show, copy or send a password, token or revealed secret | `docs/traps.md#secrets-in-the-ui` |
 | change a form, a list or a page; the router or its params | `docs/traps.md#forms-lists-and-pages`, `#router` |
 | write a test or kill a mutation survivor | `docs/traps.md#running-the-tests`, `#mutation-gate` |
-| hit a Qodana, semgrep, trivy or worktree problem | `docs/traps.md#gates-and-tooling`, `../docs/ci-and-hooks.md` |
+| hit a semgrep, trivy or worktree problem | `docs/traps.md#gates-and-tooling`, `../docs/ci-and-hooks.md` |
 | need a service operation or an error shape | `schema/*.graphql`, each service's README |
 | need architecture, security or data | `../docs/architecture.md`, `../docs/security.md`, `../docs/data-model.md` |
 | add a secret rule, an environment or a qpanel-common release | `../docs/secrets-and-auth-rules.md`, `../docs/environments.md`, `../docs/packages-and-releases.md` |

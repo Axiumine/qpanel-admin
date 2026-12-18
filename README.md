@@ -406,18 +406,10 @@ Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: 
 | `DEV_PROXY_TARGET_*` | Vite dev server only | where `yarn dev` forwards each endpoint; required for `yarn dev` |
 | `VITE_SENTRY_DSN` | bundle | optional: turns error reporting on ("Error reports") |
 | `VITE_SENTRY_ENVIRONMENT` | bundle | the environment a report is filed under, `development` when empty |
-| `QODANA_TOKEN` | Qodana gate | this repo's own Qodana project; in Infisical only ("Infisical") |
 
 Every `VITE_` value is compiled into the public bundle: never put a secret in one (Semgrep refuses the obvious names).
 
-### Infisical
-
-The Qodana gate takes `QODANA_TOKEN` from Infisical alone, whatever the shell or `.env` holds: from the folders `/shared` and
-`/qpanel-admin` of the Infisical project, which must both exist, read with the official SDK, `@infisical/sdk`, with the
-`INFISICAL_*` settings of the workspace's `env.shared.example` in the shell or an env file (`.githooks/gate-env.mjs`,
-parent ADR-055).
-
-The app itself takes nothing from Infisical, and the tests need nothing: whatever a `VITE_` variable holds is public.
+The tests need no setting: whatever a `VITE_` variable holds is public.
 
 ## Commands
 
@@ -431,7 +423,6 @@ The app itself takes nothing from Infisical, and the tests need nothing: whateve
 | `yarn test` | Vitest |
 | `yarn test:cov` | Vitest with 100% on statements, branches, functions and lines, then `scripts/coverage-audit.mjs` |
 | `yarn semgrep` / `yarn semgrep:ci` | native Semgrep over `src/`, vendored rules in `semgrep/` |
-| `yarn qodana` | the Qodana scan, as the hooks run it |
 
 `yarn test:mutation` is for `pre-push` and CI only.
 
@@ -643,8 +634,10 @@ Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one dir
 The same gates run in the local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `core.hooksPath`) and in
 `.github/workflows/gates.yml`, on the owner's self-hosted runners:
 
-- `pre-commit`: secret guard, lint, type-check, coverage, Qodana.
-- `pre-push`: secret guard, Semgrep, trivy, lint, type-check, coverage (100 on all four metrics), mutation (score 100), Qodana.
+- `pre-commit`: secret guard, lint, type-check, coverage (100 on all four metrics).
+- `pre-push`: secret guard, Semgrep, trivy, lint, type-check, coverage (100 on all four metrics), mutation (score 100).
+
+Qodana runs once per release in CI (parent ADR-057); there is no local Qodana gate.
 
 A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the slow gates: `pre-push` and CI run Semgrep,
 trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate.

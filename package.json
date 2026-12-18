@@ -32,7 +32,6 @@
     "test:mutation": "TZ=UTC stryker run",
     "semgrep": "semgrep scan --metrics=off --disable-version-check --config semgrep/ src",
     "semgrep:ci": "semgrep scan --metrics=off --disable-version-check --error --sarif --output semgrep.sarif --config semgrep/ src",
-    "qodana": "./qodana.sh",
     "hooks:install": "git rev-parse --git-dir > /dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "postinstall": "[ ! -d .githooks ] || yarn run hooks:install"
   },
@@ -59,7 +58,6 @@
     "@eslint/js": "^10.0.1",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.0",
-    "@infisical/sdk": "^5.3.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/vite": "^4.3.5",

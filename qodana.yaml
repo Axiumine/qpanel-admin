@@ -5,7 +5,7 @@
 version: '1.0'
 
 # Full Ultimate inspection set: code quality + SAST / taint dataflow.
-# Ultimate and Ultimate Plus features unlock via QODANA_TOKEN (this repo's env file, see env.example; run via ./qodana.sh).
+# Ultimate and Ultimate Plus features unlock via QODANA_TOKEN, which CI gives the scan (Qodana runs once per release, parent ADR-057).
 profile:
   name: qodana.recommended
 

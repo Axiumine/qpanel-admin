@@ -139,7 +139,7 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - ⚠️ **`schema/*.graphql` are copies of the services' schemas.** A service operation that changes is a change here in the same piece of work:
   update the SDL, the document under `src/api/operations/`, run `yarn codegen`, and commit `src/gql/`. `yarn build` runs codegen first and
   `yarn typecheck` fails on a stale `src/gql/`.
-- **`src/gql/` is excluded** from eslint, prettier, Stryker, Qodana and vitest coverage, and each generated file is named in
+- **`src/gql/` is excluded** from eslint, prettier, Stryker and vitest coverage, and each generated file is named in
   `coverage-exempt.txt` (exact paths only, `scripts/coverage-audit.mjs` fails on a stale or missing line).
 
 ## Imports from qpanel-common
@@ -217,8 +217,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 ## Gates and tooling
 
-- **The Qodana gate** (`qodana.yaml`) allows `AGPL-3.0-or-later` for the licences of the workspace's packages. `SKIP_QODANA=1` skips that gate only.
-- **A linked worktree and the env file** (parent ADR-029, `.githooks/env-file.sh`): the hooks and `qodana.sh` read the main working tree's `.env` when the
+- **Qodana runs once per release in CI** (parent ADR-057); there is no local Qodana gate. `qodana.yaml` stays for that run and allows `AGPL-3.0-or-later` for the licences of the workspace's packages.
+- **A linked worktree and the env file** (parent ADR-029, `.githooks/env-file.sh`): the `pre-commit` hook reads the main working tree's `.env` when the
   worktree has none, and a file in the worktree wins; the tests read none. `yarn dev` and `yarn build` are not covered: Vite reads only the files of the worktree.
 - **`semgrep` runs as a native binary, and the trivy gate needs a writable cache**: if trivy's default cache directory is owned by root, run it with
   `TRIVY_CACHE_DIR` pointing elsewhere.
