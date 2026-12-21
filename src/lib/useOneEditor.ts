@@ -1,0 +1,32 @@
+import { useState } from 'react'
+
+/** A refusal of a delete, said under the item it was about. */
+export interface Problem {
+  readonly id: string
+  readonly message: string
+}
+
+/**
+ * The state of a section that edits in place: one form open at a time (`editor` says which), and the refusal of the last delete.
+ * Opening a form drops the one that was open and the refusal; `done` closes it and tells the page to read again (`onChanged`).
+ */
+export const useOneEditor = <Editor>(onChanged: () => void) => {
+  const [editor, setEditor] = useState<Editor | null>(null)
+  const [problem, setProblem] = useState<Problem | null>(null)
+
+  const open = (next: Editor) => {
+    setProblem(null)
+    setEditor(next)
+  }
+
+  const close = () => {
+    setEditor(null)
+  }
+
+  const done = () => {
+    setEditor(null)
+    onChanged()
+  }
+
+  return { editor, problem, setProblem, open, close, done }
+}

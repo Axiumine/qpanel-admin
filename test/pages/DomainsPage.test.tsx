@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -9,25 +9,13 @@ import { domainRow, domainRows, domainsPage, PICKERS } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff } from '../helpers/icons'
+import { expectIconButton } from '../helpers/icons'
+import { itWalksThePages } from '../helpers/listPaging'
+import { listTable } from '../helpers/listTable'
 import { renderRoute } from '../helpers/render'
 import { headerOf, pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 
-const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Domains')
-
-const table = () => screen.getByRole('table', { name: 'Domains' })
-const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
-const names = () =>
-  within(table())
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
-
-const waitForCalls = async (calls: readonly GraphQLCall[], count: number) => {
-  await waitFor(() => {
-    expect(listCalls(calls)).toHaveLength(count)
-  })
-}
+const { listCalls, table, rowOf, names, waitForCalls } = listTable('Domains', 'Domains')
 
 /** What the page asks for when nothing is chosen. */
 const FIRST_PAGE = {
@@ -459,22 +447,10 @@ describe('the domains page', () => {
   })
 
   describe('paging', () => {
-    it('walks the pages, 25 rows each, and stops at the ends', async () => {
-      const { stub } = await open({
-        Domains: [domainsPage(domainRows(1, 25), 60), domainsPage(domainRows(26, 25), 60), domainsPage(domainRows(51, 10), 60)]
-      })
-
-      expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Previous page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 50 })
-      expectOff(screen.getByRole('button', { name: 'Next page' }))
+    itWalksThePages({
+      operation: 'Domains',
+      open: async (pages) =>
+        (await open({ Domains: pages.map(([first, count]) => domainsPage(domainRows(first, count), 60)) })).stub
     })
   })
 })

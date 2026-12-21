@@ -12,24 +12,18 @@ import {
 
 import { columnsOf } from '../helpers/credentials'
 import { datacenter, datacenterDetail, datacenterRows, datacentersPage } from '../helpers/datacenters'
+import { cancelDeletion } from '../helpers/dialogs'
 import { fill, press } from '../helpers/forms'
-import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff } from '../helpers/icons'
+import { expectIconButton } from '../helpers/icons'
+import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
+import { listTable } from '../helpers/listTable'
 import { renderRoute } from '../helpers/render'
 import { serversPage } from '../helpers/servers'
 import { findToast, shownToasts } from '../helpers/toasts'
 
-const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Datacenters')
-
-const table = () => screen.getByRole('table', { name: 'Datacenters' })
-const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
-const names = () =>
-  within(table())
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
+const { listCalls, table, rowOf, names } = listTable('Datacenters', 'Datacenters')
 
 describe('the datacenters page', () => {
   it('lists the datacenters, in the shell, and asks for the first page by name', async () => {
@@ -211,32 +205,17 @@ describe('the datacenters page', () => {
   })
 
   describe('paging', () => {
-    it('walks the pages, 25 rows each, and stops at the ends', async () => {
-      const stub = stubGraphQL({
-        Datacenters: [
-          datacentersPage(datacenterRows(1, 25), 60),
-          datacentersPage(datacenterRows(26, 25), 60),
-          datacentersPage(datacenterRows(51, 10), 60),
-          datacentersPage(datacenterRows(26, 25), 60)
-        ]
-      })
-      await renderRoute('/datacenters')
-      await screen.findByRole('table')
+    itWalksThePages({
+      operation: 'Datacenters',
+      open: async (pages) => {
+        const stub = stubGraphQL({
+          Datacenters: pages.map(([first, count]) => datacentersPage(datacenterRows(first, count), 60))
+        })
+        await renderRoute('/datacenters')
+        await screen.findByRole('table')
 
-      expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Previous page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Next page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
+        return stub
+      }
     })
   })
 
@@ -255,12 +234,7 @@ describe('the datacenters page', () => {
 
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this datacenter?' })
       expect(dialog).toHaveTextContent('Datacenter 1 will be deleted. This cannot be undone.')
-      expectDeleteAnswers(dialog, 'Delete datacenter')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
-
-      await waitFor(() => {
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-      })
+      await cancelDeletion(dialog, 'Delete datacenter')
       expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenters'])
     })
 

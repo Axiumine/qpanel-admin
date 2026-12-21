@@ -11,6 +11,8 @@ import type { GraphQLCall } from '../helpers/graphql'
 import { loginAdminOk, refusedBy, setupStatus, stubGraphQL } from '../helpers/graphql'
 import { expectPasswordToggle, expectWordButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { describeStatusUnreadable } from '../helpers/setupStatus'
+import { expectSignedIn } from '../helpers/signedIn'
 
 const SIGNED_OUT = { token: null, session: null } as const
 
@@ -121,19 +123,7 @@ describe('the login page', () => {
     })
   })
 
-  describe('when the status cannot be read', () => {
-    it.each([
-      ['the service is unreachable', { networkError: 'offline' }],
-      ['the service fails', refusedBy(500, 'Internal Server Error')]
-    ])('shows the form anyway when %s', async (_label, reply) => {
-      stubGraphQL({ SetupStatus: reply })
-      const { router } = await renderRoute('/login', SIGNED_OUT)
-
-      await screen.findByLabelText('Email')
-
-      expect(router.state.location.pathname).toBe('/login')
-    })
-  })
+  describeStatusUnreadable('/login', 'Email')
 
   describe('after a sign-out the server did not confirm', () => {
     const NOTICE =
@@ -189,11 +179,7 @@ describe('the login page', () => {
           credentials: 'include'
         }
       ])
-      expect(getAccessToken()).toBe('tok-1')
-      expect(getSession()).toEqual({ email: 'admin@example.test' })
-      expect(router.state.location.pathname).toBe('/')
-      expect(onSessionLost).not.toHaveBeenCalled()
-      expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
+      expectSignedIn({ router, onSessionLost })
     })
 
     it('sends the email trimmed and lower-case', async () => {

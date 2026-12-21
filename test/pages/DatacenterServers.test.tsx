@@ -14,24 +14,17 @@ import {
   SERVERS_LOAD_UNAVAILABLE
 } from '@/servers/messages'
 
+import { callsOf, waitForCalls } from '../helpers/calls'
 import { columnsOf } from '../helpers/credentials'
 import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
-import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serverRow, serversPage } from '../helpers/servers'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 import { findToast } from '../helpers/toasts'
-
-const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
-
-const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count = 1) => {
-  await waitFor(() => {
-    expect(callsOf(calls, name)).toHaveLength(count)
-  })
-}
 
 const TWO = serversPage([serverRow(1, { notes: 'Rack 3.' }), serverRow(2, { createdAt: '2026-11-29T09:30:00.000Z' })])
 

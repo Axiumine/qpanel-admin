@@ -1,0 +1,68 @@
+import { act, renderHook } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+
+import { useOneEditor } from '@/lib/useOneEditor'
+
+const open = () => {
+  const onChanged = vi.fn()
+  const { result } = renderHook(() => useOneEditor<string>(onChanged))
+
+  return { onChanged, result }
+}
+
+describe('useOneEditor', () => {
+  it('has no form open and no refusal to begin with', () => {
+    const { result } = open()
+
+    expect(result.current.editor).toBeNull()
+    expect(result.current.problem).toBeNull()
+  })
+
+  it('opens one form, and another in its place, dropping the refusal that was said', () => {
+    const { result, onChanged } = open()
+
+    act(() => {
+      result.current.open('first')
+    })
+    act(() => {
+      result.current.setProblem({ id: 'a', message: 'No.' })
+    })
+    expect(result.current.editor).toBe('first')
+    expect(result.current.problem).toEqual({ id: 'a', message: 'No.' })
+
+    act(() => {
+      result.current.open('second')
+    })
+    expect(result.current.editor).toBe('second')
+    expect(result.current.problem).toBeNull()
+    expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  it('closes a form, telling nobody', () => {
+    const { result, onChanged } = open()
+    act(() => {
+      result.current.open('first')
+    })
+
+    act(() => {
+      result.current.close()
+    })
+
+    expect(result.current.editor).toBeNull()
+    expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  it('closes the form of what was saved and asks for a new read', () => {
+    const { result, onChanged } = open()
+    act(() => {
+      result.current.open('first')
+    })
+
+    act(() => {
+      result.current.done()
+    })
+
+    expect(result.current.editor).toBeNull()
+    expect(onChanged).toHaveBeenCalledTimes(1)
+  })
+})

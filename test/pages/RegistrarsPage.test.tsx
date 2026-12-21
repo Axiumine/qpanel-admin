@@ -11,23 +11,16 @@ import {
 } from '@/registrars/messages'
 
 import { fill, press } from '../helpers/forms'
-import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton, expectOff, expectOn } from '../helpers/icons'
+import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
+import { listTable } from '../helpers/listTable'
 import { ICON_DATA_URL, registrar, registrarRows, registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 import { findToast, shownToasts } from '../helpers/toasts'
 
-const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Registrars')
-
-const table = () => screen.getByRole('table', { name: 'Registrars' })
-const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
-const names = () =>
-  within(table())
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
+const { listCalls, table, rowOf, names } = listTable('Registrars', 'Registrars')
 
 describe('the registrars page', () => {
   it('lists the registrars, in the shell, and asks for the first page by name', async () => {
@@ -224,35 +217,15 @@ describe('the registrars page', () => {
   })
 
   describe('paging', () => {
-    it('walks the pages, 25 rows each, and stops at the ends', async () => {
-      const stub = stubGraphQL({
-        Registrars: [
-          registrarsPage(registrarRows(1, 25), 60),
-          registrarsPage(registrarRows(26, 25), 60),
-          registrarsPage(registrarRows(51, 10), 60),
-          registrarsPage(registrarRows(26, 25), 60)
-        ]
-      })
-      await renderRoute('/registrars')
-      await screen.findByRole('table')
+    itWalksThePages({
+      operation: 'Registrars',
+      open: async (pages) => {
+        const stub = stubGraphQL({ Registrars: pages.map(([first, count]) => registrarsPage(registrarRows(first, count), 60)) })
+        await renderRoute('/registrars')
+        await screen.findByRole('table')
 
-      expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Previous page' }))
-      expectOn(screen.getByRole('button', { name: 'Next page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 50 })
-      expectOff(screen.getByRole('button', { name: 'Next page' }))
-      expectOn(screen.getByRole('button', { name: 'Previous page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
+        return stub
+      }
     })
   })
 

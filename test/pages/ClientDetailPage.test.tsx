@@ -17,18 +17,12 @@ import {
 import { IconArchive, IconPen, IconTrash, IconUnarchive } from '@/components/ui/icons'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, note } from '../helpers/clients'
+import { cancelDeletion } from '../helpers/dialogs'
 import { clientDomain } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import {
-  expectDeleteAnswers,
-  expectFormCross,
-  expectIconButton,
-  expectSaveButton,
-  expectSaveOff,
-  expectSaveOn
-} from '../helpers/icons'
+import { expectFormCross, expectIconButton, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
@@ -649,12 +643,7 @@ describe('the client page', () => {
         fireEvent.click(item(0).getByRole('button', { name: DELETE }))
         const dialog = await screen.findByRole('alertdialog', { name: 'Delete this note?' })
         expect(dialog).toHaveTextContent('The note will be deleted. This cannot be undone.')
-        expectDeleteAnswers(dialog, 'Delete note')
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
-
-        await waitFor(() => {
-          expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-        })
+        await cancelDeletion(dialog, 'Delete note')
         expect(stub.calls.map((call) => call.operationName)).toEqual(['Client'])
       })
 

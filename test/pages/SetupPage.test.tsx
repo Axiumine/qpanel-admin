@@ -10,6 +10,8 @@ import type { GraphQLCall } from '../helpers/graphql'
 import { refusedBy, setupAdminOk, setupStatus, stubGraphQL } from '../helpers/graphql'
 import { expectPasswordToggle, expectSaveButton, expectSaveOff } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { describeStatusUnreadable } from '../helpers/setupStatus'
+import { expectSignedIn } from '../helpers/signedIn'
 
 const SIGNED_OUT = { token: null, session: null } as const
 
@@ -164,19 +166,7 @@ describe('the setup page', () => {
     })
   })
 
-  describe('when the status cannot be read', () => {
-    it.each([
-      ['the service is unreachable', { networkError: 'offline' }],
-      ['the service fails', refusedBy(500, 'Internal Server Error')]
-    ])('shows the form anyway when %s', async (_label, reply) => {
-      stubGraphQL({ SetupStatus: reply })
-      const { router } = await renderRoute('/setup', SIGNED_OUT)
-
-      await screen.findByLabelText('Setup token')
-
-      expect(router.state.location.pathname).toBe('/setup')
-    })
-  })
+  describeStatusUnreadable('/setup', 'Setup token')
 
   describe('submitting', () => {
     it('creates the admin: the details go to the public service, the token to the store, the admin to the dashboard', async () => {
@@ -196,11 +186,7 @@ describe('the setup page', () => {
           credentials: 'include'
         }
       ])
-      expect(getAccessToken()).toBe('tok-1')
-      expect(getSession()).toEqual({ email: 'admin@example.test' })
-      expect(router.state.location.pathname).toBe('/')
-      expect(onSessionLost).not.toHaveBeenCalled()
-      expect(screen.getByRole('banner')).toHaveTextContent('admin@example.test')
+      expectSignedIn({ router, onSessionLost })
     })
 
     it('sends the email trimmed and lower-case, and the token trimmed', async () => {
