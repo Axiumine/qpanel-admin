@@ -22,6 +22,7 @@ Contents:
 The reference project is the blueprint's `marketplace-admin`; when `CLAUDE.md` is silent, do what it does, minus tiers, roles and user management (qPanel has one admin and no `role` field anywhere).
 
 ```
+public/                  served as it is: the favicon, the logo of the parent repo (docs/images/logo.svg); redraw both files if it changes
 src/main.tsx             mounting only (router, client, providers): exempt from coverage and mutation
 src/router.tsx           the route tree, built in a factory (createAppRouteTree) so a mutant re-executes it
 src/env.ts               the VITE_ endpoint paths, read once
@@ -219,6 +220,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 ## Mutation gate
 
+- ⚠️ **A new directory of `src/` needs a part** (`scripts/mutation-shards.mjs`), or `test/scripts/mutationShards.test.ts` fails: CI mutates only the
+  parts. The jobs of the matrix come from that file, so a new part needs no edit of `gates.yml`. ⚠️ The `gates` job must keep `if: always()`: a
+  required check that is skipped counts as passed. A survivor shows in the job of its part only.
 - ⚠️ **The mutation run leaves `test/property/` out** (`vitest.mutation.config.ts`): random inputs must not decide whether a mutant is killed, so a line that only a property reaches is a survivor. Kill it with a unit test.
 - ⚠️ Reproduce a survivor by applying the mutant to the source by hand and running `yarn test`. Never lower a threshold, never exclude a file in
   `stryker.config.mjs`, never write `ignoreStatic`. An equivalent mutant gets a `// Stryker disable next-line <Mutator>: <why>`, or better,

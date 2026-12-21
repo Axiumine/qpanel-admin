@@ -662,6 +662,11 @@ The same gates run in the local hooks (`.githooks/`, armed by `yarn install`: it
 
 Qodana runs once per release in CI (parent ADR-057); there is no local Qodana gate.
 
+**In CI the mutation run is split.** The job `checks` runs every other gate; then one `mutation` job for each part of `src/`
+(`scripts/mutation-shards.mjs`: `pages`, `records`, `machines`, `core`) mutates that part against the whole test suite, each asking the same score
+of 100. The job `gates`, the one a pull request requires, passes only if all of them did. `pre-push` still mutates all of `src/` in one run.
+`yarn test` and CI fail when a source file is in no part or in two.
+
 A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the slow gates: `pre-push` and CI run Semgrep,
 trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate.
 

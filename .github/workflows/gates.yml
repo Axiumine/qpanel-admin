@@ -1,14 +1,19 @@
 # The gates of this package, run on GitHub — the second caller of the gates the
 # .githooks/ hooks run locally: the same commands, on a second machine.
 #
+# The gates are four jobs: `checks` (every gate but mutation), `mutation` (one job for each part of src/, parts in
+# scripts/mutation-shards.mjs, run side by side as far as the runners allow) and `gates`, which only reads how the others ended
+# and is the one a pull request waits for. A part added there is a job here with no edit of this file.
+#
 # ⚠️ Every job but `approval` runs on the owner's self-hosted runners and never on a GitHub-hosted image:
 # `runs-on: [self-hosted, Linux, X64]`. `approval` only echoes: it runs on the org runner `app1`, and on
 # `ubuntu-24.04` for a pull request from a fork (parent ADR-059). The runners never use the
 # LAN: they install straight from npmjs.org, with no token: every qPanel package is public
 # (parent ADR-045, ADR-048). This file references no secret.
 #
-# ⚠️ The job id and name `gates` must not be renamed: a branch protection rule, the day
-# the plan allows one, refers to it by that exact string.
+# ⚠️ The job id and name `gates` must not be renamed: a branch protection rule refers to it
+# by that exact string. It must run whatever happened before it (`always()`): a required check that
+# is skipped counts as passed.
 #
 # ⚠️ YAML forbids tabs.
 #
@@ -19,7 +24,7 @@
 #   Qodana    — needs a JetBrains Cloud token this repository does not hold. It stays
 #               a local-only gate; the hook is still the only place it runs.
 #   contract  — `yarn test:contract`, declared by qpanel-common alone. It is hook-only
-#               because this file is byte-identical across the packages that share it.
+#               because no other package needs it here.
 #
 # ⚠️ And one gate runs here in a weaker form in a package whose integration suite needs
 # a datastore. In the four services `yarn test:cov` runs two vitest projects, and the
@@ -29,7 +34,8 @@
 # 100%-on-four-metrics coverage gate stays local, where the datastores are. Everywhere else
 # `yarn test:cov` runs in full. A package whose mutants cannot all be killed without a
 # datastore declares `test:mutation:ci` — the same config with the datastore-only patterns
-# dropped — and that is what runs here.
+# dropped — and that is what runs here. This copy of the file is this package's own since mutation
+# is split in parts: the other packages run theirs in one job.
 #
 # Pre-scaffold: a package repo with no package.json yet has nothing to install or run. The
 # job says so, skips every step after it, and passes. The moment package.json exists every
@@ -61,7 +67,7 @@ concurrency:
 jobs:
   # Owner rule (2026-12-14, parent ADR-051): a pull request from outside the Axiumine team waits for an Axiumine developer's approval
   # before any job reaches a runner, Dependabot's included. The environment `pr-approval` holds the reviewers; this job only waits in it,
-  # and `gates` needs it. A push and a tag skip it. Until the environment has its reviewers (a setting of the owner's) it passes at once.
+  # and `checks` needs it. A push and a tag skip it. Until the environment has its reviewers (a setting of the owner's) it passes at once.
   approval:
     name: approval
     # Only what comes from outside waits for the owner (parent ADR-058): a pull request from a fork, and Dependabot's. One from a branch of
@@ -74,20 +80,16 @@ jobs:
       - name: Approved by a reviewer of the environment
         run: echo "A reviewer approved this pull request."
 
-  gates:
-    name: gates
+  checks:
+    name: checks
     needs: approval
     if: ${{ !cancelled() && (needs.approval.result == 'success' || needs.approval.result == 'skipped') }}
     runs-on: [self-hosted, Linux, X64]
-    # ⚠️ 720: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
-    # reads like somebody pressed a button rather than like a budget running out. Mutation is the
-    # slow gate, and a runner can be several times slower at Stryker than the workstation the
-    # local pre-push figures come from: at 120 the slowest runner was cut with a quarter of the
-    # mutants still to run, at 240 a run of 28315c2 was cut at 87% with no survivor and about
-    # half an hour left, and at 350 a run of 974a236 was cut at 94% with no survivor and about
-    # two hours left (2026-12-01). The number of mutants grows with the app. This stays a cap and
-    # not a removal: a hung job still dies, it does not hold a runner for days.
-    timeout-minutes: 720
+    timeout-minutes: 120
+    outputs:
+      # What the `mutation` jobs run: `full` or `ci` (which script) or `none`; and the parts of src/, as a JSON array.
+      mutation: ${{ steps.plan.outputs.mutation }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -248,23 +250,104 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true' && steps.scripts.outputs.coverage == 'unit'
         run: yarn test:unit
 
+      # The check that every source file is in one part of the mutation run is the script itself, and it prints the parts.
+      - name: Plan the mutation parts
+        id: plan
+        env:
+          DOCS_ONLY: ${{ steps.docs.outputs.docs_only }}
+          MUTATION: ${{ steps.scripts.outputs.mutation }}
+        run: |
+          if [ "$DOCS_ONLY" = true ] || [ -z "$MUTATION" ] || [ "$MUTATION" = none ]; then
+            echo 'mutation=none' >> "$GITHUB_OUTPUT"
+            echo 'shards=[]' >> "$GITHUB_OUTPUT"
+          else
+            echo "mutation=$MUTATION" >> "$GITHUB_OUTPUT"
+            node scripts/mutation-shards.mjs >> "$GITHUB_OUTPUT"
+          fi
+
+  # Gate 6, a job for each part of src/. Every part runs to its end, whatever another found, so that one run names every survivor.
+  # ⚠️ The score asked of each part is the same 100 (stryker.config.mjs), and every test is there for every part.
+  mutation:
+    name: mutation (${{ matrix.shard }})
+    needs: checks
+    # Not `success()`: it is false when a job earlier in the chain was skipped, and `approval` is skipped on a push.
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.mutation != 'none' }}
+    runs-on: [self-hosted, Linux, X64]
+    # ⚠️ 720: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
+    # reads like somebody pressed a button rather than like a budget running out. Mutation is the
+    # slow gate, and a runner can be several times slower at Stryker than the workstation the
+    # local pre-push figures come from: as one job it was cut at 120, 240 and 350 minutes with
+    # no survivor (2026-12-01). The number of mutants grows with the app. This stays a cap and
+    # not a removal: a hung job still dies, it does not hold a runner for days.
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.checks.outputs.shards) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install corepack
+        run: |
+          cp .github/tools/package.json .github/tools/package-lock.json "$RUNNER_TEMP/"
+          npm ci --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/bin"
+          "$RUNNER_TEMP/node_modules/.bin/corepack" enable --install-directory "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
       - name: Gate 6 - mutation score 100 (yarn test:mutation)
-        if: steps.docs.outputs.docs_only != 'true' && steps.scripts.outputs.mutation == 'full'
+        if: needs.checks.outputs.mutation == 'full'
+        env:
+          MUTATION_SHARD: ${{ matrix.shard }}
         run: yarn test:mutation
 
       # The same config with the datastore-only patterns dropped. The break threshold is still
       # 100 and nothing is excused; `.githooks/pre-push` still runs the full config where the
       # datastores are.
       - name: Gate 6 - mutation score 100 on the hermetic subset (yarn test:mutation:ci)
-        if: steps.docs.outputs.docs_only != 'true' && steps.scripts.outputs.mutation == 'ci'
+        if: needs.checks.outputs.mutation == 'ci'
+        env:
+          MUTATION_SHARD: ${{ matrix.shard }}
         run: yarn test:mutation:ci
+
+  # The required check: passes only when every job before it did what it had to. A skipped `mutation` is right only when
+  # `checks` said there was nothing to mutate.
+  gates:
+    name: gates
+    needs: [approval, checks, mutation]
+    if: ${{ always() }}
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Every gate passed
+        env:
+          APPROVAL: ${{ needs.approval.result }}
+          CHECKS: ${{ needs.checks.result }}
+          MUTATION: ${{ needs.mutation.result }}
+          PLANNED: ${{ needs.checks.outputs.mutation }}
+        run: |
+          echo "approval=$APPROVAL checks=$CHECKS mutation=$MUTATION planned=$PLANNED"
+          [ "$APPROVAL" = success ] || [ "$APPROVAL" = skipped ]
+          [ "$CHECKS" = success ]
+          [ "$MUTATION" = success ] || { [ "$MUTATION" = skipped ] && [ "$PLANNED" = none ]; }
 
   # ---------------------------------------------------------------------------------------
   # Qodana runs once per release, here, and nowhere else (parent ADR-057): inspections, SAST, license audit and the coverage
   # thresholds of qodana.yaml. A tag `v*` reaches it after the gates. A separate job, because it holds the `id-token`: it runs no
   # package code (no test, no script: `yarn install` runs none), so a dependency cannot ask for the token. QODANA_TOKEN is read
   # from the owner's Infisical with the job's GitHub OIDC token, as the project's machine identity (read-only on `dev`), whose
-  # trust names the tags of the repositories of this organization. The coverage report is the one the gates job made.
+  # trust names the tags of the repositories of this organization. The coverage report is the one the checks job made.
   # ---------------------------------------------------------------------------------------
   qodana:
     name: qodana
@@ -300,7 +383,7 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Fetch the coverage report of the gates
+      - name: Fetch the coverage report of the checks
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: coverage-lcov

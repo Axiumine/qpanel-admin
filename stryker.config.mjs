@@ -1,6 +1,12 @@
 import { availableParallelism } from 'node:os'
 import process from 'node:process'
 
+import { EXCLUDED, mutatePatterns } from './scripts/mutation-shards.mjs'
+
+// CI mutates one part of src/ per job (`MUTATION_SHARD`, scripts/mutation-shards.mjs); without it, all of it in one run. The score
+// asked of each part is the same 100.
+const shard = process.env.MUTATION_SHARD
+
 /**
  * Mutation testing gate: 100, the same as the four services and qpanel-common.
  *
@@ -37,17 +43,13 @@ export default {
   // settings: keeping them out of the sandbox keeps them out of one more place, and the tests read none of them
   // (`envDir: false` in vitest.config.ts).
   ignorePatterns: ['.agents', '.claude', '.qodana', 'coverage', 'dist', '.env', '.env.*'],
-  mutate: [
-    'src/**/*.{ts,tsx}',
-    // graphql-codegen output: `graphql()` document maps and generated types. Mutating a generated file tests the
-    // generator, and the mutants are unkillable by design: the document strings are compared by identity, so flipping
-    // a character in one produces a document no test can send.
-    '!src/gql/**',
-    // `createRoot(document.getElementById('root')!).render(...)`. Excluded from coverage for the same reason (see
-    // vitest.config.ts): it runs only against a real document, and the one thing it could get wrong (mounting the
-    // wrong tree) is what every other test already covers.
-    '!src/main.tsx',
-    // Ambient type declarations. No runtime, nothing to mutate.
-    '!src/vite-env.d.ts'
-  ]
+  // What is left out, always:
+  // - `src/gql/**`, graphql-codegen output: `graphql()` document maps and generated types. Mutating a generated file tests the
+  //   generator, and the mutants are unkillable by design: the document strings are compared by identity, so flipping a character
+  //   in one produces a document no test can send.
+  // - `src/main.tsx`, `createRoot(document.getElementById('root')!).render(...)`. Excluded from coverage for the same reason (see
+  //   vitest.config.ts): it runs only against a real document, and the one thing it could get wrong (mounting the wrong tree) is
+  //   what every other test already covers.
+  // - `src/vite-env.d.ts`, ambient type declarations. No runtime, nothing to mutate.
+  mutate: shard ? mutatePatterns(shard) : ['src/**/*.{ts,tsx}', ...EXCLUDED.map((pattern) => `!${pattern}`)]
 }
