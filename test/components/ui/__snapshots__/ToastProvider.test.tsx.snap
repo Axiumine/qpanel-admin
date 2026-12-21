@@ -3,6 +3,7 @@
 exports[`ToastProvider > draws a notice and an error in their own colours, in the corner of the window 1`] = `
 <div
   aria-label="Notifications (F8)"
+  data-radix-aria-hidden-exclude=""
   role="region"
   style=""
   tabindex="-1"
