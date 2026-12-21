@@ -1,5 +1,7 @@
+import type { UseFieldArrayReturn } from 'react-hook-form'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
+import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FieldRowAction } from '@/components/ui/FieldRowAction'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
@@ -69,6 +71,45 @@ const ParamRow = ({ index, onRemove }: ParamRowProps) => {
   )
 }
 
+/** The one parameter that has a box of its own: MySQL's, read by the connection builders only when it is the boolean `true`. */
+const PARTIAL_REVOKES = 'partialRevokes'
+
+/**
+ * The box of `partialRevokes`. It is a view on the rows, not a field of its own: ticked, the parameters hold the key with "Yes";
+ * unticked, they do not hold it, which is the default.
+ */
+const PartialRevokes = ({ params }: { params: UseFieldArrayReturn<InstanceFormInput, 'params'> }) => {
+  const { control } = useFormContext<InstanceFormInput, unknown, InstanceFormValues>()
+  const rows = useWatch({ control, name: 'params' })
+  const index = rows.findIndex((row) => row.key.trim() === PARTIAL_REVOKES)
+  const found = rows[index]
+  const ticked = found?.type === 'boolean' && found.value === 'true'
+
+  const change = (checked: boolean) => {
+    const row = { key: PARTIAL_REVOKES, type: 'boolean', value: 'true' } as const
+
+    if (!checked) params.remove(index)
+    else if (index === -1) params.append(row, { shouldFocus: false })
+    else params.update(index, row)
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <CheckboxField
+        label="MySQL partial revokes"
+        checked={ticked}
+        onChange={(event) => {
+          change(event.target.checked)
+        }}
+      />
+      <p className="text-xs text-ink-muted">
+        Tick it when the server runs with partial_revokes on: the generated GRANT statements then keep _ and % in a database name
+        as they are.
+      </p>
+    </div>
+  )
+}
+
 /**
  * The connection options an instance's connection strings carry (`params`): a flat list of keys with a text, a number or a yes-or-no
  * value. Never a password or a key: those belong to the management accounts, which are encrypted. Changing a row's type empties its
@@ -80,6 +121,7 @@ export const ParamFields = () => {
     formState: { errors }
   } = useFormContext<InstanceFormInput, unknown, InstanceFormValues>()
   const params = useFieldArray({ control, name: 'params' })
+  const engine = useWatch({ control, name: 'engine' })
 
   return (
     <section aria-label="Parameters" className="flex flex-col gap-3">
@@ -90,6 +132,7 @@ export const ParamFields = () => {
           {errors.params.root.message}
         </p>
       )}
+      {engine === 'MYSQL' ? <PartialRevokes params={params} /> : null}
       {params.fields.map((field, index) => (
         <ParamRow
           key={field.id}

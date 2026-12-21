@@ -2,11 +2,11 @@
 
 exports[`FigureTable > shows the rows in the order they are given, each column sortable, and a dash for a value there is none of 1`] = `
 <div
-  class="overflow-x-auto"
+  class="@container overflow-x-auto"
 >
   <table
     aria-label="Money"
-    class="w-full text-left text-sm"
+    class="stacked w-full text-left text-sm"
   >
     <thead>
       <tr
@@ -56,11 +56,13 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
       >
         <td
           class="px-3 py-2"
+          data-label="Name"
         >
           beta
         </td>
         <td
           class="px-3 py-2"
+          data-label="Amount"
         >
           €900
         </td>
@@ -70,11 +72,13 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
       >
         <td
           class="px-3 py-2"
+          data-label="Name"
         >
           Alpha
         </td>
         <td
           class="px-3 py-2"
+          data-label="Amount"
         >
           €1,000
         </td>
@@ -84,11 +88,13 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
       >
         <td
           class="px-3 py-2"
+          data-label="Name"
         >
           gamma
         </td>
         <td
           class="px-3 py-2"
+          data-label="Amount"
         >
           —
         </td>
@@ -98,11 +104,13 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
       >
         <td
           class="px-3 py-2"
+          data-label="Name"
         >
           delta
         </td>
         <td
           class="px-3 py-2"
+          data-label="Amount"
         >
           €900
         </td>

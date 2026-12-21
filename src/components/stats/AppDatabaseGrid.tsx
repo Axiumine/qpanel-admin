@@ -50,7 +50,10 @@ export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
   return (
     // A narrow grid draws smaller and closer, so that every column stays in sight; the box around the table is its measure.
     <div className="@container overflow-x-auto">
-      <table aria-label="Application databases by engine and environment" className="w-full text-left text-xs @3xl:text-sm">
+      <table
+        aria-label="Application databases by engine and environment"
+        className="stacked w-full text-left text-xs @3xl:text-sm"
+      >
         <caption className="pb-2 text-left text-xs text-ink-muted">
           Databases / users. Shared: instances that serve more than one environment.
         </caption>
@@ -79,7 +82,11 @@ export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
                 {ENGINE_LABEL[engine]}
               </th>
               {COLUMNS.map((environment) => (
-                <td key={columnLabel(environment)} className={`${CELL_CLASS} whitespace-nowrap`}>
+                <td
+                  key={columnLabel(environment)}
+                  data-label={columnLabel(environment)}
+                  className={`${CELL_CLASS} whitespace-nowrap`}
+                >
                   {figuresOf(rows, engine, environment) ?? EMPTY_CELL}
                 </td>
               ))}

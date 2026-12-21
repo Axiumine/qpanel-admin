@@ -7,7 +7,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
   >
     <nav
       aria-label="Main menu"
-      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+      class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
     >
       <p
         class="mb-6 text-lg font-bold tracking-tight text-white"
@@ -89,8 +89,42 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
       >
+        <div
+          class="md:hidden"
+        >
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 6h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
@@ -175,7 +209,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
         </div>
       </header>
       <main
-        class="relative flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
           class="flex flex-col gap-4"
@@ -267,7 +301,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
           >
             <table
               aria-label="Registrars"
-              class="w-full text-left text-xs @3xl:text-sm"
+              class="stacked w-full text-left text-xs @3xl:text-sm"
             >
               <thead>
                 <tr>
@@ -343,6 +377,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Name"
                   >
                     <span
                       class="flex items-center gap-2"
@@ -361,6 +396,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Website"
                   >
                     <a
                       class="block max-w-40 truncate text-brand underline @3xl:max-w-80"
@@ -374,6 +410,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Created"
                   >
                     28/11/2026
                   </td>
@@ -452,6 +489,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Name"
                   >
                     <span
                       class="flex items-center gap-2"
@@ -464,11 +502,13 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Website"
                   >
                     —
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Created"
                   >
                     28/11/2026
                   </td>

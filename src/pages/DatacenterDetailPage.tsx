@@ -67,7 +67,7 @@ export const DatacenterDetailPage = () => {
 
       <section aria-label="Details" className="rounded-box border border-line bg-surface p-6">
         <h2 className="mb-4 text-lg font-semibold">Details</h2>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           {lines.map(([label, value]) => (
             <div key={label}>
               <dt className="text-xs text-ink-muted">{label}</dt>

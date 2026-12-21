@@ -45,8 +45,8 @@ export const FigureTable = ({ label, headers, rows, totals = [] }: FigureTablePr
   const { sort, setSort, sorted } = useSortedRows(rows, valueOf)
 
   return (
-    <div className="overflow-x-auto">
-      <table aria-label={label} className="w-full text-left text-sm">
+    <div className="@container overflow-x-auto">
+      <table aria-label={label} className="stacked w-full text-left text-sm">
         <thead>
           <tr className="border-b border-line">
             {headers.map((header, column) => (
@@ -60,7 +60,7 @@ export const FigureTable = ({ label, headers, rows, totals = [] }: FigureTablePr
           {[...sorted, ...totals].map((row) => (
             <tr key={row.key} className="border-b border-line last:border-b-0">
               {row.cells.map(({ content, value }, column) => (
-                <td key={headers[column]} className="px-3 py-2">
+                <td key={headers[column]} data-label={headers[column]} className="px-3 py-2">
                   {content ?? written(value) ?? EMPTY_CELL}
                 </td>
               ))}

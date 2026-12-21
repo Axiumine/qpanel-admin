@@ -7,7 +7,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
   >
     <nav
       aria-label="Main menu"
-      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+      class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
     >
       <p
         class="mb-6 text-lg font-bold tracking-tight text-white"
@@ -89,8 +89,42 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
       >
+        <div
+          class="md:hidden"
+        >
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 6h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
@@ -175,7 +209,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
         </div>
       </header>
       <main
-        class="relative flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
           class="flex flex-col gap-4"
@@ -188,31 +222,63 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
             >
               Clients
             </h1>
-            <a
-              aria-label="New client"
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-              data-state="closed"
-              href="/clients/new"
+            <div
+              class="flex items-center gap-2"
             >
-              <svg
-                aria-hidden="true"
-                class="size-4"
-                fill="none"
-                focusable="false"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.75"
-                viewBox="0 0 24 24"
+              <button
+                aria-label="Export clients as CSV"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
+                type="button"
               >
-                <path
-                  d="M12 5v14"
-                />
-                <path
-                  d="M5 12h14"
-                />
-              </svg>
-            </a>
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                  />
+                  <path
+                    d="m7 10 5 5 5-5"
+                  />
+                  <path
+                    d="M12 15V3"
+                  />
+                </svg>
+              </button>
+              <a
+                aria-label="New client"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                data-state="closed"
+                href="/clients/new"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 5v14"
+                  />
+                  <path
+                    d="M5 12h14"
+                  />
+                </svg>
+              </a>
+            </div>
           </div>
           <div
             class="flex flex-wrap items-end justify-between gap-4"
@@ -280,7 +346,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
           >
             <table
               aria-label="Clients"
-              class="w-full text-left text-xs @3xl:text-sm"
+              class="stacked w-full text-left text-xs @3xl:text-sm"
             >
               <thead>
                 <tr>
@@ -400,6 +466,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Legal name"
                   >
                     <a
                       class="text-brand underline"
@@ -410,16 +477,19 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Trading name"
                   >
                     Trading 1
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="City"
                   >
                     City 1
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Email"
                   >
                     <span
                       class="block truncate max-w-36 @3xl:max-w-80"
@@ -430,11 +500,13 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Status"
                   >
                     Active
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Created"
                   >
                     28/11/2026
                   </td>
@@ -444,6 +516,7 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Legal name"
                   >
                     <a
                       class="text-brand underline"
@@ -454,16 +527,19 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Trading name"
                   >
                     —
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="City"
                   >
                     —
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Email"
                   >
                     <span
                       class="block truncate max-w-36 @3xl:max-w-80"
@@ -474,11 +550,13 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Status"
                   >
                     Active
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Created"
                   >
                     28/11/2026
                   </td>

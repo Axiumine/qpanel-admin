@@ -51,3 +51,71 @@ body {
 input[data-masked-secret] {
   -webkit-text-security: disc;
 }
+
+/*
+ * A table in a box narrower than 36rem is drawn one row under the other, each cell under the name of its column, so that nothing scrolls
+ * sideways on a narrow window. The headers stay, as a row of the buttons that sort. The box is the measure (`@container`). These rules
+ * are in no cascade layer, so they win over the utilities that size the cells of a wide table.
+ */
+@container (width < 36rem) {
+  table.stacked,
+  table.stacked > caption,
+  table.stacked > tbody,
+  table.stacked > tbody > tr,
+  table.stacked > tbody > tr > :is(th, td) {
+    display: block;
+  }
+
+  table.stacked > thead,
+  table.stacked > thead > tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.25rem;
+  }
+
+  table.stacked > thead {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  table.stacked > thead > tr > th {
+    position: static;
+    width: auto;
+    border: 0;
+  }
+
+  table.stacked > tbody > tr {
+    padding-block: 0.25rem;
+  }
+
+  table.stacked > tbody > tr > :is(th, td) {
+    position: static;
+    width: auto;
+    max-width: none;
+    border: 0;
+    padding-block: 0.25rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  table.stacked > tbody > tr > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--color-ink-muted);
+  }
+
+  /* A text that a wide table cuts is whole here, and a revealed password takes the line. */
+  table.stacked .truncate {
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  table.stacked [translate='no'] {
+    max-width: 100%;
+  }
+}

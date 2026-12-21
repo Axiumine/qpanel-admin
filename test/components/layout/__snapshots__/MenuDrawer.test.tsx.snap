@@ -1,0 +1,207 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MenuDrawer > opens the sections as a dialog that takes the focus to the first one and hides the page behind 1`] = `
+<body
+  data-scroll-locked="1"
+  style="pointer-events: none;"
+>
+  <span
+    aria-hidden="true"
+    data-aria-hidden="true"
+    data-radix-focus-guard=""
+    style="outline: medium; opacity: 0; position: fixed; pointer-events: none;"
+    tabindex="0"
+  />
+  <div
+    aria-hidden="true"
+    data-aria-hidden="true"
+  >
+    <button
+      type="button"
+    >
+      go to 
+      /clients
+    </button>
+    <button
+      type="button"
+    >
+      go to 
+      /domains
+    </button>
+    <div
+      class="md:hidden"
+    >
+      <button
+        aria-controls="radix-:id-0:"
+        aria-expanded="true"
+        aria-haspopup="dialog"
+        aria-label="Open menu"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        data-state="open"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M4 6h16"
+          />
+          <path
+            d="M4 12h16"
+          />
+          <path
+            d="M4 18h16"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 z-30 bg-ink/50"
+    data-aria-hidden="true"
+    data-state="open"
+    style="pointer-events: auto;"
+  />
+  <div
+    aria-labelledby="radix-:id-1:"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink"
+    data-state="open"
+    id="radix-:id-0:"
+    role="dialog"
+    style="pointer-events: auto;"
+    tabindex="-1"
+  >
+    <h2
+      class="sr-only"
+      id="radix-:id-1:"
+    >
+      Menu
+    </h2>
+    <div
+      class="absolute top-3 right-3"
+    >
+      <button
+        aria-label="Close menu"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M6 6 18 18"
+          />
+          <path
+            d="M18 6 6 18"
+          />
+        </svg>
+      </button>
+    </div>
+    <nav
+      aria-label="Main menu"
+      class="flex flex-col"
+    >
+      <p
+        class="mb-6 text-lg font-bold tracking-tight text-white"
+      >
+        qPanel
+      </p>
+      <ul
+        class="flex flex-col gap-1"
+      >
+        <li>
+          <a
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm  active"
+            data-status="active"
+            href="/"
+          >
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/registrars"
+          >
+            Registrars
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white"
+            href="/clients"
+          >
+            Clients
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/domains"
+          >
+            Domains
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/datacenters"
+          >
+            Datacenters
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/instances"
+          >
+            Instances
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/audit"
+          >
+            Audit log
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/settings"
+          >
+            Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <span
+    aria-hidden="true"
+    data-aria-hidden="true"
+    data-radix-focus-guard=""
+    style="outline: medium; opacity: 0; position: fixed; pointer-events: none;"
+    tabindex="0"
+  />
+</body>
+`;

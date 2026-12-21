@@ -65,6 +65,15 @@ describe('DataTable', () => {
     expect(bodyRows().map((row) => row.textContent)).toEqual(['Alpha12Edit', 'Beta34Edit'])
   })
 
+  // Stacked on a narrow box, a table says the column of each value by the cell itself (`styles.css`).
+  it('names the column of each cell for the stacked layout, and none for the column of buttons', () => {
+    render(table([A]))
+
+    const cells = within(bodyRows()[0] as HTMLElement).getAllByRole('cell')
+    expect(cells.map((cell) => cell.getAttribute('data-label'))).toEqual(['Name', 'Day', 'Time left', null])
+    expect(screen.getByRole('table', { name: 'Things' })).toHaveClass('stacked')
+  })
+
   it('offers a sort on the columns that have a field, and hides from the eye the header of the one of buttons', () => {
     render(table([A]))
 

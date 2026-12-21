@@ -4,7 +4,7 @@ import { PasswordConfirmProvider } from '@/auth/PasswordConfirm'
 import { useIdentity } from '@/auth/useIdentity'
 import { useSignOut } from '@/auth/useSignOut'
 import { Header } from '@/components/layout/Header'
-import { SideMenu } from '@/components/layout/SideMenu'
+import { MenuDrawer, SideMenu } from '@/components/layout/SideMenu'
 
 /**
  * The frame every authenticated page renders inside. Rendered by the pathless `app` route, so the setup and login
@@ -20,10 +20,15 @@ export const AppShell = () => {
       <div className="flex h-full">
         <SideMenu pathname={pathname} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <Header onLogout={signOut} onLogoutAll={signOutEverywhere} pending={pending} />
+          <Header
+            menu={<MenuDrawer pathname={pathname} />}
+            onLogout={signOut}
+            onLogoutAll={signOutEverywhere}
+            pending={pending}
+          />
           {/* `relative`: what a page places absolutely, such as text for a screen reader, stays in this scrolling area. Without it that
             text widens or lengthens the whole document, which then scrolls a second time. */}
-          <main className="relative flex-1 overflow-auto p-6">
+          <main className="relative flex-1 overflow-auto p-6 max-md:p-4">
             <Outlet />
           </main>
         </div>

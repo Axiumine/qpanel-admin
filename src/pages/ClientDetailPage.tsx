@@ -174,7 +174,7 @@ export const ClientDetailPage = () => {
       {CLIENT_FIELD_GROUPS.map((group) => (
         <section key={group.title} aria-label={group.title} className="rounded-box border border-line bg-surface p-6">
           <h2 className="mb-4 text-lg font-semibold">{group.title}</h2>
-          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             {group.fields.map((field) => (
               <div key={field.name}>
                 <dt className="text-xs text-ink-muted">{field.label}</dt>

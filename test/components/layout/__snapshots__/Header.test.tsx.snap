@@ -3,7 +3,7 @@
 exports[`Header > shows both ways out, disabled until something is wired to them 1`] = `
 <div>
   <header
-    class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+    class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
   >
     <p
       class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
@@ -89,7 +89,7 @@ exports[`Header > shows both ways out, disabled until something is wired to them
 exports[`Header > shows who is signed in 1`] = `
 <div>
   <header
-    class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+    class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
   >
     <p
       class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"

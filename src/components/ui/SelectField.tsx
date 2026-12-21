@@ -19,7 +19,7 @@ export const SelectField = ({ label, hint, error, children, ...select }: SelectF
   const message = error ?? hint
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex max-w-full min-w-0 flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -28,7 +28,8 @@ export const SelectField = ({ label, hint, error, children, ...select }: SelectF
         id={id}
         aria-invalid={error !== undefined}
         aria-describedby={message === undefined ? undefined : messageId}
-        className="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        // No wider than its room, whatever its longest option says.
+        className="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
       >
         {children}
       </select>

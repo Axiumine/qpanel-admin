@@ -7,7 +7,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
   >
     <nav
       aria-label="Main menu"
-      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+      class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
     >
       <p
         class="mb-6 text-lg font-bold tracking-tight text-white"
@@ -89,8 +89,42 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
       >
+        <div
+          class="md:hidden"
+        >
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 6h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
@@ -175,7 +209,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
         </div>
       </header>
       <main
-        class="relative flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
           class="flex flex-col gap-4"
@@ -188,31 +222,63 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
             >
               Domains
             </h1>
-            <a
-              aria-label="New domain"
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-              data-state="closed"
-              href="/domains/new"
+            <div
+              class="flex items-center gap-2"
             >
-              <svg
-                aria-hidden="true"
-                class="size-4"
-                fill="none"
-                focusable="false"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.75"
-                viewBox="0 0 24 24"
+              <button
+                aria-label="Export domains as CSV"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                data-state="closed"
+                type="button"
               >
-                <path
-                  d="M12 5v14"
-                />
-                <path
-                  d="M5 12h14"
-                />
-              </svg>
-            </a>
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                  />
+                  <path
+                    d="m7 10 5 5 5-5"
+                  />
+                  <path
+                    d="M12 15V3"
+                  />
+                </svg>
+              </button>
+              <a
+                aria-label="New domain"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                data-state="closed"
+                href="/domains/new"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 5v14"
+                  />
+                  <path
+                    d="M5 12h14"
+                  />
+                </svg>
+              </a>
+            </div>
           </div>
           <div
             class="flex flex-wrap items-end gap-4"
@@ -266,7 +332,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               </button>
             </form>
             <div
-              class="flex flex-col gap-1"
+              class="flex max-w-full min-w-0 flex-col gap-1"
             >
               <label
                 class="text-sm font-medium"
@@ -276,7 +342,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               </label>
               <select
                 aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
                 id=":id-1:"
               >
                 <option
@@ -302,7 +368,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               </select>
             </div>
             <div
-              class="flex flex-col gap-1"
+              class="flex max-w-full min-w-0 flex-col gap-1"
             >
               <label
                 class="text-sm font-medium"
@@ -312,7 +378,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               </label>
               <select
                 aria-invalid="false"
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
                 id=":id-2:"
               >
                 <option
@@ -420,7 +486,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
           >
             <table
               aria-label="Domains"
-              class="w-full text-left text-xs @3xl:text-sm"
+              class="stacked w-full text-left text-xs @3xl:text-sm"
             >
               <thead>
                 <tr>
@@ -540,6 +606,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Name"
                   >
                     <a
                       class="text-brand underline"
@@ -550,11 +617,13 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Registrar"
                   >
                     Registrar 1
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Client"
                   >
                     <a
                       class="text-brand underline"
@@ -565,11 +634,13 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Expires"
                   >
                     15/03/2027
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Time left"
                   >
                     <span
                       class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
@@ -579,6 +650,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Price"
                   >
                     €15.00 annual
                   </td>
@@ -588,6 +660,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                 >
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Name"
                   >
                     <a
                       class="text-brand underline"
@@ -598,11 +671,13 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Registrar"
                   >
                     Registrar 2
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Client"
                   >
                     <a
                       class="text-brand underline"
@@ -613,11 +688,13 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Expires"
                   >
                     15/03/2027
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Time left"
                   >
                     <span
                       class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
@@ -627,6 +704,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
+                    data-label="Price"
                   >
                     €15.00 annual
                   </td>

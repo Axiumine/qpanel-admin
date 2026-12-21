@@ -7,7 +7,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
   >
     <nav
       aria-label="Main menu"
-      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+      class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
     >
       <p
         class="mb-6 text-lg font-bold tracking-tight text-white"
@@ -89,8 +89,42 @@ exports[`the edit domain page > reads the domain named in the address and fills 
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
       >
+        <div
+          class="md:hidden"
+        >
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 6h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
@@ -175,7 +209,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
         </div>
       </header>
       <main
-        class="relative flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
           class="flex flex-col gap-6"
@@ -256,33 +290,40 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 >
                   Registrar
                 </label>
-                <select
-                  aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-1:"
-                  name="idRegistrar"
+                <div
+                  class="relative flex flex-col"
                 >
-                  <option
-                    value=""
+                  <input
+                    aria-autocomplete="list"
+                    aria-controls=":id-1:-list"
+                    aria-expanded="false"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-1:"
+                    maxlength="200"
+                    placeholder="Type to search"
+                    role="combobox"
+                    spellcheck="false"
+                    type="text"
+                    value="Registrar 1"
+                  />
+                  <div
+                    class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+                    hidden=""
                   >
-                    Choose a registrar
-                  </option>
-                  <option
-                    value="reg-1"
-                  >
-                    Registrar 1
-                  </option>
-                  <option
-                    value="reg-2"
-                  >
-                    Registrar 2
-                  </option>
-                  <option
-                    value="reg-3"
-                  >
-                    Registrar 3
-                  </option>
-                </select>
+                    <p
+                      class="px-3 py-2 text-xs text-ink-muted"
+                      role="status"
+                    />
+                    <ul
+                      aria-label="Matches for Registrar"
+                      class="max-h-60 overflow-y-auto"
+                      id=":id-1:-list"
+                      role="listbox"
+                    />
+                  </div>
+                </div>
               </div>
               <div
                 class="flex flex-col gap-1"
@@ -293,33 +334,40 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 >
                   Client
                 </label>
-                <select
-                  aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-2:"
-                  name="idClient"
+                <div
+                  class="relative flex flex-col"
                 >
-                  <option
-                    value=""
+                  <input
+                    aria-autocomplete="list"
+                    aria-controls=":id-2:-list"
+                    aria-expanded="false"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-2:"
+                    maxlength="200"
+                    placeholder="Type to search"
+                    role="combobox"
+                    spellcheck="false"
+                    type="text"
+                    value="Acme S.r.l."
+                  />
+                  <div
+                    class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+                    hidden=""
                   >
-                    Choose a client
-                  </option>
-                  <option
-                    value="cli-1"
-                  >
-                    Acme S.r.l.
-                  </option>
-                  <option
-                    value="cli-2"
-                  >
-                    Beta S.p.A.
-                  </option>
-                  <option
-                    value="cli-3"
-                  >
-                    Gamma S.r.l.
-                  </option>
-                </select>
+                    <p
+                      class="px-3 py-2 text-xs text-ink-muted"
+                      role="status"
+                    />
+                    <ul
+                      aria-label="Matches for Client"
+                      class="max-h-60 overflow-y-auto"
+                      id=":id-2:-list"
+                      role="listbox"
+                    />
+                  </div>
+                </div>
               </div>
               <div
                 class="flex flex-col gap-1"
@@ -364,7 +412,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 </p>
               </div>
               <div
-                class="flex flex-col gap-1"
+                class="flex max-w-full min-w-0 flex-col gap-1"
               >
                 <label
                   class="text-sm font-medium"
@@ -374,7 +422,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 </label>
                 <select
                   aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
                   id=":id-5:"
                   name="invoiceFrequency"
                 >
@@ -497,14 +545,14 @@ exports[`the edit domain page > reads the domain named in the address and fills 
 </div>
 `;
 
-exports[`the new domain page > shows the form with the service defaults, inside the shell, once the pickers are in 1`] = `
+exports[`the new domain page > shows the form with the service defaults, inside the shell, and asks the service for nothing 1`] = `
 <div>
   <div
     class="flex h-full"
   >
     <nav
       aria-label="Main menu"
-      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+      class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
     >
       <p
         class="mb-6 text-lg font-bold tracking-tight text-white"
@@ -586,8 +634,42 @@ exports[`the new domain page > shows the form with the service defaults, inside 
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
       >
+        <div
+          class="md:hidden"
+        >
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 6h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
@@ -672,7 +754,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
         </div>
       </header>
       <main
-        class="relative flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
           class="flex flex-col gap-6"
@@ -753,33 +835,40 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 >
                   Registrar
                 </label>
-                <select
-                  aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-1:"
-                  name="idRegistrar"
+                <div
+                  class="relative flex flex-col"
                 >
-                  <option
+                  <input
+                    aria-autocomplete="list"
+                    aria-controls=":id-1:-list"
+                    aria-expanded="false"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-1:"
+                    maxlength="200"
+                    placeholder="Type to search"
+                    role="combobox"
+                    spellcheck="false"
+                    type="text"
                     value=""
+                  />
+                  <div
+                    class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+                    hidden=""
                   >
-                    Choose a registrar
-                  </option>
-                  <option
-                    value="reg-1"
-                  >
-                    Registrar 1
-                  </option>
-                  <option
-                    value="reg-2"
-                  >
-                    Registrar 2
-                  </option>
-                  <option
-                    value="reg-3"
-                  >
-                    Registrar 3
-                  </option>
-                </select>
+                    <p
+                      class="px-3 py-2 text-xs text-ink-muted"
+                      role="status"
+                    />
+                    <ul
+                      aria-label="Matches for Registrar"
+                      class="max-h-60 overflow-y-auto"
+                      id=":id-1:-list"
+                      role="listbox"
+                    />
+                  </div>
+                </div>
               </div>
               <div
                 class="flex flex-col gap-1"
@@ -790,33 +879,40 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 >
                   Client
                 </label>
-                <select
-                  aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                  id=":id-2:"
-                  name="idClient"
+                <div
+                  class="relative flex flex-col"
                 >
-                  <option
+                  <input
+                    aria-autocomplete="list"
+                    aria-controls=":id-2:-list"
+                    aria-expanded="false"
+                    aria-invalid="false"
+                    autocomplete="off"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    id=":id-2:"
+                    maxlength="200"
+                    placeholder="Type to search"
+                    role="combobox"
+                    spellcheck="false"
+                    type="text"
                     value=""
+                  />
+                  <div
+                    class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+                    hidden=""
                   >
-                    Choose a client
-                  </option>
-                  <option
-                    value="cli-1"
-                  >
-                    Acme S.r.l.
-                  </option>
-                  <option
-                    value="cli-2"
-                  >
-                    Beta S.p.A.
-                  </option>
-                  <option
-                    value="cli-3"
-                  >
-                    Gamma S.r.l.
-                  </option>
-                </select>
+                    <p
+                      class="px-3 py-2 text-xs text-ink-muted"
+                      role="status"
+                    />
+                    <ul
+                      aria-label="Matches for Client"
+                      class="max-h-60 overflow-y-auto"
+                      id=":id-2:-list"
+                      role="listbox"
+                    />
+                  </div>
+                </div>
               </div>
               <div
                 class="flex flex-col gap-1"
@@ -861,7 +957,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 </p>
               </div>
               <div
-                class="flex flex-col gap-1"
+                class="flex max-w-full min-w-0 flex-col gap-1"
               >
                 <label
                   class="text-sm font-medium"
@@ -871,7 +967,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 </label>
                 <select
                   aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
                   id=":id-5:"
                   name="invoiceFrequency"
                 >

@@ -98,11 +98,11 @@ const CredentialRow = <Row extends ListedCredential>({
       <tr className="border-b border-line last:border-b-0">
         {columns.map(({ header, cell, sizing = SHARE_CLASS }, position) =>
           position === 0 ? (
-            <th key={header} scope="row" className={`${CELL_CLASS} ${sizing} font-semibold`}>
+            <th key={header} scope="row" data-label={header} className={`${CELL_CLASS} ${sizing} font-semibold`}>
               {cell(row)}
             </th>
           ) : (
-            <td key={header} className={`${CELL_CLASS} ${sizing}`}>
+            <td key={header} data-label={header} className={`${CELL_CLASS} ${sizing}`}>
               {cell(row)}
             </td>
           )
@@ -188,7 +188,7 @@ export const CredentialTable = <Row extends ListedCredential>({
   return (
     // `relative`: the hidden header text stays in the table's own scrolling area.
     <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
-      <table aria-label={label} className="w-full text-left text-xs @3xl:text-sm">
+      <table aria-label={label} className="stacked w-full text-left text-xs @3xl:text-sm">
         <thead>
           <tr>
             {all.map(({ header }) => (

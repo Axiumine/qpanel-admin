@@ -27,7 +27,7 @@ exports[`the pages > shows a not-found page, with a way back, for an address no 
 
 exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
 <main
-  class="relative flex-1 overflow-auto p-6"
+  class="relative flex-1 overflow-auto p-6 max-md:p-4"
 >
   <div
     class="flex flex-col gap-6"
@@ -255,11 +255,11 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
         Passwords older than 12 months
       </h2>
       <div
-        class="overflow-x-auto"
+        class="@container overflow-x-auto"
       >
         <table
           aria-label="Old passwords by owner"
-          class="w-full text-left text-sm"
+          class="stacked w-full text-left text-sm"
         >
           <thead>
             <tr
@@ -309,11 +309,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Belongs to"
               >
                 Management accounts
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Passwords"
               >
                 7
               </td>
@@ -323,11 +325,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Belongs to"
               >
                 Application database users
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Passwords"
               >
                 2
               </td>
@@ -337,11 +341,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Belongs to"
               >
                 Total
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Passwords"
               >
                 9
               </td>
@@ -492,11 +498,11 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
         Top clients
       </h3>
       <div
-        class="overflow-x-auto"
+        class="@container overflow-x-auto"
       >
         <table
           aria-label="Top clients"
-          class="w-full text-left text-sm"
+          class="stacked w-full text-left text-sm"
         >
           <thead>
             <tr
@@ -564,6 +570,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Client"
               >
                 <a
                   class="text-brand underline"
@@ -574,11 +581,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Yearly revenue"
               >
                 €900.00
               </td>
               <td
                 class="px-3 py-2"
+                data-label="One-off revenue"
               >
                 €12.50
               </td>
@@ -588,6 +597,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Client"
               >
                 <a
                   class="text-brand underline"
@@ -598,11 +608,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Yearly revenue"
               >
                 €300.00
               </td>
               <td
                 class="px-3 py-2"
+                data-label="One-off revenue"
               >
                 €0.00
               </td>
@@ -621,11 +633,11 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
         Database instances
       </h2>
       <div
-        class="overflow-x-auto"
+        class="@container overflow-x-auto"
       >
         <table
           aria-label="Database instances by engine"
-          class="w-full text-left text-sm"
+          class="stacked w-full text-left text-sm"
         >
           <thead>
             <tr
@@ -693,6 +705,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Engine"
               >
                 <a
                   class="text-brand underline"
@@ -703,11 +716,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Instances"
               >
                 2
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Nodes"
               >
                 5
               </td>
@@ -717,6 +732,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Engine"
               >
                 <a
                   class="text-brand underline"
@@ -727,11 +743,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Instances"
               >
                 1
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Nodes"
               >
                 6
               </td>
@@ -741,6 +759,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Engine"
               >
                 <a
                   class="text-brand underline"
@@ -751,11 +770,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Instances"
               >
                 3
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Nodes"
               >
                 7
               </td>
@@ -765,6 +786,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
             >
               <td
                 class="px-3 py-2"
+                data-label="Engine"
               >
                 <a
                   class="text-brand underline"
@@ -775,11 +797,13 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Instances"
               >
                 0
               </td>
               <td
                 class="px-3 py-2"
+                data-label="Nodes"
               >
                 0
               </td>
@@ -802,7 +826,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
       >
         <table
           aria-label="Application databases by engine and environment"
-          class="w-full text-left text-xs @3xl:text-sm"
+          class="stacked w-full text-left text-xs @3xl:text-sm"
         >
           <caption
             class="pb-2 text-left text-xs text-ink-muted"
@@ -935,26 +959,31 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </th>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Development"
               >
                 10 / 11
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Testing"
               >
                 11 / 12
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Staging"
               >
                 12 / 13
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Production"
               >
                 13 / 14
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Shared"
               >
                 14 / 15
               </td>
@@ -970,26 +999,31 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </th>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Development"
               >
                 20 / 21
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Testing"
               >
                 21 / 22
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Staging"
               >
                 22 / 23
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Production"
               >
                 23 / 24
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Shared"
               >
                 24 / 25
               </td>
@@ -1005,26 +1039,31 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </th>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Development"
               >
                 30 / 31
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Testing"
               >
                 31 / 32
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Staging"
               >
                 32 / 33
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Production"
               >
                 33 / 34
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Shared"
               >
                 34 / 35
               </td>
@@ -1040,26 +1079,31 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
               </th>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Development"
               >
                 40 / 41
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Testing"
               >
                 41 / 42
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Staging"
               >
                 42 / 43
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Production"
               >
                 43 / 44
               </td>
               <td
                 class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                data-label="Shared"
               >
                 44 / 45
               </td>

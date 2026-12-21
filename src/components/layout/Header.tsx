@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react'
+
 import { useSession } from '@/auth/session'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLogOut, IconMonitorX } from '@/components/ui/icons'
 
 interface HeaderProps {
+  /** What opens the menu on a narrow window, at the start of the strip. */
+  menu?: ReactNode
   /** Ends this session. The button is disabled without it: a button that looks live and does nothing is worse. */
   onLogout?: () => void
   /**
@@ -21,11 +25,12 @@ interface HeaderProps {
  * The identity is shown when it is known. After a reload the session is restored from the refresh cookie, which says
  * that someone is signed in and not who, so the line is left out rather than filled with a placeholder.
  */
-export const Header = ({ onLogout, onLogoutAll, pending = false }: HeaderProps) => {
+export const Header = ({ menu, onLogout, onLogoutAll, pending = false }: HeaderProps) => {
   const session = useSession()
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3">
+      {menu}
       {/* A narrow page has no room for it beside the address and the buttons. */}
       <p className="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden">Admin panel</p>
 
