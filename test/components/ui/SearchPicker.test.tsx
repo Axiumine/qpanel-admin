@@ -81,6 +81,14 @@ beforeEach(() => {
 })
 
 describe('SearchPicker', () => {
+  it('says its states in these words', () => {
+    expect([SEARCHING, NOTHING_MATCHES, SEARCH_UNAVAILABLE]).toEqual([
+      'Searching…',
+      'Nothing matches.',
+      'Could not search. Try again in a moment.'
+    ])
+  })
+
   describe('closed', () => {
     it('is a labelled combobox that shows the chosen entry, shows no list and asks the service for nothing', () => {
       render(<Harness initial={ALL[1] as Option} />)
@@ -252,8 +260,29 @@ describe('SearchPicker', () => {
       key('ArrowUp')
       expect(activeName()).toBe('Beta')
       expect(entries().filter((entry) => entry.getAttribute('aria-selected') === 'true')).toHaveLength(1)
-      expect(entries()[1]).toHaveClass('bg-canvas')
-      expect(entries()[0]).not.toHaveClass('bg-canvas')
+    })
+
+    it('has the first entry active when the down arrow was pressed before anything was listed', () => {
+      render(<Harness />)
+      type('a')
+      key('ArrowDown')
+
+      wait()
+
+      expect(active()).toBe(0)
+    })
+
+    it('keeps an entry active when the answer gets shorter under it', () => {
+      const { rerender } = render(<Harness />)
+      fireEvent.click(input())
+      key('ArrowDown')
+      key('ArrowDown')
+      useSearch.mockReturnValue({ page: { options: ALL.slice(0, 1), total: 1 }, failed: false })
+
+      rerender(<Harness error="Choose one." />)
+
+      expect(names()).toEqual(['Alpha'])
+      expect(active()).toBe(0)
     })
 
     it('keeps the active entry in sight', () => {

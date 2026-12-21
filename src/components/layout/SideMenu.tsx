@@ -82,16 +82,20 @@ export const MenuDrawer = ({ pathname }: { pathname: string }) => {
 
   // A window widened past the breakpoint has the menu beside the page, so nothing may stay over it.
   useEffect(() => {
-    const wide = window.matchMedia?.(WIDE_WINDOW)
+    // A browser without `matchMedia` (jsdom is one) has no width to follow.
+    const wide: MediaQueryList | undefined = window.matchMedia?.(WIDE_WINDOW)
+    if (wide === undefined) return
+
     const close = () => {
-      if (wide?.matches === true) setOpenedOn(null)
+      if (wide.matches) setOpenedOn(null)
     }
 
-    wide?.addEventListener('change', close)
+    wide.addEventListener('change', close)
 
     return () => {
-      wide?.removeEventListener('change', close)
+      wide.removeEventListener('change', close)
     }
+    // Stryker disable next-line ArrayDeclaration: equivalent, a constant dependency runs the effect once, as none does
   }, [])
 
   return (
@@ -116,7 +120,9 @@ export const MenuDrawer = ({ pathname }: { pathname: string }) => {
           // Radix would start on the cross, which it takes before any link: the admin came for the sections.
           onOpenAutoFocus={(event) => {
             event.preventDefault()
-            menu.current?.querySelector('a')?.focus()
+            // The drawer is in the page when Radix asks where to start, and its menu has links: both are there.
+            const first = (menu.current as HTMLElement).querySelector('a') as HTMLAnchorElement
+            first.focus()
           }}
           // The tooltip of the focused cross is the topmost layer, so Radix gives it the Escape and the drawer none.
           onKeyDown={(event) => {

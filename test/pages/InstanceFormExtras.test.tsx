@@ -175,11 +175,16 @@ describe('the warning of a Redis instance that moves to a cluster', () => {
     expect(warning()).not.toBeInTheDocument()
   })
 
-  it('says nothing for another engine', async () => {
-    await openEdit({ engine: 'MONGODB', appDatabases: [database(1, 'shop')] })
+  it.each([
+    ['MONGODB', 'SHARDED'],
+    ['POSTGRES', 'CLUSTER'],
+    ['MYSQL', 'CLUSTER']
+  ])('says nothing for %s', async (engine, topology) => {
+    await openEdit({ engine, topology: 'STANDALONE', appDatabases: [database(1, 'shop')] })
 
-    choose('Topology', 'SHARDED_CLUSTER')
+    choose('Topology', topology)
 
+    expect(screen.getByLabelText('Topology')).toHaveValue(topology)
     expect(warning()).not.toBeInTheDocument()
   })
 

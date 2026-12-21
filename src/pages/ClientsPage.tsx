@@ -101,7 +101,8 @@ export const ClientsPage = () => {
         .query(ClientExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
         .toPromise()
 
-      return result.error === undefined ? result.data?.clients : undefined
+      // An answer with errors beside its rows would save blanks where a field failed: it counts as no answer.
+      return (result.error === undefined ? result.data : undefined)?.clients
     })
 
     if (rows === undefined) return false
