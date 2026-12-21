@@ -20,26 +20,19 @@ import {
 import { DATABASE_NAME_HINT, REDIS_CLUSTER_HINT, REDIS_INDEX_MESSAGE } from '@/databases/schemas'
 import { INSTANCE_GONE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 
+import { callsOf, waitForCalls } from '../helpers/calls'
 import { stubClipboard } from '../helpers/clipboard'
 import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../helpers/credentials'
 import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
-import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectIconButton, expectOff, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns } from '../helpers/sorting'
 import { findToast, shownToasts } from '../helpers/toasts'
-
-const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
-
-const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count = 1) => {
-  await waitFor(() => {
-    expect(callsOf(calls, name)).toHaveLength(count)
-  })
-}
 
 const choose = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })

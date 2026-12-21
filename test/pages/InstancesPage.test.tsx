@@ -7,28 +7,16 @@ import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/in
 
 import { datacenterOptionsPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
-import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
+import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff } from '../helpers/icons'
+import { expectIconButton } from '../helpers/icons'
 import { instance, instanceRows, instancesPage } from '../helpers/instances'
+import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
+import { listTable } from '../helpers/listTable'
 import { renderRoute } from '../helpers/render'
 
-const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'DbInstances')
-
-const table = () => screen.getByRole('table', { name: 'Instances' })
-const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
-const names = () =>
-  within(table())
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
-
-const waitForCalls = async (calls: readonly GraphQLCall[], count: number) => {
-  await waitFor(() => {
-    expect(listCalls(calls)).toHaveLength(count)
-  })
-}
+const { listCalls, table, rowOf, names, waitForCalls } = listTable('Instances', 'DbInstances')
 
 const DATACENTERS = datacenterOptionsPage([
   { id: 'dc-1', name: 'Hetzner FSN1' },
@@ -344,30 +332,10 @@ describe('the instances page', () => {
   })
 
   describe('paging', () => {
-    it('walks the pages, 25 rows each, and stops at the ends', async () => {
-      const { stub } = await open({
-        DbInstances: [
-          instancesPage(instanceRows(1, 25), 60),
-          instancesPage(instanceRows(26, 25), 60),
-          instancesPage(instanceRows(51, 10), 60),
-          instancesPage(instanceRows(26, 25), 60)
-        ]
-      })
-
-      expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Previous page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Next page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[3]?.variables).toMatchObject({ offset: 25 })
+    itWalksThePages({
+      operation: 'DbInstances',
+      open: async (pages) =>
+        (await open({ DbInstances: pages.map(([first, count]) => instancesPage(instanceRows(first, count), 60)) })).stub
     })
 
     it('goes back to the first page when a filter changes', async () => {

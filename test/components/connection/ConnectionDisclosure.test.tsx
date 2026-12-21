@@ -45,6 +45,16 @@ const toggle = (name = 'Show connection of app') => {
   fireEvent.click(screen.getByRole('button', { name }))
 }
 
+/** Opens the connection strings of `app` and shows its password among them. */
+const openAndReveal = async (container: HTMLElement) => {
+  toggle()
+  await screen.findByRole('region', { name: 'Connection strings' })
+  fireEvent.click(screen.getByRole('button', { name: 'Reveal password in the connection of app' }))
+  await waitFor(() => {
+    expect(container.textContent).toContain(FAKE_PASSWORD)
+  })
+}
+
 describe('useConnectionDisclosure', () => {
   it('is a closed button until it is pressed, and asks for nothing', () => {
     const stub = stubGraphQL({})
@@ -241,12 +251,7 @@ describe('useConnectionDisclosure', () => {
   it('closes the panel, and drops what it held, when the button is pressed again', async () => {
     stubGraphQL({ AppDatabaseUserConnection: userConnectionReply(), RevealSecret: { data: { revealSecret: FAKE_PASSWORD } } })
     const { container } = mount()
-    toggle()
-    await screen.findByRole('region', { name: 'Connection strings' })
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal password in the connection of app' }))
-    await waitFor(() => {
-      expect(container.textContent).toContain(FAKE_PASSWORD)
-    })
+    await openAndReveal(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide connection of app' }))
 
@@ -261,12 +266,7 @@ describe('useConnectionDisclosure', () => {
       RevealSecret: { data: { revealSecret: FAKE_PASSWORD } }
     })
     const { container } = mount()
-    toggle()
-    await screen.findByRole('region', { name: 'Connection strings' })
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal password in the connection of app' }))
-    await waitFor(() => {
-      expect(container.textContent).toContain(FAKE_PASSWORD)
-    })
+    await openAndReveal(container)
     fireEvent.click(screen.getByRole('button', { name: 'Hide connection of app' }))
 
     toggle()

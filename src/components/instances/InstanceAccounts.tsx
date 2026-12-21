@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { accountToFormInput, EMPTY_ACCOUNT } from '@/accounts/form'
@@ -16,6 +15,7 @@ import { CredentialTable } from '@/components/instances/CredentialTable'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import type { EngineName } from '@/instances/engines'
+import { useOneEditor } from '@/lib/useOneEditor'
 
 export interface InstanceAccountsProps {
   /** The instance the accounts belong to: its id, and its engine, which decides what an account has. */
@@ -29,12 +29,6 @@ export interface InstanceAccountsProps {
 /** The one form that is open: the section has at most one at a time, and opening another drops the first. */
 type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly id: string }
 
-/** A refusal of a delete, said under the account it was about. */
-interface Problem {
-  readonly id: string
-  readonly message: string
-}
-
 /**
  * An instance's management accounts: the credentials the agency itself uses to administer it. Add, edit and delete work in place, one form
  * at a time, and each is followed by a new read of the instance (`onChanged`).
@@ -44,22 +38,7 @@ interface Problem {
  */
 export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAccountsProps) => {
   const client = useClient()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [problem, setProblem] = useState<Problem | null>(null)
-
-  const open = (next: Editor) => {
-    setProblem(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
-    onChanged()
-  }
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (values: AccountSaveValues): Promise<string | null> => {
     const input = { idDbInstance: instance.id, ...values }

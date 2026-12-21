@@ -7,27 +7,14 @@ import { IconPlus } from '@/components/ui/icons'
 
 import { clientRow, clientRows, clientsPage } from '../helpers/clients'
 import { fill, press, tick } from '../helpers/forms'
-import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton, expectOff } from '../helpers/icons'
+import { expectIconButton } from '../helpers/icons'
+import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
+import { listTable } from '../helpers/listTable'
 import { renderRoute } from '../helpers/render'
 
-const listCalls = (calls: readonly GraphQLCall[]) => calls.filter((call) => call.operationName === 'Clients')
-
-const table = () => screen.getByRole('table', { name: 'Clients' })
-const rowOf = (name: string) => within(table()).getByText(name).closest('tr') as HTMLElement
-const legalNames = () =>
-  within(table())
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent)
-
-const waitForCalls = async (calls: readonly GraphQLCall[], count: number) => {
-  await waitFor(() => {
-    expect(listCalls(calls)).toHaveLength(count)
-  })
-}
+const { listCalls, table, rowOf, names: legalNames, waitForCalls } = listTable('Clients', 'Clients')
 
 describe('the clients page', () => {
   it('lists the clients, in the shell, and asks for the first page by legal name, archived ones left out', async () => {
@@ -262,24 +249,15 @@ describe('the clients page', () => {
   })
 
   describe('paging', () => {
-    it('walks the pages, 25 rows each, and stops at the ends', async () => {
-      const stub = stubGraphQL({
-        Clients: [clientsPage(clientRows(1, 25), 60), clientsPage(clientRows(26, 25), 60), clientsPage(clientRows(51, 10), 60)]
-      })
-      await renderRoute('/clients')
-      await screen.findByRole('table')
+    itWalksThePages({
+      operation: 'Clients',
+      open: async (pages) => {
+        const stub = stubGraphQL({ Clients: pages.map(([first, count]) => clientsPage(clientRows(first, count), 60)) })
+        await renderRoute('/clients')
+        await screen.findByRole('table')
 
-      expect(screen.getByText('1–25 of 60')).toBeInTheDocument()
-      expectOff(screen.getByRole('button', { name: 'Previous page' }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ offset: 25, limit: 25 })
-
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      expect(await screen.findByText('51–60 of 60')).toBeInTheDocument()
-      expect(listCalls(stub.calls)[2]?.variables).toMatchObject({ offset: 50 })
-      expectOff(screen.getByRole('button', { name: 'Next page' }))
+        return stub
+      }
     })
   })
 })

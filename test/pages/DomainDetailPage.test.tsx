@@ -1,14 +1,15 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { IconPen, IconTrash } from '@/components/ui/icons'
 import { DOMAIN_DELETE_UNAVAILABLE, DOMAIN_GONE, DOMAIN_LOAD_UNAVAILABLE } from '@/domains/messages'
 
+import { cancelDeletion } from '../helpers/dialogs'
 import { domainReply, domainsPage, PICKERS } from '../helpers/domains'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 
 const open = async (replies: GraphQLReplies = {}) => {
@@ -153,12 +154,7 @@ describe('the domain page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete domain' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this domain?' })
       expect(dialog).toHaveTextContent('Deleting this domain also deletes its subdomains and services.')
-      expectDeleteAnswers(dialog, 'Delete domain')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
-
-      await waitFor(() => {
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-      })
+      await cancelDeletion(dialog, 'Delete domain')
       expect(stub.calls.map((call) => call.operationName)).toEqual(['Domain'])
     })
 

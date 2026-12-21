@@ -26,6 +26,7 @@ import {
 } from '@/databases/schemas'
 import { INSTANCE_GONE } from '@/instances/messages'
 
+import { callsOf, waitForCalls } from '../helpers/calls'
 import { MONGODB, userConnectionReply } from '../helpers/connection'
 import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../helpers/credentials'
 import { fill, press } from '../helpers/forms'
@@ -43,14 +44,6 @@ import {
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail, usingSubdomain } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
-
-const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
-
-const waitForCalls = async (calls: readonly GraphQLCall[], name: string, count = 1) => {
-  await waitFor(() => {
-    expect(callsOf(calls, name)).toHaveLength(count)
-  })
-}
 
 const open = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}, after?: Record<string, unknown>) => {
   const stub = stubGraphQL({

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { accountToFormInput, EMPTY_ACCOUNT } from '@/accounts/form'
@@ -31,6 +30,7 @@ import {
   userUpdateFailure
 } from '@/databases/messages'
 import type { EngineName, TopologyName } from '@/instances/engines'
+import { useOneEditor } from '@/lib/useOneEditor'
 
 interface AppDatabase {
   readonly id: string
@@ -58,12 +58,6 @@ type Editor =
   | { readonly kind: 'addUser'; readonly idAppDatabase: string }
   | { readonly kind: 'editUser'; readonly id: string }
 
-/** A refusal of a delete, said under the database or the user it was about. */
-interface Problem {
-  readonly id: string
-  readonly message: string
-}
-
 /**
  * An instance's application databases and their users: the credentials an application connects with, as opposed to the management
  * accounts the agency administers the instance with. Add, rename, edit and delete work in place, one form at a time, and each is
@@ -72,22 +66,7 @@ interface Problem {
  */
 export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesProps) => {
   const client = useClient()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [problem, setProblem] = useState<Problem | null>(null)
-
-  const open = (next: Editor) => {
-    setProblem(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
-    onChanged()
-  }
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const createDatabase = async (name: string): Promise<string | null> => {
     const input = { idDbInstance: instance.id, name }

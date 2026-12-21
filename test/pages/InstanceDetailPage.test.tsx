@@ -10,11 +10,11 @@ import { INSTANCE_DELETE_UNAVAILABLE, INSTANCE_GONE, INSTANCE_IN_USE, INSTANCE_L
 import { accountConnectionReply, connectionNode } from '../helpers/connection'
 import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../helpers/credentials'
 import { datacenterOptionsPage } from '../helpers/datacenters'
+import { cancelDeletion } from '../helpers/dialogs'
 import { expectOnLineOf, fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import {
-  expectDeleteAnswers,
   expectFormCross,
   expectIconButton,
   expectOff,
@@ -288,12 +288,7 @@ describe('the instance page', () => {
       expect(dialog).toHaveTextContent(
         'Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone.'
       )
-      expectDeleteAnswers(dialog, 'Delete instance')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
-
-      await waitFor(() => {
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-      })
+      await cancelDeletion(dialog, 'Delete instance')
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
     })
 
@@ -1132,12 +1127,7 @@ describe('the management accounts of an instance', () => {
 
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this account?' })
       expect(dialog).toHaveTextContent('The account and its stored password will be deleted. This cannot be undone.')
-      expectDeleteAnswers(dialog, 'Delete account')
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }))
-
-      await waitFor(() => {
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-      })
+      await cancelDeletion(dialog, 'Delete account')
       expect(stub.calls.map((call) => call.operationName)).toEqual(['DbInstance'])
     })
 
