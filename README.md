@@ -203,11 +203,29 @@ with no sort are those of buttons (actions, details), whose headers are for a sc
 
 ## Narrow windows
 
-The lists, the audit log and the databases grid show every column in a 900 px window. Under 48rem of table width (a container query, `@3xl:`) the
-cells are closer and the text smaller. A long email address, website, action, subject or IP address is cut with an ellipsis and is whole in its
-tooltip (a line's details in the audit log write the subject and the IP address whole), and a domain's time left may take a second line. A table
-that is still wider than its room scrolls sideways inside its own frame. Tables of accounts and users have a rule of their own ("One line stays one
-line").
+No page scrolls sideways at 500 px or at 390 px.
+
+- **The side menu** (`SideMenu.tsx`) stands beside the page from 768 px (Tailwind's `md`). Below that the header has an "Open menu" button and the
+  menu opens over the page as a dialog (`MenuDrawer`, Radix): the focus goes to its first section and stays inside, a screen reader reads the dialog
+  alone, and Escape, its cross, a click outside, a choice, another page or a window made wide close it.
+- **Tables.** The lists, the audit log and the databases grid show every column in a 900 px window. Under 48rem of table width (a container query,
+  `@3xl:`) the cells are closer and the text smaller. A long email address, website, action, subject or IP address is cut with an ellipsis and is whole
+  in its tooltip (a line's details in the audit log write the subject and the IP address whole), and a domain's time left may take a second line.
+  Under 36rem a table is **stacked** (`table.stacked`, `src/styles.css`): one row under the other, each value whole under the name of its column
+  (the cell's `data-label`), the headers kept as a row of the buttons that sort. Tables of accounts and users have a rule of their own ("One line
+  stays one line").
+
+## CSV export
+
+"Export clients as CSV" and "Export domains as CSV", beside the button that adds one, save the list **as it is narrowed and sorted on the page**, every
+page of it (`src/export/`). The file is read from the service at each press, 100 rows at a time; if any page fails nothing is saved and a toast says so.
+
+- **Columns**: for a client, every field of the form, the day it was archived and the day it was made. For a domain, name, `xn--` name, registrar,
+  client, expiry, price (with a point, two decimals), how often it is invoiced, days to pay, renewal and notes. No note of a client, no subdomain, no
+  service, and **no secret**: neither query selects one.
+- **Format**: UTF-8 with a byte order mark, commas, CRLF, every cell quoted, quotes doubled.
+- **Formulas**: a cell, or a part of one after `;`, a tab or a line break (where a spreadsheet may split it), that starts with `=`, `+`, `-`, `@` or a
+  tab, carriage return or full-width sign gets an apostrophe before it, so that it is read as text. A phone number such as `+39 …` is saved with it.
 
 ## Numbers, money and dates
 
@@ -301,7 +319,7 @@ The pages of `domains`, `domain`, `createDomain`, `updateDomain` and `deleteDoma
 of a client's page (`Client.domains`), and the tree on a domain's page (`src/modules/subdomain/` and `src/modules/service/`). The list works as the clients' does (`DataTable`, `SearchBox`, `Pagination`, `network-only`), and a change of
 search, sort or filter starts again from the first page.
 
-- **Filters**: a client, a registrar (both `<select>`, the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
+- **Filters**: a client, a registrar (both `<select>`, the first 100 of each by name; the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
   a number field (0 to 3650) and "Any time". The service includes the domains that have already expired. With no sort chosen the page names none:
   the service orders by name, or soonest expiry first while the filter is on. A sort the admin chose is kept.
 - **Columns**: the name (as a person reads it, `unicodeName`; the A-label is the link's tooltip when the two differ), registrar, client (a link), the
@@ -312,9 +330,10 @@ search, sort or filter starts again from the first page.
   digits). The price is typed in euro the locale's way (§Numbers, money and dates) and sent as `priceCents` with integer arithmetic
   (`src/domains/money.ts`: a float would turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`. The edit form is filled with the
   readable name only when that rule reads it back as the stored one, else with the `xn--` form (a middle dot, an emoji).
-- **The two pickers** are `<select>`s fed by `registrars` and `clients` (100 rows, by name, archived clients left out). The form is drawn only once both
-  have answered, so that the saved registrar and client are selected from the first frame, and a saved value the list does not hold (an archived holder,
-  a registrar past the first 100) is added to the options. ⚠️ Only the first 100 of each are listed; the field says so when there are more.
+- **The registrar and the client** are chosen by typing (`SearchPicker`, `src/components/ui/`): an ARIA combobox that asks `registrars` or `clients`
+  with `search`, 250 ms after the last key, and lists the first 100 matches by name (it says when there are more). Archived clients are left out. The
+  arrows move, Enter chooses, Escape and leaving the field put the chosen name back. The list is read only while it is open. The saved registrar and
+  client are shown by the names the domain came with, so an archived holder stays.
 - **Delete** asks first and says what goes with the domain: its subdomains and services.
 - **The tree** (`DomainTree`, on `/domains/$id`) is the one `domain(id)` answers: the subdomains (the FQDN as a person reads it, the A-label as its
   tooltip, an environment badge, notes). Each subdomain has two titled parts. **Services**, with "Add service" at its top right, is a table
@@ -445,6 +464,10 @@ passwords included, go with it; an application database that still uses it is `C
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
   with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
   twice. A long list wraps inside its column.
+- **MySQL partial revokes** is a box above the parameters of a MySQL instance. Ticked, the parameters hold `partialRevokes` as the boolean "Yes",
+  which is what the connection strings read; unticked they do not hold it.
+- **A Redis instance that moves to "Redis Cluster"** while it has databases under an index other than `0` gets a warning that names them: a cluster
+  has database `0` only. The save is not stopped, and the service does not refuse it either.
 - **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
   the engine's (`src/instances/engines.ts`, the service's table), each under the engine's own name for it (the form, the list and the instance page):
 

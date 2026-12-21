@@ -23,10 +23,18 @@ export interface OptionsQuery {
   readonly failed: boolean
 }
 
-/** The registrars, by name. Always from the service (`network-only`): a picker that listed a registrar deleted since would offer a name that is gone. */
-export const useRegistrarOptions = (): OptionsQuery => {
-  const [{ data, error }] = useQuery({
+/** The search variable of a picker's query: none for an empty text. */
+const searching = (search: string): { search?: string } => (search === '' ? {} : { search })
+
+/**
+ * The registrars, by name, those that match `search` when there is one, asked only while `paused` is off. Always from the service
+ * (`network-only`): a picker that listed a registrar deleted since would offer a name that is gone.
+ */
+export const useRegistrarOptions = (search = '', paused = false): OptionsQuery => {
+  const [{ data, error, fetching }] = useQuery({
     query: RegistrarOptionsDocument,
+    variables: searching(search),
+    pause: paused,
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -34,18 +42,19 @@ export const useRegistrarOptions = (): OptionsQuery => {
 
   return {
     page:
-      registrars === undefined
+      registrars === undefined || fetching
         ? undefined
         : { options: registrars.items.map((item) => ({ id: item.id, label: item.name })), total: registrars.total },
     failed: error !== undefined
   }
 }
 
-/** The clients, by legal name, archived ones only when `includeArchived`. Always from the service, for the reason above. */
-export const useClientOptions = (includeArchived: boolean): OptionsQuery => {
-  const [{ data, error }] = useQuery({
+/** The clients, by legal name, archived ones only when `includeArchived`; `search` and `paused` as for the registrars. */
+export const useClientOptions = (includeArchived: boolean, search = '', paused = false): OptionsQuery => {
+  const [{ data, error, fetching }] = useQuery({
     query: ClientOptionsDocument,
-    variables: { includeArchived },
+    variables: { includeArchived, ...searching(search) },
+    pause: paused,
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -53,7 +62,7 @@ export const useClientOptions = (includeArchived: boolean): OptionsQuery => {
 
   return {
     page:
-      clients === undefined
+      clients === undefined || fetching
         ? undefined
         : { options: clients.items.map((item) => ({ id: item.id, label: item.legalName })), total: clients.total },
     failed: error !== undefined

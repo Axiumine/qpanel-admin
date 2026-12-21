@@ -7,7 +7,7 @@ exports[`the client page > shows the client with every field in its group, insid
   >
     <nav
       aria-label="Main menu"
-      class="flex h-full w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-ink"
+      class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
     >
       <p
         class="mb-6 text-lg font-bold tracking-tight text-white"
@@ -89,8 +89,42 @@ exports[`the client page > shows the client with every field in its group, insid
       class="flex min-w-0 flex-1 flex-col"
     >
       <header
-        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6"
+        class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 max-md:px-3"
       >
+        <div
+          class="md:hidden"
+        >
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Open menu"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 6h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
         <p
           class="shrink-0 text-sm font-medium text-ink-muted max-sm:hidden"
         >
@@ -175,7 +209,7 @@ exports[`the client page > shows the client with every field in its group, insid
         </div>
       </header>
       <main
-        class="relative flex-1 overflow-auto p-6"
+        class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
           class="flex flex-col gap-6"
@@ -319,7 +353,7 @@ exports[`the client page > shows the client with every field in its group, insid
               Identity
             </h2>
             <dl
-              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
             >
               <div>
                 <dt
@@ -381,7 +415,7 @@ exports[`the client page > shows the client with every field in its group, insid
               Address
             </h2>
             <dl
-              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
             >
               <div>
                 <dt
@@ -455,7 +489,7 @@ exports[`the client page > shows the client with every field in its group, insid
               Contacts
             </h2>
             <dl
-              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
             >
               <div>
                 <dt
@@ -541,7 +575,7 @@ exports[`the client page > shows the client with every field in its group, insid
               Billing
             </h2>
             <dl
-              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
+              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
             >
               <div>
                 <dt

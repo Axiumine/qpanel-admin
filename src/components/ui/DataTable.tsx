@@ -21,7 +21,8 @@ interface TableRow {
   readonly id: string
 }
 
-// A narrow table draws smaller and closer, so that every column stays in sight; the box around the table is its measure.
+// A narrow table draws smaller and closer, so that every column stays in sight; the box around the table is its measure. Narrower
+// still, it is stacked (`styles.css`): each cell then says its column by `data-label`.
 const HEADER_CLASS = 'border-b border-line px-2 py-2 font-semibold @3xl:px-3'
 
 interface DataTableProps<Row extends RowData & TableRow, Field extends string> {
@@ -54,7 +55,7 @@ export const DataTable = <Row extends RowData & TableRow, Field extends string>(
 
   return (
     <div className="@container overflow-x-auto rounded-box border border-line bg-surface">
-      <table aria-label={label} className="w-full text-left text-xs @3xl:text-sm">
+      <table aria-label={label} className="stacked w-full text-left text-xs @3xl:text-sm">
         <thead>
           {table.getHeaderGroups().map((group) => {
             const fields = group.headers.map((header) => sortFields[header.column.id])
@@ -90,7 +91,12 @@ export const DataTable = <Row extends RowData & TableRow, Field extends string>(
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id} className="border-b border-line last:border-b-0">
               {row.getAllCells().map((cell) => (
-                <td key={cell.id} className="px-2 py-2 align-middle @3xl:px-3">
+                <td
+                  key={cell.id}
+                  // The column of buttons has no name to show: its header is not a text.
+                  data-label={sortFields[cell.column.id] === undefined ? undefined : String(cell.column.columnDef.header)}
+                  className="px-2 py-2 align-middle @3xl:px-3"
+                >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

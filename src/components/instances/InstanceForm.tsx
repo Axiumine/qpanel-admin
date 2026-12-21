@@ -37,6 +37,8 @@ export interface InstanceFormProps {
   initial: InstanceFormInput
   /** The datacenters a saved instance's nodes name, so that they are offered even when the picker's page lacks them. */
   current?: readonly Option[] | undefined
+  /** The names of the application databases a saved instance has: a Redis Cluster takes database `0` only. */
+  databases?: readonly string[] | undefined
   /** An instance keeps its engine: the edit form shows it and does not offer it. */
   engineLocked: boolean
   submitLabel: string
@@ -51,7 +53,11 @@ interface FieldsProps extends Omit<InstanceFormProps, 'current'> {
   saved: readonly Option[]
 }
 
-const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel, onSave }: FieldsProps) => {
+/** The Redis database indexes that a Redis Cluster does not have, in number order. */
+const beyondCluster = (databases: readonly string[]): readonly string[] =>
+  databases.filter((name) => name !== '0').toSorted((left, right) => Number(left) - Number(right))
+
+const Fields = ({ initial, datacenters, saved, databases = [], engineLocked, submitLabel, cancel, onSave }: FieldsProps) => {
   const [failure, setFailure] = useState<string | null>(null)
 
   const form = useForm<InstanceFormInput, unknown, InstanceFormValues>({
@@ -70,6 +76,8 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
   const engine = useWatch({ control, name: 'engine' })
   const topology = useWatch({ control, name: 'topology' })
   const named = nameFieldOf(engine, topology)
+  // Only a move to a cluster is warned about: an instance that is one already is as it was saved.
+  const stranded = engine === 'REDIS' && topology === 'CLUSTER' && initial.topology !== 'CLUSTER' ? beyondCluster(databases) : []
 
   // A topology the engine does not have (the admin chose another engine) goes back to the one every engine has.
   useEffect(() => {
@@ -143,6 +151,12 @@ const Fields = ({ initial, datacenters, saved, engineLocked, submitLabel, cancel
                 </option>
               ))}
             </SelectField>
+            {stranded.length === 0 ? null : (
+              <p role="alert" className="rounded-box border border-warning bg-warning/15 px-3 py-2 text-sm">
+                A Redis Cluster has database 0 only. This instance has databases under other indexes ({stranded.join(', ')}):
+                they cannot be used once it is a cluster.
+              </p>
+            )}
             {named === null ? null : (
               <TextField
                 label={named.label}

@@ -3,7 +3,7 @@
 exports[`SelectField > is a select with a real label and its options 1`] = `
 <div>
   <div
-    class="flex flex-col gap-1"
+    class="flex max-w-full min-w-0 flex-col gap-1"
   >
     <label
       class="text-sm font-medium"
@@ -13,7 +13,7 @@ exports[`SelectField > is a select with a real label and its options 1`] = `
     </label>
     <select
       aria-invalid="false"
-      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+      class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
       id=":id-0:"
     >
       <option

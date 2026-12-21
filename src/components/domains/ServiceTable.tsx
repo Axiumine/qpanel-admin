@@ -95,7 +95,7 @@ export const ServiceTable = <Service extends ListedService>({
   return (
     // `relative`: the hidden header text stays in the table's own scrolling area.
     <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
-      <table aria-label={label} className="w-full text-left text-xs @3xl:text-sm">
+      <table aria-label={label} className="stacked w-full text-left text-xs @3xl:text-sm">
         <thead>
           <tr className="border-b border-line">
             {columns.map(({ header }) => (
@@ -127,11 +127,16 @@ export const ServiceTable = <Service extends ListedService>({
                       const content = show(service) ?? EMPTY_CELL
 
                       return position === 0 ? (
-                        <th key={header} scope="row" className="px-2 py-2 align-middle font-semibold @3xl:px-3">
+                        <th
+                          key={header}
+                          scope="row"
+                          data-label={header}
+                          className="px-2 py-2 align-middle font-semibold @3xl:px-3"
+                        >
                           {content}
                         </th>
                       ) : (
-                        <td key={header} className="px-2 py-2 align-middle @3xl:px-3">
+                        <td key={header} data-label={header} className="px-2 py-2 align-middle @3xl:px-3">
                           {content}
                         </td>
                       )

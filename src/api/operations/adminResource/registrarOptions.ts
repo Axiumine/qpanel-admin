@@ -5,8 +5,8 @@ import { graphql } from '@gql/adminResource'
  * icons, up to 128 KB a row, which a `<select>` has no use for.
  */
 export const RegistrarOptionsDocument = graphql(`
-  query RegistrarOptions {
-    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {
+  query RegistrarOptions($search: String) {
+    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }], search: $search) {
       total
       items {
         id

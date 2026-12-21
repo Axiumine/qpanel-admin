@@ -1,15 +1,9 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
-import {
-  DOMAIN_EXISTS,
-  DOMAIN_GONE,
-  DOMAIN_LOAD_UNAVAILABLE,
-  DOMAIN_REFUSED,
-  DOMAIN_SAVE_UNAVAILABLE,
-  OPTIONS_UNAVAILABLE
-} from '@/domains/messages'
+import { SEARCH_UNAVAILABLE } from '@/components/ui/SearchPicker'
+import { DOMAIN_EXISTS, DOMAIN_GONE, DOMAIN_LOAD_UNAVAILABLE, DOMAIN_REFUSED, DOMAIN_SAVE_UNAVAILABLE } from '@/domains/messages'
 
 import { clientOptions, domainReply, PICKERS, registrarOptions } from '../helpers/domains'
 import { fill, press, tick } from '../helpers/forms'
@@ -28,6 +22,22 @@ const choose = (label: string, value: string) => {
 const optionTexts = (label: string) =>
   Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map((option) => option.textContent)
 
+/** The entries the picker of `label` is showing. */
+const listed = (label: string) =>
+  within(screen.getByRole('listbox', { name: `Matches for ${label}` }))
+    .queryAllByRole('option')
+    .map((option) => option.textContent)
+
+const open = (label: string) => {
+  fireEvent.click(screen.getByRole('combobox', { name: label }))
+}
+
+/** Opens a picker and chooses the entry of this name, as a person does with the pointer. */
+const pick = async (label: string, name: string) => {
+  open(label)
+  fireEvent.click(await screen.findByRole('option', { name }))
+}
+
 /** The new-domain page, with the pickers' answers in and the form drawn. */
 const openNew = async (replies: GraphQLReplies = {}) => {
   const stub = stubGraphQL({ ...PICKERS, ...replies })
@@ -38,10 +48,10 @@ const openNew = async (replies: GraphQLReplies = {}) => {
 }
 
 /** Fills the form of a new domain with values a person would type. */
-const fillNew = () => {
+const fillNew = async () => {
   fill('Name', '  Müller.de  ')
-  choose('Registrar', 'reg-2')
-  choose('Client', 'cli-3')
+  await pick('Registrar', 'Registrar 2')
+  await pick('Client', 'Gamma S.r.l.')
   fill('Expires on', '2027-03-15')
   fill('Price (EUR)', '1,234.5')
   choose('Invoiced', 'QUARTERLY')
@@ -51,7 +61,7 @@ const fillNew = () => {
 }
 
 describe('the new domain page', () => {
-  it('shows the form with the service defaults, inside the shell, once the pickers are in', async () => {
+  it('shows the form with the service defaults, inside the shell, and asks the service for nothing', async () => {
     const { stub, container } = await openNew()
 
     expect(screen.getByRole('heading', { level: 1, name: 'New domain' })).toBeInTheDocument()
@@ -66,34 +76,78 @@ describe('the new domain page', () => {
     expect(screen.getByLabelText('Renews automatically')).not.toBeChecked()
     expect(screen.getByLabelText('Notes')).toHaveValue('')
     expect(screen.getByRole('link', { name: 'Cancel domain form' })).toHaveAttribute('href', '/domains')
-    expect(stub.calls.map((call) => call.operationName).sort()).toEqual(['ClientOptions', 'RegistrarOptions'])
+    expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
     expectSaveButton(screen.getByRole('button', { name: 'Save new domain' }), 'Save new domain')
     expectFormCross(screen.getByRole('link', { name: 'Cancel domain form' }), 'Cancel domain form')
   })
 
-  it('reads the registrars and the clients that are not archived', async () => {
+  it('asks for the registrars and the clients that are not archived only when a picker is opened', async () => {
     const { stub } = await openNew()
 
-    expect(stub.calls.find((call) => call.operationName === 'ClientOptions')).toMatchObject({
-      url: ENDPOINT.adminResource,
-      authorization: 'Bearer access:tok-1',
-      variables: { includeArchived: false }
-    })
-    expect(stub.calls.find((call) => call.operationName === 'RegistrarOptions')).toMatchObject({
+    open('Registrar')
+    await screen.findByRole('option', { name: 'Registrar 1' })
+
+    expect(listed('Registrar')).toEqual(['Registrar 1', 'Registrar 2', 'Registrar 3'])
+    expect(stub.calls).toHaveLength(1)
+    expect(stub.calls[0]).toMatchObject({
+      operationName: 'RegistrarOptions',
       url: ENDPOINT.adminResource,
       authorization: 'Bearer access:tok-1'
     })
-    expect(optionTexts('Registrar')).toEqual(['Choose a registrar', 'Registrar 1', 'Registrar 2', 'Registrar 3'])
-    expect(optionTexts('Client')).toEqual(['Choose a client', 'Acme S.r.l.', 'Beta S.p.A.', 'Gamma S.r.l.'])
+    expect(stub.calls[0]?.variables).toStrictEqual({})
+
+    fireEvent.blur(screen.getByRole('combobox', { name: 'Registrar' }))
+    open('Client')
+    await screen.findByRole('option', { name: 'Acme S.r.l.' })
+
+    expect(listed('Client')).toEqual(['Acme S.r.l.', 'Beta S.p.A.', 'Gamma S.r.l.'])
+    expect(stub.calls[1]).toMatchObject({ operationName: 'ClientOptions', url: ENDPOINT.adminResource })
+    expect(stub.calls[1]?.variables).toStrictEqual({ includeArchived: false })
     expect(optionTexts('Invoiced')).toEqual(['Monthly', 'Quarterly', 'Every six months', 'Annual', 'One-off'])
   })
 
-  it('says, under a picker, that it lists only the first of many', async () => {
-    await openNew({ RegistrarOptions: registrarOptions(['Registrar 1'], 1), ClientOptions: clientOptions(['Acme S.r.l.'], 150) })
+  it.each([
+    ['Registrar', 'RegistrarOptions', registrarOptions(['Registrar 7']), 'Registrar 7', { search: 'sev' }],
+    ['Client', 'ClientOptions', clientOptions(['Acme S.r.l.']), 'Acme S.r.l.', { includeArchived: false, search: 'sev' }]
+  ])(
+    'searches the %s list for what is typed, and offers nothing of the answer before it',
+    async (label, operation, first, name, variables) => {
+      const { stub } = await openNew({ [operation]: [first, { pending: true }] })
 
-    expect(screen.getByLabelText('Client')).toHaveAccessibleDescription('Only the first 1 of 150 are listed.')
-    expect(screen.getByLabelText('Registrar')).not.toHaveAccessibleDescription()
+      open(label)
+      await screen.findByRole('option', { name })
+      fill(label, '  sev ')
+
+      await waitFor(() => {
+        expect(stub.calls).toHaveLength(2)
+      })
+      expect(stub.calls[1]?.variables).toStrictEqual(variables)
+      expect(listed(label)).toEqual([])
+      expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('Searching…')
+    }
+  )
+
+  it('says, in a picker, that it lists only the first of many', async () => {
+    await openNew({ ClientOptions: clientOptions(['Acme S.r.l.'], 150) })
+
+    open('Client')
+
+    expect(await screen.findByText('Only the first 1 of 150 are listed: type more to narrow them.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Registrar', 'RegistrarOptions'],
+    ['Client', 'ClientOptions']
+  ])('says its own sentence in the %s picker when the list cannot be read, and keeps the form', async (label, operation) => {
+    await openNew({ [operation]: refusedWithCode('INTERNAL', 'a message of the service') })
+
+    open(label)
+
+    expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeInTheDocument()
+    expect(listed(label)).toEqual([])
+    expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Name')).toBeInTheDocument()
   })
 
   it('says what each field wants', async () => {
@@ -104,36 +158,6 @@ describe('the new domain page', () => {
     )
     expect(screen.getByLabelText('Price (EUR)')).toHaveAccessibleDescription('The amount of each invoice, in euro: 12.50.')
     expect(screen.getByLabelText('Days to pay')).toHaveAccessibleDescription('0 to 365 days from the invoice.')
-  })
-
-  it.each([
-    ['the clients', { RegistrarOptions: PICKERS.RegistrarOptions, ClientOptions: { pending: true } }],
-    ['the registrars', { RegistrarOptions: { pending: true }, ClientOptions: PICKERS.ClientOptions }]
-  ])('says it is loading, and shows no form, until %s are in too', async (_label, replies) => {
-    stubGraphQL(replies)
-    await renderRoute('/domains/new')
-
-    expect(await screen.findByRole('status')).toHaveTextContent('Loading the registrars and the clients…')
-    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
-  })
-
-  it.each([
-    [
-      'the registrars',
-      { RegistrarOptions: refusedWithCode('INTERNAL', 'a message of the service'), ClientOptions: PICKERS.ClientOptions }
-    ],
-    [
-      'the clients',
-      { RegistrarOptions: PICKERS.RegistrarOptions, ClientOptions: refusedWithCode('INTERNAL', 'a message of the service') }
-    ]
-  ])('says a fixed sentence, and shows no form, when %s cannot be read', async (_label, replies) => {
-    stubGraphQL(replies)
-    await renderRoute('/domains/new')
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(OPTIONS_UNAVAILABLE)
-    expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
-    expect(screen.queryByText('Loading the registrars and the clients…')).not.toBeInTheDocument()
   })
 
   describe('before anything is sent', () => {
@@ -152,15 +176,36 @@ describe('the new domain page', () => {
       expect(described('Client')).toBe('Choose the client.')
       expect(described('Expires on')).toBe('Enter the expiry date.')
       expect(described('Price (EUR)')).toBe('Enter the price in euro, such as 12.50.')
-      expect(stub.calls.map((call) => call.operationName).sort()).toEqual(['ClientOptions', 'RegistrarOptions'])
+      expect(stub.calls).toEqual([])
+    })
+
+    it('puts the focus on the first field that is missing, a picker too', async () => {
+      await openNew()
+
+      press('Save new domain')
+      await waitFor(() => {
+        expect(screen.getByLabelText('Name')).toHaveFocus()
+      })
+
+      fill('Name', 'example.com')
+      press('Save new domain')
+      await waitFor(() => {
+        expect(screen.getByLabelText('Registrar')).toHaveFocus()
+      })
+
+      await pick('Registrar', 'Registrar 1')
+      press('Save new domain')
+      await waitFor(() => {
+        expect(screen.getByLabelText('Client')).toHaveFocus()
+      })
     })
 
     it('says what is wrong with a value that is typed, and sends nothing', async () => {
       const { stub } = await openNew()
 
       fill('Name', 'not a domain')
-      choose('Registrar', 'reg-1')
-      choose('Client', 'cli-1')
+      await pick('Registrar', 'Registrar 1')
+      await pick('Client', 'Acme S.r.l.')
       fill('Expires on', '2027-03-15')
       fill('Price (EUR)', '12.505')
       fill('Days to pay', '400')
@@ -193,7 +238,7 @@ describe('the new domain page', () => {
     it('sends the name in its A-label form, the price in cents and every other field, then opens the domain', async () => {
       const { stub, router } = await openNew({ CreateDomain: created, Domain: { pending: true } })
 
-      fillNew()
+      await fillNew()
       press('Save new domain')
 
       await waitFor(() => {
@@ -220,8 +265,8 @@ describe('the new domain page', () => {
       const { stub, router } = await openNew({ CreateDomain: created, Domain: { pending: true } })
 
       fill('Name', 'example.com')
-      choose('Registrar', 'reg-1')
-      choose('Client', 'cli-1')
+      await pick('Registrar', 'Registrar 1')
+      await pick('Client', 'Acme S.r.l.')
       fill('Expires on', '2027-03-15')
       fill('Price (EUR)', '0')
       press('Save new domain')
@@ -251,7 +296,7 @@ describe('the new domain page', () => {
       })
       const { router } = await openNew({ CreateDomain: { ...created, gate }, Domain: { pending: true } })
 
-      fillNew()
+      await fillNew()
       press('Save new domain')
 
       await waitFor(() => {
@@ -271,21 +316,21 @@ describe('the new domain page', () => {
     ])('says its own sentence for %s, and stays on the form with what was typed', async (_label, code, sentence) => {
       const { router } = await openNew({ CreateDomain: refusedWithCode(code, 'a message of the service') })
 
-      fillNew()
+      await fillNew()
       press('Save new domain')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/domains/new')
       expect(screen.getByLabelText('Name')).toHaveValue('  Müller.de  ')
-      expect(screen.getByLabelText('Client')).toHaveValue('cli-3')
+      expect(screen.getByLabelText('Client')).toHaveValue('Gamma S.r.l.')
       expectSaveOn(screen.getByRole('button', { name: 'Save new domain' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
       await openNew({ CreateDomain: { networkError: 'offline' } })
 
-      fillNew()
+      await fillNew()
       press('Save new domain')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DOMAIN_SAVE_UNAVAILABLE)
@@ -294,7 +339,7 @@ describe('the new domain page', () => {
     it('drops the sentence of a refusal when the next try works', async () => {
       const { router } = await openNew({ CreateDomain: [refusedWithCode('CONFLICT', 'x'), created], Domain: { pending: true } })
 
-      fillNew()
+      await fillNew()
       press('Save new domain')
       await screen.findByRole('alert')
       press('Save new domain')
@@ -321,8 +366,8 @@ describe('the edit domain page', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Edit domain' })).toBeInTheDocument()
     expect(screen.getByLabelText('Name')).toHaveValue('müller.de')
-    expect(screen.getByLabelText('Registrar')).toHaveValue('reg-1')
-    expect(screen.getByLabelText('Client')).toHaveValue('cli-1')
+    expect(screen.getByLabelText('Registrar')).toHaveValue('Registrar 1')
+    expect(screen.getByLabelText('Client')).toHaveValue('Acme S.r.l.')
     expect(screen.getByLabelText('Expires on')).toHaveValue('2027-03-15')
     expect(screen.getByLabelText('Price (EUR)')).toHaveValue('120.00')
     expect(screen.getByLabelText('Invoiced')).toHaveValue('ANNUAL')
@@ -354,20 +399,30 @@ describe('the edit domain page', () => {
     expect(screen.getByLabelText('Invoiced')).toHaveValue('ONE_OFF')
   })
 
-  it('offers the registrar and the client the domain has even when the pickers do not list them: an archived client, a name past the first page', async () => {
-    await openEdit({
+  it('shows the registrar and the client the domain has though no list was read: an archived client, say', async () => {
+    const { stub } = await openEdit({
       Domain: domainReply({
         idRegistrar: 'reg-9',
         registrarName: 'Registrar 9',
         idClient: 'cli-9',
         clientName: 'Archived S.r.l.'
-      })
+      }),
+      UpdateDomain: updated
     })
 
-    expect(optionTexts('Registrar')).toEqual(['Choose a registrar', 'Registrar 9', 'Registrar 1', 'Registrar 2', 'Registrar 3'])
-    expect(optionTexts('Client')).toEqual(['Choose a client', 'Archived S.r.l.', 'Acme S.r.l.', 'Beta S.p.A.', 'Gamma S.r.l.'])
-    expect(screen.getByLabelText('Registrar')).toHaveValue('reg-9')
-    expect(screen.getByLabelText('Client')).toHaveValue('cli-9')
+    expect(screen.getByLabelText('Registrar')).toHaveValue('Registrar 9')
+    expect(screen.getByLabelText('Client')).toHaveValue('Archived S.r.l.')
+
+    press('Save domain')
+
+    await waitFor(() => {
+      expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDomain')
+    })
+    expect(stub.calls.find((call) => call.operationName === 'UpdateDomain')?.variables).toMatchObject({
+      input: { idRegistrar: 'reg-9', idClient: 'cli-9' }
+    })
+    expect(stub.calls.map((call) => call.operationName)).not.toContain('RegistrarOptions')
+    expect(stub.calls.map((call) => call.operationName)).not.toContain('ClientOptions')
   })
 
   it('says it is loading until the domain is read', async () => {
@@ -389,18 +444,6 @@ describe('the edit domain page', () => {
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
     expect(screen.queryByText('Loading the domain…')).not.toBeInTheDocument()
-  })
-
-  it('says a fixed sentence, and shows no form, when the pickers cannot be read', async () => {
-    stubGraphQL({
-      Domain: domainReply(),
-      RegistrarOptions: refusedWithCode('INTERNAL', 'x'),
-      ClientOptions: PICKERS.ClientOptions
-    })
-    await renderRoute('/domains/dom-1/edit')
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(OPTIONS_UNAVAILABLE)
-    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
   })
 
   it('asks the service again each time it is opened, so that the form never starts from a copy', async () => {
@@ -437,7 +480,7 @@ describe('the edit domain page', () => {
     const { stub, router } = await openEdit({ UpdateDomain: updated })
 
     fill('Name', 'Example.com')
-    choose('Registrar', 'reg-2')
+    await pick('Registrar', 'Registrar 2')
     fill('Price (EUR)', '99.9')
     press('Save domain')
 

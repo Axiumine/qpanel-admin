@@ -1,27 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useController, useForm } from 'react-hook-form'
 
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { Loading } from '@/components/ui/Loading'
+import { SearchPicker } from '@/components/ui/SearchPicker'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
-import { OPTIONS_UNAVAILABLE } from '@/domains/messages'
-import type { Option, OptionsPage } from '@/domains/options'
-import { moreThanListed, useClientOptions, useRegistrarOptions, withCurrent } from '@/domains/options'
+import type { Option, OptionsQuery } from '@/domains/options'
+import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import type { DomainFormInput, DomainFormValues } from '@/domains/schemas'
 import { domainSchema, priceHint } from '@/domains/schemas'
 
 export interface DomainFormProps {
   /** What the form starts with: the domain being edited, or the defaults of a new one. */
   initial: DomainFormInput
-  /** The registrar and the holder a saved domain already has, so that they are offered even when the pickers' pages lack them. */
+  /** The registrar and the holder a saved domain already has: what their pickers show before anything is searched. */
   current?: { readonly registrar: Option; readonly client: Option } | undefined
   submitLabel: string
   /** The link that leaves the form, back to the list or to the domain: it is drawn as an icon button, so it holds the cancel icon. */
@@ -30,21 +29,32 @@ export interface DomainFormProps {
   onSave: (values: DomainFormValues) => Promise<string | null>
 }
 
-interface FieldsProps extends Omit<DomainFormProps, 'current'> {
-  registrars: OptionsPage
-  clients: OptionsPage
-  currentRegistrar: Option | undefined
-  currentClient: Option | undefined
-}
+/** An archived client takes no new domain, so the holder's picker leaves them out. */
+const useHolderSearch = (term: string, paused: boolean): OptionsQuery => useClientOptions(false, term, paused)
 
-const Fields = ({ initial, registrars, clients, currentRegistrar, currentClient, submitLabel, cancel, onSave }: FieldsProps) => {
+/**
+ * The domain form, for a new domain and for an existing one. The registrar and the holder are searched as the admin types
+ * (`SearchPicker`); a domain whose holder is archived keeps it, through `current`.
+ */
+export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: DomainFormProps) => {
   const [failure, setFailure] = useState<string | null>(null)
+  const [registrar, setRegistrar] = useState<Option | null>(current?.registrar ?? null)
+  const [holder, setHolder] = useState<Option | null>(current?.client ?? null)
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm<DomainFormInput, unknown, DomainFormValues>({ resolver: zodResolver(domainSchema), defaultValues: initial })
+  // Registered before the pickers: a refused send focuses the first refused field in the order of registration, and Name is first.
+  const nameField = register('name')
+  const {
+    field: { ref: registrarRef, onBlur: onRegistrarBlur, onChange: onRegistrarChange }
+  } = useController({ control, name: 'idRegistrar' })
+  const {
+    field: { ref: holderRef, onBlur: onHolderBlur, onChange: onHolderChange }
+  } = useController({ control, name: 'idClient' })
 
   const submit = handleSubmit(async (values) => {
     setFailure(await onSave(values))
@@ -64,29 +74,32 @@ const Fields = ({ initial, registrars, clients, currentRegistrar, currentClient,
           autoComplete="off"
           hint="Such as example.com, or müller.de: it is saved in its xn-- form."
           error={errors.name?.message}
-          {...register('name')}
+          {...nameField}
         />
-        <SelectField
+        <SearchPicker
           label="Registrar"
-          hint={moreThanListed(registrars)}
+          selected={registrar}
+          useSearch={useRegistrarOptions}
+          onSelect={(option) => {
+            setRegistrar(option)
+            onRegistrarChange(option.id)
+          }}
+          onBlur={onRegistrarBlur}
+          ref={registrarRef}
           error={errors.idRegistrar?.message}
-          {...register('idRegistrar')}
-        >
-          <option value="">Choose a registrar</option>
-          {withCurrent(registrars, currentRegistrar).map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField label="Client" hint={moreThanListed(clients)} error={errors.idClient?.message} {...register('idClient')}>
-          <option value="">Choose a client</option>
-          {withCurrent(clients, currentClient).map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </SelectField>
+        />
+        <SearchPicker
+          label="Client"
+          selected={holder}
+          useSearch={useHolderSearch}
+          onSelect={(option) => {
+            setHolder(option)
+            onHolderChange(option.id)
+          }}
+          onBlur={onHolderBlur}
+          ref={holderRef}
+          error={errors.idClient?.message}
+        />
         <TextField label="Expires on" type="date" error={errors.expiresOn?.message} {...register('expiresOn')} />
         <TextField
           label="Price (EUR)"
@@ -116,31 +129,5 @@ const Fields = ({ initial, registrars, clients, currentRegistrar, currentClient,
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>
-  )
-}
-
-/**
- * The domain form, for a new domain and for an existing one. It first reads the registrars and the clients its pickers offer: the
- * form is drawn once both are there, because a `<select>` that starts on a saved value needs its options in place when react-hook-form
- * sets it. The pickers list at most 100 each, and say so when there are more. Archived clients are not offered: an archived client
- * takes no new domain (a domain whose holder is archived keeps it, through `current`).
- */
-export const DomainForm = ({ current, ...props }: DomainFormProps) => {
-  const registrars = useRegistrarOptions()
-  const clients = useClientOptions(false)
-
-  if (registrars.failed || clients.failed) return <FormError message={OPTIONS_UNAVAILABLE} />
-
-  if (registrars.page === undefined || clients.page === undefined)
-    return <Loading label="Loading the registrars and the clients…" />
-
-  return (
-    <Fields
-      {...props}
-      registrars={registrars.page}
-      clients={clients.page}
-      currentRegistrar={current?.registrar}
-      currentClient={current?.client}
-    />
   )
 }

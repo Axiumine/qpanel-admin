@@ -56,16 +56,16 @@ const AuditRow = ({ event }: { event: AuditEvent }) => {
   return (
     <>
       <tr className="border-b border-line">
-        <td className={`${CELL_CLASS} whitespace-nowrap`}>
+        <td data-label="When" className={`${CELL_CLASS} whitespace-nowrap`}>
           <time dateTime={event.occurredAt}>{momentOf(event.occurredAt)}</time>
         </td>
-        <td className={CELL_CLASS}>
+        <td data-label="Action" className={CELL_CLASS}>
           <OneLine className="max-w-32 @3xl:max-w-64">{event.action}</OneLine>
         </td>
-        <td className={CELL_CLASS}>
+        <td data-label="About" className={CELL_CLASS}>
           <OneLine className="max-w-28 @3xl:max-w-80">{aboutOf(event)}</OneLine>
         </td>
-        <td className={CELL_CLASS}>
+        <td data-label="IP address" className={CELL_CLASS}>
           <OneLine className="max-w-24 @3xl:max-w-80">{event.ip ?? EMPTY_CELL}</OneLine>
         </td>
         <td className={`${CELL_CLASS} text-right`}>
@@ -114,7 +114,7 @@ interface AuditTableProps {
 export const AuditTable = ({ events, sort, onSort }: AuditTableProps) => (
   // `relative`: the hidden header text stays in the table's own scrolling area.
   <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
-    <table aria-label="Audit log events" className="w-full text-left text-xs @3xl:text-sm">
+    <table aria-label="Audit log events" className="stacked w-full text-left text-xs @3xl:text-sm">
       <thead>
         <tr className="border-b border-line">
           {COLUMNS.map(([title, field]) => (

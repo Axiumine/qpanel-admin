@@ -290,3 +290,21 @@ export const IconWarning = () => (
     <path d="M12 17h.01" />
   </svg>
 )
+
+/** Save a copy to a file: the export of a list. */
+export const IconDownload = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M12 15V3" />
+  </svg>
+)
+
+/** Open the menu. */
+export const IconMenu = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M4 6h16" />
+    <path d="M4 12h16" />
+    <path d="M4 18h16" />
+  </svg>
+)

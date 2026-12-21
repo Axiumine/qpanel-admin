@@ -1,13 +1,15 @@
 import type { DomainSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useQuery } from 'urql'
+import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { DomainExportDocument } from '@/api/operations/adminResource/domainExport'
 import { DomainsDocument } from '@/api/operations/adminResource/domains'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { ExportButton } from '@/components/ui/ExportButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
@@ -20,6 +22,9 @@ import { DOMAINS_LOAD_UNAVAILABLE, OPTIONS_UNAVAILABLE } from '@/domains/message
 import { aLabelTitle } from '@/domains/names'
 import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import { priceText } from '@/domains/price'
+import { domainsCsv } from '@/export/domains'
+import { csvFileName, downloadCsv } from '@/export/download'
+import { readAll } from '@/export/readAll'
 import { dayOf } from '@/lib/format'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -97,32 +102,53 @@ export const DomainsPage = () => {
   const clients = useClientOptions(true)
   const registrars = useRegistrarOptions()
 
+  const client = useClient()
+  // What the list is narrowed and ordered by: the export reads the same, every page of it.
+  const filter = {
+    search: search === '' ? null : search,
+    sort: [...sort],
+    idClient: idClient === '' ? null : idClient,
+    idRegistrar: idRegistrar === '' ? null : idRegistrar,
+    expiringWithinDays: expiringWithin
+  }
+
   const [{ data, error }] = useQuery({
     query: DomainsDocument,
-    variables: {
-      search: search === '' ? null : search,
-      sort: [...sort],
-      limit: PAGE_SIZE,
-      offset: offsetOf(page),
-      idClient: idClient === '' ? null : idClient,
-      idRegistrar: idRegistrar === '' ? null : idRegistrar,
-      expiringWithinDays: expiringWithin
-    },
+    variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
 
   const domains = data?.domains
 
+  const exportCsv = async (): Promise<boolean> => {
+    const rows = await readAll(async (paging) => {
+      const variables = { ...filter, ...paging }
+      const result = await client
+        .query(DomainExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
+        .toPromise()
+
+      return result.error === undefined ? result.data?.domains : undefined
+    })
+
+    if (rows === undefined) return false
+
+    downloadCsv(csvFileName('domains'), domainsCsv(rows))
+    return true
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Domains</h1>
-        <IconButton asChild variant="primary" label="New domain">
-          <Link to="/domains/new">
-            <IconPlus />
-          </Link>
-        </IconButton>
+        <div className="flex items-center gap-2">
+          <ExportButton label="Export domains as CSV" onExport={exportCsv} />
+          <IconButton asChild variant="primary" label="New domain">
+            <Link to="/domains/new">
+              <IconPlus />
+            </Link>
+          </IconButton>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-4">

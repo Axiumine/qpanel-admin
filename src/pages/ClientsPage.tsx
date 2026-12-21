@@ -1,13 +1,15 @@
 import type { ClientSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useQuery } from 'urql'
+import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { ClientExportDocument } from '@/api/operations/adminResource/clientExport'
 import { ClientsDocument } from '@/api/operations/adminResource/clients'
 import { CLIENTS_LOAD_UNAVAILABLE } from '@/clients/messages'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { ExportButton } from '@/components/ui/ExportButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
@@ -15,6 +17,9 @@ import { Loading } from '@/components/ui/Loading'
 import { OneLine } from '@/components/ui/OneLine'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
+import { clientsCsv } from '@/export/clients'
+import { csvFileName, downloadCsv } from '@/export/download'
+import { readAll } from '@/export/readAll'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -76,31 +81,47 @@ export const ClientsPage = () => {
   const [search, setSearch] = useState('')
   const { sort, onSort, page, setPage } = useSortedPaging<ClientSortField>()
   const [includeArchived, setIncludeArchived] = useState(false)
+  const client = useClient()
+  // What the list is narrowed and ordered by: the export reads the same, every page of it.
+  const filter = { search: search === '' ? null : search, sort: [...sort], includeArchived }
 
   const [{ data, error }] = useQuery({
     query: ClientsDocument,
-    variables: {
-      search: search === '' ? null : search,
-      sort: [...sort],
-      limit: PAGE_SIZE,
-      offset: offsetOf(page),
-      includeArchived
-    },
+    variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
 
   const clients = data?.clients
 
+  const exportCsv = async (): Promise<boolean> => {
+    const rows = await readAll(async (paging) => {
+      const variables = { ...filter, ...paging }
+      const result = await client
+        .query(ClientExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
+        .toPromise()
+
+      return result.error === undefined ? result.data?.clients : undefined
+    })
+
+    if (rows === undefined) return false
+
+    downloadCsv(csvFileName('clients'), clientsCsv(rows))
+    return true
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Clients</h1>
-        <IconButton asChild variant="primary" label="New client">
-          <Link to="/clients/new">
-            <IconPlus />
-          </Link>
-        </IconButton>
+        <div className="flex items-center gap-2">
+          <ExportButton label="Export clients as CSV" onExport={exportCsv} />
+          <IconButton asChild variant="primary" label="New client">
+            <Link to="/clients/new">
+              <IconPlus />
+            </Link>
+          </IconButton>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
