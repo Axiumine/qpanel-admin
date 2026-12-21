@@ -46,6 +46,15 @@ const exportOf = (calls: readonly { operationName: string; variables: unknown }[
 
 const lines = async (blob: Blob | undefined) => ((await blob?.text()) as string).split('\r\n').slice(0, -1)
 
+describe('the export', () => {
+  it('says how it ended in these words', () => {
+    expect([EXPORT_DONE, EXPORT_FAILED]).toEqual([
+      'CSV file saved.',
+      'Nothing was exported: the list could not be read. Try again in a moment.'
+    ])
+  })
+})
+
 describe('the export of the clients', () => {
   const open = async (replies: Record<string, unknown>) => {
     const stub = stubGraphQL({ Clients: clientsPage(clientRows(1, 2)), ...replies } as never)
@@ -99,6 +108,29 @@ describe('the export of the clients', () => {
       expect(downloads.files).toHaveLength(2)
     })
     expect(exportOf(stub.calls, 'ClientExport')).toHaveLength(2)
+  })
+
+  it('saves nothing from an answer that has errors beside its rows', async () => {
+    const { downloads, button } = await open({
+      ClientExport: { ...clientsPage([exported(1)]), ...refusedWithCode('INTERNAL', 'one field failed') }
+    })
+
+    fireEvent.click(button)
+    await findToast(EXPORT_FAILED, 'error')
+
+    expect(downloads.files).toEqual([])
+  })
+
+  it('says only how the last press ended', async () => {
+    const { button } = await open({
+      ClientExport: [clientsPage([exported(1)]), refusedWithCode('INTERNAL', 'a message of the service')]
+    })
+    fireEvent.click(button)
+    await findToast(EXPORT_DONE)
+
+    fireEvent.click(button)
+
+    await findToast(EXPORT_FAILED, 'error')
   })
 
   it('stays off while it reads, so that one press is one file', async () => {
@@ -183,6 +215,17 @@ describe('the export of the domains', () => {
       expect(downloads.files).toHaveLength(2)
     })
     expect(exportOf(stub.calls, 'DomainExport')).toHaveLength(2)
+  })
+
+  it('saves nothing from an answer that has errors beside its rows', async () => {
+    const { downloads, button } = await open({
+      DomainExport: { ...domainsPage([exportedDomain(1)]), ...refusedWithCode('INTERNAL', 'one field failed') }
+    })
+
+    fireEvent.click(button)
+    await findToast(EXPORT_FAILED, 'error')
+
+    expect(downloads.files).toEqual([])
   })
 
   it('saves nothing, and says so, when the list cannot be read', async () => {

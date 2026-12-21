@@ -227,6 +227,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - ⚠️ Reproduce a survivor by applying the mutant to the source by hand and running `yarn test`. Never lower a threshold, never exclude a file in
   `stryker.config.mjs`, never write `ignoreStatic`. An equivalent mutant gets a `// Stryker disable next-line <Mutator>: <why>`, or better,
   code restructured so it does not exist.
+- ⚠️ **A test that compares a sentence with the constant it came from kills no mutant of the constant** (both are emptied together): assert the words
+  themselves once, as `SearchPicker.test.tsx` and `ExportPages.test.tsx` do.
 - **Mutants Phase 8's push found, and what kills them**: `FormError` draws an alert even for a `null` message, so a test says "no alert" on every form that
   guards it with `failure === null ?`; a loading line and an "empty" line each get a test that the loaded page shows neither; a `network-only` picker
   (`useDatacenterOptions`) is killed by counting its calls over a leave-and-come-back; every `code: 'custom'` of `instanceSchema` is asserted in

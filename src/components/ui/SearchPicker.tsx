@@ -81,7 +81,8 @@ export const SearchPicker = ({ label, selected, onSelect, useSearch, error, onBl
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      if (open) setActive(Math.min(current + 1, options.length - 1))
+      // Never below the first: pressed while nothing is listed yet, it must leave the first entry that arrives active.
+      if (open) setActive(Math.max(Math.min(current + 1, options.length - 1), 0))
       else show()
       return
     }
@@ -159,7 +160,7 @@ export const SearchPicker = ({ label, selected, onSelect, useSearch, error, onBl
                 onClick={() => {
                   choose(option)
                 }}
-                className={`cursor-pointer px-3 py-2 text-sm break-words ${index === current ? 'bg-canvas font-medium' : ''}`}
+                className="cursor-pointer px-3 py-2 text-sm break-words aria-selected:bg-canvas aria-selected:font-medium"
               >
                 {option.label}
               </li>
