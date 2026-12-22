@@ -19,7 +19,7 @@ import { columnsOf } from '../helpers/credentials'
 import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
-import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { held, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serverRow, serversPage } from '../helpers/servers'
@@ -418,5 +418,28 @@ describe('the servers of a datacenter', () => {
       await findToast('Deleted server-1.')
       expect(section().queryByRole('alert')).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('a form opened while another is being saved', () => {
+  it('stays, with what was typed in it, when the save ends', async () => {
+    const saving = held()
+    const { stub } = await open({ UpdateServer: { data: { updateServer: { id: 'srv-1' } }, gate: saving.gate } })
+    await findTable()
+    pressHere('Edit server server-1')
+    press('Save server')
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(1)
+    })
+    pressHere('Add server')
+    fill('Server name', 'half typed')
+
+    saving.release()
+
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'Servers')).toHaveLength(2)
+    })
+    expect(screen.getByLabelText('Server name')).toHaveValue('half typed')
+    expect(screen.queryByRole('button', { name: 'Save server' })).not.toBeInTheDocument()
   })
 })

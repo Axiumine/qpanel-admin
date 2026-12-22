@@ -17,7 +17,7 @@ import {
 import { stubClipboard } from '../helpers/clipboard'
 import { expectOnLineOf, fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
-import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { held, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import {
   expectDeleteAnswers,
   expectFormCross,
@@ -555,5 +555,27 @@ describe('deleting a key', () => {
 
     await findToast('Deleted the key yubikey.')
     expect(section().queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('a form opened while another is being saved', () => {
+  it('stays, with what was typed in it, when the save ends', async () => {
+    const saving = held()
+    const { stub } = await open({ UpdateSshKey: { data: { updateSshKey: { id: 'key-1' } }, gate: saving.gate } })
+    press('Edit key yubikey of user-1')
+    press('Save key')
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'UpdateSshKey')).toHaveLength(1)
+    })
+    press('Add key to user-1')
+    fill('Label', 'half typed')
+
+    saving.release()
+
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'SshServer')).toHaveLength(2)
+    })
+    expect(screen.getByLabelText('Label')).toHaveValue('half typed')
+    expect(screen.queryByRole('button', { name: 'Save key' })).not.toBeInTheDocument()
   })
 })

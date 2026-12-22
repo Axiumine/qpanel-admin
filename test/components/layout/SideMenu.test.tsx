@@ -86,6 +86,12 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('lights the datacenters on a server’s page, which is reached from them', async () => {
+    await renderInRouter(<SideMenu pathname="/servers/srv-1" />)
+
+    expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
+  })
+
   it('lists the instances after the datacenters, and lights them on their own pages only', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/instances/ins-1" />)
 

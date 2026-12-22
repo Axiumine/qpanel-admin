@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -14,6 +13,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { useToasts } from '@/lib/toasts'
+import { useOneEditor } from '@/lib/useOneEditor'
 import { EMPTY_SSH_KEY, sshKeyToFormInput } from '@/ssh/form'
 import { sshKeyCreateFailure, sshKeyDeleteFailure, sshKeyUpdateFailure } from '@/ssh/messages'
 import type { SshKey, SshUser } from '@/ssh/outputs'
@@ -32,22 +32,7 @@ interface SshKeysProps {
 export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
   const client = useClient()
   const toasts = useToasts()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [refusal, setRefusal] = useState<string | null>(null)
-
-  const open = (next: Editor) => {
-    setRefusal(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
-    onChanged()
-  }
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (input: SshKeySaveValues): Promise<string | null> => {
     const result = await client.mutation(CreateSshKeyDocument, { idSshUser: user.id, input }, CTX_ADMIN_RESOURCE).toPromise()
@@ -72,11 +57,11 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
     const result = await client.mutation(DeleteSshKeyDocument, { id: key.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshKey !== true) {
-      setRefusal(sshKeyDeleteFailure(result.error))
+      setProblem({ id: key.id, message: sshKeyDeleteFailure(result.error) })
       return
     }
 
-    setRefusal(null)
+    setProblem(null)
     toasts.show({ message: `Deleted the key ${key.label}.` })
     onChanged()
   }
@@ -101,7 +86,7 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
           <SshKeyForm initial={EMPTY_SSH_KEY} saved={null} submitLabel="Save new key" onSave={create} onCancel={close} />
         </div>
       ) : null}
-      {refusal === null ? null : <FormError message={refusal} />}
+      {problem === null ? null : <FormError message={problem.message} />}
       {user.keys.length === 0 ? <p className="text-sm text-ink-muted">No keys.</p> : null}
       {user.keys.map((key) => {
         const owner = `${key.label} of ${user.username}`

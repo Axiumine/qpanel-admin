@@ -16,6 +16,7 @@ import { IconLink, IconPlus, IconTrash, IconUserPlus, IconX } from '@/components
 import type { LinkedDraft, NewSubdomain, NewUserDraft } from '@/domains/drafts'
 import { draftServiceSchema, newUserKey } from '@/domains/drafts'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN } from '@/domains/form'
+import { SUBDOMAIN_LIST_MAX } from '@/domains/limits'
 import { LINKED_DRAFT_TWICE } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
@@ -34,6 +35,12 @@ const rolesText = (roles: readonly string[]): string => (roles.length === 0 ? 'N
 
 /** The one form open inside this one: a service, an existing database user to link, or a new one. */
 type Open = 'service' | 'link' | 'user'
+
+/** Said under a list that is full: the service takes no longer one in a save, and more can be added to the subdomain once saved. */
+const fullText = (things: string): string =>
+  `At most ${String(SUBDOMAIN_LIST_MAX)} ${things} in one save: add the rest after it.`
+
+const Full = ({ things }: { things: string }) => <p className="text-sm text-ink-muted">{fullText(things)}</p>
 
 interface DraftSectionProps {
   title: string
@@ -97,6 +104,10 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
     setFailure(await onSave(subdomain))
   })
 
+  const servicesFull = services.length >= SUBDOMAIN_LIST_MAX
+  const linkedFull = linked.length >= SUBDOMAIN_LIST_MAX
+  const createdFull = created.length >= SUBDOMAIN_LIST_MAX
+
   const close = () => {
     setOpen(null)
   }
@@ -136,6 +147,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
         actions={
           <IconButton
             label="Add a service"
+            disabled={servicesFull}
             onClick={() => {
               setOpen('service')
             }}
@@ -164,6 +176,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
             ))}
           </ul>
         )}
+        {servicesFull ? <Full things="services" /> : null}
         {open === 'service' ? (
           <ServiceForm
             initial={EMPTY_SERVICE}
@@ -181,6 +194,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
           <>
             <IconButton
               label="Link an existing user"
+              disabled={linkedFull}
               onClick={() => {
                 setOpen('link')
               }}
@@ -189,6 +203,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
             </IconButton>
             <IconButton
               label="Add a new database user"
+              disabled={createdFull}
               onClick={() => {
                 setOpen('user')
               }}
@@ -233,6 +248,8 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
             ))}
           </ul>
         )}
+        {linkedFull ? <Full things="existing users" /> : null}
+        {createdFull ? <Full things="new users" /> : null}
         {open === 'link' ? <LinkUserForm onLink={addLinked} onCancel={close} /> : null}
         {open === 'user' ? <NewUserDraftForm listed={created} onAdd={addCreated} onCancel={close} /> : null}
       </DraftSection>

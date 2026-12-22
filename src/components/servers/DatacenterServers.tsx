@@ -1,6 +1,5 @@
 import type { ServerSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -19,6 +18,7 @@ import { NoteText } from '@/components/ui/NoteText'
 import { Pagination } from '@/components/ui/Pagination'
 import { dayOf } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
+import { useOneEditor } from '@/lib/useOneEditor'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import { EMPTY_SERVER, serverToFormInput } from '@/servers/form'
@@ -52,9 +52,6 @@ type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly serve
 export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) => {
   const client = useClient()
   const { sort, onSort, page, setPage } = useSortedPaging<ServerSortField>()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  /** Why the last delete was refused. One that worked is said in a toast. */
-  const [refusal, setRefusal] = useState<string | null>(null)
   const toasts = useToasts()
 
   const [{ data, error }, reexecute] = useQuery({
@@ -64,19 +61,8 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
     requestPolicy: 'network-only'
   })
 
-  const open = (next: Editor) => {
-    setRefusal(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const saved = () => {
-    setEditor(null)
-    reexecute()
-  }
+  /** `problem` says why the last delete was refused. One that worked is said in a toast. */
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(reexecute)
 
   const create = async (values: ServerFormValues): Promise<string | null> => {
     const input = { idDatacenter, ...values }
@@ -84,7 +70,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
 
     if (result.data?.createServer === undefined) return serverCreateFailure(result.error)
 
-    saved()
+    done()
     return null
   }
 
@@ -93,7 +79,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
 
     if (result.data?.updateServer === undefined) return serverUpdateFailure(result.error)
 
-    saved()
+    done()
     return null
   }
 
@@ -101,11 +87,11 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
     const result = await client.mutation(DeleteServerDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteServer !== true) {
-      setRefusal(serverDeleteFailure(result.error))
+      setProblem({ id: row.id, message: serverDeleteFailure(result.error) })
       return
     }
 
-    setRefusal(null)
+    setProblem(null)
     toasts.show({ message: `Deleted ${row.name}.` })
     reexecute()
   }
@@ -203,7 +189,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
         </div>
       ) : null}
 
-      {refusal === null ? null : <FormError message={refusal} />}
+      {problem === null ? null : <FormError message={problem.message} />}
       {error === undefined ? null : <FormError message={SERVERS_LOAD_UNAVAILABLE} />}
 
       {servers === undefined && error === undefined ? <Loading label="Loading the servers…" /> : null}

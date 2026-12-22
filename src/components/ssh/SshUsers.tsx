@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -11,6 +10,7 @@ import { SshUserForm } from '@/components/ssh/SshUserForm'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconUserPlus } from '@/components/ui/icons'
 import { useToasts } from '@/lib/toasts'
+import { useOneEditor } from '@/lib/useOneEditor'
 import { EMPTY_SSH_USER } from '@/ssh/form'
 import { newUserWays } from '@/ssh/logins'
 import { sshUserCreateFailure, sshUserDeleteFailure, sshUserUpdateFailure } from '@/ssh/messages'
@@ -18,12 +18,6 @@ import type { SshServer, SshUser } from '@/ssh/outputs'
 
 /** The one form that is open: a new user's, or that of the user being edited. */
 type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly id: string }
-
-/** A refusal of a delete, said on the card of the user it was about. */
-interface Refusal {
-  readonly id: string
-  readonly message: string
-}
 
 interface SshUsersProps {
   server: SshServer
@@ -38,22 +32,8 @@ interface SshUsersProps {
 export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
   const client = useClient()
   const toasts = useToasts()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [refusal, setRefusal] = useState<Refusal | null>(null)
-
-  const open = (next: Editor) => {
-    setRefusal(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
-    onChanged()
-  }
+  /** `problem` is said on the card of the user it was about. */
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (values: SshUserSaveValues): Promise<string | null> => {
     const input = { idServer: server.id, ...values }
@@ -78,11 +58,11 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
     const result = await client.mutation(DeleteSshUserDocument, { id: user.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshUser !== true) {
-      setRefusal({ id: user.id, message: sshUserDeleteFailure(result.error) })
+      setProblem({ id: user.id, message: sshUserDeleteFailure(result.error) })
       return
     }
 
-    setRefusal(null)
+    setProblem(null)
     toasts.show({ message: `Deleted the user ${user.username}.` })
     onChanged()
   }
@@ -121,7 +101,7 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
           server={server}
           user={user}
           editing={editor?.kind === 'edit' && editor.id === user.id}
-          refusal={refusal?.id === user.id ? refusal.message : null}
+          refusal={problem?.id === user.id ? problem.message : null}
           onEdit={() => {
             open({ kind: 'edit', id: user.id })
           }}

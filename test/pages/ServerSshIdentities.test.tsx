@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { IconLink, IconUnlink, IconX } from '@/components/ui/icons'
 import { NOTHING_MATCHES, SEARCH_UNAVAILABLE, SEARCHING } from '@/components/ui/SearchPicker'
-import { SSH_LINK_GONE, SSH_LINK_UNAVAILABLE } from '@/ssh/messages'
+import { SSH_LINK_GONE, SSH_LINK_REFUSED, SSH_LINK_UNAVAILABLE } from '@/ssh/messages'
 import { SSH_IDENTITIES_PER_USER_MAX } from '@/ssh/schemas'
 
 import { press } from '../helpers/forms'
@@ -143,7 +143,7 @@ describe('the shared identities of an SSH user', () => {
   })
 
   it.each([
-    ['BAD_USER_INPUT', SSH_LINK_GONE],
+    ['BAD_USER_INPUT', SSH_LINK_REFUSED],
     ['NOT_FOUND', SSH_LINK_GONE],
     ['INTERNAL', SSH_LINK_UNAVAILABLE]
   ])('says why it was refused (%s), until the picker is used again', async (code, sentence) => {

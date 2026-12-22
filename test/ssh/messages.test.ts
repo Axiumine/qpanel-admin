@@ -46,6 +46,8 @@ describe('the SSH sentences', () => {
       SSH_IDENTITY_IN_USE: 'SSH users are linked to this identity. Unlink it from them first.',
       SSH_IDENTITY_DELETE_UNAVAILABLE: 'Could not delete the identity. Try again in a moment.',
       SSH_LINK_GONE: 'This user or this identity no longer exists.',
+      SSH_LINK_REFUSED:
+        'The list was refused: one of the identities was deleted, or the user would have more than 16. Reload the page and try again.',
       SSH_LINK_UNAVAILABLE: 'Could not change the shared identities. Try again in a moment.',
       SSH_KNOWN_HOSTS_UNAVAILABLE: 'No known_hosts line can be written for these keys. Check the addresses of the server.',
       SSH_SECRET_GONE: 'This secret is no longer stored.',
@@ -100,7 +102,7 @@ describe('the SSH sentences', () => {
     ['sshIdentityDeleteFailure', 'CONFLICT', messages.SSH_IDENTITY_IN_USE],
     ['sshIdentityDeleteFailure', 'NOT_FOUND', messages.SSH_IDENTITY_GONE],
     ['sshIdentityDeleteFailure', 'INTERNAL', messages.SSH_IDENTITY_DELETE_UNAVAILABLE],
-    ['sshLinkFailure', 'BAD_USER_INPUT', messages.SSH_LINK_GONE],
+    ['sshLinkFailure', 'BAD_USER_INPUT', messages.SSH_LINK_REFUSED],
     ['sshLinkFailure', 'NOT_FOUND', messages.SSH_LINK_GONE],
     ['sshLinkFailure', 'INTERNAL', messages.SSH_LINK_UNAVAILABLE],
     ['sshRevealFailure', 'RATE_LIMITED', REVEAL_RATE_LIMITED],

@@ -27,7 +27,7 @@ import { SECRET_TOO_LONG } from '@/ssh/schemas'
 import { stubClipboard } from '../helpers/clipboard'
 import { expectOnLineOf, fill, press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
-import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { held, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import {
   expectDeleteAnswers,
   expectFormCross,
@@ -934,5 +934,27 @@ describe('deleting an SSH user', () => {
     await findToast('Deleted the user user-1.')
     // The next read still answers the user: the sentence goes because the delete worked, not because the card did.
     expect(card('user-1').queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('a form opened while another is being saved', () => {
+  it('stays, with what was typed in it, when the save ends', async () => {
+    const saving = held()
+    const { stub } = await open({ UpdateSshUser: { data: { updateSshUser: { id: 'usr-1' } }, gate: saving.gate } })
+    press('Edit SSH user user-1')
+    press('Save SSH user')
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'UpdateSshUser')).toHaveLength(1)
+    })
+    press('Add SSH user')
+    fill('Username', 'half typed')
+
+    saving.release()
+
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'SshServer')).toHaveLength(2)
+    })
+    expect(screen.getByLabelText('Username')).toHaveValue('half typed')
+    expect(screen.queryByRole('button', { name: 'Save SSH user' })).not.toBeInTheDocument()
   })
 })

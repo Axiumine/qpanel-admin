@@ -3,6 +3,7 @@ import type { CombinedError } from '@urql/core'
 import { REVEAL_RATE_LIMITED } from '@/accounts/messages'
 import { codeOf, ERROR_CODE, isRateLimited } from '@/api/errors'
 import { SERVER_GONE } from '@/servers/messages'
+import { SSH_IDENTITIES_PER_USER_MAX } from '@/ssh/schemas'
 
 /**
  * What the SSH page says when the service refuses, in this file's words and not the service's: one fixed sentence per code, never the
@@ -49,6 +50,7 @@ export const SSH_IDENTITY_IN_USE = 'SSH users are linked to this identity. Unlin
 export const SSH_IDENTITY_DELETE_UNAVAILABLE = 'Could not delete the identity. Try again in a moment.'
 
 export const SSH_LINK_GONE = 'This user or this identity no longer exists.'
+export const SSH_LINK_REFUSED = `The list was refused: one of the identities was deleted, or the user would have more than ${String(SSH_IDENTITIES_PER_USER_MAX)}. Reload the page and try again.`
 export const SSH_LINK_UNAVAILABLE = 'Could not change the shared identities. Try again in a moment.'
 
 export const SSH_SECRET_GONE = 'This secret is no longer stored.'
@@ -170,6 +172,7 @@ export const sshIdentityDeleteFailure = (error: CombinedError | undefined): stri
 export const sshLinkFailure = (error: CombinedError | undefined): string => {
   switch (codeOf(error)) {
     case ERROR_CODE.badUserInput:
+      return SSH_LINK_REFUSED
     case ERROR_CODE.notFound:
       return SSH_LINK_GONE
     default:
