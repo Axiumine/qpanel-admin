@@ -1,6 +1,7 @@
 # qpanel-admin
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Axiumine/qpanel-admin/badge)](https://scorecard.dev/viewer/?uri=github.com/Axiumine/qpanel-admin)
+[![OpenSSF Best Practices of qPanel](https://www.bestpractices.dev/projects/17444/badge)](https://www.bestpractices.dev/projects/17444)
 
 qPanel's only frontend: a React 19 single-page app for the one admin of the back office. It talks to four GraphQL services through
 one origin and keeps no secret anywhere the browser could read it back.
