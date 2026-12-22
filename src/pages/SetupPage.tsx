@@ -31,7 +31,11 @@ const SetupForm = () => {
     handleSubmit,
     resetField,
     formState: { errors, isSubmitting }
-  } = useForm<SetupFormInput, unknown, SetupFormValues>({ resolver: zodResolver(setupSchema) })
+  } = useForm<SetupFormInput, unknown, SetupFormValues>({
+    resolver: zodResolver(setupSchema),
+    // ⚠️ `resetField` puts a field back to its default. With none it leaves `undefined`, which zod refuses in its own words.
+    defaultValues: { email: '', password: '', confirmPassword: '', setupToken: '' }
+  })
 
   const submit = handleSubmit(async ({ email, password, setupToken }) => {
     setFailure(null)

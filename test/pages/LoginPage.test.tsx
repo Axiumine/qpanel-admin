@@ -356,6 +356,21 @@ describe('the login page', () => {
       expect(document.body.innerHTML).not.toContain(PASSWORD)
     })
 
+    it('asks for the password in its own words when pressed again with nothing typed', async () => {
+      const { calls } = stubGraphQL({ SetupStatus: setupStatus(true), LoginAdmin: refusedBy(401, 'Unauthorized') })
+      await renderRoute('/login', SIGNED_OUT)
+      await screen.findByLabelText('Email')
+      fillIn()
+      press('Login')
+      await screen.findByRole('alert')
+
+      press('Login')
+
+      expect(await screen.findByText('Enter your password.')).toBeInTheDocument()
+      expect(screen.queryByText(/Invalid input/u)).not.toBeInTheDocument()
+      expect(loginCalls(calls)).toHaveLength(1)
+    })
+
     it('does not say which field was wrong, whatever the service says', async () => {
       stubGraphQL({
         SetupStatus: setupStatus(true),

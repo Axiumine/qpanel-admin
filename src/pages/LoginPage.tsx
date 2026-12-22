@@ -35,7 +35,11 @@ const LoginForm = () => {
     handleSubmit,
     resetField,
     formState: { errors, isSubmitting }
-  } = useForm<LoginFormInput, unknown, LoginFormValues>({ resolver: zodResolver(loginSchema) })
+  } = useForm<LoginFormInput, unknown, LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    // ⚠️ `resetField` puts a field back to its default. With none it leaves `undefined`, which zod refuses in its own words.
+    defaultValues: { email: '', password: '', rememberMe: false }
+  })
 
   const submit = handleSubmit(async ({ email, password, rememberMe }) => {
     setFailure(null)

@@ -192,8 +192,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 - ⚠️ **A test of a download** uses `stubDownloads` (`test/helpers/downloads.ts`): jsdom has no `URL.createObjectURL`.
 
-- **A form with no `defaultValues`** is deliberate: every field is an uncontrolled input that starts empty, and react-hook-form reads the DOM
-  at submit. A `defaultValues: { email: '' }` would only be an equivalent mutant for the mutation gate.
+- ⚠️ **A form that calls `resetField` needs `defaultValues`** (login, setup, the email change): without them the field is left
+  `undefined`, and the next submit shows zod's own "expected string, received undefined". A form that only writes values back
+  (`reset({ … })`) or never resets may go without: its inputs start empty and react-hook-form reads the DOM at submit.
 - **`/` is the dashboard, and it asks the service** (`GlobalStats`). A test that renders `/` stubs that operation; a test about the shell, the guard
   or the session renders `/settings`, which asks nothing on load.
 - **Lists ask the service every time.** The registrar and client lists, and the edit and detail pages, use `requestPolicy: 'network-only'`, and the
@@ -261,7 +262,7 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   `test/instances/schemas.test.ts`; a field array's `move(index, index + 1)` needs a move from the middle; a `useEffect` that calls `setValue` needs a
   test of what is **sent**, not of what the DOM shows (jsdom and browsers snap a `select` to its first option without telling react-hook-form).
 - More equivalent mutants and their tests are under [Router](#router) (route tree factory, `getRouteApi`), [Forms, lists and pages](#forms-lists-and-pages)
-  (no `defaultValues`, `reload()`, `setProblem(null)`, cache-first lists) and [Running the tests](#running-the-tests) (test names).
+  (`defaultValues`, `reload()`, `setProblem(null)`, cache-first lists) and [Running the tests](#running-the-tests) (test names).
 - ⚠️ **A survivor that no test ran against** (`testsCompleted` 0 in the report) is the runner, not the tests: `VITEST_MAX_WORKERS` in the
   environment of a run does that, and `stryker.config.mjs` removes it. Keep that line.
 - ⚠️ **One copy of each `@radix-ui` package** (`yarn why @radix-ui/react-dismissable-layer` names one version). With two, the tooltip and

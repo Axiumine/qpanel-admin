@@ -509,6 +509,20 @@ describe('the settings page', () => {
         }
       )
 
+      it('asks for the current password in its own words when pressed again with nothing typed', async () => {
+        const { calls } = stubGraphQL({ RequestEmailChange: refusedWithCode('INVALID_PASSWORD', 'Invalid password') })
+        await renderRoute('/settings')
+        fillEmail()
+        press(emailForm(), 'Send link')
+        await emailForm().findByRole('alert')
+
+        press(emailForm(), 'Send link')
+
+        expect(await emailForm().findByText('Enter your current password.')).toBeInTheDocument()
+        expect(emailForm().queryByText(/Invalid input/u)).not.toBeInTheDocument()
+        expect(callsOf(calls, 'RequestEmailChange')).toHaveLength(1)
+      })
+
       it('forgets the last answer as soon as the admin tries again', async () => {
         const { gate, release } = hold()
         stubGraphQL({ RequestEmailChange: [refusedWithCode('INVALID_PASSWORD', 'Invalid password'), { ...requested, gate }] })

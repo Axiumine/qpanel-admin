@@ -87,6 +87,7 @@ describe('the setup page', () => {
 
       expect(screen.getByRole('heading', { level: 1, name: 'First-run setup' })).toBeInTheDocument()
       expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
+      expect(screen.getByLabelText('Email')).toHaveValue('')
       expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
       expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password')
       expect(screen.getByLabelText('Repeat the password')).toHaveAttribute('type', 'password')
@@ -312,6 +313,20 @@ describe('the setup page', () => {
       expect(document.body.innerHTML).not.toContain('Administrator-1234')
       expect(document.body.innerHTML).not.toContain(SETUP_TOKEN)
       expect(container).toMatchSnapshot()
+    })
+
+    it('asks for the emptied fields in its own words when pressed again with nothing typed', async () => {
+      const { stub } = await openSetup({ SetupAdmin: refusedBy(403, 'Forbidden') })
+      fillIn()
+      press('Save the admin account')
+      await screen.findByRole('alert')
+
+      press('Save the admin account')
+
+      expect(await screen.findByText('Repeat the password.')).toBeInTheDocument()
+      expect(screen.getByText('Enter the setup token.')).toBeInTheDocument()
+      expect(screen.queryByText(/Invalid input/u)).not.toBeInTheDocument()
+      expect(setupCalls(stub.calls)).toHaveLength(1)
     })
 
     it('says the setup token is not valid, and says nothing else about it', async () => {
