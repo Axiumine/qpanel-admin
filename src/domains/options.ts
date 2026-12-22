@@ -3,6 +3,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { ClientOptionsDocument } from '@/api/operations/adminResource/clientOptions'
 import { RegistrarOptionsDocument } from '@/api/operations/adminResource/registrarOptions'
+import { SshIdentityOptionsDocument } from '@/api/operations/adminResource/sshIdentityOptions'
 import { formatNumber } from '@/lib/format'
 
 /** One entry of a picker: what is saved (the id) and what the admin reads. */
@@ -45,7 +46,8 @@ export const useRegistrarOptions = (search: string, paused: boolean): OptionsQue
       registrars === undefined || fetching
         ? undefined
         : { options: registrars.items.map((item) => ({ id: item.id, label: item.name })), total: registrars.total },
-    failed: error !== undefined
+    // urql keeps the last error while it asks again.
+    failed: error !== undefined && !fetching
   }
 }
 
@@ -65,6 +67,28 @@ export const useClientOptions = (includeArchived: boolean, search: string, pause
       clients === undefined || fetching
         ? undefined
         : { options: clients.items.map((item) => ({ id: item.id, label: item.legalName })), total: clients.total },
+    // urql keeps the last error while it asks again.
+    failed: error !== undefined && !fetching
+  }
+}
+
+/** The shared SSH identities, by label, those in `linked` left out; `search` and `paused` as for the registrars. */
+export const useSshIdentityOptions = (linked: readonly string[], search: string, paused: boolean): OptionsQuery => {
+  const [{ data, error, fetching }] = useQuery({
+    query: SshIdentityOptionsDocument,
+    variables: searching(search),
+    pause: paused,
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const identities = data?.sshIdentities
+
+  if (identities === undefined || fetching) return { page: undefined, failed: error !== undefined && !fetching }
+
+  const options = identities.items.filter(({ id }) => !linked.includes(id)).map(({ id, label }) => ({ id, label }))
+
+  return {
+    page: { options, total: identities.total - (identities.items.length - options.length) },
     failed: error !== undefined
   }
 }

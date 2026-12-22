@@ -11,7 +11,7 @@ import {
   CREDENTIAL_SAVE_UNAVAILABLE,
   CREDENTIAL_SERVICE_GONE
 } from '@/domains/credentialMessages'
-import { SECRET_MISSING } from '@/domains/credentialSchema'
+import { CREDENTIAL_SECRET_MULTILINE, SECRET_MISSING } from '@/domains/credentialSchema'
 
 import { stubClipboard } from '../helpers/clipboard'
 import { credentialRow, domainReply, serviceRow, subdomainRow } from '../helpers/domains'
@@ -190,6 +190,27 @@ describe('a new credential', () => {
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
     })
     expect(screen.queryByRole('group', { name: 'New credential' })).not.toBeInTheDocument()
+  })
+
+  it.each(['line one\nline two', 'line one\r\nline two', 'a\rb'])(
+    'refuses a pasted text of several lines, which the field would join (%j)',
+    async (text) => {
+      await openForm()
+
+      const kept = fireEvent.paste(screen.getByLabelText('Secret'), { clipboardData: { getData: () => text } })
+
+      expect(kept).toBe(false)
+      expect(await screen.findByText(CREDENTIAL_SECRET_MULTILINE)).toBeInTheDocument()
+    }
+  )
+
+  it.each(['one line', 'one line\n', 'one line\r\n\r\n'])('lets one line be pasted (%j)', async (text) => {
+    await openForm()
+
+    const kept = fireEvent.paste(screen.getByLabelText('Secret'), { clipboardData: { getData: () => text } })
+
+    expect(kept).toBe(true)
+    expect(screen.queryByText(CREDENTIAL_SECRET_MULTILINE)).not.toBeInTheDocument()
   })
 
   it('is not sent without a secret', async () => {

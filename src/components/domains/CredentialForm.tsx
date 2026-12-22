@@ -13,6 +13,7 @@ import { TextField } from '@/components/ui/TextField'
 import {
   CREDENTIAL_KIND_LABEL,
   CREDENTIAL_KINDS,
+  CREDENTIAL_SECRET_MULTILINE,
   type CredentialFormInput,
   type CredentialFormValues,
   credentialSchema
@@ -40,6 +41,7 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
   const {
     register,
     handleSubmit,
+    setError,
     resetField,
     formState: { errors, isSubmitting }
   } = useForm<CredentialFormInput, unknown, CredentialFormValues>({
@@ -85,6 +87,12 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
           stored
           hint={creating ? 'The password or the key. Stored encrypted.' : 'A secret is stored. Leave this empty to keep it.'}
           error={errors.secret?.message}
+          onPaste={(event) => {
+            // The field takes one line, and the browser would join the lines of a longer text without a word.
+            if (!/[\r\n]/u.test(event.clipboardData.getData('text').replace(/[\r\n]+$/u, ''))) return
+            event.preventDefault()
+            setError('secret', { message: CREDENTIAL_SECRET_MULTILINE })
+          }}
           {...register('secret')}
         />
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />

@@ -25,6 +25,8 @@ export const SSH_PUBLIC_KEY_MAX = 16_384
 export const SSH_DEFAULT_PORT = 22
 /** How many other addresses a server has at most, and the longest label of one. */
 export const SSH_ADDRESSES_MAX = 8
+/** How many shared identities the service links to one user. */
+export const SSH_IDENTITIES_PER_USER_MAX = 16
 export const SSH_ADDRESS_LABEL_MAX = 100
 
 export const PROTOCOLS = ['TCP', 'UDP'] as const satisfies readonly KnockProtocol[]

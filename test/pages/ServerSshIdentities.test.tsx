@@ -2,12 +2,14 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { IconLink, IconUnlink, IconX } from '@/components/ui/icons'
-import { SSH_IDENTITIES_LOAD_UNAVAILABLE, SSH_LINK_GONE, SSH_LINK_UNAVAILABLE } from '@/ssh/messages'
+import { NOTHING_MATCHES, SEARCH_UNAVAILABLE, SEARCHING } from '@/components/ui/SearchPicker'
+import { SSH_LINK_GONE, SSH_LINK_UNAVAILABLE } from '@/ssh/messages'
+import { SSH_IDENTITIES_PER_USER_MAX } from '@/ssh/schemas'
 
 import { press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectIconButton } from '../helpers/icons'
+import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { linkedIdentity, sshIdentity, sshIdentityPage, sshServer, sshUser } from '../helpers/ssh'
 
@@ -39,10 +41,12 @@ const open = async (identities: readonly unknown[] = LINKED, replies: GraphQLRep
 
 const section = () => within(screen.getByRole('region', { name: 'Shared identities of user-1' }))
 const button = (name: string) => screen.getByRole('button', { name })
-const picker = () => screen.findByLabelText('Identity to link to user-1')
-const pick = async (id: string) => {
+const picker = () => screen.findByRole('combobox', { name: 'Identity to link to user-1' })
+const offered = () => screen.queryAllByRole('option').map((option) => option.textContent)
+const pick = async (label: string) => {
   press('Link identity to user-1')
-  fireEvent.change(await picker(), { target: { value: id } })
+  fireEvent.click(await picker())
+  fireEvent.click(await screen.findByRole('option', { name: label }))
 }
 
 describe('the shared identities of an SSH user', () => {
@@ -76,27 +80,50 @@ describe('the shared identities of an SSH user', () => {
     expect(section().getByText('No shared identities.')).toBeInTheDocument()
   })
 
-  it('offers only the ones not yet linked, asked when the picker opens', async () => {
+  it('offers only the ones not yet linked, asked when the list opens', async () => {
     const { stub } = await open()
+    press('Link identity to user-1')
+    const input = await picker()
     expect(callsOf(stub.calls, 'SshIdentityOptions')).toHaveLength(0)
 
-    press('Link identity to user-1')
+    fireEvent.click(input)
 
-    const select = (await picker()) as HTMLSelectElement
-    expect([...select.options].map((option) => [option.value, option.textContent])).toStrictEqual([
-      ['', 'Choose an identity'],
-      ['ide-3', 'deploy-3']
-    ])
+    await screen.findByRole('option', { name: 'deploy-3' })
+    expect(offered()).toStrictEqual(['deploy-3'])
+    expect(screen.getByText('1 found.')).toBeInTheDocument()
+    expect(await sent(stub.calls, 'SshIdentityOptions')).toStrictEqual({})
     expectIconButton(button('Cancel linking to user-1'), 'Cancel', IconX)
 
     press('Cancel linking to user-1')
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
+  it('searches the identities, so that one past the first hundred can be linked', async () => {
+    const { stub } = await open(LINKED, { SshIdentityOptions: sshIdentityPage([sshIdentity(1), sshIdentity(3)], 150) })
+    press('Link identity to user-1')
+    fireEvent.click(await picker())
+    expect(await screen.findByText('Only the first 1 of 149 are listed: type more to narrow them.')).toBeInTheDocument()
+
+    fireEvent.change(await picker(), { target: { value: 'ploy-3' } })
+
+    expect(await sent(stub.calls, 'SshIdentityOptions', 2)).toStrictEqual({ search: 'ploy-3' })
+  })
+
+  it('links nothing while the arrows go through the list', async () => {
+    const { stub } = await open(LINKED, { SetSshUserIdentities: SET })
+    press('Link identity to user-1')
+    fireEvent.keyDown(await picker(), { key: 'ArrowDown' })
+    await screen.findByRole('option', { name: 'deploy-3' })
+
+    fireEvent.keyDown(await picker(), { key: 'ArrowDown' })
+
+    expect(callsOf(stub.calls, 'SetSshUserIdentities')).toHaveLength(0)
+  })
+
   it('links one, keeping the others, and reads the server again', async () => {
     const { stub } = await open(LINKED, { SetSshUserIdentities: SET })
 
-    await pick('ide-3')
+    await pick('deploy-3')
 
     expect(await sent(stub.calls, 'SetSshUserIdentities')).toStrictEqual({
       idSshUser: 'usr-1',
@@ -143,39 +170,104 @@ describe('the shared identities of an SSH user', () => {
     })
   })
 
+  it('takes one change at a time', async () => {
+    let answer: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    const { stub } = await open(LINKED, { SetSshUserIdentities: { ...SET, gate } })
+
+    await pick('deploy-3')
+
+    await sent(stub.calls, 'SetSshUserIdentities')
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expectOff(button('Unlink identity deploy-1 from user-1'))
+
+    answer()
+
+    await waitFor(() => {
+      expectOn(button('Unlink identity deploy-1 from user-1'))
+    })
+  })
+
+  it('starts a second change from what the first one sent, until the server is read again', async () => {
+    const read = sshServer({ sshUsers: [sshUser(1, { identities: LINKED })] })
+    const { stub } = await open(LINKED, { SshServer: [read, { pending: true }], SetSshUserIdentities: SET })
+    press('Unlink identity deploy-1 from user-1')
+    await sent(stub.calls, 'SshServer', 2)
+
+    press('Unlink identity deploy-2 from user-1')
+
+    expect(await sent(stub.calls, 'SetSshUserIdentities', 2)).toStrictEqual({ idSshUser: 'usr-1', idIdentities: [] })
+  })
+
+  it('links no seventeenth, and says why', async () => {
+    await open(Array.from({ length: SSH_IDENTITIES_PER_USER_MAX }, (_, index) => linkedIdentity(index + 1)))
+
+    expectOff(button('Link identity to user-1'))
+    expect(section().getByText('A user has at most 16 shared identities.')).toBeInTheDocument()
+  })
+
+  it('links a sixteenth', async () => {
+    await open(Array.from({ length: SSH_IDENTITIES_PER_USER_MAX - 1 }, (_, index) => linkedIdentity(index + 1)))
+
+    expectOn(button('Link identity to user-1'))
+    expect(section().queryByText('A user has at most 16 shared identities.')).not.toBeInTheDocument()
+  })
+
   it('says when there is no other to link', async () => {
     await open(LINKED, { SshIdentityOptions: sshIdentityPage([sshIdentity(1), sshIdentity(2)]) })
-
     press('Link identity to user-1')
 
-    expect(await screen.findByText('No other shared identity to link.')).toBeInTheDocument()
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    fireEvent.click(await picker())
+
+    expect(await screen.findByText(NOTHING_MATCHES)).toBeInTheDocument()
+    expect(offered()).toStrictEqual([])
   })
 
-  it('says it is loading the identities', async () => {
+  it('says it is searching', async () => {
     await open(LINKED, { SshIdentityOptions: { pending: true } })
-
     press('Link identity to user-1')
 
-    expect(await screen.findByText('Loading the identities…')).toBeInTheDocument()
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    fireEvent.click(await picker())
+
+    expect(screen.getByText(SEARCHING)).toBeInTheDocument()
   })
 
-  it('says its own sentence when it cannot load them', async () => {
+  it('says its own sentence when it cannot search them', async () => {
     await open(LINKED, { SshIdentityOptions: refusedWithCode('INTERNAL', 'a message of the service') })
-
     press('Link identity to user-1')
 
-    expect(await section().findByRole('alert')).toHaveTextContent(SSH_IDENTITIES_LOAD_UNAVAILABLE)
-    expect(screen.queryByText('Loading the identities…')).not.toBeInTheDocument()
+    fireEvent.click(await picker())
+
+    expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeInTheDocument()
+    expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
   })
 
-  it('asks for them again each time the picker opens', async () => {
+  it('drops the failure of one search as soon as the next is asked', async () => {
+    const { stub } = await open(LINKED, {
+      SshIdentityOptions: [refusedWithCode('INTERNAL', 'a message of the service'), { pending: true }]
+    })
+    press('Link identity to user-1')
+    fireEvent.click(await picker())
+    await screen.findByText(SEARCH_UNAVAILABLE)
+
+    fireEvent.change(await picker(), { target: { value: 'dep' } })
+
+    await sent(stub.calls, 'SshIdentityOptions', 2)
+    expect(await screen.findByText(SEARCHING)).toBeInTheDocument()
+    expect(screen.queryByText(SEARCH_UNAVAILABLE)).not.toBeInTheDocument()
+  })
+
+  it('asks for them again each time the list opens', async () => {
     const { stub } = await open()
     press('Link identity to user-1')
-    await picker()
+    fireEvent.click(await picker())
+    await screen.findByRole('option', { name: 'deploy-3' })
     press('Cancel linking to user-1')
     press('Link identity to user-1')
+
+    fireEvent.click(await picker())
 
     await sent(stub.calls, 'SshIdentityOptions', 2)
   })

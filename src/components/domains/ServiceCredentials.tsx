@@ -1,5 +1,4 @@
 import type { ServiceCredentialKind } from '@gql/adminResource/graphql'
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -18,6 +17,7 @@ import { NoteText } from '@/components/ui/NoteText'
 import { credentialCreateFailure, credentialDeleteFailure, credentialUpdateFailure } from '@/domains/credentialMessages'
 import { CREDENTIAL_KIND_LABEL, type CredentialFormValues, EMPTY_CREDENTIAL } from '@/domains/credentialSchema'
 import { useToasts } from '@/lib/toasts'
+import { useOneEditor } from '@/lib/useOneEditor'
 
 export interface ListedCredential {
   readonly id: string
@@ -43,22 +43,7 @@ interface ServiceCredentialsProps {
 export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsProps) => {
   const client = useClient()
   const toasts = useToasts()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [refusal, setRefusal] = useState<string | null>(null)
-
-  const open = (next: Editor) => {
-    setRefusal(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
-    onChanged()
-  }
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (input: CredentialFormValues): Promise<string | null> => {
     const variables = { idService: service.id, input }
@@ -85,11 +70,11 @@ export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsPro
     const result = await client.mutation(DeleteServiceCredentialDocument, { id: credential.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteServiceCredential !== true) {
-      setRefusal(credentialDeleteFailure(result.error))
+      setProblem({ id: credential.id, message: credentialDeleteFailure(result.error) })
       return
     }
 
-    setRefusal(null)
+    setProblem(null)
     toasts.show({ message: `Deleted the credential ${credential.label}.` })
     onChanged()
   }
@@ -120,7 +105,7 @@ export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsPro
           />
         </div>
       ) : null}
-      {refusal === null ? null : <FormError message={refusal} />}
+      {problem === null ? null : <FormError message={problem.message} />}
       {service.credentials.length === 0 ? <p className="text-sm text-ink-muted">No credentials.</p> : null}
       {service.credentials.map((credential) => {
         const owner = `${credential.label} of ${service.name}`

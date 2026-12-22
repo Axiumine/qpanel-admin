@@ -200,8 +200,11 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   against the schema and against the `Client` query's selection, and `src/clients/schemas.ts` mirrors the service's caps by hand (`CLIENT_FIELDS` in
   the service's `src/modules/client/fields.mts`): a cap that changes there is a change here, with its boundary test.
 
-- **`setSshUserIdentities` replaces the whole list**, so linking and unlinking both send every id that stays, built from the server as last read.
-  `UserIdentities` asks the pickable identities `network-only` each time the picker opens: an identity made meanwhile must be there.
+- **`setSshUserIdentities` replaces the whole list**, so linking and unlinking both send every id that stays, one change at a time.
+  `UserIdentities` asks the pickable identities `network-only` each time the list opens: an identity made meanwhile must be there. It is a
+  `SearchPicker`, never a `select` whose `change` links: the arrows of a closed `select` fire it.
+- ⚠️ **A section saves, then the page reads again, and until then it holds the old read.** Start a second change from what was sent
+  (`useSentSinceRead`), and close only the form that saved (`useOneEditor`): another one may have been opened meanwhile.
 - **`ServiceTable` draws what `detail` answers on a row of its own under the service.** `DomainTree` holds which service is open (one id), so the
   credentials of two services are never open at once.
 

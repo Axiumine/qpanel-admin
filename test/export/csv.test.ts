@@ -39,6 +39,14 @@ describe('csvCell', () => {
     expect(csvCell(text)).toBe(cell)
   })
 
+  it.each([
+    ['one quote', 'x;"=1', '"x;""\'=1"'],
+    ['two quotes', 'x\n""+1', '"x\n""""\'+1"'],
+    ['a quote at the start', '"@a', '"""\'@a"']
+  ])('does it past %s, which a spreadsheet drops as it opens the cell', (_label, text, cell) => {
+    expect(csvCell(text)).toBe(cell)
+  })
+
   it('does it at every such place', () => {
     expect(csvCell('=1;=2;+3')).toBe("\"'=1;'=2;'+3\"")
   })

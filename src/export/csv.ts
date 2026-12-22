@@ -4,9 +4,9 @@
  *
  * ⚠️ A cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return (or the full width form of the first four) is run as a
  * formula by a spreadsheet, so it gets an apostrophe in front, which makes it text. The same goes after a `;`, a tab or a line break
- * inside a cell: a spreadsheet whose list separator is one of them may start a new cell there.
+ * inside a cell, quotes in between or not: a spreadsheet whose list separator is one of them may start a new cell there.
  */
-const FORMULA_STARTS = /(?<=^|[;\t\r\n])(?=[=+\-@\t\r＝＋－＠])/gu
+const FORMULA_STARTS = /(?<=(?:^|[;\t\r\n])"*)(?=[=+\-@\t\r＝＋－＠])/gu
 
 export const csvCell = (text: string): string => `"${text.replace(FORMULA_STARTS, "'").replaceAll('"', '""')}"`
 

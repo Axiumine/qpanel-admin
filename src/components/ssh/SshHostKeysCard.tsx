@@ -83,6 +83,8 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
 
     if (result.data?.deleteSshHostKey !== true) {
       setRefusal(hostKeyDeleteFailure(result.error))
+      // A key that is gone already must leave the list, and the known_hosts lines with it.
+      onChanged()
       return
     }
 

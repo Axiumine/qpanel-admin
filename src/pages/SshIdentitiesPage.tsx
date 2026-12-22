@@ -18,6 +18,7 @@ import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { useToasts } from '@/lib/toasts'
+import { useOneEditor } from '@/lib/useOneEditor'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { EMPTY_SSH_KEY, sshKeyToFormInput } from '@/ssh/form'
 import { SSH_IDENTITIES_LOAD_UNAVAILABLE, sshIdentityDeleteFailure, sshIdentitySaveFailure } from '@/ssh/messages'
@@ -37,8 +38,6 @@ export const SshIdentitiesPage = () => {
   const toasts = useToasts()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [refusal, setRefusal] = useState<string | null>(null)
 
   const [{ data, error }, reexecute] = useQuery({
     query: SshIdentitiesDocument,
@@ -47,19 +46,9 @@ export const SshIdentitiesPage = () => {
     requestPolicy: 'network-only'
   })
 
-  const open = (next: Editor) => {
-    setRefusal(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(() => {
     reexecute()
-  }
+  })
 
   const create = async (input: SshKeySaveValues): Promise<string | null> => {
     const result = await client.mutation(CreateSshIdentityDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
@@ -84,11 +73,13 @@ export const SshIdentitiesPage = () => {
     const result = await client.mutation(DeleteSshIdentityDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshIdentity !== true) {
-      setRefusal(sshIdentityDeleteFailure(result.error))
+      setProblem({ id, message: sshIdentityDeleteFailure(result.error) })
+      // What refused it may be newer than the list: the identity is gone, or has users now.
+      reexecute()
       return
     }
 
-    setRefusal(null)
+    setProblem(null)
     toasts.show({ message: `Deleted the identity ${label}.` })
     reexecute()
   }
@@ -126,7 +117,7 @@ export const SshIdentitiesPage = () => {
         </div>
       ) : null}
 
-      {refusal === null ? null : <FormError message={refusal} />}
+      {problem === null ? null : <FormError message={problem.message} />}
       {error === undefined ? null : <FormError message={SSH_IDENTITIES_LOAD_UNAVAILABLE} />}
       {identities === undefined && error === undefined ? <Loading label="Loading the identities…" /> : null}
 

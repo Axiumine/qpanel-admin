@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { IconPlus } from '@/components/ui/icons'
-import { SEARCH_UNAVAILABLE } from '@/components/ui/SearchPicker'
+import { SEARCH_UNAVAILABLE, SEARCHING } from '@/components/ui/SearchPicker'
 import { DOMAINS_LOAD_UNAVAILABLE } from '@/domains/messages'
 
 import { domainRow, domainRows, domainsPage, PICKERS } from '../helpers/domains'
@@ -387,6 +387,24 @@ describe('the domains page', () => {
         idClient: 'cli-1',
         idRegistrar: 'reg-2'
       })
+    })
+
+    it.each([
+      ['Registrar', 'RegistrarOptions'],
+      ['Client', 'ClientOptions']
+    ])('drops the failure of one search of the %s filter as soon as the next is asked', async (label, operation) => {
+      const replies = [refusedWithCode('INTERNAL', 'a message of the service'), { pending: true }]
+      const { stub } = await open({ [operation]: replies })
+      fireEvent.click(combobox(label))
+      await screen.findByText(SEARCH_UNAVAILABLE)
+
+      fireEvent.change(combobox(label), { target: { value: 'bet' } })
+
+      await waitFor(() => {
+        expect(stub.calls.filter((call) => call.operationName === operation)).toHaveLength(2)
+      })
+      expect(await screen.findByText(SEARCHING)).toBeInTheDocument()
+      expect(screen.queryByText(SEARCH_UNAVAILABLE)).not.toBeInTheDocument()
     })
 
     it('says in the filter when its choices cannot be read, and still lists the domains', async () => {
