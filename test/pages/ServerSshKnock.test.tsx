@@ -1,9 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { IconLock, IconLockOpen } from '@/components/ui/icons'
-import { SERVER_GONE } from '@/servers/messages'
-import { KNOCK_RATE_LIMITED, KNOCK_REFUSED, KNOCK_UNAVAILABLE, knockSent } from '@/ssh/messages'
+import { ENDPOINT_GONE, KNOCK_RATE_LIMITED, KNOCK_REFUSED, KNOCK_UNAVAILABLE, knockSent } from '@/ssh/messages'
 
 import { press } from '../helpers/forms'
 import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
@@ -109,7 +108,7 @@ describe('the knock qPanel sends', () => {
 
   it.each([
     ['BAD_USER_INPUT', KNOCK_REFUSED],
-    ['NOT_FOUND', SERVER_GONE],
+    ['NOT_FOUND', ENDPOINT_GONE],
     ['RATE_LIMITED', KNOCK_RATE_LIMITED],
     ['INTERNAL', KNOCK_UNAVAILABLE]
   ])('says why nothing was sent: %s', async (code, message) => {
@@ -144,5 +143,55 @@ describe('the knock qPanel sends', () => {
     await waitFor(() => {
       expect(commands().queryByRole('alert')).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('one knock at a time for a server', () => {
+  const held = () => {
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    return { gate, release }
+  }
+  const TWO = { sshUsers: [sshUser(1), sshUser(2)] }
+
+  it('holds the buttons of every user, and of a panel opened again, until the sequence has left', async () => {
+    const sending = held()
+    const { calls } = await showCommands(knocking(), { KnockServer: { ...SENT, gate: sending.gate } }, TWO)
+    press('Show commands of user-2')
+    const all = () => screen.getAllByRole('button', { name: OPEN })
+    expect(all()).toHaveLength(2)
+
+    fireEvent.click(all()[0] as HTMLElement)
+
+    await waitFor(() => {
+      expectOff(all()[1] as HTMLElement)
+    })
+    fireEvent.click(all()[1] as HTMLElement)
+    press('Hide commands of user-1')
+    press('Show commands of user-1')
+    for (const one of all()) expectOff(one)
+    expect(knocks(calls)).toHaveLength(1)
+
+    sending.release()
+
+    await waitFor(() => {
+      for (const one of all()) expectOn(one)
+    })
+  })
+
+  it('says in a toast a refusal that comes after its panel was closed', async () => {
+    const sending = held()
+    await showCommands(knocking(), {
+      KnockServer: { ...refusedWithCode('BAD_USER_INPUT', 'a message of the service'), gate: sending.gate }
+    })
+    press(OPEN)
+    press('Hide commands of user-1')
+
+    sending.release()
+
+    expect(await screen.findByText(`Earlier action not done. ${KNOCK_REFUSED}`)).toBeInTheDocument()
   })
 })

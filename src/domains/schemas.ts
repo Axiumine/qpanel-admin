@@ -39,7 +39,8 @@ const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
 const HOST_MESSAGE = 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.'
 export const SERVICE_URL_MESSAGE = 'Enter an http or https address with no user name or password in it.'
 export const SERVICE_VERSION_MESSAGE = 'Enter a version with no tab or other control character in it.'
-export const REPOSITORY_URL_MESSAGE = 'Enter an http, https or ssh address, or git@host:path, with no password in it.'
+export const REPOSITORY_URL_MESSAGE =
+  'Enter an http, https or ssh address, or git@host:path, with no password in it, and no user name in an http or https one.'
 const HOST_NEEDS_SERVER = 'Choose the server this address is on.'
 const HOST_NEEDED = 'Enter the IP or localhost it listens on: a port on a server needs one.'
 

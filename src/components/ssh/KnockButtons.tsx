@@ -1,5 +1,4 @@
 import type { KnockSequenceKind } from '@gql/adminResource/graphql'
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -8,10 +7,18 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLock, IconLockOpen } from '@/components/ui/icons'
 import { useToasts } from '@/lib/toasts'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import { knockFailure, knockSent } from '@/ssh/messages'
 import type { SshEndpoint } from '@/ssh/outputs'
 
+/**
+ * Whether a knock of this server is being sent, and its setter. One for the whole server, held above the users' cards: two sequences
+ * sent together mix their packets, and neither opens the port.
+ */
+export type Knocking = readonly [boolean, (sending: boolean) => void]
+
 interface KnockButtonsProps {
+  knocking: Knocking
   idServer: string
   serverName: string
   endpoint: SshEndpoint
@@ -23,11 +30,11 @@ interface KnockButtonsProps {
  * whatever address the commands are written for. ⚠️ What is said afterwards is that they were sent: nothing tells whether the port
  * opened.
  */
-export const KnockButtons = ({ idServer, serverName, endpoint }: KnockButtonsProps) => {
+export const KnockButtons = ({ knocking, idServer, serverName, endpoint }: KnockButtonsProps) => {
   const client = useClient()
   const toasts = useToasts()
-  const [sending, setSending] = useState(false)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [sending, setSending] = knocking
+  const [failure, setFailure] = useSaveFailure()
 
   if (endpoint.jumps.length > 0 || endpoint.knockSequence.length === 0) return null
 

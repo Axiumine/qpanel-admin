@@ -66,7 +66,7 @@ const RevealableConnection = ({ secretId, username, description, children }: Rev
 export const ConnectionPanel = ({ source }: { source: ConnectionSource }) => {
   const [nodeChoice, setNodeChoice] = useState<NodeChoice>('first')
   const description = describeConnection(source, nodeChoice)
-  const chooser = hasNodeChoice(source.instance) ? (
+  const chooser = hasNodeChoice(source) ? (
     <SelectField
       label={`Nodes named for ${source.user.username}`}
       hint={NODE_CHOICE_HINT}
