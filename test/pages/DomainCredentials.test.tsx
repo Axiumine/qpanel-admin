@@ -204,6 +204,18 @@ describe('a new credential', () => {
     }
   )
 
+  it('takes the sentence about a refused paste away once the field is written in', async () => {
+    await openForm()
+    fireEvent.paste(screen.getByLabelText('Secret'), { clipboardData: { getData: () => 'one\ntwo' } })
+    await screen.findByText(CREDENTIAL_SECRET_MULTILINE)
+
+    fill('Secret', SECRET)
+
+    await waitFor(() => {
+      expect(screen.queryByText(CREDENTIAL_SECRET_MULTILINE)).not.toBeInTheDocument()
+    })
+  })
+
   it.each(['one line', 'one line\n', 'one line\r\n\r\n'])('lets one line be pasted (%j)', async (text) => {
     await openForm()
 

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { codeOf, ERROR_CODE } from '@/api/errors'
 import { AddSshHostKeyDocument } from '@/api/operations/adminResource/addSshHostKey'
 import { DeleteSshHostKeyDocument } from '@/api/operations/adminResource/deleteSshHostKey'
 import { CopyBox } from '@/components/ssh/CopyBox'
@@ -83,8 +84,9 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
 
     if (result.data?.deleteSshHostKey !== true) {
       setRefusal(hostKeyDeleteFailure(result.error))
-      // A key that is gone already must leave the list, and the known_hosts lines with it.
-      onChanged()
+      // A key that is gone already must leave the list, and the known_hosts lines with it. No other refusal reads again: a read
+      // that fails, with the service out of reach, would take the page off the screen.
+      if (codeOf(result.error) === ERROR_CODE.notFound) onChanged()
       return
     }
 
