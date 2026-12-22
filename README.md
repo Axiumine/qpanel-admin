@@ -454,7 +454,7 @@ The tests need no setting: whatever a `VITE_` variable holds is public.
 | `yarn test:cov` | Vitest with 100% on statements, branches, functions and lines, then `scripts/coverage-audit.mjs` |
 | `yarn semgrep` / `yarn semgrep:ci` | native Semgrep over `src/`, vendored rules in `semgrep/` |
 
-`yarn test:mutation` is for `pre-push` and CI only.
+`yarn test:mutation` is for CI on a `v*` tag only.
 
 ## Datacenters, database instances and their accounts
 
@@ -675,21 +675,23 @@ Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one dir
 
 ## Gates
 
-The same gates run in the local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `core.hooksPath`) and in
-`.github/workflows/gates.yml`, on the owner's self-hosted runners:
+The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `core.hooksPath`) do the light work; the tests run in
+`.github/workflows/gates.yml`, on the owner's self-hosted runners (owner, 2026-12-22):
 
-- `pre-commit`: secret guard, lint, type-check, coverage (100 on all four metrics).
-- `pre-push`: secret guard, Semgrep, trivy, lint, type-check, coverage (100 on all four metrics), mutation (score 100).
+- `pre-commit`: secret guard, lint and format.
+- `pre-push`: Semgrep, trivy, lint, type-check.
+- A pull request and `main`: the same, plus the tests with coverage (100 on all four metrics).
+- A `v*` tag: all of that, plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate).
 
-Qodana runs once per release in CI (parent ADR-057); there is no local Qodana gate.
+No hook runs a test, so run `yarn test:cov` yourself before a push.
 
 **In CI the mutation run is split.** The job `checks` runs every other gate; then one `mutation` job for each part of `src/`
 (`scripts/mutation-shards.mjs`: `pages`, `records`, `machines`, `core`) mutates that part against the whole test suite, each asking the same score
-of 100. The job `gates`, the one a pull request requires, passes only if all of them did. `pre-push` still mutates all of `src/` in one run.
-`yarn test` and CI fail when a source file is in no part or in two.
+of 100. The job `gates`, the one a pull request requires, passes only if all of them did. `yarn test` and CI fail when a source file is in
+no part or in two.
 
-A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the slow gates: `pre-push` and CI run Semgrep,
-trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate.
+A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the types and the tests: `pre-push` and CI run
+Semgrep, trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate of its row above.
 
 Never lower a threshold, never exclude a file from Stryker or coverage (`coverage-exempt.txt` takes exact paths with a reason), never skip
 a gate. The traps of this repo are in [`docs/traps.md`](./docs/traps.md); what every change must know is in [`CLAUDE.md`](./CLAUDE.md).

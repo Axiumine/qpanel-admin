@@ -5,7 +5,7 @@
 //
 // Run directly, it checks the parts against the files of src/ and prints `shards=[...]`, which the workflow's matrix reads.
 // `test/scripts/mutationShards.test.ts` runs the same check in `yarn test`. `stryker.config.mjs` reads the parts when
-// `MUTATION_SHARD` names one; without it, as in `.githooks/pre-push`, the whole of src/ is mutated in one run.
+// `MUTATION_SHARD` names one; without it, as in a plain `yarn test:mutation`, the whole of src/ is mutated in one run.
 //
 // A new directory of src/ goes in one of the parts: put it where its pages' tests are slowest to repeat the least.
 

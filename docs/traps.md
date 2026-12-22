@@ -232,6 +232,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 ## Mutation gate
 
+- ⚠️ **Mutation runs in the CI of a `v*` tag only** (owner, 2026-12-22): a pull request and a push run no mutant, so a survivor shows at
+  the release. No hook runs a test either: run `yarn test:cov` before a push.
 - ⚠️ **A new directory of `src/` needs a part** (`scripts/mutation-shards.mjs`), or `test/scripts/mutationShards.test.ts` fails: CI mutates only the
   parts. The jobs of the matrix come from that file, so a new part needs no edit of `gates.yml`. ⚠️ The `gates` job must keep `if: always()`: a
   required check that is skipped counts as passed. A survivor shows in the job of its part only.
@@ -251,7 +253,7 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - More equivalent mutants and their tests are under [Router](#router) (route tree factory, `getRouteApi`), [Forms, lists and pages](#forms-lists-and-pages)
   (no `defaultValues`, `reload()`, `setProblem(null)`, cache-first lists) and [Running the tests](#running-the-tests) (test names).
 - ⚠️ **A survivor that no test ran against** (`testsCompleted` 0 in the report) is the runner, not the tests: `VITEST_MAX_WORKERS` in the
-  environment of a push does that, and `stryker.config.mjs` removes it. Keep that line.
+  environment of a run does that, and `stryker.config.mjs` removes it. Keep that line.
 - ⚠️ **One copy of each `@radix-ui` package** (`yarn why @radix-ui/react-dismissable-layer` names one version). With two, the tooltip and
   the dialog keep separate layer stacks, the dialog takes Escape itself, and the `onKeyDown` handlers that close it under a tooltip become
   dead code that the mutation gate reports. Raise the Radix packages together, then `yarn dedupe '@radix-ui/*'`.
