@@ -1,5 +1,5 @@
-# The gates of this package, run on GitHub — the second caller of the gates the
-# .githooks/ hooks run locally: the same commands, on a second machine.
+# The gates of this package, run on GitHub: the light gates of the .githooks/ hooks again, on a second machine, and the
+# tests, which run here only (owner, 2026-12-22).
 #
 # The gates are four jobs: `checks` (every gate but mutation), `mutation` (one job for each part of src/, parts in
 # scripts/mutation-shards.mjs, run two at a time) and `gates`, which only reads how the others ended
@@ -19,19 +19,15 @@
 #
 # ⚠️ Every `uses:` is pinned to a commit SHA, not a tag: a tag is mutable.
 #
-# Six of the pre-push gates run here, in the hook's own order. The ones that do not:
-#
-#   Qodana    — needs a JetBrains Cloud token this repository does not hold. It stays
-#               a local-only gate; the hook is still the only place it runs.
-#   contract  — `yarn test:contract`, declared by qpanel-common alone. It is hook-only
-#               because no other package needs it here.
+# Coverage (100 on all four metrics) runs on every pull request and on main. Mutation (score 100) and Qodana run on a `v*`
+# tag only. `yarn test:contract`, declared by qpanel-common alone, is hook-only: no other package needs it here.
 #
 # ⚠️ And one gate runs here in a weaker form in a package whose integration suite needs
 # a datastore. In the four services `yarn test:cov` runs two vitest projects, and the
 # `integration` one boots the real server against PostgreSQL and the Redis cluster, which
 # a runner does not have in this workflow. A package that cannot measure coverage on a
 # runner declares the hermetic subset as `test:unit`, this job runs that instead, and the
-# 100%-on-four-metrics coverage gate stays local, where the datastores are. Everywhere else
+# 100%-on-four-metrics coverage run is made by hand, where the datastores are. Everywhere else
 # `yarn test:cov` runs in full. A package whose mutants cannot all be killed without a
 # datastore declares `test:mutation:ci` — the same config with the datastore-only patterns
 # dropped — and that is what runs here. This copy of the file is this package's own since mutation
@@ -244,8 +240,7 @@ jobs:
           if-no-files-found: error
 
       # A package whose integration suite needs a datastore, and not a lowered threshold — a
-      # different gate, named as such. The coverage threshold is untouched and the hook still
-      # enforces it.
+      # different gate, named as such. The coverage threshold is untouched.
       - name: Gate 5 - unit suite, no coverage gate (yarn test:unit)
         if: steps.docs.outputs.docs_only != 'true' && steps.scripts.outputs.coverage == 'unit'
         run: yarn test:unit
@@ -255,7 +250,8 @@ jobs:
         id: plan
         env:
           DOCS_ONLY: ${{ steps.docs.outputs.docs_only }}
-          MUTATION: ${{ steps.scripts.outputs.mutation }}
+          # Mutation on a release tag only (owner, 2026-12-22).
+          MUTATION: ${{ startsWith(github.ref, 'refs/tags/v') && steps.scripts.outputs.mutation || 'none' }}
         run: |
           if [ "$DOCS_ONLY" = true ] || [ -z "$MUTATION" ] || [ "$MUTATION" = none ]; then
             echo 'mutation=none' >> "$GITHUB_OUTPUT"
@@ -276,7 +272,7 @@ jobs:
     # ⚠️ 720: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
     # reads like somebody pressed a button rather than like a budget running out. Mutation is the
     # slow gate, and a runner can be several times slower at Stryker than the workstation the
-    # local pre-push figures come from: as one job it was cut at 120, 240 and 350 minutes with
+    # local figures come from: as one job it was cut at 120, 240 and 350 minutes with
     # no survivor (2026-12-01). The number of mutants grows with the app. This stays a cap and
     # not a removal: a hung job still dies, it does not hold a runner for days.
     timeout-minutes: 720
@@ -315,8 +311,7 @@ jobs:
         run: yarn test:mutation
 
       # The same config with the datastore-only patterns dropped. The break threshold is still
-      # 100 and nothing is excused; `.githooks/pre-push` still runs the full config where the
-      # datastores are.
+      # 100 and nothing is excused.
       - name: Gate 6 - mutation score 100 on the hermetic subset (yarn test:mutation:ci)
         if: needs.checks.outputs.mutation == 'ci'
         env:
