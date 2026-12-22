@@ -128,7 +128,11 @@ const ChangeEmailForm = () => {
     reset,
     resetField,
     formState: { errors, isSubmitting }
-  } = useForm<ChangeEmailFormInput, unknown, ChangeEmailFormValues>({ resolver: zodResolver(changeEmailSchema) })
+  } = useForm<ChangeEmailFormInput, unknown, ChangeEmailFormValues>({
+    resolver: zodResolver(changeEmailSchema),
+    // ⚠️ `resetField` puts a field back to its default. With none it leaves `undefined`, which zod refuses in its own words.
+    defaultValues: EMPTY_EMAIL_CHANGE
+  })
 
   const submit = handleSubmit(async ({ newEmail, currentPassword }) => {
     setRefusal(null)
