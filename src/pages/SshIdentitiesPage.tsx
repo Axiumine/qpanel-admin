@@ -11,10 +11,10 @@ import { KeyDetails } from '@/components/ssh/KeyDetails'
 import type { SshKeySaveValues } from '@/components/ssh/SshKeyForm'
 import { SshKeyForm } from '@/components/ssh/SshKeyForm'
 import { Badge } from '@/components/ui/Badge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -163,18 +163,11 @@ export const SshIdentitiesPage = () => {
                       >
                         <IconPen />
                       </IconButton>
-                      <ConfirmDialog
-                        trigger={
-                          <IconButton variant="danger" label={`Delete identity ${identity.label}`} tooltip="Delete identity">
-                            <IconTrash />
-                          </IconButton>
-                        }
+                      <DeleteButton
+                        action="Delete identity"
+                        label={`Delete identity ${identity.label}`}
                         title="Delete this identity?"
                         description={`${identity.label} and its stored secrets will be deleted. This cannot be undone.`}
-                        confirmText="Delete"
-                        confirmLabel="Delete identity"
-                        confirmIcon={<IconTrash />}
-                        cancelLabel="Cancel deletion"
                         onConfirm={() => void remove(identity.id, identity.label)}
                       />
                     </div>

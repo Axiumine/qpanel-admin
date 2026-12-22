@@ -1,4 +1,5 @@
 import { act, createEvent, fireEvent, render, screen, within } from '@testing-library/react'
+import type { Ref } from 'react'
 import { createRef, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -26,7 +27,7 @@ interface HarnessProps {
   onBlur?: () => void
   onSelect?: (option: Option) => void
   onSubmit?: () => void
-  inputRef?: React.Ref<HTMLInputElement>
+  inputRef?: Ref<HTMLInputElement>
 }
 
 /** The picker as a form holds it: what is chosen goes back into it. */

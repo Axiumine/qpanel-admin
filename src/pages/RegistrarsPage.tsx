@@ -6,18 +6,18 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DeleteRegistrarDocument } from '@/api/operations/adminResource/deleteRegistrar'
 import { RegistrarsDocument } from '@/api/operations/adminResource/registrars'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { columnHelper } from '@/components/ui/DataTable'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
-import { Pagination } from '@/components/ui/Pagination'
+import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { WebLink } from '@/components/ui/WebLink'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
-import { useToasts } from '@/lib/toasts'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useRowDelete } from '@/lists/useRowDelete'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import { registrarDeleteFailure, REGISTRARS_LOAD_UNAVAILABLE } from '@/registrars/messages'
 
@@ -49,10 +49,6 @@ export const RegistrarsPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
   const { sort, onSort, page, setPage } = useSortedPaging<RegistrarSortField>()
-  /** Why the last delete was refused. One that worked is said in a toast. */
-  const [refusal, setRefusal] = useState<string | null>(null)
-  const toasts = useToasts()
-
   const [{ data, error }, reexecute] = useQuery({
     query: RegistrarsDocument,
     variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
@@ -60,18 +56,12 @@ export const RegistrarsPage = () => {
     requestPolicy: 'network-only'
   })
 
-  const remove = async (row: Row) => {
+  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
+  const { refusal, remove } = useRowDelete<Row>(async (row) => {
     const result = await client.mutation(DeleteRegistrarDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.deleteRegistrar !== true) {
-      setRefusal(registrarDeleteFailure(result.error))
-      return
-    }
-
-    setRefusal(null)
-    toasts.show({ message: `Deleted ${row.name}.` })
-    reexecute()
-  }
+    return result.data?.deleteRegistrar === true ? null : registrarDeleteFailure(result.error)
+  }, reexecute)
 
   const columns = column.columns([
     column.accessor('name', {
@@ -113,18 +103,11 @@ export const RegistrarsPage = () => {
                 <IconPen />
               </Link>
             </IconButton>
-            <ConfirmDialog
-              trigger={
-                <IconButton variant="danger" label={`Delete registrar ${row.name}`} tooltip="Delete registrar">
-                  <IconTrash />
-                </IconButton>
-              }
+            <DeleteButton
+              action="Delete registrar"
+              label={`Delete registrar ${row.name}`}
               title="Delete this registrar?"
               description={`${row.name} will be deleted. This cannot be undone.`}
-              confirmText="Delete"
-              confirmLabel="Delete registrar"
-              confirmIcon={<IconTrash />}
-              cancelLabel="Cancel deletion"
               onConfirm={() => void remove(row)}
             />
           </div>
@@ -160,20 +143,17 @@ export const RegistrarsPage = () => {
 
       {registrars === undefined && error === undefined ? <Loading label="Loading the registrars…" /> : null}
 
-      {registrars === undefined ? null : (
-        <>
-          <DataTable
-            label="Registrars"
-            columns={columns}
-            rows={registrars.items}
-            sort={sort}
-            sortFields={SORT_FIELDS}
-            onSort={onSort}
-          />
-          {registrars.items.length === 0 ? <p className="text-sm text-ink-muted">No registrars found.</p> : null}
-          <Pagination page={page} shown={registrars.items.length} total={registrars.total} onPageChange={setPage} />
-        </>
-      )}
+      <PagedTable
+        label="Registrars"
+        columns={columns}
+        list={registrars}
+        sort={sort}
+        sortFields={SORT_FIELDS}
+        onSort={onSort}
+        page={page}
+        onPageChange={setPage}
+        empty="No registrars found."
+      />
     </div>
   )
 }

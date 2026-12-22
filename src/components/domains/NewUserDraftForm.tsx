@@ -2,13 +2,9 @@ import { useState } from 'react'
 
 import { EMPTY_ACCOUNT } from '@/accounts/form'
 import { DatabaseSelect } from '@/components/databases/DatabaseSelect'
-import { InstancePicker } from '@/components/databases/InstancePicker'
-import { InstanceStatus } from '@/components/databases/InstanceStatus'
+import { NewDatabaseUserFrame } from '@/components/databases/NewDatabaseUserFrame'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
-import { FormCorner } from '@/components/ui/FormButtons'
-import { IconButton } from '@/components/ui/IconButton'
-import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
 import { DATABASE_REFUSED } from '@/databases/messages'
@@ -85,18 +81,14 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
   const database = instance?.appDatabases.find((candidate) => candidate.id === choice)
 
   return (
-    <div role="group" aria-label="New database user" className="flex flex-col gap-3">
-      <FormCorner>
-        <IconButton label="Cancel new database user" onClick={onCancel}>
-          <IconX />
-        </IconButton>
-      </FormCorner>
-      <div className="max-w-xl">
-        <InstancePicker value={idInstance} onChange={chooseInstance} />
-      </div>
-      {instance === undefined ? (
-        <InstanceStatus idInstance={idInstance} failed={failed} />
-      ) : (
+    <NewDatabaseUserFrame
+      idInstance={idInstance}
+      onChooseInstance={chooseInstance}
+      instance={instance}
+      failed={failed}
+      onCancel={onCancel}
+    >
+      {(instance) => (
         <>
           <div className="flex max-w-xl flex-col gap-3">
             <DatabaseSelect
@@ -135,6 +127,6 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
           )}
         </>
       )}
-    </div>
+    </NewDatabaseUserFrame>
   )
 }

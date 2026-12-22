@@ -6,18 +6,18 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacentersDocument } from '@/api/operations/adminResource/datacenters'
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { columnHelper } from '@/components/ui/DataTable'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconServer, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconServer } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
-import { Pagination } from '@/components/ui/Pagination'
+import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { datacenterDeleteFailure, DATACENTERS_LOAD_UNAVAILABLE } from '@/datacenters/messages'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
-import { useToasts } from '@/lib/toasts'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
+import { useRowDelete } from '@/lists/useRowDelete'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 
 interface Row {
@@ -49,10 +49,6 @@ export const DatacentersPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
   const { sort, onSort, page, setPage } = useSortedPaging<DatacenterSortField>()
-  /** Why the last delete was refused. One that worked is said in a toast. */
-  const [refusal, setRefusal] = useState<string | null>(null)
-  const toasts = useToasts()
-
   const [{ data, error }, reexecute] = useQuery({
     query: DatacentersDocument,
     variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
@@ -60,18 +56,12 @@ export const DatacentersPage = () => {
     requestPolicy: 'network-only'
   })
 
-  const remove = async (row: Row) => {
+  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
+  const { refusal, remove } = useRowDelete<Row>(async (row) => {
     const result = await client.mutation(DeleteDatacenterDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.deleteDatacenter !== true) {
-      setRefusal(datacenterDeleteFailure(result.error))
-      return
-    }
-
-    setRefusal(null)
-    toasts.show({ message: `Deleted ${row.name}.` })
-    reexecute()
-  }
+    return result.data?.deleteDatacenter === true ? null : datacenterDeleteFailure(result.error)
+  }, reexecute)
 
   const columns = column.columns([
     column.accessor('name', {
@@ -103,18 +93,11 @@ export const DatacentersPage = () => {
                 <IconPen />
               </Link>
             </IconButton>
-            <ConfirmDialog
-              trigger={
-                <IconButton variant="danger" label={`Delete datacenter ${row.name}`} tooltip="Delete datacenter">
-                  <IconTrash />
-                </IconButton>
-              }
+            <DeleteButton
+              action="Delete datacenter"
+              label={`Delete datacenter ${row.name}`}
               title="Delete this datacenter?"
               description={`${row.name} will be deleted. This cannot be undone.`}
-              confirmText="Delete"
-              confirmLabel="Delete datacenter"
-              confirmIcon={<IconTrash />}
-              cancelLabel="Cancel deletion"
               onConfirm={() => void remove(row)}
             />
           </div>
@@ -150,20 +133,17 @@ export const DatacentersPage = () => {
 
       {datacenters === undefined && error === undefined ? <Loading label="Loading the datacenters…" /> : null}
 
-      {datacenters === undefined ? null : (
-        <>
-          <DataTable
-            label="Datacenters"
-            columns={columns}
-            rows={datacenters.items}
-            sort={sort}
-            sortFields={SORT_FIELDS}
-            onSort={onSort}
-          />
-          {datacenters.items.length === 0 ? <p className="text-sm text-ink-muted">No datacenters found.</p> : null}
-          <Pagination page={page} shown={datacenters.items.length} total={datacenters.total} onPageChange={setPage} />
-        </>
-      )}
+      <PagedTable
+        label="Datacenters"
+        columns={columns}
+        list={datacenters}
+        sort={sort}
+        sortFields={SORT_FIELDS}
+        onSort={onSort}
+        page={page}
+        onPageChange={setPage}
+        empty="No datacenters found."
+      />
     </div>
   )
 }

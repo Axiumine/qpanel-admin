@@ -13,11 +13,13 @@ import { clientArchiveFailure, clientDeleteFailure, clientLoadFailure, clientUna
 import { ClientDomains } from '@/components/clients/ClientDomains'
 import { ClientNotes } from '@/components/clients/ClientNotes'
 import { ClientTabs } from '@/components/clients/ClientTabs'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
+import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconArchive, IconPen, IconTrash, IconUnarchive } from '@/components/ui/icons'
+import { IconArchive, IconPen, IconUnarchive } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
+import { RecordDates } from '@/components/ui/RecordDates'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 
 /** What an action the admin took on the client said when it did not work. */
@@ -134,18 +136,10 @@ export const ClientDetailPage = () => {
               <IconUnarchive />
             </IconButton>
           )}
-          <ConfirmDialog
-            trigger={
-              <IconButton variant="danger" label="Delete client">
-                <IconTrash />
-              </IconButton>
-            }
+          <DeleteButton
+            action="Delete client"
             title="Delete this client?"
             description={`${saved.legalName} and its notes will be deleted. This cannot be undone.`}
-            confirmText="Delete"
-            confirmLabel="Delete client"
-            confirmIcon={<IconTrash />}
-            cancelLabel="Cancel deletion"
             onConfirm={() => void remove()}
           />
         </div>
@@ -172,24 +166,16 @@ export const ClientDetailPage = () => {
       )}
 
       {CLIENT_FIELD_GROUPS.map((group) => (
-        <section key={group.title} aria-label={group.title} className="rounded-box border border-line bg-surface p-6">
-          <h2 className="mb-4 text-lg font-semibold">{group.title}</h2>
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-            {group.fields.map((field) => (
-              <div key={field.name}>
-                <dt className="text-xs text-ink-muted">{field.label}</dt>
-                <dd className="text-sm break-words">{saved[field.name] ?? EMPTY_CELL}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <DetailsSection
+          key={group.title}
+          title={group.title}
+          lines={group.fields.map((field) => [field.label, saved[field.name] ?? EMPTY_CELL] as const)}
+        />
       ))}
 
       <ClientDomains domains={saved.domains} />
 
-      <p className="text-xs text-ink-muted">
-        Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.
-      </p>
+      <RecordDates createdAt={saved.createdAt} updatedAt={saved.updatedAt} />
 
       <ClientNotes clientId={id} notes={saved.notes} onChanged={refresh} />
     </div>

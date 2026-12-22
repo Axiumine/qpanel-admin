@@ -17,10 +17,10 @@ import { CredentialActions } from '@/components/instances/CredentialActions'
 import { credentialColumns } from '@/components/instances/credentialColumns'
 import type { Credential } from '@/components/instances/CredentialTable'
 import { CredentialTable } from '@/components/instances/CredentialTable'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash, IconUserPlus } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconUserPlus } from '@/components/ui/icons'
 import {
   databaseCreateFailure,
   databaseDeleteFailure,
@@ -186,18 +186,11 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                     >
                       <IconPen />
                     </IconButton>
-                    <ConfirmDialog
-                      trigger={
-                        <IconButton variant="danger" label={`Delete database ${database.name}`} tooltip="Delete database">
-                          <IconTrash />
-                        </IconButton>
-                      }
+                    <DeleteButton
+                      action="Delete database"
+                      label={`Delete database ${database.name}`}
                       title="Delete this database?"
                       description="Deleting this database also deletes its users, their stored passwords and their links to subdomains. This cannot be undone."
-                      confirmText="Delete"
-                      confirmLabel="Delete database"
-                      confirmIcon={<IconTrash />}
-                      cancelLabel="Cancel deletion"
                       onConfirm={() => void deleteDatabase(database.id)}
                     />
                   </div>

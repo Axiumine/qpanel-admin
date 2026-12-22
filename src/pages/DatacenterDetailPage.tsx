@@ -5,13 +5,15 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { DatacenterServers } from '@/components/servers/DatacenterServers'
+import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
+import { RecordDates } from '@/components/ui/RecordDates'
 import { datacenterLoadFailure } from '@/datacenters/messages'
-import { dayOf, EMPTY_CELL } from '@/lib/format'
+import { EMPTY_CELL } from '@/lib/format'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/datacenters/$id')
@@ -65,23 +67,11 @@ export const DatacenterDetailPage = () => {
         </IconButton>
       </div>
 
-      <section aria-label="Details" className="rounded-box border border-line bg-surface p-6">
-        <h2 className="mb-4 text-lg font-semibold">Details</h2>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-          {lines.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs text-ink-muted">{label}</dt>
-              <dd className="text-sm break-words whitespace-pre-wrap">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <DetailsSection title="Details" lines={lines} keepsLines />
 
       <DatacenterServers idDatacenter={id} />
 
-      <p className="text-xs text-ink-muted">
-        Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.
-      </p>
+      <RecordDates createdAt={saved.createdAt} updatedAt={saved.updatedAt} />
     </div>
   )
 }

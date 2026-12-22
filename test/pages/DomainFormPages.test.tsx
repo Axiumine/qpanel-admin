@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
+import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { SEARCH_UNAVAILABLE } from '@/components/ui/SearchPicker'
 import { DOMAIN_EXISTS, DOMAIN_GONE, DOMAIN_LOAD_UNAVAILABLE, DOMAIN_REFUSED, DOMAIN_SAVE_UNAVAILABLE } from '@/domains/messages'
 
@@ -198,6 +199,23 @@ describe('the new domain page', () => {
       await waitFor(() => {
         expect(screen.getByLabelText('Client')).toHaveFocus()
       })
+    })
+
+    // The order of `register` in the form, which `BillingFields` leaves to it, is the order the focus follows.
+    it('puts the focus on the price before the notes under it', async () => {
+      await openNew()
+      fill('Name', 'example.com')
+      await pick('Registrar', 'Registrar 1')
+      await pick('Client', 'Gamma S.r.l.')
+      fill('Expires on', '2027-01-31')
+      fill('Notes', 'a'.repeat(NOTE_BODY_MAX + 1))
+
+      press('Save new domain')
+
+      await waitFor(() => {
+        expect(screen.getAllByRole('alert')).toHaveLength(2)
+      })
+      expect(screen.getByLabelText('Price (EUR)')).toHaveFocus()
     })
 
     it('shows the registrar and the client that are chosen', async () => {

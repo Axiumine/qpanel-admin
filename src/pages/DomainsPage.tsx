@@ -8,13 +8,13 @@ import { DomainExportDocument } from '@/api/operations/adminResource/domainExpor
 import { DomainsDocument } from '@/api/operations/adminResource/domains'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
-import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
-import { Pagination } from '@/components/ui/Pagination'
+import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { SearchPicker } from '@/components/ui/SearchPicker'
 import type { InvoiceFrequencyName } from '@/domains/frequency'
@@ -23,8 +23,7 @@ import { aLabelTitle } from '@/domains/names'
 import { type Option, useClientOptions, useRegistrarOptions, withAll } from '@/domains/options'
 import { priceText } from '@/domains/price'
 import { domainsCsv } from '@/export/domains'
-import { csvFileName, downloadCsv } from '@/export/download'
-import { readAll } from '@/export/readAll'
+import { saveCsv, wholeAnswer } from '@/export/saveCsv'
 import { dayOf } from '@/lib/format'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -129,22 +128,19 @@ export const DomainsPage = () => {
 
   const domains = data?.domains
 
-  const exportCsv = async (): Promise<boolean> => {
-    const rows = await readAll(async (paging) => {
-      const variables = { ...filter, ...paging }
-      const result = await client
-        .query(DomainExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
-        .toPromise()
+  const exportCsv = (): Promise<boolean> =>
+    saveCsv(
+      'domains',
+      async (paging) => {
+        const variables = { ...filter, ...paging }
+        const result = await client
+          .query(DomainExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
+          .toPromise()
 
-      // An answer with errors beside its rows would save blanks where a field failed: it counts as no answer.
-      return (result.error === undefined ? result.data : undefined)?.domains
-    })
-
-    if (rows === undefined) return false
-
-    downloadCsv(csvFileName('domains'), domainsCsv(rows))
-    return true
-  }
+        return wholeAnswer(result)?.domains
+      },
+      domainsCsv
+    )
 
   return (
     <div className="flex flex-col gap-4">
@@ -201,20 +197,17 @@ export const DomainsPage = () => {
 
       {domains === undefined && error === undefined ? <Loading label="Loading the domains…" /> : null}
 
-      {domains === undefined ? null : (
-        <>
-          <DataTable
-            label="Domains"
-            columns={columns}
-            rows={domains.items}
-            sort={sort}
-            sortFields={SORT_FIELDS}
-            onSort={onSort}
-          />
-          {domains.items.length === 0 ? <p className="text-sm text-ink-muted">No domains found.</p> : null}
-          <Pagination page={page} shown={domains.items.length} total={domains.total} onPageChange={setPage} />
-        </>
-      )}
+      <PagedTable
+        label="Domains"
+        columns={columns}
+        list={domains}
+        sort={sort}
+        sortFields={SORT_FIELDS}
+        onSort={onSort}
+        page={page}
+        onPageChange={setPage}
+        empty="No domains found."
+      />
     </div>
   )
 }

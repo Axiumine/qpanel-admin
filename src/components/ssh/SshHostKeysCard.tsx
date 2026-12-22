@@ -9,11 +9,11 @@ import { AddSshHostKeyDocument } from '@/api/operations/adminResource/addSshHost
 import { DeleteSshHostKeyDocument } from '@/api/operations/adminResource/deleteSshHostKey'
 import { CopyBox } from '@/components/ssh/CopyBox'
 import { Badge } from '@/components/ui/Badge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPlus, IconTrash, IconX } from '@/components/ui/icons'
+import { IconPlus, IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { useToasts } from '@/lib/toasts'
 import { useSaveFailure } from '@/lib/useSaveFailure'
@@ -128,18 +128,11 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
                 {key.fingerprint}
               </span>
             </p>
-            <ConfirmDialog
-              trigger={
-                <IconButton variant="danger" label={`Delete host key ${key.fingerprint}`} tooltip="Delete host key">
-                  <IconTrash />
-                </IconButton>
-              }
+            <DeleteButton
+              action="Delete host key"
+              label={`Delete host key ${key.fingerprint}`}
               title="Delete this host key?"
               description={`The key with fingerprint ${key.fingerprint} will no longer be recorded. This cannot be undone.`}
-              confirmText="Delete"
-              confirmLabel="Delete host key"
-              confirmIcon={<IconTrash />}
-              cancelLabel="Cancel deletion"
               onConfirm={() => void remove(key.id)}
             />
           </div>

@@ -10,11 +10,11 @@ import { UpdateClientNoteDocument } from '@/api/operations/adminResource/updateC
 import { noteDeleteFailure, noteSaveFailure } from '@/clients/messages'
 import type { NoteFormInput, NoteFormValues } from '@/clients/schemas'
 import { noteSchema } from '@/clients/schemas'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash, IconX } from '@/components/ui/icons'
+import { IconPen, IconX } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { dayOf } from '@/lib/format'
@@ -147,18 +147,11 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
             <IconButton label={`Edit note of ${day}`} tooltip="Edit note" onClick={edit}>
               <IconPen />
             </IconButton>
-            <ConfirmDialog
-              trigger={
-                <IconButton variant="danger" label={`Delete note of ${day}`} tooltip="Delete note">
-                  <IconTrash />
-                </IconButton>
-              }
+            <DeleteButton
+              action="Delete note"
+              label={`Delete note of ${day}`}
               title="Delete this note?"
               description="The note will be deleted. This cannot be undone."
-              confirmText="Delete"
-              confirmLabel="Delete note"
-              confirmIcon={<IconTrash />}
-              cancelLabel="Cancel deletion"
               onConfirm={() => void remove()}
             />
           </div>

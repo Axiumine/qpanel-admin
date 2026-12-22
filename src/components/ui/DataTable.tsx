@@ -25,7 +25,7 @@ interface TableRow {
 // still, it is stacked (`styles.css`): each cell then says its column by `data-label`.
 const HEADER_CLASS = 'border-b border-line px-2 py-2 font-semibold @3xl:px-3'
 
-interface DataTableProps<Row extends RowData & TableRow, Field extends string> {
+export interface DataTableProps<Row extends RowData & TableRow, Field extends string> {
   /** Names the table for a screen reader. */
   label: string
   columns: TableColumns<Row>

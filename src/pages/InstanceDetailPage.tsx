@@ -10,17 +10,19 @@ import { AppDatabases } from '@/components/databases/AppDatabases'
 import { InstanceAccounts } from '@/components/instances/InstanceAccounts'
 import { FigureTable } from '@/components/stats/FigureTable'
 import { Badge } from '@/components/ui/Badge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
+import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
+import { RecordDates } from '@/components/ui/RecordDates'
 import { ENGINE_LABEL, hasSrvHost, nameFieldOf, topologyLabel } from '@/instances/engines'
 import { environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
 import { nodeRoleText } from '@/instances/nodeRoles'
-import { dayOf, EMPTY_CELL } from '@/lib/format'
+import { EMPTY_CELL } from '@/lib/format'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/instances/$id')
@@ -104,18 +106,10 @@ export const InstanceDetailPage = () => {
               <IconPen />
             </Link>
           </IconButton>
-          <ConfirmDialog
-            trigger={
-              <IconButton variant="danger" label="Delete instance">
-                <IconTrash />
-              </IconButton>
-            }
+          <DeleteButton
+            action="Delete instance"
             title="Delete this instance?"
             description="Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone."
-            confirmText="Delete"
-            confirmLabel="Delete instance"
-            confirmIcon={<IconTrash />}
-            cancelLabel="Cancel deletion"
             onConfirm={() => void remove()}
           />
         </div>
@@ -123,17 +117,7 @@ export const InstanceDetailPage = () => {
 
       {failure === null ? null : <FormError message={failure} />}
 
-      <section aria-label="Details" className="rounded-box border border-line bg-surface p-6">
-        <h2 className="mb-4 text-lg font-semibold">Details</h2>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-          {lines.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs text-ink-muted">{label}</dt>
-              <dd className="text-sm break-words whitespace-pre-wrap">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <DetailsSection title="Details" lines={lines} keepsLines />
 
       <section aria-label="Nodes" className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Nodes</h2>
@@ -157,17 +141,7 @@ export const InstanceDetailPage = () => {
       </section>
 
       {params.length === 0 ? null : (
-        <section aria-label="Parameters" className="rounded-box border border-line bg-surface p-6">
-          <h2 className="mb-4 text-lg font-semibold">Parameters</h2>
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-            {params.map(([key, value]) => (
-              <div key={key}>
-                <dt className="text-xs text-ink-muted">{key}</dt>
-                <dd className="text-sm break-words">{String(value)}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <DetailsSection title="Parameters" lines={params.map(([key, value]) => [key, String(value)] as const)} />
       )}
 
       <InstanceAccounts instance={{ id: saved.id, engine: saved.engine }} accounts={saved.accounts} onChanged={refresh} />
@@ -178,9 +152,7 @@ export const InstanceDetailPage = () => {
         onChanged={refresh}
       />
 
-      <p className="text-xs text-ink-muted">
-        Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.
-      </p>
+      <RecordDates createdAt={saved.createdAt} updatedAt={saved.updatedAt} />
     </div>
   )
 }
