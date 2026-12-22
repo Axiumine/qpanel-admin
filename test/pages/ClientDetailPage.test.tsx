@@ -727,6 +727,6 @@ describe('a note refused after the page was left', () => {
 
     release()
 
-    expect(await screen.findByText(`From the form you closed: ${NOTE_SAVE_UNAVAILABLE}`)).toBeInTheDocument()
+    expect(await screen.findByText(`Earlier action not done. ${NOTE_SAVE_UNAVAILABLE}`)).toBeInTheDocument()
   })
 })

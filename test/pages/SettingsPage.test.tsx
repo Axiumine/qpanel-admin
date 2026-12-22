@@ -577,7 +577,7 @@ describe('a password change refused after the page was left', () => {
 
     release()
 
-    expect(await screen.findByText(/^From the form you closed: /)).toBeInTheDocument()
+    expect(await screen.findByText(/^Earlier action not done. /)).toBeInTheDocument()
   })
 })
 
@@ -595,6 +595,6 @@ describe('an email change refused after the page was left', () => {
 
     release()
 
-    expect(await screen.findByText(/^From the form you closed: /)).toBeInTheDocument()
+    expect(await screen.findByText(/^Earlier action not done. /)).toBeInTheDocument()
   })
 })
