@@ -119,4 +119,24 @@ describe('useOneEditor', () => {
     })
     expect(result.current.editor).toStrictEqual({ id: 'b' })
   })
+
+  it('leaves open the same form, cancelled and opened again while it was being saved', () => {
+    const { result } = renderHook(() => useOneEditor<string>(vi.fn()))
+    act(() => {
+      result.current.open('create')
+    })
+    const { done } = result.current
+    act(() => {
+      result.current.close()
+    })
+    act(() => {
+      result.current.open('create')
+    })
+
+    act(() => {
+      done()
+    })
+
+    expect(result.current.editor).toBe('create')
+  })
 })
