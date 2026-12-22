@@ -18,7 +18,7 @@ const SECTIONS = [
   { to: '/registrars', label: 'Registrars', prefixes: ['/registrars'] },
   { to: '/clients', label: 'Clients', prefixes: ['/clients'] },
   { to: '/domains', label: 'Domains', prefixes: ['/domains'] },
-  { to: '/datacenters', label: 'Datacenters', prefixes: ['/datacenters'] },
+  { to: '/datacenters', label: 'Datacenters', prefixes: ['/datacenters', '/servers'] },
   { to: '/instances', label: 'Instances', prefixes: ['/instances'] },
   { to: '/ssh-identities', label: 'SSH identities', prefixes: ['/ssh-identities'] },
   { to: '/audit', label: 'Audit log', prefixes: ['/audit'] },

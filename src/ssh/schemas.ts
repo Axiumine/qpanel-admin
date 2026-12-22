@@ -23,6 +23,8 @@ export const SSH_KEY_LABEL_MAX = 100
 export const SSH_KEY_LOCATION_MAX = 512
 export const SSH_PUBLIC_KEY_MAX = 16_384
 export const SSH_DEFAULT_PORT = 22
+/** The longest host key the service keeps: its type and base64, without the comment. */
+export const SSH_HOST_KEY_MAX = 2048
 /** How many other addresses a server has at most, and the longest label of one. */
 export const SSH_ADDRESSES_MAX = 8
 /** How many shared identities the service links to one user. */
@@ -56,6 +58,7 @@ export const PUBLIC_KEY_MESSAGE = 'Paste one public key line, as in a .pub file.
 export const CERTIFICATE_MESSAGE = 'Paste one certificate line, as in a -cert.pub file.'
 export const LOCATION_MESSAGE = 'One line with no quote, not starting with -.'
 export const HOST_KEY_MESSAGE = 'Paste one public key line: its type and its base64, as in ssh_host_ed25519_key.pub.'
+export const HOST_KEY_TOO_LONG = `The key, without its comment, is at most ${String(SSH_HOST_KEY_MAX)} characters.`
 export const SECRET_TOO_LONG = 'This is at most 64 KB.'
 
 /** A port typed as text, as a number. `blank` is what an empty field means, when it means anything. */
@@ -159,6 +162,7 @@ export const hostKeySchema = z.object({
     .trim()
     .max(SSH_PUBLIC_KEY_MAX, `Use at most ${String(SSH_PUBLIC_KEY_MAX)} characters.`)
     .refine((text) => KEY_LINE.test(text), HOST_KEY_MESSAGE)
+    .refine((text) => text.split(' ', 2).join(' ').length <= SSH_HOST_KEY_MAX, HOST_KEY_TOO_LONG)
 })
 
 export type HostKeyFormInput = z.input<typeof hostKeySchema>

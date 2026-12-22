@@ -27,7 +27,7 @@ import { buttonsOf, cellsOf, columnsOf, credentialRow, passwordText } from '../h
 import { domainReply, linkedUser, subdomainRow } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
-import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { held, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectIconButton, expectOff, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
@@ -1051,5 +1051,29 @@ describe('the database users of a subdomain', () => {
     choose('Database', 'new')
 
     expect(screen.getByText(DATABASE_NAME_HINT.MONGODB)).toBeInTheDocument()
+  })
+})
+
+describe('a form opened while a link is being made', () => {
+  it('stays when the link ends', async () => {
+    const saving = held()
+    const { stub } = await open(withUsers(linkedUser(9)), {
+      ...PICKERS,
+      InstanceDatabases: POSTGRES,
+      LinkSubdomainDatabaseUser: { data: { linkSubdomainDatabaseUser: true }, gate: saving.gate }
+    })
+    fireEvent.click(screen.getByRole('button', { name: `Link existing user to ${FQDN}` }))
+    await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+    choose('Instance', 'ins-1')
+    await screen.findByLabelText('User')
+    choose('User', 'usr-2')
+    press('Save linked user')
+    await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
+    fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+
+    saving.release()
+
+    await waitForCalls(stub.calls, 'Domain', 2)
+    expect(screen.getByRole('group', { name: 'New database user' })).toBeInTheDocument()
   })
 })

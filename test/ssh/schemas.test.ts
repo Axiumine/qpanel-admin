@@ -350,3 +350,17 @@ describe('the form of a host key', () => {
     expect(problemsOf(`${longest}c`)).toStrictEqual(['Use at most 16384 characters.'])
   })
 })
+
+describe('the length of a host key', () => {
+  /** A key line whose type and base64 are `length` characters, with the space between them. */
+  const line = (length: number) => `ssh-ed25519 AAAA${'A'.repeat(length - 'ssh-ed25519 AAAA'.length)}`
+  const said = (publicKey: string) => hostKeySchema.safeParse({ publicKey }).error?.issues.map((issue) => issue.message)
+
+  it('takes 2048 characters, however long the comment is', () => {
+    expect(said(`${line(2048)} root@web-1 ${'c'.repeat(3000)}`)).toBeUndefined()
+  })
+
+  it('refuses one more, naming the limit', () => {
+    expect(said(line(2049))).toStrictEqual(['The key, without its comment, is at most 2048 characters.'])
+  })
+})

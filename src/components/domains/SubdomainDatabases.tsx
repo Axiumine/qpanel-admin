@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -17,6 +16,7 @@ import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/mess
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
 import { useToasts } from '@/lib/toasts'
+import { useOneEditor } from '@/lib/useOneEditor'
 
 interface LinkedUser extends ListedCredential {
   readonly databaseName: string
@@ -82,19 +82,9 @@ const nameOf = (user: LinkedUser): string => `${user.username} of ${user.databas
  */
 export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDatabasesProps) => {
   const client = useClient()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  /** Why the user with this id could not be unlinked. */
-  const [problem, setProblem] = useState<{ readonly id: string; readonly message: string } | null>(null)
+  /** `problem` says why the user with this id could not be unlinked. */
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
   const toasts = useToasts()
-
-  const open = (next: Editor) => {
-    setProblem(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
 
   const link = async (idAppDatabaseUser: string): Promise<string | null> => {
     const variables = { idSubdomain: subdomain.id, idAppDatabaseUser }
@@ -102,8 +92,7 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
 
     if (result.data?.linkSubdomainDatabaseUser !== true) return linkFailure(result.error)
 
-    setEditor(null)
-    onChanged()
+    done()
     return null
   }
 
@@ -111,9 +100,8 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
   const created = async (idAppDatabaseUser: string) => {
     if ((await link(idAppDatabaseUser)) === null) return
 
-    setEditor(null)
     toasts.show({ message: CREATED_NOT_LINKED, tone: 'error' })
-    onChanged()
+    done()
   }
 
   const unlink = async (idAppDatabaseUser: string) => {

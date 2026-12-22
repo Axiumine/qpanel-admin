@@ -110,6 +110,16 @@ export const stubGraphQL = (replies: GraphQLReplies): GraphQLStub => {
   return { calls }
 }
 
+/** A reply held back until `release` is called: the `gate` of a `GraphQLReply`. */
+export const held = () => {
+  let release: () => void = () => undefined
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+
+  return { gate, release }
+}
+
 /**
  * The shape koa-utils' `throwGraphQLError(status, title, description)` puts on the wire (the public, refresh and logout
  * services).
