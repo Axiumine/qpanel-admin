@@ -16,7 +16,6 @@ import {
   DOMAINS_LOAD_UNAVAILABLE,
   domainSaveFailure,
   LINKED_DRAFT_TWICE,
-  OPTIONS_UNAVAILABLE,
   SERVICE_DELETE_UNAVAILABLE,
   SERVICE_DRAFT_TWICE,
   SERVICE_GONE,
@@ -52,7 +51,6 @@ describe('the domain, subdomain and service sentences', () => {
     expect(DOMAIN_EXISTS).toBe('A domain with this name already exists.')
     expect(DOMAIN_SAVE_UNAVAILABLE).toBe('Could not save the domain. Try again in a moment.')
     expect(DOMAIN_DELETE_UNAVAILABLE).toBe('Could not delete the domain. Try again in a moment.')
-    expect(OPTIONS_UNAVAILABLE).toBe('Could not load the registrars and the clients. Try again in a moment.')
     expect(SUBDOMAIN_GONE).toBe('This subdomain no longer exists.')
     expect(SUBDOMAIN_REFUSED).toBe('The subdomain was refused: check the label.')
     expect(SUBDOMAIN_EXISTS).toBe('This domain already has a subdomain with that label.')

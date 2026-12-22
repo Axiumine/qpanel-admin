@@ -437,13 +437,20 @@ describe('the ways to log in, in the form', () => {
 
     const offered = () =>
       [...screen.getByLabelText('Add a step to way 1').querySelectorAll('option')].map((option) => option.textContent)
-    expect(offered()).toStrictEqual(['Choose what is asked next', 'Public key', 'Password', 'One-time code'])
+    expect(offered()).toStrictEqual([
+      'Choose what is asked next',
+      'Public key',
+      'Password',
+      'One-time code',
+      'Kerberos (GSSAPI)',
+      'Host-based'
+    ])
 
     addStep(1, 'PASSWORD')
     addStep(1, 'KEYBOARD_INTERACTIVE')
 
     expect(steps(1)).toStrictEqual(['1. Public key', '2. Password', '3. One-time code'])
-    expect(offered()).toStrictEqual(['Choose what is asked next', 'Public key'])
+    expect(offered()).toStrictEqual(['Choose what is asked next', 'Public key', 'Kerberos (GSSAPI)', 'Host-based'])
     expect(screen.getByLabelText('Add a step to way 1')).toHaveValue('')
 
     expectOn(button('Move step 3 of way 1 earlier'))
@@ -454,6 +461,18 @@ describe('the ways to log in, in the form', () => {
     press('Remove step 2 of way 1')
 
     expect(steps(1)).toStrictEqual(['1. Public key', '2. Password'])
+  })
+
+  it('offer Kerberos and host-based logins, each once in a way', async () => {
+    await add()
+
+    addStep(1, 'GSSAPI_WITH_MIC')
+    addStep(1, 'HOSTBASED')
+
+    expect(steps(1)).toStrictEqual(['1. Public key', '2. Kerberos (GSSAPI)', '3. Host-based'])
+    expect(
+      [...screen.getByLabelText('Add a step to way 1').querySelectorAll('option')].map((option) => option.textContent)
+    ).toStrictEqual(['Choose what is asked next', 'Public key', 'Password', 'One-time code'])
   })
 
   it('ignore the empty choice', async () => {

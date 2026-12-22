@@ -139,10 +139,16 @@ describe('the dashboard', () => {
       'SSH_USER_OTP',
       'SSH_KEY_PRIVATE_KEY',
       'SSH_KEY_PASSPHRASE',
-      'SSH_KEY_PIN'
+      'SSH_KEY_PIN',
+      'SSH_IDENTITY_PRIVATE_KEY',
+      'SSH_IDENTITY_PASSPHRASE',
+      'SSH_IDENTITY_PIN',
+      'SERVICE_CREDENTIAL_SECRET'
     ]
     await open({
-      GlobalStats: globalStats({ staleCredentials: { total: 7, byPurpose: purposes.map((purpose) => ({ purpose, count: 1 })) } })
+      GlobalStats: globalStats({
+        staleCredentials: { total: 11, byPurpose: purposes.map((purpose) => ({ purpose, count: 1 })) }
+      })
     })
 
     expect(
@@ -156,7 +162,11 @@ describe('the dashboard', () => {
       'SSH one-time code secrets',
       'SSH private keys',
       'SSH key passphrases',
-      'SSH security key PINs'
+      'SSH security key PINs',
+      'Shared identity private keys',
+      'Shared identity passphrases',
+      'Shared identity PINs',
+      'Service credentials'
     ])
   })
 

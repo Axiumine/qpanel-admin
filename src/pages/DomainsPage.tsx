@@ -16,11 +16,11 @@ import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
-import { SelectField } from '@/components/ui/SelectField'
+import { SearchPicker } from '@/components/ui/SearchPicker'
 import type { InvoiceFrequencyName } from '@/domains/frequency'
-import { DOMAINS_LOAD_UNAVAILABLE, OPTIONS_UNAVAILABLE } from '@/domains/messages'
+import { DOMAINS_LOAD_UNAVAILABLE } from '@/domains/messages'
 import { aLabelTitle } from '@/domains/names'
-import { useClientOptions, useRegistrarOptions } from '@/domains/options'
+import { type Option, useClientOptions, useRegistrarOptions, withAll } from '@/domains/options'
 import { priceText } from '@/domains/price'
 import { domainsCsv } from '@/export/domains'
 import { csvFileName, downloadCsv } from '@/export/download'
@@ -41,6 +41,16 @@ interface Row {
   readonly priceCents: number
   readonly invoiceFrequency: InvoiceFrequencyName
 }
+
+/** The filters' entries that narrow nothing. */
+const ALL_CLIENTS: Option = { id: '', label: 'All clients' }
+const ALL_REGISTRARS: Option = { id: '', label: 'All registrars' }
+
+/** The holders to narrow the list by, the archived ones too: a domain keeps its client. */
+const useClientFilter = (search: string, paused: boolean) => withAll(useClientOptions(true, search, paused), search, ALL_CLIENTS)
+
+const useRegistrarFilter = (search: string, paused: boolean) =>
+  withAll(useRegistrarOptions(search, paused), search, ALL_REGISTRARS)
 
 const column = columnHelper<Row>()
 
@@ -88,27 +98,25 @@ const columns = column.columns([
 /**
  * `/domains`: the domains, a page at a time. Search, sort, page and every filter are the service's work and the page's state (the table
  * registers no feature that would do them here); any change but a page turn starts again from the first page. The filters are the
- * client, the registrar and "Expiring within" (the ones that have already expired are in it too). Always asked of the service
+ * client, the registrar (each searched as the admin types, so that the hundred a list holds at most is no limit) and "Expiring within"
+ * (the ones that have already expired are in it too). Always asked of the service
  * (`network-only`), for the reason the registrars list is.
  *
  * With no sort chosen the service picks one: by name, or soonest expiry first while "Expiring within" is on.
  */
 export const DomainsPage = () => {
   const [search, setSearch] = useState('')
-  const [idClient, setIdClient] = useState('')
-  const [idRegistrar, setIdRegistrar] = useState('')
+  const [holder, setHolder] = useState(ALL_CLIENTS)
+  const [registrar, setRegistrar] = useState(ALL_REGISTRARS)
   const [expiringWithin, setExpiringWithin] = useState<number | null>(null)
   const { sort, onSort, page, setPage } = useSortedPaging<DomainSortField>()
-  const clients = useClientOptions(true)
-  const registrars = useRegistrarOptions()
-
   const client = useClient()
   // What the list is narrowed and ordered by: the export reads the same, every page of it.
   const filter = {
     search: search === '' ? null : search,
     sort: [...sort],
-    idClient: idClient === '' ? null : idClient,
-    idRegistrar: idRegistrar === '' ? null : idRegistrar,
+    idClient: holder.id === '' ? null : holder.id,
+    idRegistrar: registrar.id === '' ? null : registrar.id,
     expiringWithinDays: expiringWithin
   }
 
@@ -161,36 +169,24 @@ export const DomainsPage = () => {
             setPage(1)
           }}
         />
-        <SelectField
+        <SearchPicker
           label="Client"
-          value={idClient}
-          onChange={(event) => {
-            setIdClient(event.target.value)
+          selected={holder}
+          useSearch={useClientFilter}
+          onSelect={(option) => {
+            setHolder(option)
             setPage(1)
           }}
-        >
-          <option value="">All clients</option>
-          {clients.page?.options.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
+        />
+        <SearchPicker
           label="Registrar"
-          value={idRegistrar}
-          onChange={(event) => {
-            setIdRegistrar(event.target.value)
+          selected={registrar}
+          useSearch={useRegistrarFilter}
+          onSelect={(option) => {
+            setRegistrar(option)
             setPage(1)
           }}
-        >
-          <option value="">All registrars</option>
-          {registrars.page?.options.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </SelectField>
+        />
       </div>
 
       <ExpiryFilter
@@ -200,8 +196,6 @@ export const DomainsPage = () => {
           setPage(1)
         }}
       />
-
-      {clients.failed || registrars.failed ? <FormError message={OPTIONS_UNAVAILABLE} /> : null}
 
       {error === undefined ? null : <FormError message={DOMAINS_LOAD_UNAVAILABLE} />}
 

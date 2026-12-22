@@ -20,7 +20,11 @@ const PASSWORD_OWNER: Record<SecretPurpose, string> = {
   SSH_USER_OTP: 'SSH one-time code secrets',
   SSH_KEY_PRIVATE_KEY: 'SSH private keys',
   SSH_KEY_PASSPHRASE: 'SSH key passphrases',
-  SSH_KEY_PIN: 'SSH security key PINs'
+  SSH_KEY_PIN: 'SSH security key PINs',
+  SSH_IDENTITY_PRIVATE_KEY: 'Shared identity private keys',
+  SSH_IDENTITY_PASSPHRASE: 'Shared identity passphrases',
+  SSH_IDENTITY_PIN: 'Shared identity PINs',
+  SERVICE_CREDENTIAL_SECRET: 'Service credentials'
 }
 
 /** The name of the last line of the old passwords, the sum of the others. */

@@ -52,21 +52,33 @@ export const newWay = (key: number, steps: Steps): WayDraft => ({
 export const CATALOGUE_METHOD: Readonly<Record<SshAuthMethod, CatalogueMethod>> = {
   PUBLICKEY: 'publickey',
   PASSWORD: 'password',
-  KEYBOARD_INTERACTIVE: 'keyboard-interactive'
+  KEYBOARD_INTERACTIVE: 'keyboard-interactive',
+  GSSAPI_WITH_MIC: 'gssapi-with-mic',
+  HOSTBASED: 'hostbased'
 }
 
-export const METHODS: readonly SshAuthMethod[] = ['PUBLICKEY', 'PASSWORD', 'KEYBOARD_INTERACTIVE']
+export const METHODS: readonly SshAuthMethod[] = [
+  'PUBLICKEY',
+  'PASSWORD',
+  'KEYBOARD_INTERACTIVE',
+  'GSSAPI_WITH_MIC',
+  'HOSTBASED'
+]
 
 export const methodLabel = (method: SshAuthMethod): string => SSH_AUTH_METHOD_LABELS[CATALOGUE_METHOD[method]]
 
 /** What a new user starts with: one way, a public key alone. */
 export const newUserWays = (): readonly WayDraft[] => [newWay(1, ['PUBLICKEY'])]
 
-/** One way to log in, in words, its steps in order, as one sentence: only the first begins with a capital. */
-export const describeLogin = (steps: Steps): string =>
-  steps.map((method, index) => (index === 0 ? methodLabel(method) : methodLabel(method).toLowerCase())).join(', then ')
+/** A method as it reads after the first step: in lower case, unless its label begins with a name (Kerberos). */
+const laterStep = (method: SshAuthMethod) =>
+  method === 'GSSAPI_WITH_MIC' ? methodLabel(method) : methodLabel(method).toLowerCase()
 
-/** A password or a one-time prompt is asked once in a way to log in; two public keys are two different keys. */
+/** One way to log in, in words, its steps in order, as one sentence. */
+export const describeLogin = (steps: Steps): string =>
+  steps.map((method, index) => (index === 0 ? methodLabel(method) : laterStep(method))).join(', then ')
+
+/** Each method is asked once in a way to log in, but a public key: two public keys are two different keys. */
 export const canAddStep = (steps: Steps, method: SshAuthMethod): boolean =>
   steps.length < SSH_LOGIN_MAX_STEPS && (method === 'PUBLICKEY' || !steps.includes(method))
 
@@ -103,7 +115,7 @@ const PROBLEM: Readonly<Record<SshLoginProblem, string>> = {
   tooManyAlternatives: `At most ${String(SSH_LOGIN_MAX_ALTERNATIVES)} ways to log in.`,
   emptyAlternative: 'Every way to log in needs at least one step.',
   tooManySteps: `At most ${String(SSH_LOGIN_MAX_STEPS)} steps in one way to log in.`,
-  repeatedMethod: 'A password or a one-time code is asked once in one way to log in.',
+  repeatedMethod: 'Only a public key can be asked for twice in one way to log in.',
   repeatedAlternative: 'Two ways to log in are the same.'
 }
 

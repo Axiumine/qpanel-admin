@@ -70,6 +70,14 @@ exports[`the edit client page > reads the client named in the address and fills 
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/ssh-identities"
+          >
+            SSH identities
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/audit"
           >
             Audit log
@@ -325,7 +333,7 @@ exports[`the edit client page > reads the client named in the address and fills 
                     VAT number
                   </label>
                   <input
-                    aria-describedby=":id-2:-message"
+                    aria-describedby=":id-2:-message :id-2:-warning"
                     aria-invalid="false"
                     autocomplete="off"
                     class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
@@ -338,6 +346,13 @@ exports[`the edit client page > reads the client named in the address and fills 
                     id=":id-2:-message"
                   >
                     VAT number (partita IVA). Leave it empty for a foreign client.
+                  </p>
+                  <p
+                    class="border-l-4 border-warning pl-2 text-xs"
+                    id=":id-2:-warning"
+                    role="status"
+                  >
+                    This is not a valid Italian VAT number (partita IVA): 11 digits with a check digit, without IT.
                   </p>
                 </div>
                 <div
@@ -904,6 +919,14 @@ exports[`the new client page > shows the empty form in four groups, inside the s
             href="/instances"
           >
             Instances
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
+            href="/ssh-identities"
+          >
+            SSH identities
           </a>
         </li>
         <li>

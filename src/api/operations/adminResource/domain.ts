@@ -47,6 +47,15 @@ export const DomainDocument = graphql(`
           invoiceFrequency
           paymentTermsDays
           notes
+          credentials {
+            id
+            kind
+            label
+            url
+            username
+            secretId
+            notes
+          }
         }
         databaseUsers {
           id

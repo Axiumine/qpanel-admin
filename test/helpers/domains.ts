@@ -84,6 +84,19 @@ export const serviceRow = (idSubdomain: string, number: number, overrides: Recor
   invoiceFrequency: null,
   paymentTermsDays: null,
   notes: null,
+  credentials: [],
+  ...overrides
+})
+
+/** A credential of a service as `domain(id)` answers it: a control panel with its secret, nothing else filled, unless told otherwise. */
+export const credentialRow = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `cred-${String(number)}`,
+  kind: 'CONTROL_PANEL',
+  label: `panel-${String(number)}`,
+  url: null,
+  username: null,
+  secretId: `sec-cred-${String(number)}`,
+  notes: null,
   ...overrides
 })
 

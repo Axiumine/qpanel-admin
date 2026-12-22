@@ -1,9 +1,10 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { IconPlus } from '@/components/ui/icons'
-import { DOMAINS_LOAD_UNAVAILABLE, OPTIONS_UNAVAILABLE } from '@/domains/messages'
+import { SEARCH_UNAVAILABLE } from '@/components/ui/SearchPicker'
+import { DOMAINS_LOAD_UNAVAILABLE } from '@/domains/messages'
 
 import { domainRow, domainRows, domainsPage, PICKERS } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
@@ -28,12 +29,25 @@ const FIRST_PAGE = {
   expiringWithinDays: null
 }
 
-/** The first page, shown, and the two pickers' answers in. */
+const combobox = (name: string) => screen.getByRole('combobox', { name })
+
+/** The entries the picker of `label` is showing. */
+const listed = (label: string) =>
+  within(screen.getByRole('listbox', { name: `Matches for ${label}` }))
+    .queryAllByRole('option')
+    .map((option) => option.textContent)
+
+/** Opens a filter and chooses the entry of this name. */
+const pick = async (label: string, name: string) => {
+  fireEvent.click(combobox(label))
+  fireEvent.click(await screen.findByRole('option', { name }))
+}
+
+/** The first page, shown. */
 const open = async (replies: Record<string, unknown> = {}) => {
   const stub = stubGraphQL({ Domains: domainsPage(domainRows(1, 2)), ...PICKERS, ...replies } as never)
   const rendered = await renderRoute('/domains')
   await screen.findByRole('table', { name: 'Domains' })
-  await screen.findByRole('option', { name: 'Beta S.p.A.' })
 
   return { stub, ...rendered }
 }
@@ -44,7 +58,6 @@ describe('the domains page', () => {
     const { container } = await renderRoute('/domains')
 
     await screen.findByRole('table', { name: 'Domains' })
-    await screen.findByRole('option', { name: 'Beta S.p.A.' })
     expect(screen.getByRole('heading', { level: 1, name: 'Domains' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Domains' })).toHaveClass('font-semibold')
     expect(names()).toEqual(['domain-1.example.test', 'domain-2.example.test'])
@@ -100,8 +113,6 @@ describe('the domains page', () => {
     await screen.findByRole('table')
 
     expect(listCalls(stub.calls)).toHaveLength(2)
-    expect(stub.calls.filter((call) => call.operationName === 'RegistrarOptions')).toHaveLength(2)
-    expect(stub.calls.filter((call) => call.operationName === 'ClientOptions')).toHaveLength(2)
   })
 
   describe('a row', () => {
@@ -280,61 +291,75 @@ describe('the domains page', () => {
   })
 
   describe('filtering by client and by registrar', () => {
-    it('lists every client, the archived ones too, and every registrar, with "All" first', async () => {
+    const asked = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
+
+    it('starts on "All", and asks for the choices of a filter only when it is opened', async () => {
       const { stub } = await open()
 
-      expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-        'All clients',
-        'Acme S.r.l.',
-        'Beta S.p.A.',
-        'Gamma S.r.l.',
-        'All registrars',
-        'Registrar 1',
-        'Registrar 2',
-        'Registrar 3'
-      ])
-      expect(screen.getByRole('combobox', { name: 'Client' })).toHaveValue('')
-      expect(screen.getByRole('combobox', { name: 'Registrar' })).toHaveValue('')
-      expect(stub.calls.find((call) => call.operationName === 'ClientOptions')?.variables).toEqual({ includeArchived: true })
-      expect(stub.calls.find((call) => call.operationName === 'RegistrarOptions')?.variables).toEqual({})
+      expect(combobox('Client')).toHaveValue('All clients')
+      expect(combobox('Registrar')).toHaveValue('All registrars')
+      expect(asked(stub.calls, 'ClientOptions')).toHaveLength(0)
+      expect(asked(stub.calls, 'RegistrarOptions')).toHaveLength(0)
+
+      fireEvent.click(combobox('Client'))
+      await screen.findByRole('option', { name: 'Beta S.p.A.' })
+      expect(listed('Client')).toEqual(['All clients', 'Acme S.r.l.', 'Beta S.p.A.', 'Gamma S.r.l.'])
+      expect(asked(stub.calls, 'ClientOptions')[0]?.variables).toEqual({ includeArchived: true })
+
+      fireEvent.click(combobox('Registrar'))
+      await screen.findByRole('option', { name: 'Registrar 1' })
+      expect(listed('Registrar')).toEqual(['All registrars', 'Registrar 1', 'Registrar 2', 'Registrar 3'])
+      expect(asked(stub.calls, 'RegistrarOptions')[0]?.variables).toEqual({})
     })
 
-    it('asks for the domains of the client that is chosen, from the first page, and for all of them again', async () => {
-      const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitForCalls(stub.calls, 2)
+    it.each([
+      ['Client', 'ClientOptions', 'Beta S.p.A.', { includeArchived: true, search: 'bet' }],
+      ['Registrar', 'RegistrarOptions', 'Registrar 1', { search: 'bet' }]
+    ])('searches the %s filter as it is typed, without "All"', async (label, operation, first, variables) => {
+      const { stub } = await open()
+      fireEvent.click(combobox(label))
+      await screen.findByRole('option', { name: first })
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Client' }), { target: { value: 'cli-2' } })
-      await waitForCalls(stub.calls, 3)
-      expect(listCalls(stub.calls)[2]?.variables).toEqual({ ...FIRST_PAGE, idClient: 'cli-2' })
-      expect(screen.getByRole('combobox', { name: 'Client' })).toHaveValue('cli-2')
+      fireEvent.change(combobox(label), { target: { value: 'bet' } })
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Client' }), { target: { value: '' } })
-      await waitForCalls(stub.calls, 4)
-      expect(listCalls(stub.calls)[3]?.variables).toEqual(FIRST_PAGE)
+      await waitFor(() => {
+        expect(asked(stub.calls, operation).at(-1)?.variables).toEqual(variables)
+      })
+      await waitFor(() => {
+        expect(listed(label)).toHaveLength(3)
+      })
+      expect(listed(label)[0]).not.toMatch(/^All /)
     })
 
-    it('asks for the domains of the registrar that is chosen, from the first page, and for all of them again', async () => {
-      const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
-      fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitForCalls(stub.calls, 2)
+    it.each([
+      ['Client', 'Beta S.p.A.', 'All clients', { idClient: 'cli-2' }],
+      ['Registrar', 'Registrar 3', 'All registrars', { idRegistrar: 'reg-3' }]
+    ])(
+      'asks for the domains of the %s that is chosen, from the first page, and for all again',
+      async (label, name, all, filter) => {
+        const { stub } = await open({ Domains: domainsPage(domainRows(1, 25), 60) })
+        fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+        await waitForCalls(stub.calls, 2)
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Registrar' }), { target: { value: 'reg-3' } })
-      await waitForCalls(stub.calls, 3)
-      expect(listCalls(stub.calls)[2]?.variables).toEqual({ ...FIRST_PAGE, idRegistrar: 'reg-3' })
-      expect(screen.getByRole('combobox', { name: 'Registrar' })).toHaveValue('reg-3')
+        await pick(label, name)
+        await waitForCalls(stub.calls, 3)
+        expect(listCalls(stub.calls)[2]?.variables).toEqual({ ...FIRST_PAGE, ...filter })
+        expect(combobox(label)).toHaveValue(name)
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Registrar' }), { target: { value: '' } })
-      await waitForCalls(stub.calls, 4)
-      expect(listCalls(stub.calls)[3]?.variables).toEqual(FIRST_PAGE)
-    })
+        fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+        await waitForCalls(stub.calls, 4)
+        await pick(label, all)
+        await waitForCalls(stub.calls, 5)
+        expect(listCalls(stub.calls)[4]?.variables).toEqual(FIRST_PAGE)
+      }
+    )
 
     it('keeps the two filters and the search together', async () => {
       const { stub } = await open()
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Client' }), { target: { value: 'cli-1' } })
+      await pick('Client', 'Acme S.r.l.')
       await waitForCalls(stub.calls, 2)
-      fireEvent.change(screen.getByRole('combobox', { name: 'Registrar' }), { target: { value: 'reg-2' } })
+      await pick('Registrar', 'Registrar 2')
       await waitForCalls(stub.calls, 3)
       fill('Search domains', 'shop')
       press('Search domains now')
@@ -348,29 +373,14 @@ describe('the domains page', () => {
       })
     })
 
-    it('says a fixed sentence when the pickers cannot be read, and still lists the domains', async () => {
-      stubGraphQL({
-        Domains: domainsPage(domainRows(1, 2)),
-        RegistrarOptions: refusedWithCode('INTERNAL', 'a message of the service'),
-        ClientOptions: PICKERS.ClientOptions
-      } as never)
-      await renderRoute('/domains')
+    it('says in the filter when its choices cannot be read, and still lists the domains', async () => {
+      await open({ RegistrarOptions: refusedWithCode('INTERNAL', 'a message of the service') })
 
-      await screen.findByRole('table', { name: 'Domains' })
-      expect(await screen.findByRole('alert')).toHaveTextContent(OPTIONS_UNAVAILABLE)
+      fireEvent.click(combobox('Registrar'))
+
+      expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeInTheDocument()
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-      expect(screen.getByRole('combobox', { name: 'Registrar' })).toBeInTheDocument()
-    })
-
-    it('says the same sentence when the clients cannot be read', async () => {
-      stubGraphQL({
-        Domains: domainsPage(domainRows(1, 2)),
-        RegistrarOptions: PICKERS.RegistrarOptions,
-        ClientOptions: refusedWithCode('INTERNAL', 'x')
-      } as never)
-      await renderRoute('/domains')
-
-      expect(await screen.findByRole('alert')).toHaveTextContent(OPTIONS_UNAVAILABLE)
+      expect(screen.getByRole('table', { name: 'Domains' })).toBeInTheDocument()
     })
   })
 

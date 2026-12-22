@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createGraphQLClient } from '@/api/client'
 import { CTX_ADMIN_AUTHORIZATION, CTX_ADMIN_RESOURCE, CTX_LOGOUT, CTX_PUBLIC_AUTHORIZATION, ENDPOINT } from '@/api/endpoints'
 import { RefreshDocument } from '@/api/operations/adminAuthorization/refresh'
+import { AddSshHostKeyDocument } from '@/api/operations/adminResource/addSshHostKey'
 import { AppDatabaseUserConnectionDocument } from '@/api/operations/adminResource/appDatabaseUserConnection'
 import { ClientHeadingDocument } from '@/api/operations/adminResource/clientHeading'
 import { ClientStatisticsDocument } from '@/api/operations/adminResource/clientStatistics'
@@ -13,6 +14,8 @@ import { CreateAppDatabaseUserDocument } from '@/api/operations/adminResource/cr
 import { CreateDatacenterDocument } from '@/api/operations/adminResource/createDatacenter'
 import { CreateDbAccountDocument } from '@/api/operations/adminResource/createDbAccount'
 import { CreateDbInstanceDocument } from '@/api/operations/adminResource/createDbInstance'
+import { CreateServiceCredentialDocument } from '@/api/operations/adminResource/createServiceCredential'
+import { CreateSshIdentityDocument } from '@/api/operations/adminResource/createSshIdentity'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { DatacenterOptionsDocument } from '@/api/operations/adminResource/datacenterOptions'
 import { DatacentersDocument } from '@/api/operations/adminResource/datacenters'
@@ -25,12 +28,20 @@ import { DeleteAppDatabaseUserDocument } from '@/api/operations/adminResource/de
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
 import { DeleteDbAccountDocument } from '@/api/operations/adminResource/deleteDbAccount'
 import { DeleteDbInstanceDocument } from '@/api/operations/adminResource/deleteDbInstance'
+import { DeleteServiceCredentialDocument } from '@/api/operations/adminResource/deleteServiceCredential'
+import { DeleteSshHostKeyDocument } from '@/api/operations/adminResource/deleteSshHostKey'
+import { DeleteSshIdentityDocument } from '@/api/operations/adminResource/deleteSshIdentity'
+import { DomainDocument } from '@/api/operations/adminResource/domain'
 import { EngineStatsDocument } from '@/api/operations/adminResource/engineStats'
 import { GlobalStatsDocument } from '@/api/operations/adminResource/globalStats'
 import { InstanceDatabasesDocument } from '@/api/operations/adminResource/instanceDatabases'
 import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
 import { SessionDocument } from '@/api/operations/adminResource/session'
+import { SetSshAddressesDocument } from '@/api/operations/adminResource/setSshAddresses'
+import { SetSshUserIdentitiesDocument } from '@/api/operations/adminResource/setSshUserIdentities'
+import { SshIdentitiesDocument } from '@/api/operations/adminResource/sshIdentities'
+import { SshIdentityOptionsDocument } from '@/api/operations/adminResource/sshIdentityOptions'
 import { SshServerDocument } from '@/api/operations/adminResource/sshServer'
 import { UnlinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/unlinkSubdomainDatabaseUser'
 import { UpdateAppDatabaseDocument } from '@/api/operations/adminResource/updateAppDatabase'
@@ -38,6 +49,8 @@ import { UpdateAppDatabaseUserDocument } from '@/api/operations/adminResource/up
 import { UpdateDatacenterDocument } from '@/api/operations/adminResource/updateDatacenter'
 import { UpdateDbAccountDocument } from '@/api/operations/adminResource/updateDbAccount'
 import { UpdateDbInstanceDocument } from '@/api/operations/adminResource/updateDbInstance'
+import { UpdateServiceCredentialDocument } from '@/api/operations/adminResource/updateServiceCredential'
+import { UpdateSshIdentityDocument } from '@/api/operations/adminResource/updateSshIdentity'
 import { LogoutDocument } from '@/api/operations/logout/logout'
 import { LogoutAllDocument } from '@/api/operations/logout/logoutAll'
 import { LoginAdminDocument } from '@/api/operations/publicAuthorization/loginAdmin'
@@ -160,7 +173,23 @@ describe('the operations the SPA sends', () => {
       EngineStats: EngineStatsDocument
     } as const
 
-    const DOCUMENTS = { ...PHASE_8, ...PHASE_9, ...PHASE_10 } as const
+    // Shared SSH identities, a server's other addresses and host keys, and the credentials of a service: their secrets are write-only too.
+    const SSH_AND_CREDENTIALS = {
+      AddSshHostKey: AddSshHostKeyDocument,
+      CreateServiceCredential: CreateServiceCredentialDocument,
+      CreateSshIdentity: CreateSshIdentityDocument,
+      DeleteServiceCredential: DeleteServiceCredentialDocument,
+      DeleteSshHostKey: DeleteSshHostKeyDocument,
+      DeleteSshIdentity: DeleteSshIdentityDocument,
+      SetSshAddresses: SetSshAddressesDocument,
+      SetSshUserIdentities: SetSshUserIdentitiesDocument,
+      SshIdentities: SshIdentitiesDocument,
+      SshIdentityOptions: SshIdentityOptionsDocument,
+      UpdateServiceCredential: UpdateServiceCredentialDocument,
+      UpdateSshIdentity: UpdateSshIdentityDocument
+    } as const
+
+    const DOCUMENTS = { ...PHASE_8, ...PHASE_9, ...PHASE_10, ...SSH_AND_CREDENTIALS } as const
 
     /** The fields a document selects, by name, at any depth. */
     const fieldsOf = (document: DocumentNode): string[] => {
@@ -191,6 +220,9 @@ describe('the operations the SPA sends', () => {
         expect(fields).not.toContain('password')
         expect(fields).not.toContain('plaintext')
         expect(fields).not.toContain('secret')
+        expect(fields).not.toContain('privateKey')
+        expect(fields).not.toContain('passphrase')
+        expect(fields).not.toContain('pin')
       }
     })
 
@@ -260,6 +292,16 @@ describe('the operations the SPA sends', () => {
 
     it('asks each application database which subdomains use it, with what names and links them', () => {
       expect(selectionOf(DbInstanceDocument, 'subdomains')).toBe('{ id idDomain fqdn unicodeFqdn }')
+    })
+
+    it('asks each credential of a service for the pointer to its secret and what is said of it', () => {
+      expect(selectionOf(DomainDocument, 'credentials')).toBe('{ id kind label url username secretId notes }')
+    })
+
+    it('asks a server for its other addresses, its host keys and the identities of each user', () => {
+      expect(selectionOf(SshServerDocument, 'sshAddresses')).toBe('{ id label host port }')
+      expect(selectionOf(SshServerDocument, 'sshHostKeys')).toBe('{ id publicKey keyType fingerprint }')
+      expect(selectionOf(SshServerDocument, 'identities')).toBe('{ id kind label location }')
     })
 
     it('asks each way a user logs in for its steps, the pointers to its secrets and its note', () => {

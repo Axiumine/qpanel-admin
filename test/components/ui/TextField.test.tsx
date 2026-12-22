@@ -38,3 +38,28 @@ describe('TextField', () => {
     expect(screen.getByLabelText('Token').previousElementSibling?.tagName).toBe('LABEL')
   })
 })
+
+describe('the warning of a TextField', () => {
+  it('is said under the help, and both describe the input, which stays valid', () => {
+    render(<TextField label="VAT number" hint="Optional." warning="It does not look right." />)
+
+    const input = screen.getByLabelText('VAT number')
+    expect(input).toHaveAccessibleDescription('Optional. It does not look right.')
+    expect(input).toHaveAttribute('aria-invalid', 'false')
+    expect(screen.getByRole('status')).toHaveTextContent('It does not look right.')
+    expect(screen.getByRole('status')).toHaveAttribute('class', 'border-l-4 border-warning pl-2 text-xs')
+  })
+
+  it('describes the input alone when there is nothing else to say', () => {
+    render(<TextField label="VAT number" warning="It does not look right." />)
+
+    expect(screen.getByLabelText('VAT number').getAttribute('aria-describedby')).toBe(screen.getByRole('status').id)
+  })
+
+  it('leaves no trace when there is none', () => {
+    render(<TextField label="VAT number" />)
+
+    expect(screen.getByLabelText('VAT number')).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})

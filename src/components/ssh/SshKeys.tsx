@@ -5,10 +5,9 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { CreateSshKeyDocument } from '@/api/operations/adminResource/createSshKey'
 import { DeleteSshKeyDocument } from '@/api/operations/adminResource/deleteSshKey'
 import { UpdateSshKeyDocument } from '@/api/operations/adminResource/updateSshKey'
-import { CopyBox } from '@/components/ssh/CopyBox'
+import { KeyDetails } from '@/components/ssh/KeyDetails'
 import type { SshKeySaveValues } from '@/components/ssh/SshKeyForm'
 import { SshKeyForm } from '@/components/ssh/SshKeyForm'
-import { StoredSecret } from '@/components/ssh/StoredSecret'
 import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
@@ -22,30 +21,6 @@ import { KEY_KIND_LABEL } from '@/ssh/schemas'
 
 /** The one form that is open: a new key's, or that of the key being edited. */
 type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly id: string }
-
-/** The stored secrets of a key, each with what it is called. */
-const secretsOf = (key: SshKey): readonly { readonly noun: string; readonly id: string }[] =>
-  [
-    { noun: 'private key', id: key.privateKeySecretId },
-    { noun: 'passphrase', id: key.passphraseSecretId },
-    { noun: 'PIN', id: key.pinSecretId }
-  ].flatMap(({ noun, id }) => (id ? [{ noun, id }] : []))
-
-const KeyDetails = ({ sshKey, owner }: { sshKey: SshKey; owner: string }) => (
-  <>
-    {sshKey.location ? (
-      <p className="text-sm">
-        <span className="mr-2 text-ink-muted">File</span>
-        <span className="font-mono break-all">{sshKey.location}</span>
-      </p>
-    ) : null}
-    {sshKey.publicKey ? <CopyBox label="Public key" copyName={`public key of ${owner}`} text={sshKey.publicKey} /> : null}
-    {sshKey.certificate ? <CopyBox label="Certificate" copyName={`certificate of ${owner}`} text={sshKey.certificate} /> : null}
-    {secretsOf(sshKey).map(({ noun, id }) => (
-      <StoredSecret key={noun} secretId={id} noun={noun} owner={owner} />
-    ))}
-  </>
-)
 
 interface SshKeysProps {
   user: SshUser

@@ -30,6 +30,27 @@ export const SSH_KEY_GONE = 'This key no longer exists.'
 export const SSH_KEY_SAVE_UNAVAILABLE = 'Could not save the key. Try again in a moment.'
 export const SSH_KEY_DELETE_UNAVAILABLE = 'Could not delete the key. Try again in a moment.'
 
+export const SSH_ADDRESSES_REFUSED = 'The addresses were refused: check the fields.'
+export const SSH_ADDRESSES_LABEL_TAKEN = 'Two addresses have the same label.'
+export const SSH_ADDRESSES_SAVE_UNAVAILABLE = 'Could not save the addresses. Try again in a moment.'
+
+export const SSH_HOST_KEY_REFUSED = 'The host key was refused: check the line.'
+export const SSH_HOST_KEY_TAKEN = 'This server already has that host key.'
+export const SSH_HOST_KEY_GONE = 'This host key is no longer recorded.'
+export const SSH_HOST_KEY_SAVE_UNAVAILABLE = 'Could not add the host key. Try again in a moment.'
+export const SSH_HOST_KEY_DELETE_UNAVAILABLE = 'Could not delete the host key. Try again in a moment.'
+
+export const SSH_IDENTITIES_LOAD_UNAVAILABLE = 'Could not load the SSH identities. Try again in a moment.'
+export const SSH_IDENTITY_REFUSED = 'The identity was refused: check the fields.'
+export const SSH_IDENTITY_LABEL_TAKEN = 'There is already an identity with that label.'
+export const SSH_IDENTITY_GONE = 'This identity no longer exists.'
+export const SSH_IDENTITY_SAVE_UNAVAILABLE = 'Could not save the identity. Try again in a moment.'
+export const SSH_IDENTITY_IN_USE = 'SSH users are linked to this identity. Unlink it from them first.'
+export const SSH_IDENTITY_DELETE_UNAVAILABLE = 'Could not delete the identity. Try again in a moment.'
+
+export const SSH_LINK_GONE = 'This user or this identity no longer exists.'
+export const SSH_LINK_UNAVAILABLE = 'Could not change the shared identities. Try again in a moment.'
+
 export const SSH_SECRET_GONE = 'This secret is no longer stored.'
 export const SSH_REVEAL_UNAVAILABLE = 'Could not reveal the secret. Try again in a moment.'
 
@@ -118,3 +139,74 @@ export const sshRevealFailure = (error: CombinedError | undefined): string => {
 
   return codeOf(error) === ERROR_CODE.notFound ? SSH_SECRET_GONE : SSH_REVEAL_UNAVAILABLE
 }
+
+/** Why `createSshIdentity` or `updateSshIdentity` refused: a `NOT_FOUND` there is the identity. */
+export const sshIdentitySaveFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.badUserInput:
+      return SSH_IDENTITY_REFUSED
+    case ERROR_CODE.conflict:
+      return SSH_IDENTITY_LABEL_TAKEN
+    case ERROR_CODE.notFound:
+      return SSH_IDENTITY_GONE
+    default:
+      return SSH_IDENTITY_SAVE_UNAVAILABLE
+  }
+}
+
+/** Why `deleteSshIdentity` refused. `CONFLICT` is a user still linked to it. */
+export const sshIdentityDeleteFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.conflict:
+      return SSH_IDENTITY_IN_USE
+    case ERROR_CODE.notFound:
+      return SSH_IDENTITY_GONE
+    default:
+      return SSH_IDENTITY_DELETE_UNAVAILABLE
+  }
+}
+
+/** Why `setSshUserIdentities` refused. */
+export const sshLinkFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.badUserInput:
+    case ERROR_CODE.notFound:
+      return SSH_LINK_GONE
+    default:
+      return SSH_LINK_UNAVAILABLE
+  }
+}
+
+/** Why `setSshAddresses` refused: a `NOT_FOUND` there is the server. */
+export const addressesSaveFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.badUserInput:
+      return SSH_ADDRESSES_REFUSED
+    case ERROR_CODE.conflict:
+      return SSH_ADDRESSES_LABEL_TAKEN
+    case ERROR_CODE.notFound:
+      return SERVER_GONE
+    default:
+      return SSH_ADDRESSES_SAVE_UNAVAILABLE
+  }
+}
+
+/** Why `addSshHostKey` refused: a `NOT_FOUND` there is the server. */
+export const hostKeyAddFailure = (error: CombinedError | undefined): string => {
+  switch (codeOf(error)) {
+    case ERROR_CODE.badUserInput:
+      return SSH_HOST_KEY_REFUSED
+    case ERROR_CODE.conflict:
+      return SSH_HOST_KEY_TAKEN
+    case ERROR_CODE.notFound:
+      return SERVER_GONE
+    default:
+      return SSH_HOST_KEY_SAVE_UNAVAILABLE
+  }
+}
+
+/** Why `deleteSshHostKey` refused. */
+export const hostKeyDeleteFailure = (error: CombinedError | undefined): string =>
+  codeOf(error) === ERROR_CODE.notFound ? SSH_HOST_KEY_GONE : SSH_HOST_KEY_DELETE_UNAVAILABLE
+export const SSH_KNOWN_HOSTS_UNAVAILABLE =
+  'No known_hosts line can be written for these keys. Check the addresses of the server.'

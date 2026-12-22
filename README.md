@@ -26,13 +26,14 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/$id/statistics` | The "Statistics" tab of a client: counts, revenue, next expiry, application databases | the same guard as `/` |
 | `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
-| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) | the same guard as `/` |
+| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) and the credentials of each service | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider, region, notes; saved, it opens the datacenter's page | the same guard as `/` |
 | `/datacenters/$id` | One datacenter: its fields, edit, and its servers (add, edit, delete in place) | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
-| `/servers/$id` | One server: its SSH address (port knocking, jump host), its SSH users with their ways to log in, passwords, keys and ready-to-copy commands | the same guard as `/` |
+| `/servers/$id` | One server: its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
+| `/ssh-identities` | SSH identities shared by several users: the list (search, paging) with how many users have each, add, edit, delete in place | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
 | `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
@@ -303,8 +304,11 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
 - **Validation** (`src/clients/schemas.ts`) is the service's, rule for rule, so that the form says what is wrong beside the field instead of one sentence
   for the whole form: every text trimmed, a blank one becomes `null`, the length caps of the service's columns, an email in the admin table's shape and in
   lower case, a country code of two letters in upper case, an IBAN without spaces in upper case once its ISO 7064 mod-97 check passes
-  (`src/clients/iban.ts`, the service's function). The Italian codes are free text with a cap: foreign clients have none, so no checksum is asked. The
+  (`src/clients/iban.ts`, the service's function). The Italian codes are free text with a cap: foreign clients have none, so none is ever refused. The
   service checks everything again.
+- **Italian checks** (`src/clients/italian.ts`): while the country code is `IT`, a VAT number (partita IVA), a tax code (codice fiscale) or an SDI code
+  that fails qpanel-common's rule (`catalogues/italian`) gets a warning under its field as it is typed. A warning refuses nothing: the client is saved
+  as typed.
 - **Every field is sent, always.** `updateClient` reads an absent field as "leave it" and a `null` as "clear it", and the form is the whole truth about the
   client, so an emptied field is sent as `null`.
 - **Archive** keeps the client, its domains and its notes, and leaves it out of the list. **Delete** asks first; a client that holds domains answers
@@ -319,7 +323,8 @@ The pages of `domains`, `domain`, `createDomain`, `updateDomain` and `deleteDoma
 of a client's page (`Client.domains`), and the tree on a domain's page (`src/modules/subdomain/` and `src/modules/service/`). The list works as the clients' does (`DataTable`, `SearchBox`, `Pagination`, `network-only`), and a change of
 search, sort or filter starts again from the first page.
 
-- **Filters**: a client, a registrar (both `<select>`, the first 100 of each by name; the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
+- **Filters**: a client, a registrar (both a `SearchPicker`, as on the form below, with "All" first while nothing is typed, so that a chosen filter
+  can be taken off; the client list includes archived clients) and "Expiring within": the presets 30, 60 and 90 days,
   a number field (0 to 3650) and "Any time". The service includes the domains that have already expired. With no sort chosen the page names none:
   the service orders by name, or soonest expiry first while the filter is on. A sort the admin chose is kept.
 - **Columns**: the name (as a person reads it, `unicodeName`; the A-label is the link's tooltip when the two differ), registrar, client (a link), the
@@ -331,7 +336,7 @@ search, sort or filter starts again from the first page.
   (`src/domains/money.ts`: a float would turn `1.15` into 114 cents). Every field is sent, always, as on the clients' form; a blank note is `null`. The edit form is filled with the
   readable name only when that rule reads it back as the stored one, else with the `xn--` form (a middle dot, an emoji).
 - **The registrar and the client** are chosen by typing (`SearchPicker`, `src/components/ui/`): an ARIA combobox that asks `registrars` or `clients`
-  with `search`, 250 ms after the last key, and lists the first 100 matches by name (it says when there are more). Archived clients are left out. The
+  with `search`, 250 ms after the last key, and lists the first 100 matches by name (it says when there are more). The form leaves archived clients out. The
   arrows move, Enter chooses, Escape and leaving the field put the chosen name back. The list is read only while it is open. The saved registrar and
   client are shown by the names the domain came with, so an archived holder stays.
 - **Delete** asks first and says what goes with the domain: its subdomains and services.
@@ -368,6 +373,12 @@ search, sort or filter starts again from the first page.
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
   exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
+- **Credentials of a service** (`ServiceCredentials`, parent ADR-039): the key button on a service's line opens them under that line, one service at
+  a time. A credential has a kind (control panel, SFTP, FTP, API key, other), a label (unique in the service), an optional address, username and
+  notes, and a secret. The address is `http`, `https`, `ftp`, `ftps` or `sftp` and never carries a username or a password (`isCredentialUrl`,
+  `src/domains/credentialSchema.ts`). The secret is masked, revealed or copied by `revealSecret` alone and write-only in the form: an edit sends it
+  only when something was typed. They come with the domain (`Domain.subdomains.services.credentials`), so every change reads the domain again.
+  Sentences: `src/domains/credentialMessages.ts`.
 - **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, in a table
   with one line each (`CredentialTable`): user, roles, password (`StoredPassword`), database, instance (a link, with its engine) and the line's
   buttons (connection, unlink). "Link existing user" chooses an
@@ -555,7 +566,7 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
   from `SshJumpUsers` each time the form opens), and the port knock: ordered ports with their protocol, an optional closing sequence, the pause
   between knocks and how long the port stays open. The closing sequence and the times exist only with a knock, and go with its last port.
 - **Ways to log in** (`LoginsEditor`): any one way is enough, and the steps of a way are asked in order (public key, password, one-time
-  code), as sshd's `AuthenticationMethods`. The rules are qpanel-common's (`catalogues/ssh`), checked before the save.
+  code, Kerberos (GSSAPI), host-based), as sshd's `AuthenticationMethods`. The rules are qpanel-common's (`catalogues/ssh`), checked before the save.
 - **Each way has its own password, one-time code secret and note** (parent ADR-043), edited in the way's box and shown in its box on the
   user's card, where the password's line stands for a way that asks a password or stores one. A saved way is sent with its id, which is what keeps its secrets: a secret left empty stays, the trash beside it sends
   `null`, and a way left out of the list is deleted with what it stores. What is typed in each way is checked by `sshWaySchema`
@@ -566,7 +577,17 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
   revealed or copied by `revealSecret` alone (`StoredSecret`, `useSecretReveal`), write-only in the forms, emptied after every attempt, and
   removed only by asking ("Remove …", sent as `null`).
 - **Commands** (`SshCommands`, `src/ssh/outputs.ts`): the knock of each host, one `ssh` command per way to log in and an `~/.ssh/config`
-  block, built in the browser by qpanel-common's `connection/ssh`. They hold no secret.
+  block, built in the browser by qpanel-common's `connection/ssh`. They hold no secret. On a server with other addresses a `<select>` chooses the
+  one the commands are written for: its host and port replace the endpoint's, the knock and the jump hosts stay.
+- **Other addresses** (`SshAddressesCard`, shown once the server has an SSH address): a private network, a VPN, IPv6. At most eight, ordered,
+  each with a label unique on the server; the whole list is edited and saved at once (`setSshAddresses`). Deleting the SSH address deletes them.
+- **Host keys** (`SshHostKeysCard`): a pasted public key line (`ssh_host_ed25519_key.pub`; the service drops its comment) is shown with its type
+  and the fingerprint the service computes. They are public: copied and deleted, never revealed. With an SSH address recorded, the card also gives
+  the `known_hosts` lines to copy: one for each key, naming every address of the server (`knownHostsLines` of qpanel-common).
+- **Shared identities** (`/ssh-identities`, `SshIdentitiesPage`; `UserIdentities` on a user's card): the same fields as a user's key, held once and
+  linked to many users. The page shows how many users have each, and the service refuses to delete one that is linked. On a user's card one is
+  linked or unlinked (`setSshUserIdentities` sends the whole list, at most sixteen), and the commands use a linked identity's key file as they use
+  the user's own.
 
 ## Application databases, their users and connection panels
 

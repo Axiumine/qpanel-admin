@@ -1,0 +1,95 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
+import { FormError } from '@/components/ui/FormError'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconX } from '@/components/ui/icons'
+import { PasswordField } from '@/components/ui/PasswordField'
+import { SelectField } from '@/components/ui/SelectField'
+import { TextareaField } from '@/components/ui/TextareaField'
+import { TextField } from '@/components/ui/TextField'
+import {
+  CREDENTIAL_KIND_LABEL,
+  CREDENTIAL_KINDS,
+  type CredentialFormInput,
+  type CredentialFormValues,
+  credentialSchema
+} from '@/domains/credentialSchema'
+
+interface CredentialFormProps {
+  /** What the form starts with: the credential being edited, or an empty one. Never a secret. */
+  initial: CredentialFormInput
+  /** A new credential, whose secret is asked for; a saved one keeps its own when the field is left empty. */
+  creating: boolean
+  submitLabel: string
+  /** Saves the credential and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  onSave: (values: CredentialFormValues) => Promise<string | null>
+  onCancel: () => void
+}
+
+/**
+ * The form of a credential of a service, for a new one and for an existing one.
+ *
+ * ⚠️ **The secret is write-only.** The field starts empty and is never filled from the service, and it is emptied after each attempt.
+ */
+export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCancel }: CredentialFormProps) => {
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    resetField,
+    formState: { errors, isSubmitting }
+  } = useForm<CredentialFormInput, unknown, CredentialFormValues>({
+    resolver: zodResolver(credentialSchema(creating)),
+    defaultValues: initial
+  })
+
+  const submit = handleSubmit(async (values) => {
+    const refusal = await onSave(values)
+
+    resetField('secret')
+    setFailure(refusal)
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <FormCorner>
+        <IconButton label="Cancel credential form" tooltip="Cancel" onClick={onCancel}>
+          <IconX />
+        </IconButton>
+      </FormCorner>
+      <div className="flex max-w-xl flex-col gap-3">
+        {failure === null ? null : <FormError message={failure} />}
+        <SelectField label="Kind" {...register('kind')}>
+          {CREDENTIAL_KINDS.map((kind) => (
+            <option key={kind} value={kind}>
+              {CREDENTIAL_KIND_LABEL[kind]}
+            </option>
+          ))}
+        </SelectField>
+        <TextField label="Label" autoComplete="off" error={errors.label?.message} {...register('label')} />
+        <TextField
+          label="Address"
+          autoComplete="off"
+          hint="Optional: where it is used, such as https://panel.example.com or sftp://web1.example.com."
+          error={errors.url?.message}
+          {...register('url')}
+        />
+        <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
+        <PasswordField
+          label="Secret"
+          subject="secret"
+          stored
+          hint={creating ? 'The password or the key. Stored encrypted.' : 'A secret is stored. Leave this empty to keep it.'}
+          error={errors.secret?.message}
+          {...register('secret')}
+        />
+        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
+      </div>
+      <SaveButton label={submitLabel} disabled={isSubmitting} />
+    </form>
+  )
+}

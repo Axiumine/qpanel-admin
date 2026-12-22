@@ -70,6 +70,14 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/ssh-identities"
+          >
+            SSH identities
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/audit"
           >
             Audit log
@@ -332,7 +340,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               </button>
             </form>
             <div
-              class="flex max-w-full min-w-0 flex-col gap-1"
+              class="flex flex-col gap-1"
             >
               <label
                 class="text-sm font-medium"
@@ -340,35 +348,43 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               >
                 Client
               </label>
-              <select
-                aria-invalid="false"
-                class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-1:"
+              <div
+                class="relative flex flex-col"
               >
-                <option
-                  value=""
+                <input
+                  aria-autocomplete="list"
+                  aria-controls=":id-1:-list"
+                  aria-expanded="false"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-1:"
+                  maxlength="200"
+                  placeholder="Type to search"
+                  role="combobox"
+                  spellcheck="false"
+                  type="text"
+                  value="All clients"
+                />
+                <div
+                  class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+                  hidden=""
                 >
-                  All clients
-                </option>
-                <option
-                  value="cli-1"
-                >
-                  Acme S.r.l.
-                </option>
-                <option
-                  value="cli-2"
-                >
-                  Beta S.p.A.
-                </option>
-                <option
-                  value="cli-3"
-                >
-                  Gamma S.r.l.
-                </option>
-              </select>
+                  <p
+                    class="px-3 py-2 text-xs text-ink-muted"
+                    role="status"
+                  />
+                  <ul
+                    aria-label="Matches for Client"
+                    class="max-h-60 overflow-y-auto"
+                    id=":id-1:-list"
+                    role="listbox"
+                  />
+                </div>
+              </div>
             </div>
             <div
-              class="flex max-w-full min-w-0 flex-col gap-1"
+              class="flex flex-col gap-1"
             >
               <label
                 class="text-sm font-medium"
@@ -376,32 +392,40 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               >
                 Registrar
               </label>
-              <select
-                aria-invalid="false"
-                class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                id=":id-2:"
+              <div
+                class="relative flex flex-col"
               >
-                <option
-                  value=""
+                <input
+                  aria-autocomplete="list"
+                  aria-controls=":id-2:-list"
+                  aria-expanded="false"
+                  aria-invalid="false"
+                  autocomplete="off"
+                  class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  id=":id-2:"
+                  maxlength="200"
+                  placeholder="Type to search"
+                  role="combobox"
+                  spellcheck="false"
+                  type="text"
+                  value="All registrars"
+                />
+                <div
+                  class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+                  hidden=""
                 >
-                  All registrars
-                </option>
-                <option
-                  value="reg-1"
-                >
-                  Registrar 1
-                </option>
-                <option
-                  value="reg-2"
-                >
-                  Registrar 2
-                </option>
-                <option
-                  value="reg-3"
-                >
-                  Registrar 3
-                </option>
-              </select>
+                  <p
+                    class="px-3 py-2 text-xs text-ink-muted"
+                    role="status"
+                  />
+                  <ul
+                    aria-label="Matches for Registrar"
+                    class="max-h-60 overflow-y-auto"
+                    id=":id-2:-list"
+                    role="listbox"
+                  />
+                </div>
+              </div>
             </div>
           </div>
           <form

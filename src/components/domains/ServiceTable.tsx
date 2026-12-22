@@ -73,6 +73,8 @@ interface ServiceTableProps<Service> {
   editor: (service: Service) => ReactNode
   /** Why an action on one of the rows was refused, said under it. */
   problem: { readonly id: string; readonly message: string } | null
+  /** What is open under a row, across the table: its credentials. `null` for nothing. */
+  detail: (service: Service) => ReactNode
 }
 
 /**
@@ -84,7 +86,8 @@ export const ServiceTable = <Service extends ListedService>({
   services,
   actions,
   editor,
-  problem
+  problem,
+  detail
 }: ServiceTableProps<Service>) => {
   const columns = serviceColumns()
   const { sort, setSort, sorted } = useSortedRows(services, (service, header: string) => {
@@ -118,6 +121,7 @@ export const ServiceTable = <Service extends ListedService>({
         <tbody>
           {sorted.map((service) => {
             const form = editor(service)
+            const below = detail(service)
 
             return (
               <Fragment key={service.id}>
@@ -148,6 +152,7 @@ export const ServiceTable = <Service extends ListedService>({
                 ) : (
                   <WideRow span={columns.length + 1}>{form}</WideRow>
                 )}
+                {below === null ? null : <WideRow span={columns.length + 1}>{below}</WideRow>}
                 {problem?.id === service.id ? (
                   <WideRow span={columns.length + 1}>
                     <FormError message={problem.message} />

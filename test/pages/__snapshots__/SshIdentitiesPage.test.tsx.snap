@@ -1,0 +1,742 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the page of the SSH identities > draws the list 1`] = `
+<main
+  class="relative flex-1 overflow-auto p-6 max-md:p-4"
+>
+  <div
+    class="flex flex-col gap-4"
+  >
+    <div
+      class="flex items-center justify-between gap-4"
+    >
+      <h1
+        class="text-2xl font-semibold"
+      >
+        SSH identities
+      </h1>
+      <button
+        aria-label="New SSH identity"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M12 5v14"
+          />
+          <path
+            d="M5 12h14"
+          />
+        </svg>
+      </button>
+    </div>
+    <p
+      class="text-sm text-ink-muted"
+    >
+      A key that many SSH users share. Link it to a user on the page of their server.
+    </p>
+    <form
+      class="flex items-end gap-2"
+      role="search"
+    >
+      <div
+        class="flex flex-col gap-1"
+      >
+        <label
+          class="text-sm font-medium"
+          for=":id-0:"
+        >
+          Search identities
+        </label>
+        <input
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
+          id=":id-0:"
+          type="search"
+          value=""
+        />
+      </div>
+      <button
+        aria-label="Search identities now"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        data-state="closed"
+        type="submit"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            cx="11"
+            cy="11"
+            r="7"
+          />
+          <path
+            d="m20 20-4-4"
+          />
+        </svg>
+      </button>
+    </form>
+    <article
+      aria-label="Identity deploy-1"
+      class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div
+          class="flex min-w-0 flex-wrap items-center gap-2"
+        >
+          <h2
+            class="text-base font-semibold break-words"
+          >
+            deploy-1
+          </h2>
+          <span
+            class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+          >
+            Security key (passkey)
+          </span>
+          <span
+            class="text-sm text-ink-muted"
+          >
+            Used by 1 user
+          </span>
+        </div>
+        <div
+          class="flex gap-2"
+        >
+          <button
+            aria-label="Edit identity deploy-1"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M12 20h9"
+              />
+              <path
+                d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+              />
+            </svg>
+          </button>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Delete identity deploy-1"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 7h16"
+              />
+              <path
+                d="M9 7V4h6v3"
+              />
+              <path
+                d="m6 7 1 13h10l1-13"
+              />
+              <path
+                d="M10 11v6"
+              />
+              <path
+                d="M14 11v6"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p
+        class="text-sm"
+      >
+        <span
+          class="mr-2 text-ink-muted"
+        >
+          File
+        </span>
+        <span
+          class="font-mono break-all"
+        >
+          ~/.ssh/id_deploy
+        </span>
+      </p>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <span
+          class="text-xs text-ink-muted"
+        >
+          Public key
+        </span>
+        <div
+          class="flex items-start rounded-box border border-line bg-surface"
+        >
+          <pre
+            class="min-w-0 flex-1 p-2.5 text-xs break-all whitespace-pre-wrap"
+            translate="no"
+          >
+            <code>
+              ssh-ed25519 AAAAmadeup
+            </code>
+          </pre>
+          <button
+            aria-label="Copy public key of deploy-1"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <rect
+                height="13"
+                rx="2"
+                width="13"
+                x="8"
+                y="8"
+              />
+              <path
+                d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <div
+          aria-label="Private key of deploy-1"
+          role="group"
+        >
+          <span
+            class="text-xs text-ink-muted"
+          >
+            Private key
+          </span>
+          <div
+            class="flex items-start gap-1"
+          >
+            <span
+              class="mr-1 max-w-xl min-w-0 py-2 font-mono text-sm break-all whitespace-pre-wrap"
+              translate="no"
+            >
+              ********
+            </span>
+            <button
+              aria-label="Show private key of deploy-1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Copy private key of deploy-1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <rect
+                  height="13"
+                  rx="2"
+                  width="13"
+                  x="8"
+                  y="8"
+                />
+                <path
+                  d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <div
+          aria-label="Passphrase of deploy-1"
+          role="group"
+        >
+          <span
+            class="text-xs text-ink-muted"
+          >
+            Passphrase
+          </span>
+          <div
+            class="flex items-start gap-1"
+          >
+            <span
+              class="mr-1 max-w-xl min-w-0 py-2 font-mono text-sm break-all whitespace-pre-wrap"
+              translate="no"
+            >
+              ********
+            </span>
+            <button
+              aria-label="Show passphrase of deploy-1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Copy passphrase of deploy-1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <rect
+                  height="13"
+                  rx="2"
+                  width="13"
+                  x="8"
+                  y="8"
+                />
+                <path
+                  d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex flex-col gap-1"
+      >
+        <div
+          aria-label="PIN of deploy-1"
+          role="group"
+        >
+          <span
+            class="text-xs text-ink-muted"
+          >
+            PIN
+          </span>
+          <div
+            class="flex items-start gap-1"
+          >
+            <span
+              class="mr-1 max-w-xl min-w-0 py-2 font-mono text-sm break-all whitespace-pre-wrap"
+              translate="no"
+            >
+              ********
+            </span>
+            <button
+              aria-label="Show PIN of deploy-1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Copy PIN of deploy-1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <rect
+                  height="13"
+                  rx="2"
+                  width="13"
+                  x="8"
+                  y="8"
+                />
+                <path
+                  d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article
+      aria-label="Identity deploy-2"
+      class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div
+          class="flex min-w-0 flex-wrap items-center gap-2"
+        >
+          <h2
+            class="text-base font-semibold break-words"
+          >
+            deploy-2
+          </h2>
+          <span
+            class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+          >
+            Key file
+          </span>
+          <span
+            class="text-sm text-ink-muted"
+          >
+            Used by 3 users
+          </span>
+        </div>
+        <div
+          class="flex gap-2"
+        >
+          <button
+            aria-label="Edit identity deploy-2"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M12 20h9"
+              />
+              <path
+                d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+              />
+            </svg>
+          </button>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Delete identity deploy-2"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 7h16"
+              />
+              <path
+                d="M9 7V4h6v3"
+              />
+              <path
+                d="m6 7 1 13h10l1-13"
+              />
+              <path
+                d="M10 11v6"
+              />
+              <path
+                d="M14 11v6"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </article>
+    <article
+      aria-label="Identity deploy-3"
+      class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div
+          class="flex min-w-0 flex-wrap items-center gap-2"
+        >
+          <h2
+            class="text-base font-semibold break-words"
+          >
+            deploy-3
+          </h2>
+          <span
+            class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+          >
+            Key file
+          </span>
+          <span
+            class="text-sm text-ink-muted"
+          >
+            Used by 0 users
+          </span>
+        </div>
+        <div
+          class="flex gap-2"
+        >
+          <button
+            aria-label="Edit identity deploy-3"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M12 20h9"
+              />
+              <path
+                d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+              />
+            </svg>
+          </button>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Delete identity deploy-3"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+            data-state="closed"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M4 7h16"
+              />
+              <path
+                d="M9 7V4h6v3"
+              />
+              <path
+                d="m6 7 1 13h10l1-13"
+              />
+              <path
+                d="M10 11v6"
+              />
+              <path
+                d="M14 11v6"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </article>
+    <nav
+      aria-label="Pagination"
+      class="flex items-center justify-between gap-4 text-sm"
+    >
+      <p
+        aria-live="polite"
+      >
+        1–3 of 3
+      </p>
+      <div
+        class="flex gap-2"
+      >
+        <button
+          aria-disabled="true"
+          aria-label="Previous page"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="m15 18-6-6 6-6"
+            />
+          </svg>
+        </button>
+        <button
+          aria-disabled="true"
+          aria-label="Next page"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="m9 18 6-6-6-6"
+            />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+</main>
+`;

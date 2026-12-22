@@ -97,6 +97,16 @@ describe('SideMenu', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('lists the SSH identities after the instances, and lights them on their own page only', async () => {
+    await renderInRouter(<SideMenu pathname="/ssh-identities" />)
+
+    expect(screen.getByRole('link', { name: 'SSH identities' })).toHaveAttribute('href', '/ssh-identities')
+    expect(screen.getByRole('link', { name: 'SSH identities' })).toHaveClass('font-semibold')
+    for (const name of ['Dashboard', 'Registrars', 'Clients', 'Domains', 'Datacenters', 'Instances', 'Audit log', 'Settings']) {
+      expect(screen.getByRole('link', { name })).not.toHaveClass('font-semibold')
+    }
+  })
+
   it('lists the audit log before the settings, and lights it on its own path only', async () => {
     const { container } = await renderInRouter(<SideMenu pathname="/audit" />)
 
@@ -118,6 +128,7 @@ describe('SideMenu', () => {
       'Domains',
       'Datacenters',
       'Instances',
+      'SSH identities',
       'Audit log',
       'Settings'
     ])
