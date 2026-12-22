@@ -550,9 +550,10 @@ export type ServiceCredentialUpdateInput = {
  * all services, localhost counting as 127.0.0.1 (else CONFLICT). The three billing fields come together or not at all: all null
  * (or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The subdomain must exist, else NOT_FOUND.
  *
- * url is an http or https URL with no user name or password, at most 2048 characters. version is 1 to 100 characters.
- * repositoryUrl is an http, https or ssh URL or git@host:path, with no password, at most 2048 characters. Each of the three is
- * trimmed and takes blank or null for none; any other value is BAD_USER_INPUT.
+ * url is an http or https URL with no user name or password, at most 2048 characters. version is 1 to 100 characters, none a
+ * control character. repositoryUrl is an http or https URL with no user name or password (a user name there is as often a
+ * token), an ssh URL with no password, or git@host:path, at most 2048 characters. Each of the three is trimmed and takes blank
+ * or null for none; any other value is BAD_USER_INPUT.
  */
 export type ServiceInput = {
   host?: string | null | undefined;

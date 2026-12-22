@@ -212,12 +212,20 @@ describe('the choice of a node', () => {
     expect(hasNodeChoice(source('REPLICA_SET', 'MONGODB', ['primary', 'arbiter']))).toBe(true)
   })
 
+  it('is there with a DNS seed list, for the outputs that go through the nodes', () => {
+    expect(hasNodeChoice(source('REPLICA_SET', 'MONGODB', ['secondary', 'primary'], 'db.example.test'))).toBe(true)
+  })
+
   it.each([
     ['one node', source('STANDALONE', 'POSTGRES', [null])],
     ['nodes already in the order of their roles', source('REPLICA_SET', 'POSTGRES', ['primary', 'standby'])],
     ['two mongos routers', source('SHARDED', 'MONGODB', ['mongos', 'mongos', 'shard'])],
     ['two Sentinels', source('SENTINEL', 'REDIS', ['master', 'sentinel', 'sentinel'])],
-    ['a DNS seed list', source('REPLICA_SET', 'MONGODB', ['secondary', 'primary'], 'db.example.test')],
+    [
+      'a DNS seed list and nodes already in order',
+      source('REPLICA_SET', 'MONGODB', ['primary', 'secondary'], 'db.example.test')
+    ],
+    ['a DNS seed list and no node', source('REPLICA_SET', 'MONGODB', [], 'db.example.test')],
     ['no node that holds data', source('REPLICA_SET', 'MONGODB', ['arbiter', 'arbiter'])]
   ])('is not there with %s', (_label, value) => {
     expect(hasNodeChoice(value)).toBe(false)
