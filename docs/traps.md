@@ -205,6 +205,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   `SearchPicker`, never a `select` whose `change` links: the arrows of a closed `select` fire it.
 - ⚠️ **A section saves, then the page reads again, and until then it holds the old read.** Start a second change from what was sent
   (`useSentSinceRead`), and close only the form that saved (`useOneEditor`): another one may have been opened meanwhile.
+- ⚠️ **A form keeps the refusal of its save with `useSaveFailure`, never with `useState`**: a form closed before the answer says it in a
+  toast, or the refused save looks done.
 - **`ServiceTable` draws what `detail` answers on a row of its own under the service.** `DomainTree` holds which service is open (one id), so the
   credentials of two services are never open at once.
 

@@ -9,6 +9,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconTrash, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import { prepareIcon } from '@/registrars/icon'
 import type { IconChange } from '@/registrars/iconChange'
 import { shownIcon } from '@/registrars/iconChange'
@@ -43,7 +44,7 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
   const [preparing, setPreparing] = useState(false)
   /** Which choice of a file is still wanted: another choice, or "Remove icon", takes its place. */
   const wanted = useRef<symbol | null>(null)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,

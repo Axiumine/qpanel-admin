@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -8,6 +7,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import type { ServerFormInput, ServerFormValues } from '@/servers/schemas'
 import { serverSchema } from '@/servers/schemas'
 
@@ -22,7 +22,7 @@ interface ServerFormProps {
 
 /** The form of a server, for a new one and for an existing one: a name and a note. Its datacenter is the page's. */
 export const ServerForm = ({ initial, submitLabel, onSave, onCancel }: ServerFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,

@@ -14,6 +14,7 @@ import { PasswordField } from '@/components/ui/PasswordField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { EngineName } from '@/instances/engines'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 /**
  * What the form hands over to save: the credential's fields, its roles, and a `password` only when it is to change. The authentication
@@ -66,7 +67,7 @@ export const AccountForm = ({
   onSave,
   onCancel
 }: AccountFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const [roles, setRoles] = useState(initialRoles)
   const [removing, setRemoving] = useState(false)
 

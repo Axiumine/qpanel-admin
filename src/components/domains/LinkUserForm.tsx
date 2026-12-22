@@ -9,6 +9,7 @@ import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import type { LinkedDraft } from '@/domains/drafts'
 import { useInstanceDatabases } from '@/instances/options'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
 
@@ -68,7 +69,7 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
   const [idInstance, setIdInstance] = useState('')
   const [user, setUser] = useState(NOBODY)
   const [pending, setPending] = useState(false)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const { instance, failed } = useInstanceDatabases(idInstance)
 
   const chooseInstance = (id: string) => {

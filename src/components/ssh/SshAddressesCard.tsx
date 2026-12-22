@@ -10,6 +10,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowDown, IconArrowUp, IconPen, IconPlus, IconTrash, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import { useSentSinceRead } from '@/lib/useSentSinceRead'
 import { addressesSaveFailure } from '@/ssh/messages'
 import type { SshAddress } from '@/ssh/outputs'
@@ -28,7 +29,7 @@ interface FormProps {
 }
 
 const AddressesForm = ({ initial, onSave }: FormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const {
     register,
     control,

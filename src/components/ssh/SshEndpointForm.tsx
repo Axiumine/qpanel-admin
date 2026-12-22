@@ -1,6 +1,5 @@
 import type { SshJumpUsersQuery } from '@gql/adminResource/graphql'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { useQuery } from 'urql'
 
@@ -12,6 +11,7 @@ import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import { JUMP_USERS_UNAVAILABLE } from '@/ssh/messages'
 import type { EndpointFormInput, EndpointFormValues } from '@/ssh/schemas'
 import { endpointSchema } from '@/ssh/schemas'
@@ -29,7 +29,7 @@ type JumpUsers = SshJumpUsersQuery['sshJumpUsers']
 const emptyPort = () => ({ port: '', protocol: 'TCP' as const })
 
 const Fields = ({ initial, jumpUsers, onSave }: Omit<SshEndpointFormProps, 'idServer'> & { jumpUsers: JumpUsers }) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const {
     register,
     control,

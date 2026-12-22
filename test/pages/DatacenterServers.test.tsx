@@ -443,3 +443,25 @@ describe('a form opened while another is being saved', () => {
     expect(screen.queryByRole('button', { name: 'Save server' })).not.toBeInTheDocument()
   })
 })
+
+describe('a refused save of a form that is no longer open', () => {
+  it('is said in a toast, so that it is not taken for a done one', async () => {
+    const saving = held()
+    const { stub } = await open({
+      UpdateServer: { ...refusedWithCode('INTERNAL', 'a message of the service'), gate: saving.gate }
+    })
+    await findTable()
+    pressHere('Edit server server-1')
+    press('Save server')
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(1)
+    })
+    pressHere('Add server')
+    expect(screen.queryByText(SERVER_SAVE_UNAVAILABLE)).not.toBeInTheDocument()
+
+    saving.release()
+
+    expect(await screen.findByText(SERVER_SAVE_UNAVAILABLE)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'New server' })).not.toHaveTextContent(SERVER_SAVE_UNAVAILABLE)
+  })
+})

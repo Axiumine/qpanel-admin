@@ -10,6 +10,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import type { WayDraft } from '@/ssh/logins'
 import { loginsProblem } from '@/ssh/logins'
 import type { SshUserFormInput, SshUserFormValues } from '@/ssh/schemas'
@@ -77,7 +78,7 @@ const readWays = (ways: readonly WayDraft[]) => {
  * replaces the stored one, and the remove button removes it. After each attempt the fields are emptied.
  */
 export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCancel }: SshUserFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const [ways, setWays] = useState(initialWays)
   const [problem, setProblem] = useState<string | null>(null)
   const [problems, setProblems] = useState<ReadonlyMap<number, WayProblems>>(new Map())
