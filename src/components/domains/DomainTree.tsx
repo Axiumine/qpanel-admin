@@ -49,6 +49,9 @@ interface TreeService {
   readonly server?: { readonly id: string; readonly name: string; readonly datacenterName: string } | null
   readonly host?: string | null
   readonly port?: number | null
+  readonly url?: string | null
+  readonly version?: string | null
+  readonly repositoryUrl?: string | null
   readonly priceCents?: number | null
   readonly invoiceFrequency?: InvoiceFrequencyName | null
   readonly paymentTermsDays?: number | null

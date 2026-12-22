@@ -687,6 +687,60 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                               data-state="closed"
                               type="button"
                             >
+                              URL
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Version
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
+                              Repository
+                              <span
+                                aria-hidden="true"
+                                class="text-ink-muted"
+                              >
+                                ↕
+                              </span>
+                            </button>
+                          </th>
+                          <th
+                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            scope="col"
+                          >
+                            <button
+                              class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                              data-state="closed"
+                              type="button"
+                            >
                               Price
                               <span
                                 aria-hidden="true"
@@ -790,6 +844,24 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             data-label="Port"
                           >
                             8080
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                            data-label="URL"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                            data-label="Version"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                            data-label="Repository"
+                          >
+                            —
                           </td>
                           <td
                             class="px-2 py-2 align-middle @3xl:px-3"
@@ -945,6 +1017,24 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                           <td
                             class="px-2 py-2 align-middle @3xl:px-3"
                             data-label="Port"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                            data-label="URL"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                            data-label="Version"
+                          >
+                            —
+                          </td>
+                          <td
+                            class="px-2 py-2 align-middle @3xl:px-3"
+                            data-label="Repository"
                           >
                             —
                           </td>

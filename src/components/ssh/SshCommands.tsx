@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { CopyBox } from '@/components/ssh/CopyBox'
+import { KnockButtons } from '@/components/ssh/KnockButtons'
 import { FormError } from '@/components/ui/FormError'
 import { SelectField } from '@/components/ui/SelectField'
 import { SSH_COMMANDS_NEED_ADDRESS, SSH_COMMANDS_UNWRITABLE } from '@/ssh/messages'
@@ -8,6 +9,7 @@ import type { SshAddress, SshEndpoint, SshUser } from '@/ssh/outputs'
 import { sshOutputs } from '@/ssh/outputs'
 
 interface SshCommandsProps {
+  idServer: string
   serverName: string
   endpoint: SshEndpoint | null
   /** The server's other addresses, any of which the commands can be written for. */
@@ -18,9 +20,10 @@ interface SshCommandsProps {
 /**
  * The commands that log a user in: the knock of each host that has one, `ssh` for each way to log in and the `~/.ssh/config` block, each
  * in a box with its copy button, for the server's address or for one of its others, as chosen. The route and the knock stay the same.
- * None holds a secret: those are typed at the prompt. They are built on every render and kept nowhere.
+ * None holds a secret: those are typed at the prompt. They are built on every render and kept nowhere. Above them, for a server that
+ * knocks and is reached directly, the buttons that have qPanel send the knock itself (`KnockButtons`).
  */
-export const SshCommands = ({ serverName, endpoint, addresses, user }: SshCommandsProps) => {
+export const SshCommands = ({ idServer, serverName, endpoint, addresses, user }: SshCommandsProps) => {
   const [chosen, setChosen] = useState<string>()
 
   if (endpoint === null) return <p className="text-sm text-ink-muted">{SSH_COMMANDS_NEED_ADDRESS}</p>
@@ -52,6 +55,7 @@ export const SshCommands = ({ serverName, endpoint, addresses, user }: SshComman
           </SelectField>
         </div>
       )}
+      <KnockButtons idServer={idServer} serverName={serverName} endpoint={endpoint} />
       {outputs === null ? (
         <FormError message={SSH_COMMANDS_UNWRITABLE} />
       ) : (

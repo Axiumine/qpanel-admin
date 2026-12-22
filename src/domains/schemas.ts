@@ -4,8 +4,9 @@ import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeDomainName, normalizeServiceHost, normalizeSubdomainLabel } from '@/domains/dns'
 import { ENVIRONMENTS } from '@/domains/environment'
 import { INVOICE_FREQUENCIES } from '@/domains/frequency'
+import { isRepositoryUrl, isServiceUrl, SERVICE_ADDRESS_MAX } from '@/domains/links'
 import { centsToEuros, eurosToCents } from '@/domains/money'
-import { blankToNull, optionalText } from '@/lib/optional'
+import { blankToNull, isBlankOr, optionalText } from '@/lib/optional'
 
 /**
  * The domain, subdomain and service forms, rule for rule what the service reads (its `src/modules/{domain,subdomain,service}/input.mts`):
@@ -25,11 +26,16 @@ export const PORT_MAX = 65_535
 /** The longest service name. */
 export const SERVICE_NAME_MAX = 100
 
+/** The longest version of a service. */
+export const SERVICE_VERSION_MAX = 100
+
 const DOMAIN_NAME_MESSAGE = 'Enter a domain name such as example.com or müller.de.'
 const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS_MAX)}.`
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
 const HOST_MESSAGE = 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.'
+export const SERVICE_URL_MESSAGE = 'Enter an http or https address with no user name or password in it.'
+export const REPOSITORY_URL_MESSAGE = 'Enter an http, https or ssh address, or git@host:path, with no password in it.'
 const HOST_NEEDS_SERVER = 'Choose the server this address is on.'
 const HOST_NEEDED = 'Enter the IP or localhost it listens on: a port on a server needs one.'
 
@@ -131,6 +137,15 @@ const hostField = z
     return host
   })
 
+/** An optional address of a service, trimmed, a blank one as `null`; `test` says whether it is one the service takes. */
+const addressField = (test: (text: string) => boolean, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(SERVICE_ADDRESS_MAX, `Use at most ${String(SERVICE_ADDRESS_MAX)} characters.`)
+    .refine(isBlankOr(test), message)
+    .transform(blankToNull)
+
 /**
  * The domain form. `name` comes out in its A-label form and `price` as `priceCents`, so that the output is what `DomainInput` takes
  * (the form's own names are for a person: they type euros, not cents).
@@ -213,6 +228,9 @@ export const serviceSchema = z
     idServer: z.string().transform(blankToNull),
     host: hostField,
     port: portField,
+    url: addressField(isServiceUrl, SERVICE_URL_MESSAGE),
+    version: optionalText(SERVICE_VERSION_MAX),
+    repositoryUrl: addressField(isRepositoryUrl, REPOSITORY_URL_MESSAGE),
     notes: optionalText(NOTE_BODY_MAX),
     invoiced: z.boolean(),
     price: z.string(),
@@ -220,8 +238,8 @@ export const serviceSchema = z
     paymentTermsDays: z.string().trim()
   })
   .transform((form, context) => {
-    const { name, idServer, host, port, notes } = form
-    const service = { name, idServer, host, port, notes }
+    const { name, idServer, host, port, url, version, repositoryUrl, notes } = form
+    const service = { name, idServer, host, port, url, version, repositoryUrl, notes }
 
     if (host !== null && idServer === null) context.addIssue({ code: 'custom', message: HOST_NEEDS_SERVER, path: ['idServer'] })
     // A port on a server is taken at an address: without one, nothing could tell that another service has it.

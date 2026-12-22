@@ -1,19 +1,10 @@
 import { z } from 'zod'
 
+import { isWebAddress } from '@/lib/webAddress'
+
 /** The caps of the registrar's texts, as the service holds them (its `REGISTRAR_NAME_MAX` and `REGISTRAR_WEBSITE_URL_MAX`). */
 export const REGISTRAR_NAME_MAX = 100
 export const REGISTRAR_WEBSITE_URL_MAX = 2048
-
-/**
- * An absolute `http` or `https` address, as the service reads it. Anything else would be a link that runs script (`javascript:`) or
- * goes nowhere (`mailto:` in a column of websites), and the service refuses it too. The form checks it, and so does the list before
- * it makes a link of what the service answered: a row written some other way must not become a script.
- */
-export const isWebAddress = (text: string): boolean => {
-  const url = URL.parse(text)
-
-  return url !== null && (url.protocol === 'http:' || url.protocol === 'https:')
-}
 
 /**
  * The registrar form. The website may be left blank, which says "none": `websiteUrl` comes out as `null`, and `updateRegistrar` reads

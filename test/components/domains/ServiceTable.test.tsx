@@ -6,7 +6,7 @@ import { ServiceTable } from '@/components/domains/ServiceTable'
 
 import { headerOf, pressHeader, sortableColumns, sortedColumns } from '../../helpers/sorting'
 
-const COLUMNS = ['Name', 'Server', 'Host', 'Port', 'Price', 'Invoiced', 'Days to pay', 'Notes']
+const COLUMNS = ['Name', 'Server', 'Host', 'Port', 'URL', 'Version', 'Repository', 'Price', 'Invoiced', 'Days to pay', 'Notes']
 
 const onServer = (id: string, name: string) => ({ id, name, datacenterName: 'Falkenstein' })
 
@@ -18,6 +18,9 @@ const SERVICES: readonly ListedService[] = [
     server: onServer('srv-2', 'web-2'),
     host: '10.0.0.9',
     port: 443,
+    url: 'https://bravo.example.test',
+    version: '2.0.0',
+    repositoryUrl: 'git@git.example.test:agency/bravo.git',
     priceCents: 550,
     invoiceFrequency: 'MONTHLY',
     paymentTermsDays: 15,
@@ -30,6 +33,9 @@ const SERVICES: readonly ListedService[] = [
     server: onServer('srv-3', 'web-10'),
     host: '10.0.0.10',
     port: 8080,
+    url: 'https://charlie.example.test',
+    version: '10.0.0',
+    repositoryUrl: 'git@git.example.test:agency/charlie.git',
     priceCents: 123456,
     invoiceFrequency: 'ONE_OFF',
     paymentTermsDays: 100,
@@ -41,6 +47,9 @@ const SERVICES: readonly ListedService[] = [
     server: onServer('srv-1', 'web-1'),
     host: '10.0.0.2',
     port: 80,
+    url: 'https://alpha.example.test',
+    version: '1.9',
+    repositoryUrl: 'git@git.example.test:agency/alpha.git',
     priceCents: 0,
     invoiceFrequency: 'SEMIANNUAL',
     paymentTermsDays: 0,
@@ -88,9 +97,9 @@ describe('ServiceTable', () => {
     expect(sortableColumns(table())).toEqual(COLUMNS)
     expect(sortedColumns(table())).toEqual([])
     const headers = within(table()).getAllByRole('columnheader')
-    expect(headers).toHaveLength(9)
-    expect(headers[8]).toHaveTextContent('Actions')
-    expect(headers[8]?.querySelector('button')).toBeNull()
+    expect(headers).toHaveLength(12)
+    expect(headers[11]).toHaveTextContent('Actions')
+    expect(headers[11]?.querySelector('button')).toBeNull()
   })
 
   it('writes each value of a service in its column', () => {
@@ -101,6 +110,9 @@ describe('ServiceTable', () => {
       'web-1 (Falkenstein)',
       '10.0.0.2',
       '80',
+      'https://alpha.example.test',
+      '1.9',
+      'git@git.example.test:agency/alpha.git',
       '€0.00',
       'Every six months',
       'On receipt',
@@ -111,6 +123,9 @@ describe('ServiceTable', () => {
       'web-10 (Falkenstein)',
       '10.0.0.10',
       '8080',
+      'https://charlie.example.test',
+      '10.0.0',
+      'git@git.example.test:agency/charlie.git',
       '€1,234.56',
       'One-off',
       '100 days',
@@ -123,7 +138,7 @@ describe('ServiceTable', () => {
     mount({ services: [{ id: 'svc-4', name: 'delta' }, ...SERVICES.slice(3), { id: 'svc-5', name: 'echo', notes: '' }] })
 
     for (const name of ['delta', 'echo']) {
-      expect(valuesOf(name)).toEqual([name, '—', '—', '—', '—', '—', '—', '—'])
+      expect(valuesOf(name)).toEqual([name, ...Array<string>(10).fill('—')])
     }
   })
 
@@ -132,6 +147,9 @@ describe('ServiceTable', () => {
       server: null,
       host: null,
       port: null,
+      url: null,
+      version: null,
+      repositoryUrl: null,
       priceCents: null,
       invoiceFrequency: null,
       paymentTermsDays: null,
@@ -139,7 +157,22 @@ describe('ServiceTable', () => {
     }
     mount({ services: [{ id: 'svc-6', name: 'foxtrot', ...nothing }] })
 
-    expect(valuesOf('foxtrot')).toEqual(['foxtrot', '—', '—', '—', '—', '—', '—', '—'])
+    expect(valuesOf('foxtrot')).toEqual(['foxtrot', ...Array<string>(10).fill('—')])
+  })
+
+  it('makes a link, in a new tab, of a web address, and plain text of any other, each cut short with the whole in its tooltip', () => {
+    mount()
+
+    const link = within(lineOf('alpha')).getByRole('link', { name: 'https://alpha.example.test' })
+    expect(link).toHaveAttribute('href', 'https://alpha.example.test')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link).toHaveAttribute('title', 'https://alpha.example.test')
+    expect(link).toHaveClass('block', 'max-w-40', 'truncate', '@3xl:max-w-64')
+    const repository = within(lineOf('alpha')).getByText('git@git.example.test:agency/alpha.git')
+    expect(repository.closest('a')).toBeNull()
+    expect(repository).toHaveClass('block', 'max-w-40', 'truncate', '@3xl:max-w-64')
+    expect(within(lineOf('alpha')).getAllByRole('link')).toHaveLength(1)
   })
 
   it('names each line by its service, and puts its buttons in the last cell', () => {
@@ -147,7 +180,7 @@ describe('ServiceTable', () => {
 
     expect(names()).toEqual(['bravo', 'delta', 'charlie', 'alpha'])
     for (const line of lines()) {
-      expect(line.children).toHaveLength(9)
+      expect(line.children).toHaveLength(12)
       expect(line.firstElementChild?.tagName).toBe('TH')
       expect(line.firstElementChild).toHaveAttribute('scope', 'row')
       expect([...line.children].slice(1).every((cell) => cell.tagName === 'TD')).toBe(true)
@@ -182,7 +215,7 @@ describe('ServiceTable', () => {
 
     expect(names()).toEqual(['bravo', 'delta', 'alpha'])
     const cell = screen.getByText('The form of charlie').closest('td') as HTMLElement
-    expect(cell).toHaveAttribute('colspan', '9')
+    expect(cell).toHaveAttribute('colspan', '12')
     expect(lines()).toHaveLength(4)
     expect(cell.closest('tr')).toBe(lines()[2])
     expect(cell.closest('tr')?.children).toHaveLength(1)
@@ -193,7 +226,7 @@ describe('ServiceTable', () => {
 
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('It cannot be deleted.')
-    expect(alert.closest('td')).toHaveAttribute('colspan', '9')
+    expect(alert.closest('td')).toHaveAttribute('colspan', '12')
     expect(lines()).toHaveLength(5)
     expect(alert.closest('tr')).toBe(lines()[2])
     expect(lines()[1]).toBe(lineOf('delta'))
@@ -219,7 +252,7 @@ describe('ServiceTable', () => {
     expect(lines()).toHaveLength(6)
     const shown = screen.getByText('The credentials of delta')
     expect(shown.closest('tr')).toBe(lines()[2])
-    expect(shown.closest('td')).toHaveAttribute('colspan', '9')
+    expect(shown.closest('td')).toHaveAttribute('colspan', '12')
     expect(screen.getByRole('alert').closest('tr')).toBe(lines()[3])
   })
 })

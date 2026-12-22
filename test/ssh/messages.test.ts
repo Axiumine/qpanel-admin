@@ -10,6 +10,15 @@ const coded = (code: string) =>
   new CombinedError({ graphQLErrors: [new GraphQLError('a message of the service', { extensions: { code } })] })
 
 describe('the SSH sentences', () => {
+  it('says of a sent knock that the packets left, and not that the port answered', () => {
+    expect(messages.knockSent('OPEN', 'web-1')).toBe(
+      'The opening knock packets were sent to web-1. This does not show that the port is open.'
+    )
+    expect(messages.knockSent('CLOSE', 'web-1')).toBe(
+      'The closing knock packets were sent to web-1. This does not show that the port is closed.'
+    )
+  })
+
   it('are fixed text', () => {
     expect(Object.fromEntries(Object.entries(messages).filter(([, value]) => typeof value === 'string'))).toStrictEqual({
       SERVER_LOAD_UNAVAILABLE: 'Could not load the server. Try again in a moment.',
@@ -19,6 +28,9 @@ describe('the SSH sentences', () => {
       ENDPOINT_IN_USE: 'Another server is reached through this one. Change that route first.',
       ENDPOINT_DELETE_UNAVAILABLE: 'Could not delete the SSH address. Try again in a moment.',
       JUMP_USERS_UNAVAILABLE: 'Could not load the users to pass through. Try again in a moment.',
+      KNOCK_REFUSED: 'The knock was refused: qPanel knocks only a server with a knock sequence that is reached directly.',
+      KNOCK_RATE_LIMITED: 'Too many knocks in a short time. Wait a while and try again.',
+      KNOCK_UNAVAILABLE: 'Could not send the knock. Try again in a moment.',
       SSH_USER_REFUSED: 'The user was refused: check the fields.',
       SSH_USER_NAME_TAKEN: 'This server already has a user of that name.',
       SSH_USER_GONE: 'This user no longer exists.',
@@ -61,6 +73,10 @@ describe('the SSH sentences', () => {
     ['endpointSaveFailure', 'BAD_USER_INPUT', messages.ENDPOINT_REFUSED],
     ['endpointSaveFailure', 'NOT_FOUND', SERVER_GONE],
     ['endpointSaveFailure', 'INTERNAL', messages.ENDPOINT_SAVE_UNAVAILABLE],
+    ['knockFailure', 'BAD_USER_INPUT', messages.KNOCK_REFUSED],
+    ['knockFailure', 'NOT_FOUND', SERVER_GONE],
+    ['knockFailure', 'RATE_LIMITED', messages.KNOCK_RATE_LIMITED],
+    ['knockFailure', 'INTERNAL', messages.KNOCK_UNAVAILABLE],
     ['endpointDeleteFailure', 'CONFLICT', messages.ENDPOINT_IN_USE],
     ['endpointDeleteFailure', 'NOT_FOUND', messages.ENDPOINT_GONE],
     ['endpointDeleteFailure', 'INTERNAL', messages.ENDPOINT_DELETE_UNAVAILABLE],

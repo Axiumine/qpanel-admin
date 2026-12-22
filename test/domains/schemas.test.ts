@@ -7,7 +7,9 @@ import {
   PAYMENT_TERMS_MAX,
   PORT_MAX,
   priceHint,
+  REPOSITORY_URL_MESSAGE,
   SERVICE_NAME_MAX,
+  SERVICE_URL_MESSAGE,
   serviceSchema,
   subdomainSchema
 } from '@/domains/schemas'
@@ -228,6 +230,9 @@ describe('serviceSchema', () => {
       idServer: null,
       host: null,
       port: null,
+      url: null,
+      version: null,
+      repositoryUrl: null,
       notes: null,
       priceCents: null,
       invoiceFrequency: null,
@@ -251,11 +256,59 @@ describe('serviceSchema', () => {
       idServer: null,
       host: null,
       port: 8080,
+      url: null,
+      version: null,
+      repositoryUrl: null,
       notes: 'n',
       priceCents: 999,
       invoiceFrequency: 'MONTHLY',
       paymentTermsDays: 15
     })
+  })
+
+  it('takes where it is opened, its version and its repository without the spaces around them, and blanks as none', () => {
+    expect(
+      service({
+        url: ' https://api.example.test/health ',
+        version: ' 2.4.1 ',
+        repositoryUrl: ' git@git.example.test:agency/api.git '
+      }).data
+    ).toMatchObject({
+      url: 'https://api.example.test/health',
+      version: '2.4.1',
+      repositoryUrl: 'git@git.example.test:agency/api.git'
+    })
+    expect(service({ url: '  ', version: '  ', repositoryUrl: '  ' }).data).toMatchObject({
+      url: null,
+      version: null,
+      repositoryUrl: null
+    })
+  })
+
+  it('refuses an address that is not one of the kinds it takes, beside its field', () => {
+    expect(issuesOf(service({ url: 'ftp://example.test', repositoryUrl: 'example.test/repository' }))).toEqual([
+      ['url', SERVICE_URL_MESSAGE],
+      ['repositoryUrl', REPOSITORY_URL_MESSAGE]
+    ])
+  })
+
+  it.each(['url', 'repositoryUrl'])('holds %s to 2048 characters', (field) => {
+    const address = `https://example.test/${'a'.repeat(2048 - 'https://example.test/'.length)}`
+
+    expect(service({ [field]: address }).success).toBe(true)
+    expect(issuesOf(service({ [field]: `${address}a` }))).toEqual([[field, 'Use at most 2048 characters.']])
+  })
+
+  it('holds the version to 100 characters', () => {
+    expect(service({ version: 'v'.repeat(100) }).success).toBe(true)
+    expect(issuesOf(service({ version: 'v'.repeat(101) }))).toEqual([['version', 'Use at most 100 characters.']])
+  })
+
+  it('says its sentences for the addresses', () => {
+    expect([SERVICE_URL_MESSAGE, REPOSITORY_URL_MESSAGE]).toEqual([
+      'Enter an http or https address with no user name or password in it.',
+      'Enter an http, https or ssh address, or git@host:path, with no password in it.'
+    ])
   })
 
   it('reads the price and the terms of a service without the spaces around them', () => {

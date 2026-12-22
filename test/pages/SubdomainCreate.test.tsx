@@ -223,6 +223,31 @@ describe('the form of a new subdomain', () => {
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
     })
 
+    it('lists a service with its version, its address as a link and its repository as the text it is', async () => {
+      await open()
+      press('Add a service')
+
+      fill('Name', 'api')
+      fill('URL', 'https://api.example.test')
+      fill('Version', '2.4.1')
+      fill('Repository', 'git@git.example.test:agency/api.git')
+      press('Save this service')
+
+      await waitFor(() => {
+        expect(servicesPart().queryByRole('button', { name: 'Save this service' })).not.toBeInTheDocument()
+      })
+      const [api] = servicesPart().getAllByRole('listitem')
+      const item = within(api as HTMLElement)
+      expect(item.getByText('Version 2.4.1')).toBeInTheDocument()
+      const link = item.getByRole('link', { name: 'https://api.example.test' })
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(link).toHaveClass('break-all')
+      const repository = item.getByText('git@git.example.test:agency/api.git')
+      expect(repository.closest('a')).toBeNull()
+      expect(repository).toHaveClass('break-all')
+    })
+
     it('gives a listed service a line only for what it has: a name alone is one line', async () => {
       await open()
 
@@ -676,8 +701,28 @@ describe('the form of a new subdomain', () => {
           environment: 'STAGING',
           notes: 'All at once.',
           services: [
-            { name: 'web', idServer: 'srv-1', host: 'localhost', port: 80, notes: null, ...billing },
-            { name: 'worker', idServer: null, host: null, port: null, notes: null, ...billing }
+            {
+              name: 'web',
+              idServer: 'srv-1',
+              host: 'localhost',
+              port: 80,
+              url: null,
+              version: null,
+              repositoryUrl: null,
+              notes: null,
+              ...billing
+            },
+            {
+              name: 'worker',
+              idServer: null,
+              host: null,
+              port: null,
+              url: null,
+              version: null,
+              repositoryUrl: null,
+              notes: null,
+              ...billing
+            }
           ],
           idAppDatabaseUsers: ['usr-1'],
           newDatabaseUsers: [

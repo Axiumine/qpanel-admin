@@ -179,6 +179,7 @@ type Query {
 }
 
 type Mutation {
+  knockServer(idServer: ID!, sequence: KnockSequenceKind! = OPEN): Boolean!
   """
   Changes the admin's password. Every other session of the admin ends; this one stays signed in. Errors: INVALID_PASSWORD (the
   current password is wrong), WEAK_PASSWORD (the new one breaks the policy), RATE_LIMITED.
@@ -1263,6 +1264,9 @@ input SubdomainServiceInput {
   port: Int
   idServer: ID
   host: String
+  url: String
+  version: String
+  repositoryUrl: String
   priceCents: Int
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
@@ -1350,6 +1354,9 @@ type Service {
   null. A service has a host only with a server.
   """
   host: String
+  url: String
+  version: String
+  repositoryUrl: String
 
   """
   The amount of each invoice, in euro cents (EUR is the only currency), or null when the service is not invoiced on its own.
@@ -1393,6 +1400,9 @@ input ServiceInput {
   port: Int
   idServer: ID
   host: String
+  url: String
+  version: String
+  repositoryUrl: String
   priceCents: Int
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
@@ -1410,6 +1420,9 @@ input ServiceUpdateInput {
   port: Int
   idServer: ID
   host: String
+  url: String
+  version: String
+  repositoryUrl: String
   priceCents: Int
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
@@ -2714,4 +2727,9 @@ input ServiceCredentialUpdateInput {
   username: String
   secret: String
   notes: String
+}
+
+enum KnockSequenceKind {
+  OPEN
+  CLOSE
 }
