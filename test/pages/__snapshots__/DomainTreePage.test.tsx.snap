@@ -607,7 +607,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                           class="border-b border-line"
                         >
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -625,7 +625,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -643,7 +643,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -661,7 +661,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -679,7 +679,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -697,7 +697,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -715,7 +715,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -733,7 +733,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -751,7 +751,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -769,7 +769,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button
@@ -787,7 +787,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </button>
                           </th>
                           <th
-                            class="px-2 py-2 font-semibold @3xl:px-3"
+                            class="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
                             scope="col"
                           >
                             <button

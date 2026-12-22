@@ -157,6 +157,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - **The password policy is qpanel-common's** (`auth/credentials`, `checkPassword`): never copy it here. The SPA's job is to say the services'
   sentences first; a rule changes with a release of the library.
 
+- **What a service's URL, version and repository may be, and how nodes are ordered by role, are qpanel-common's too** (`catalogues/service`,
+  `ConnectionInput.nodeChoice`): no copy of either here. `isWebAddress` (`src/lib/webAddress.ts`) answers another question, whether a saved text
+  may become a link.
+
 ## Forms, lists and pages
 
 - ⚠️ **`AccountForm` takes a required `variant`** (`'account'` or `'user'`), not an optional flag: only an account has the authentication database, and a
