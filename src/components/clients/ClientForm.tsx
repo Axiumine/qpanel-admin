@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
-import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
@@ -11,6 +10,7 @@ import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface ClientFormProps {
   /** What the form starts with: the client being edited, or every field empty for a new one. */
@@ -33,7 +33,7 @@ export interface ClientFormProps {
  * offered it for a client's would fill it in for them.
  */
 export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,

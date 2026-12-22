@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { ServerSelect } from '@/components/domains/ServerSelect'
@@ -15,6 +14,7 @@ import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
 import type { Option } from '@/domains/options'
 import type { ServiceFormInput, ServiceFormValues } from '@/domains/schemas'
 import { priceHint, serviceSchema } from '@/domains/schemas'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 interface ServiceFormProps {
   /** What the form starts with: the service being edited, or an empty one. */
@@ -42,7 +42,7 @@ export const ServiceForm = ({
   onSave,
   onCancel
 }: ServiceFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,

@@ -16,6 +16,7 @@ import type { Option, OptionsQuery } from '@/domains/options'
 import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import type { DomainFormInput, DomainFormValues } from '@/domains/schemas'
 import { domainSchema, priceHint } from '@/domains/schemas'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface DomainFormProps {
   /** What the form starts with: the domain being edited, or the defaults of a new one. */
@@ -37,7 +38,7 @@ const useHolderSearch = (term: string, paused: boolean): OptionsQuery => useClie
  * (`SearchPicker`); a domain whose holder is archived keeps it, through `current`.
  */
 export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: DomainFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const [registrar, setRegistrar] = useState<Option | null>(current?.registrar ?? null)
   const [holder, setHolder] = useState<Option | null>(current?.client ?? null)
 

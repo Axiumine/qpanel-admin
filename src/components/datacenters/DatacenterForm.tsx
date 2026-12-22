@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -10,6 +9,7 @@ import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
 import { datacenterSchema } from '@/datacenters/schemas'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface DatacenterFormProps {
   /** What the form starts with: the datacenter being edited, or the empty form of a new one. */
@@ -23,7 +23,7 @@ export interface DatacenterFormProps {
 
 /** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is, a note. */
 export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: DatacenterFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,

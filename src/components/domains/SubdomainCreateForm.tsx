@@ -20,6 +20,7 @@ import { SUBDOMAIN_LIST_MAX } from '@/domains/limits'
 import { LINKED_DRAFT_TWICE } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import { useServerOptions } from '@/servers/options'
 
 interface SubdomainCreateFormProps {
@@ -76,7 +77,7 @@ const DraftItem = ({ name, onRemove, children }: { name: string; onRemove: () =>
  */
 export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainCreateFormProps) => {
   const formId = useId()
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const [open, setOpen] = useState<Open | null>(null)
   const [services, setServices] = useState<readonly ServiceFormValues[]>([])
   const [linked, setLinked] = useState<readonly LinkedDraft[]>([])

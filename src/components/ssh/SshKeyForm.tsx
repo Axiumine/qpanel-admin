@@ -11,6 +11,7 @@ import { PasswordField } from '@/components/ui/PasswordField'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import type { SshKeyFormInput, SshKeyFormValues } from '@/ssh/schemas'
 import { KEY_KIND_LABEL, KEY_KINDS, secretVariables, sshKeySchema } from '@/ssh/schemas'
 
@@ -46,7 +47,7 @@ type SecretName = 'privateKey' | 'passphrase' | 'pin'
  * replaces the stored one, and the remove button removes it. After each attempt the fields are emptied.
  */
 export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: SshKeyFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const [removing, setRemoving] = useState<Readonly<Partial<Record<SecretName, boolean>>>>({})
 
   const {

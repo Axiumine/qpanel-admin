@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -9,6 +8,7 @@ import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
 import type { DatabaseInstance, DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
 import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 interface DatabaseNameFormProps {
   /** The database's instance: its engine and topology decide what a name is (a PostgreSQL identifier, a Redis index...). */
@@ -27,7 +27,7 @@ interface DatabaseNameFormProps {
 
 /** The form of an application database: its name, which is all it has, checked against its instance before the service is asked. */
 export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCancel }: DatabaseNameFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,

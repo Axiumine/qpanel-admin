@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
 import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
@@ -31,6 +31,7 @@ import type { NodeRoleOption } from '@/instances/nodeRoles'
 import { nodeRolesOf } from '@/instances/nodeRoles'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
 import { instanceSchema } from '@/instances/schemas'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface InstanceFormProps {
   /** What the form starts with: the instance being edited, or the defaults of a new one. */
@@ -58,7 +59,7 @@ const beyondCluster = (databases: readonly string[]): readonly string[] =>
   databases.filter((name) => name !== '0').toSorted((left, right) => Number(left) - Number(right))
 
 const Fields = ({ initial, datacenters, saved, databases = [], engineLocked, submitLabel, cancel, onSave }: FieldsProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const form = useForm<InstanceFormInput, unknown, InstanceFormValues>({
     resolver: zodResolver(instanceSchema),

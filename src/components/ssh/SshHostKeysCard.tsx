@@ -16,6 +16,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash, IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { useToasts } from '@/lib/toasts'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 import { hostKeyAddFailure, hostKeyDeleteFailure, SSH_KNOWN_HOSTS_UNAVAILABLE } from '@/ssh/messages'
 import { knownHosts, type SshAddress, type SshHostKey } from '@/ssh/outputs'
 import { type HostKeyFormInput, type HostKeyFormValues, hostKeySchema } from '@/ssh/schemas'
@@ -26,7 +27,7 @@ interface FormProps {
 }
 
 const HostKeyForm = ({ onSave }: FormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   const {
     register,
     handleSubmit,

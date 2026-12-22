@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -18,6 +17,7 @@ import {
   type CredentialFormValues,
   credentialSchema
 } from '@/domains/credentialSchema'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 interface CredentialFormProps {
   /** What the form starts with: the credential being edited, or an empty one. Never a secret. */
@@ -36,7 +36,7 @@ interface CredentialFormProps {
  * ⚠️ **The secret is write-only.** The field starts empty and is never filled from the service, and it is emptied after each attempt.
  */
 export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCancel }: CredentialFormProps) => {
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,
