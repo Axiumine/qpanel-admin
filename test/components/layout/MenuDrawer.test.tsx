@@ -55,7 +55,7 @@ const goTo = (path: string) => {
   fireEvent.click(screen.getByText(`go to ${path}`))
 }
 
-/** A `matchMedia` whose one query a test widens or narrows: jsdom has none. */
+/** A `matchMedia` whose one query a test widens or narrows: jsdom's own window never changes width. */
 const stubWindow = () => {
   // Kept by event type: only what listens for `change` hears of a new width, as in a browser.
   const byType = new Map<string, Set<() => void>>()
