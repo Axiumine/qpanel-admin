@@ -1077,3 +1077,31 @@ describe('a form opened while a link is being made', () => {
     expect(screen.getByRole('group', { name: 'New database user' })).toBeInTheDocument()
   })
 })
+
+describe('a database saved after another instance was chosen', () => {
+  it('is not chosen for the instance that is there now', async () => {
+    const saving = held()
+    const MONGO = instanceDatabases(3, 'MONGODB', [SHOP])
+    const { stub } = await open(withUsers(linkedUser(9)), {
+      ...PICKERS,
+      InstanceDatabases: [POSTGRES, MONGO, MONGO],
+      CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } }, gate: saving.gate }
+    })
+    fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+    await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+    choose('Instance', 'ins-1')
+    await screen.findByLabelText('Database')
+    choose('Database', 'new')
+    fill('Database name', 'ledger')
+    press('Save new database')
+    await waitForCalls(stub.calls, 'CreateAppDatabase')
+    choose('Instance', 'ins-3')
+    await screen.findByLabelText('Database')
+
+    saving.release()
+
+    await waitForCalls(stub.calls, 'InstanceDatabases', 3)
+    await screen.findByLabelText('Database')
+    expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+  })
+})

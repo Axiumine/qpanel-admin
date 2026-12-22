@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -560,5 +560,41 @@ describe('the settings page', () => {
 
       expect(callsOf(stub.calls, 'RequestEmailChange')).toHaveLength(1)
     })
+  })
+})
+
+describe('a password change refused after the page was left', () => {
+  it('is said in a toast', async () => {
+    const { gate, release } = hold()
+    stubGraphQL({
+      ChangePassword: { ...refusedWithCode('INTERNAL', 'a message of the service'), gate },
+      Clients: { pending: true }
+    })
+    const { router } = await renderRoute('/settings')
+    fillPassword()
+    press(passwordForm(), 'Save new password')
+    await act(() => router.navigate({ to: '/clients' }))
+
+    release()
+
+    expect(await screen.findByText(/^From the form you closed: /)).toBeInTheDocument()
+  })
+})
+
+describe('an email change refused after the page was left', () => {
+  it('is said in a toast', async () => {
+    const { gate, release } = hold()
+    stubGraphQL({
+      RequestEmailChange: { ...refusedWithCode('INTERNAL', 'a message of the service'), gate },
+      Clients: { pending: true }
+    })
+    const { router } = await renderRoute('/settings')
+    fillEmail()
+    press(emailForm(), 'Send link')
+    await act(() => router.navigate({ to: '/clients' }))
+
+    release()
+
+    expect(await screen.findByText(/^From the form you closed: /)).toBeInTheDocument()
   })
 })

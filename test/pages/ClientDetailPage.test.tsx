@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -707,5 +707,26 @@ describe('the client page', () => {
     await waitForCalls(stub.calls, 'Client', 2)
 
     expect(await screen.findByText('Archived on 30/11/2026.')).toBeInTheDocument()
+  })
+})
+
+describe('a note refused after the page was left', () => {
+  it('is said in a toast', async () => {
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const { stub, router } = await open({
+      AddClientNote: { ...refusedWithCode('INTERNAL', 'a message of the service'), gate },
+      Me: { pending: true }
+    })
+    fill('New note', 'Called back')
+    press('Save new note')
+    await waitForCalls(stub.calls, 'AddClientNote', 1)
+    await act(() => router.navigate({ to: '/settings' }))
+
+    release()
+
+    expect(await screen.findByText(`From the form you closed: ${NOTE_SAVE_UNAVAILABLE}`)).toBeInTheDocument()
   })
 })
