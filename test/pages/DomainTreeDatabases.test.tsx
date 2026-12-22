@@ -1,5 +1,5 @@
 import { MASK } from '@axiumine/qpanel-common/connection/types'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { PASSWORD_COPIED } from '@/accounts/messages'
@@ -1078,13 +1078,19 @@ describe('a form opened while a link is being made', () => {
   })
 })
 
+/** Long enough for a released answer to be handled, and for a request that it starts to be sent. */
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)))
+
+const instancesRead = (calls: Parameters<typeof callsOf>[0]) => callsOf(calls, 'InstanceDatabases').map((call) => call.variables)
+
 describe('a database saved after another instance was chosen', () => {
-  it('is not chosen for the instance that is there now', async () => {
+  const MONGO = instanceDatabases(3, 'MONGODB', [SHOP])
+
+  const saveThenChooseAnother = async () => {
     const saving = held()
-    const MONGO = instanceDatabases(3, 'MONGODB', [SHOP])
     const { stub } = await open(withUsers(linkedUser(9)), {
       ...PICKERS,
-      InstanceDatabases: [POSTGRES, MONGO, MONGO],
+      InstanceDatabases: [POSTGRES, MONGO, POSTGRES],
       CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } }, gate: saving.gate }
     })
     fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
@@ -1097,11 +1103,28 @@ describe('a database saved after another instance was chosen', () => {
     await waitForCalls(stub.calls, 'CreateAppDatabase')
     choose('Instance', 'ins-3')
     await screen.findByLabelText('Database')
+    return { stub, saving }
+  }
+
+  it('is not chosen for the instance that is there now, which is not read again', async () => {
+    const { stub, saving } = await saveThenChooseAnother()
 
     saving.release()
+    await settle()
+
+    expect(instancesRead(stub.calls)).toEqual([{ id: 'ins-1' }, { id: 'ins-3' }])
+    expect(screen.getByLabelText('Database')).toHaveValue('')
+    expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+  })
+
+  it('is read from the service when its own instance is chosen again', async () => {
+    const { stub, saving } = await saveThenChooseAnother()
+    saving.release()
+    await settle()
+
+    choose('Instance', 'ins-1')
 
     await waitForCalls(stub.calls, 'InstanceDatabases', 3)
-    await screen.findByLabelText('Database')
-    expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+    expect(instancesRead(stub.calls).at(-1)).toEqual({ id: 'ins-1' })
   })
 })

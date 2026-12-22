@@ -262,7 +262,8 @@ describe('the operations the SPA sends', () => {
       setAccessToken('tok-1')
       const c = client()
 
-      for (const [name, document] of Object.entries(DOCUMENTS)) {
+      // The variables fit no document in particular, so the documents are taken without their types.
+      for (const [name, document] of Object.entries<DocumentNode>(DOCUMENTS)) {
         const variables = { id: 'x', input: {} }
         if (textOf(document).startsWith('query')) await c.query(document, variables, CTX_ADMIN_RESOURCE).toPromise()
         else await c.mutation(document, variables, CTX_ADMIN_RESOURCE).toPromise()
