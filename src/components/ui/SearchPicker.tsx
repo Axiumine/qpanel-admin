@@ -81,8 +81,8 @@ export const SearchPicker = ({ label, selected, onSelect, useSearch, error, onBl
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      // Never below the first: pressed while nothing is listed yet, it must leave the first entry that arrives active.
-      if (open) setActive(Math.max(Math.min(current + 1, options.length - 1), 0))
+      // `current` holds this inside the list. Pressed while nothing is listed yet it gives 0: the first entry that arrives is active.
+      if (open) setActive(current + 1)
       else show()
       return
     }

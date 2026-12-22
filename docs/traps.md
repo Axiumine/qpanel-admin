@@ -235,7 +235,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   parts. The jobs of the matrix come from that file, so a new part needs no edit of `gates.yml`. ⚠️ The `gates` job must keep `if: always()`: a
   required check that is skipped counts as passed. A survivor shows in the job of its part only.
 - ⚠️ **The mutation run leaves `test/property/` out** (`vitest.mutation.config.ts`): random inputs must not decide whether a mutant is killed, so a line that only a property reaches is a survivor. Kill it with a unit test.
-- ⚠️ Reproduce a survivor by applying the mutant to the source by hand and running `yarn test`. Never lower a threshold, never exclude a file in
+- ⚠️ Reproduce a survivor by applying the mutant to the source by hand and running the gate's own suite,
+  `CI=true TZ=UTC yarn vitest run --config vitest.mutation.config.ts --bail=1`. Pass no `--update` argument, not even `--update=false`:
+  it was seen to delete snapshot files. Never lower a threshold, never exclude a file in
   `stryker.config.mjs`, never write `ignoreStatic`. An equivalent mutant gets a `// Stryker disable next-line <Mutator>: <why>`, or better,
   code restructured so it does not exist.
 - ⚠️ **A test that compares a sentence with the constant it came from kills no mutant of the constant** (both are emptied together): assert the words
@@ -247,6 +249,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   test of what is **sent**, not of what the DOM shows (jsdom and browsers snap a `select` to its first option without telling react-hook-form).
 - More equivalent mutants and their tests are under [Router](#router) (route tree factory, `getRouteApi`), [Forms, lists and pages](#forms-lists-and-pages)
   (no `defaultValues`, `reload()`, `setProblem(null)`, cache-first lists) and [Running the tests](#running-the-tests) (test names).
+- ⚠️ **One copy of each `@radix-ui` package** (`yarn why @radix-ui/react-dismissable-layer` names one version). With two, the tooltip and
+  the dialog keep separate layer stacks, the dialog takes Escape itself, and the `onKeyDown` handlers that close it under a tooltip become
+  dead code that the mutation gate reports. Raise the Radix packages together, then `yarn dedupe '@radix-ui/*'`.
 
 ## Gates and tooling
 

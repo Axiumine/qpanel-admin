@@ -354,6 +354,22 @@ describe('the domains page', () => {
       }
     )
 
+    it.each([
+      ['Client', 'ClientOptions', 'Beta S.p.A.'],
+      ['Registrar', 'RegistrarOptions', 'Registrar 1']
+    ])('asks for the choices of the %s filter again each time it is opened', async (label, operation, first) => {
+      const { stub } = await open()
+
+      for (const times of [1, 2]) {
+        fireEvent.click(combobox(label))
+        await waitFor(() => {
+          expect(asked(stub.calls, operation)).toHaveLength(times)
+        })
+        await screen.findByRole('option', { name: first })
+        fireEvent.keyDown(combobox(label), { key: 'Escape' })
+      }
+    })
+
     it('keeps the two filters and the search together', async () => {
       const { stub } = await open()
 

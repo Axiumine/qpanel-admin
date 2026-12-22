@@ -57,11 +57,14 @@ const goTo = (path: string) => {
 
 /** A `matchMedia` whose one query a test widens or narrows: jsdom has none. */
 const stubWindow = () => {
-  const listeners = new Set<() => void>()
+  // Kept by event type: only what listens for `change` hears of a new width, as in a browser.
+  const byType = new Map<string, Set<() => void>>()
+  const of = (type: string) => byType.get(type) ?? byType.set(type, new Set()).get(type)!
+  const listeners = of('change')
   const media = {
     matches: false,
-    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
-    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener)
+    addEventListener: (type: string, listener: () => void) => of(type).add(listener),
+    removeEventListener: (type: string, listener: () => void) => of(type).delete(listener)
   }
   const matchMedia = vi.fn((_query: string) => media)
   vi.stubGlobal('matchMedia', matchMedia)

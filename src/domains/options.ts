@@ -30,7 +30,7 @@ const searching = (search: string): { search?: string } => (search === '' ? {} :
  * The registrars, by name, those that match `search` when there is one, asked only while `paused` is off. Always from the service
  * (`network-only`): a picker that listed a registrar deleted since would offer a name that is gone.
  */
-export const useRegistrarOptions = (search = '', paused = false): OptionsQuery => {
+export const useRegistrarOptions = (search: string, paused: boolean): OptionsQuery => {
   const [{ data, error, fetching }] = useQuery({
     query: RegistrarOptionsDocument,
     variables: searching(search),
@@ -50,7 +50,7 @@ export const useRegistrarOptions = (search = '', paused = false): OptionsQuery =
 }
 
 /** The clients, by legal name, archived ones only when `includeArchived`; `search` and `paused` as for the registrars. */
-export const useClientOptions = (includeArchived: boolean, search = '', paused = false): OptionsQuery => {
+export const useClientOptions = (includeArchived: boolean, search: string, paused: boolean): OptionsQuery => {
   const [{ data, error, fetching }] = useQuery({
     query: ClientOptionsDocument,
     variables: { includeArchived, ...searching(search) },
