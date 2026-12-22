@@ -249,6 +249,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   test of what is **sent**, not of what the DOM shows (jsdom and browsers snap a `select` to its first option without telling react-hook-form).
 - More equivalent mutants and their tests are under [Router](#router) (route tree factory, `getRouteApi`), [Forms, lists and pages](#forms-lists-and-pages)
   (no `defaultValues`, `reload()`, `setProblem(null)`, cache-first lists) and [Running the tests](#running-the-tests) (test names).
+- ⚠️ **A survivor that no test ran against** (`testsCompleted` 0 in the report) is the runner, not the tests: `VITEST_MAX_WORKERS` in the
+  environment of a push does that, and `stryker.config.mjs` removes it. Keep that line.
 - ⚠️ **One copy of each `@radix-ui` package** (`yarn why @radix-ui/react-dismissable-layer` names one version). With two, the tooltip and
   the dialog keep separate layer stacks, the dialog takes Escape itself, and the `onKeyDown` handlers that close it under a tooltip become
   dead code that the mutation gate reports. Raise the Radix packages together, then `yarn dedupe '@radix-ui/*'`.

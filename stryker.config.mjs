@@ -7,6 +7,10 @@ import { EXCLUDED, mutatePatterns } from './scripts/mutation-shards.mjs'
 // asked of each part is the same 100.
 const shard = process.env.MUTATION_SHARD
 
+// ⚠️ Vitest reads this variable after every option, so it would override the single worker Stryker's runner asks for. With
+// several, a bail can cancel the next mutant's run: no test runs, and the mutant is reported as survived.
+delete process.env.VITEST_MAX_WORKERS
+
 /**
  * Mutation testing gate: 100, the same as the four services and qpanel-common.
  *
