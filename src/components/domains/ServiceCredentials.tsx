@@ -9,10 +9,10 @@ import { CredentialForm } from '@/components/domains/CredentialForm'
 import { CopyBox } from '@/components/ssh/CopyBox'
 import { StoredSecret } from '@/components/ssh/StoredSecret'
 import { Badge } from '@/components/ui/Badge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { credentialCreateFailure, credentialDeleteFailure, credentialUpdateFailure } from '@/domains/credentialMessages'
 import { CREDENTIAL_KIND_LABEL, type CredentialFormValues, EMPTY_CREDENTIAL } from '@/domains/credentialSchema'
@@ -149,18 +149,11 @@ export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsPro
                     >
                       <IconPen />
                     </IconButton>
-                    <ConfirmDialog
-                      trigger={
-                        <IconButton variant="danger" label={`Delete credential ${owner}`} tooltip="Delete credential">
-                          <IconTrash />
-                        </IconButton>
-                      }
+                    <DeleteButton
+                      action="Delete credential"
+                      label={`Delete credential ${owner}`}
                       title="Delete this credential?"
                       description={`${credential.label} and its stored secret will be deleted. This cannot be undone.`}
-                      confirmText="Delete"
-                      confirmLabel="Delete credential"
-                      confirmIcon={<IconTrash />}
-                      cancelLabel="Cancel deletion"
                       onConfirm={() => void remove(credential)}
                     />
                   </div>

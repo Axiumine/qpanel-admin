@@ -5,12 +5,12 @@ import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DbInstancesDocument } from '@/api/operations/adminResource/dbInstances'
-import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { columnHelper } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
-import { Pagination } from '@/components/ui/Pagination'
+import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { SelectField } from '@/components/ui/SelectField'
 import { useDatacenterOptions } from '@/datacenters/options'
@@ -179,20 +179,17 @@ export const InstancesPage = () => {
 
       {instances === undefined && error === undefined ? <Loading label="Loading the instances…" /> : null}
 
-      {instances === undefined ? null : (
-        <>
-          <DataTable
-            label="Instances"
-            columns={columns}
-            rows={instances.items}
-            sort={sort}
-            sortFields={SORT_FIELDS}
-            onSort={onSort}
-          />
-          {instances.items.length === 0 ? <p className="text-sm text-ink-muted">No instances found.</p> : null}
-          <Pagination page={page} shown={instances.items.length} total={instances.total} onPageChange={setPage} />
-        </>
-      )}
+      <PagedTable
+        label="Instances"
+        columns={columns}
+        list={instances}
+        sort={sort}
+        sortFields={SORT_FIELDS}
+        onSort={onSort}
+        page={page}
+        onPageChange={setPage}
+        empty="No instances found."
+      />
     </div>
   )
 }

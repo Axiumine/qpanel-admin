@@ -1,12 +1,11 @@
 import { MASK } from '@axiumine/qpanel-common/connection/types'
 import { useId } from 'react'
 
-import { nothingCopied } from '@/accounts/messages'
+import { useCopySecret } from '@/accounts/useCopySecret'
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
-import { useCopyNotice } from '@/lib/useCopyNotice'
 import { sshRevealFailure } from '@/ssh/messages'
 
 export interface StoredSecretProps {
@@ -20,24 +19,13 @@ export interface StoredSecretProps {
 
 const Stored = ({ secretId, noun, owner }: StoredSecretProps) => {
   const { revealed, pending, problem, reveal, read, hide } = useSecretReveal(secretId, sshRevealFailure)
-  const { copy, copyWhenReady } = useCopyNotice()
   const hidden = revealed === null
   const hintId = useId()
   const title = `${noun.charAt(0).toUpperCase()}${noun.slice(1)}`
   const copied = `${title} copied.`
   const hint = `Hidden again after ${String(REVEAL_VISIBLE_MS / 1000)} seconds.`
-
-  // As a stored password (`StoredPassword`): what is shown is copied as it is; a masked secret is asked for, goes to the clipboard and is
-  // kept nowhere, and the line stays masked.
-  const copySecret = () => {
-    if (revealed !== null) return copy(revealed, copied)
-
-    return copyWhenReady(async () => {
-      const answer = await read()
-
-      return 'problem' in answer ? { problem: nothingCopied(answer.problem) } : { text: answer.value }
-    }, copied)
-  }
+  // As a stored password (`StoredPassword`).
+  const copySecret = useCopySecret({ revealed, read }, copied)
 
   return (
     <div className="flex flex-col gap-1">

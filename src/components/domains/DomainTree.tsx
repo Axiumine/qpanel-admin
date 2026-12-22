@@ -12,15 +12,16 @@ import { UpdateSubdomainDocument } from '@/api/operations/adminResource/updateSu
 import type { ListedCredential } from '@/components/domains/ServiceCredentials'
 import { ServiceCredentials } from '@/components/domains/ServiceCredentials'
 import { ServiceForm } from '@/components/domains/ServiceForm'
+import type { ListedService } from '@/components/domains/ServiceTable'
 import { ServiceTable } from '@/components/domains/ServiceTable'
 import { SubdomainCreateForm } from '@/components/domains/SubdomainCreateForm'
 import { SubdomainDatabases } from '@/components/domains/SubdomainDatabases'
 import { SubdomainForm } from '@/components/domains/SubdomainForm'
 import { Badge } from '@/components/ui/Badge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconChevronUp, IconKey, IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconChevronUp, IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { APEX_LABEL } from '@/domains/dns'
 import type { NewSubdomain } from '@/domains/drafts'
@@ -28,7 +29,6 @@ import { hasContents } from '@/domains/drafts'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL } from '@/domains/environment'
 import { EMPTY_SERVICE, serviceToFormInput, subdomainToFormInput } from '@/domains/form'
-import type { InvoiceFrequencyName } from '@/domains/frequency'
 import {
   serviceCreateFailure,
   serviceDeleteFailure,
@@ -42,20 +42,8 @@ import type { ServiceFormValues, SubdomainFormValues } from '@/domains/schemas'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { serverLabel } from '@/servers/options'
 
-interface TreeService {
-  readonly id: string
-  readonly name: string
+interface TreeService extends ListedService {
   readonly idServer?: string | null
-  readonly server?: { readonly id: string; readonly name: string; readonly datacenterName: string } | null
-  readonly host?: string | null
-  readonly port?: number | null
-  readonly url?: string | null
-  readonly version?: string | null
-  readonly repositoryUrl?: string | null
-  readonly priceCents?: number | null
-  readonly invoiceFrequency?: InvoiceFrequencyName | null
-  readonly paymentTermsDays?: number | null
-  readonly notes?: string | null
   readonly credentials: readonly ListedCredential[]
 }
 
@@ -217,22 +205,11 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                       >
                         <IconPen />
                       </IconButton>
-                      <ConfirmDialog
-                        trigger={
-                          <IconButton
-                            variant="danger"
-                            label={`Delete subdomain ${subdomain.unicodeFqdn}`}
-                            tooltip="Delete subdomain"
-                          >
-                            <IconTrash />
-                          </IconButton>
-                        }
+                      <DeleteButton
+                        action="Delete subdomain"
+                        label={`Delete subdomain ${subdomain.unicodeFqdn}`}
                         title="Delete this subdomain?"
                         description="Deleting this subdomain also deletes its services. This cannot be undone."
-                        confirmText="Delete"
-                        confirmLabel="Delete subdomain"
-                        confirmIcon={<IconTrash />}
-                        cancelLabel="Cancel deletion"
                         onConfirm={() => void deleteSubdomain(subdomain.id)}
                       />
                     </div>
@@ -315,18 +292,11 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                         >
                           <IconPen />
                         </IconButton>
-                        <ConfirmDialog
-                          trigger={
-                            <IconButton variant="danger" label={`Delete service ${service.name}`} tooltip="Delete service">
-                              <IconTrash />
-                            </IconButton>
-                          }
+                        <DeleteButton
+                          action="Delete service"
+                          label={`Delete service ${service.name}`}
                           title="Delete this service?"
                           description="The service will be deleted. This cannot be undone."
-                          confirmText="Delete"
-                          confirmLabel="Delete service"
-                          confirmIcon={<IconTrash />}
-                          cancelLabel="Cancel deletion"
                           onConfirm={() => void deleteService(service.id)}
                         />
                       </>

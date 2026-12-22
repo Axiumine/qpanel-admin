@@ -1,19 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 
+import { BillingFields } from '@/components/domains/BillingFields'
 import { ServerSelect } from '@/components/domains/ServerSelect'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
-import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
-import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
 import type { Option } from '@/domains/options'
 import type { ServiceFormInput, ServiceFormValues } from '@/domains/schemas'
-import { priceHint, serviceSchema } from '@/domains/schemas'
+import { serviceSchema } from '@/domains/schemas'
 import { useSaveFailure } from '@/lib/useSaveFailure'
 
 interface ServiceFormProps {
@@ -104,31 +103,12 @@ export const ServiceForm = ({
         />
         <CheckboxField label="Billed on its own" {...register('invoiced')} />
         {invoiced ? (
-          <>
-            <TextField
-              label="Price (EUR)"
-              autoComplete="off"
-              inputMode="decimal"
-              hint={priceHint()}
-              error={errors.price?.message}
-              {...register('price')}
-            />
-            <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
-              {INVOICE_FREQUENCIES.map((frequency) => (
-                <option key={frequency} value={frequency}>
-                  {FREQUENCY_LABEL[frequency]}
-                </option>
-              ))}
-            </SelectField>
-            <TextField
-              label="Days to pay"
-              autoComplete="off"
-              inputMode="numeric"
-              hint="0 to 365 days from the invoice."
-              error={errors.paymentTermsDays?.message}
-              {...register('paymentTermsDays')}
-            />
-          </>
+          <BillingFields
+            price={register('price')}
+            invoiceFrequency={register('invoiceFrequency')}
+            paymentTermsDays={register('paymentTermsDays')}
+            errors={errors}
+          />
         ) : null}
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>

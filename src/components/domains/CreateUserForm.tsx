@@ -7,13 +7,9 @@ import { CreateAppDatabaseDocument } from '@/api/operations/adminResource/create
 import { CreateAppDatabaseUserDocument } from '@/api/operations/adminResource/createAppDatabaseUser'
 import { DatabaseNameForm } from '@/components/databases/DatabaseNameForm'
 import { DatabaseSelect } from '@/components/databases/DatabaseSelect'
-import { InstancePicker } from '@/components/databases/InstancePicker'
-import { InstanceStatus } from '@/components/databases/InstanceStatus'
+import { NewDatabaseUserFrame } from '@/components/databases/NewDatabaseUserFrame'
 import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
-import { FormCorner } from '@/components/ui/FormButtons'
-import { IconButton } from '@/components/ui/IconButton'
-import { IconX } from '@/components/ui/icons'
 import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
 import { databaseCreateFailure, userCreateFailure } from '@/databases/messages'
 import { useInstanceDatabases } from '@/instances/options'
@@ -69,18 +65,14 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
   }
 
   return (
-    <div role="group" aria-label="New database user" className="flex flex-col gap-3">
-      <FormCorner>
-        <IconButton label="Cancel new database user" onClick={onCancel}>
-          <IconX />
-        </IconButton>
-      </FormCorner>
-      <div className="max-w-xl">
-        <InstancePicker value={idInstance} onChange={chooseInstance} />
-      </div>
-      {instance === undefined ? (
-        <InstanceStatus idInstance={idInstance} failed={failed} />
-      ) : (
+    <NewDatabaseUserFrame
+      idInstance={idInstance}
+      onChooseInstance={chooseInstance}
+      instance={instance}
+      failed={failed}
+      onCancel={onCancel}
+    >
+      {(instance) => (
         <>
           <div className="max-w-xl">
             <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={chooseDatabase} />
@@ -102,6 +94,6 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
           ) : null}
         </>
       )}
-    </div>
+    </NewDatabaseUserFrame>
   )
 }

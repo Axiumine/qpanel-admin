@@ -7,10 +7,11 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DeleteSshEndpointDocument } from '@/api/operations/adminResource/deleteSshEndpoint'
 import { SetSshEndpointDocument } from '@/api/operations/adminResource/setSshEndpoint'
 import { SshEndpointForm } from '@/components/ssh/SshEndpointForm'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
+import { DetailList } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash, IconX } from '@/components/ui/icons'
+import { IconPen, IconPlus, IconX } from '@/components/ui/icons'
 import { EMPTY_CELL } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
 import { describeHop, describeKnock } from '@/ssh/describe'
@@ -59,16 +60,7 @@ const Details = ({ endpoint }: { endpoint: SshEndpoint }) => {
     ...knocking
   ]
 
-  return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-      {lines.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-xs text-ink-muted">{label}</dt>
-          <dd className="text-sm break-words">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
+  return <DetailList lines={lines} />
 }
 
 interface SshEndpointCardProps {
@@ -134,18 +126,10 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
               {endpoint === null ? <IconPlus /> : <IconPen />}
             </IconButton>
             {endpoint === null ? null : (
-              <ConfirmDialog
-                trigger={
-                  <IconButton variant="danger" label="Delete SSH address">
-                    <IconTrash />
-                  </IconButton>
-                }
+              <DeleteButton
+                action="Delete SSH address"
                 title="Delete the SSH address?"
                 description="The address, the knock and the route of this server will be deleted. Its users stay. This cannot be undone."
-                confirmText="Delete"
-                confirmLabel="Delete SSH address"
-                confirmIcon={<IconTrash />}
-                cancelLabel="Cancel deletion"
                 onConfirm={() => void remove()}
               />
             )}

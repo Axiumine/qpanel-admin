@@ -8,10 +8,10 @@ import type { SshUserSaveValues } from '@/components/ssh/SshUserForm'
 import { SshUserForm } from '@/components/ssh/SshUserForm'
 import { StoredSecret } from '@/components/ssh/StoredSecret'
 import { UserIdentities } from '@/components/ssh/UserIdentities'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconChevronUp, IconPen, IconPlug, IconTrash } from '@/components/ui/icons'
+import { IconChevronUp, IconPen, IconPlug } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { sshUserToFormInput, sshUserToWays } from '@/ssh/form'
 import { describeLogin } from '@/ssh/logins'
@@ -81,18 +81,12 @@ export const SshUserCard = ({
               <IconButton label={`Edit SSH user ${user.username}`} tooltip="Edit user" onClick={onEdit}>
                 <IconPen />
               </IconButton>
-              <ConfirmDialog
-                trigger={
-                  <IconButton variant="danger" label={`Delete SSH user ${user.username}`} tooltip="Delete user">
-                    <IconTrash />
-                  </IconButton>
-                }
+              <DeleteButton
+                action="Delete SSH user"
+                label={`Delete SSH user ${user.username}`}
+                tooltip="Delete user"
                 title="Delete this SSH user?"
                 description={`${user.username}, their keys and their stored secrets will be deleted. This cannot be undone.`}
-                confirmText="Delete"
-                confirmLabel="Delete SSH user"
-                confirmIcon={<IconTrash />}
-                cancelLabel="Cancel deletion"
                 onConfirm={onDelete}
               />
             </div>

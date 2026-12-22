@@ -8,12 +8,14 @@ import { DeleteDomainDocument } from '@/api/operations/adminResource/deleteDomai
 import { DomainDocument } from '@/api/operations/adminResource/domain'
 import { DomainTree } from '@/components/domains/DomainTree'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
+import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconTrash } from '@/components/ui/icons'
+import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
+import { RecordDates } from '@/components/ui/RecordDates'
 import { domainDeleteFailure, domainLoadFailure } from '@/domains/messages'
 import { priceText, termsText } from '@/domains/price'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
@@ -102,18 +104,10 @@ export const DomainDetailPage = () => {
               <IconPen />
             </Link>
           </IconButton>
-          <ConfirmDialog
-            trigger={
-              <IconButton variant="danger" label="Delete domain">
-                <IconTrash />
-              </IconButton>
-            }
+          <DeleteButton
+            action="Delete domain"
             title="Delete this domain?"
             description="Deleting this domain also deletes its subdomains and services. This cannot be undone."
-            confirmText="Delete"
-            confirmLabel="Delete domain"
-            confirmIcon={<IconTrash />}
-            cancelLabel="Cancel deletion"
             onConfirm={() => void remove()}
           />
         </div>
@@ -121,23 +115,11 @@ export const DomainDetailPage = () => {
 
       {failure === null ? null : <FormError message={failure} />}
 
-      <section aria-label="Details" className="rounded-box border border-line bg-surface p-6">
-        <h2 className="mb-4 text-lg font-semibold">Details</h2>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-          {lines.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs text-ink-muted">{label}</dt>
-              <dd className="text-sm break-words whitespace-pre-wrap">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <DetailsSection title="Details" lines={lines} keepsLines />
 
       <DomainTree domain={saved} subdomains={saved.subdomains} onChanged={refresh} />
 
-      <p className="text-xs text-ink-muted">
-        Created {dayOf(saved.createdAt)}. Last changed {dayOf(saved.updatedAt)}.
-      </p>
+      <RecordDates createdAt={saved.createdAt} updatedAt={saved.updatedAt} />
     </div>
   )
 }

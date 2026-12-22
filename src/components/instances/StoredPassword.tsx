@@ -2,12 +2,12 @@ import { MASK } from '@axiumine/qpanel-common/connection/types'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 
-import { NO_PASSWORD_STORED, nothingCopied, PASSWORD_COPIED } from '@/accounts/messages'
+import { NO_PASSWORD_STORED, PASSWORD_COPIED } from '@/accounts/messages'
+import { useCopySecret } from '@/accounts/useCopySecret'
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
-import { useCopyNotice } from '@/lib/useCopyNotice'
 
 interface LineProps {
   /** Whose password it is: it names the line, so that two on a page can be told apart. */
@@ -46,21 +46,10 @@ const NoPassword = ({ owner }: { owner: string }) => (
 /** The line of a stored password: the mask, until the eye reveals it. The value and its 30-second timer are `useSecretReveal`'s. */
 const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
   const { revealed, pending, problem, reveal, read, hide } = useSecretReveal(secretId)
-  const { copy, copyWhenReady } = useCopyNotice()
+  const copyPassword = useCopySecret({ revealed, read }, PASSWORD_COPIED)
   const hidden = revealed === null
   const hintId = useId()
   const hint = `Hidden again after ${String(REVEAL_VISIBLE_MS / 1000)} seconds.`
-
-  // What is shown is copied as it is. A masked password is asked for, goes to the clipboard and is kept nowhere: the line stays masked.
-  const copyPassword = () => {
-    if (revealed !== null) return copy(revealed, PASSWORD_COPIED)
-
-    return copyWhenReady(async () => {
-      const answer = await read()
-
-      return 'problem' in answer ? { problem: nothingCopied(answer.problem) } : { text: answer.value }
-    }, PASSWORD_COPIED)
-  }
 
   return (
     <div className="flex flex-col gap-1">

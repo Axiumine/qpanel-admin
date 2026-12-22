@@ -8,10 +8,10 @@ import { KeyDetails } from '@/components/ssh/KeyDetails'
 import type { SshKeySaveValues } from '@/components/ssh/SshKeyForm'
 import { SshKeyForm } from '@/components/ssh/SshKeyForm'
 import { Badge } from '@/components/ui/Badge'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconPen, IconPlus } from '@/components/ui/icons'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { EMPTY_SSH_KEY, sshKeyToFormInput } from '@/ssh/form'
@@ -127,18 +127,11 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
                     >
                       <IconPen />
                     </IconButton>
-                    <ConfirmDialog
-                      trigger={
-                        <IconButton variant="danger" label={`Delete key ${owner}`} tooltip="Delete key">
-                          <IconTrash />
-                        </IconButton>
-                      }
+                    <DeleteButton
+                      action="Delete key"
+                      label={`Delete key ${owner}`}
                       title="Delete this key?"
                       description={`${key.label} and its stored secrets will be deleted. This cannot be undone.`}
-                      confirmText="Delete"
-                      confirmLabel="Delete key"
-                      confirmIcon={<IconTrash />}
-                      cancelLabel="Cancel deletion"
                       onConfirm={() => void remove(key)}
                     />
                   </div>

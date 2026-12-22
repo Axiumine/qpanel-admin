@@ -8,18 +8,17 @@ import { ClientExportDocument } from '@/api/operations/adminResource/clientExpor
 import { ClientsDocument } from '@/api/operations/adminResource/clients'
 import { CLIENTS_LOAD_UNAVAILABLE } from '@/clients/messages'
 import { CheckboxField } from '@/components/ui/CheckboxField'
-import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { OneLine } from '@/components/ui/OneLine'
-import { Pagination } from '@/components/ui/Pagination'
+import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { clientsCsv } from '@/export/clients'
-import { csvFileName, downloadCsv } from '@/export/download'
-import { readAll } from '@/export/readAll'
+import { saveCsv, wholeAnswer } from '@/export/saveCsv'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -94,22 +93,19 @@ export const ClientsPage = () => {
 
   const clients = data?.clients
 
-  const exportCsv = async (): Promise<boolean> => {
-    const rows = await readAll(async (paging) => {
-      const variables = { ...filter, ...paging }
-      const result = await client
-        .query(ClientExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
-        .toPromise()
+  const exportCsv = (): Promise<boolean> =>
+    saveCsv(
+      'clients',
+      async (paging) => {
+        const variables = { ...filter, ...paging }
+        const result = await client
+          .query(ClientExportDocument, variables, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
+          .toPromise()
 
-      // An answer with errors beside its rows would save blanks where a field failed: it counts as no answer.
-      return (result.error === undefined ? result.data : undefined)?.clients
-    })
-
-    if (rows === undefined) return false
-
-    downloadCsv(csvFileName('clients'), clientsCsv(rows))
-    return true
-  }
+        return wholeAnswer(result)?.clients
+      },
+      clientsCsv
+    )
 
   return (
     <div className="flex flex-col gap-4">
@@ -148,20 +144,17 @@ export const ClientsPage = () => {
 
       {clients === undefined && error === undefined ? <Loading label="Loading the clients…" /> : null}
 
-      {clients === undefined ? null : (
-        <>
-          <DataTable
-            label="Clients"
-            columns={columns}
-            rows={clients.items}
-            sort={sort}
-            sortFields={SORT_FIELDS}
-            onSort={onSort}
-          />
-          {clients.items.length === 0 ? <p className="text-sm text-ink-muted">No clients found.</p> : null}
-          <Pagination page={page} shown={clients.items.length} total={clients.total} onPageChange={setPage} />
-        </>
-      )}
+      <PagedTable
+        label="Clients"
+        columns={columns}
+        list={clients}
+        sort={sort}
+        sortFields={SORT_FIELDS}
+        onSort={onSort}
+        page={page}
+        onPageChange={setPage}
+        empty="No clients found."
+      />
     </div>
   )
 }

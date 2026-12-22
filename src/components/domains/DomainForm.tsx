@@ -3,19 +3,18 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useController, useForm } from 'react-hook-form'
 
+import { BillingFields } from '@/components/domains/BillingFields'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { SearchPicker } from '@/components/ui/SearchPicker'
-import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
-import { FREQUENCY_LABEL, INVOICE_FREQUENCIES } from '@/domains/frequency'
 import type { Option, OptionsQuery } from '@/domains/options'
 import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import type { DomainFormInput, DomainFormValues } from '@/domains/schemas'
-import { domainSchema, priceHint } from '@/domains/schemas'
+import { domainSchema } from '@/domains/schemas'
 import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface DomainFormProps {
@@ -102,28 +101,11 @@ export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: Do
           error={errors.idClient?.message}
         />
         <TextField label="Expires on" type="date" error={errors.expiresOn?.message} {...register('expiresOn')} />
-        <TextField
-          label="Price (EUR)"
-          autoComplete="off"
-          inputMode="decimal"
-          hint={priceHint()}
-          error={errors.price?.message}
-          {...register('price')}
-        />
-        <SelectField label="Invoiced" error={errors.invoiceFrequency?.message} {...register('invoiceFrequency')}>
-          {INVOICE_FREQUENCIES.map((frequency) => (
-            <option key={frequency} value={frequency}>
-              {FREQUENCY_LABEL[frequency]}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Days to pay"
-          autoComplete="off"
-          inputMode="numeric"
-          hint="0 to 365 days from the invoice."
-          error={errors.paymentTermsDays?.message}
-          {...register('paymentTermsDays')}
+        <BillingFields
+          price={register('price')}
+          invoiceFrequency={register('invoiceFrequency')}
+          paymentTermsDays={register('paymentTermsDays')}
+          errors={errors}
         />
         <CheckboxField label="Renews automatically" {...register('autoRenew')} />
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />

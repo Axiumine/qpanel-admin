@@ -180,6 +180,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - ⚠️ **A CSV cell is made harmless after `;`, a tab and a line break too** (`src/export/csv.ts`): a spreadsheet of another locale splits there and reads
   the rest as a new cell. Do not reduce the rule to the first character, and do not add a secret or a password column to an export.
 
+- **Every delete is a `DeleteButton`, every sortable table the service pages is a `PagedTable`**, and the delete of a row of a list
+  page is `useRowDelete`. A page about one record ends with `RecordDates` and draws its values with `DetailsSection`.
+- ⚠️ **A field drawn by a child is registered by the form** (`BillingFields` takes `register('price')`, not `register`): a child registers
+  after all of its form, and a refused send focuses the first refused field in the order of registration.
 - ⚠️ **A table says its columns twice**: the header, and `data-label` on each body cell, which is all the stacked layout of a narrow box shows
   (`table.stacked` in `src/styles.css`, unlayered so that it wins over the utilities). A new table takes the class, the attribute and an `@container`
   parent. jsdom has no layout: check widths in a browser at 390, 500 and 1280 px.

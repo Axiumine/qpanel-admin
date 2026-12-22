@@ -8,14 +8,14 @@ import { DeleteServerDocument } from '@/api/operations/adminResource/deleteServe
 import { ServersDocument } from '@/api/operations/adminResource/servers'
 import { UpdateServerDocument } from '@/api/operations/adminResource/updateServer'
 import { ServerForm } from '@/components/servers/ServerForm'
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import { columnHelper } from '@/components/ui/DataTable'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconKey, IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
-import { Pagination } from '@/components/ui/Pagination'
+import { PagedTable } from '@/components/ui/PagedTable'
 import { dayOf } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
@@ -135,18 +135,11 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
             >
               <IconPen />
             </IconButton>
-            <ConfirmDialog
-              trigger={
-                <IconButton variant="danger" label={`Delete server ${row.name}`} tooltip="Delete server">
-                  <IconTrash />
-                </IconButton>
-              }
+            <DeleteButton
+              action="Delete server"
+              label={`Delete server ${row.name}`}
               title="Delete this server?"
               description={`${row.name} will be deleted. This cannot be undone.`}
-              confirmText="Delete"
-              confirmLabel="Delete server"
-              confirmIcon={<IconTrash />}
-              cancelLabel="Cancel deletion"
               onConfirm={() => void remove(row)}
             />
           </div>
@@ -194,20 +187,17 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
 
       {servers === undefined && error === undefined ? <Loading label="Loading the servers…" /> : null}
 
-      {servers === undefined ? null : (
-        <>
-          <DataTable
-            label="Servers"
-            columns={columns}
-            rows={servers.items}
-            sort={sort}
-            sortFields={SORT_FIELDS}
-            onSort={onSort}
-          />
-          {servers.items.length === 0 ? <p className="text-sm text-ink-muted">No servers yet.</p> : null}
-          <Pagination page={page} shown={servers.items.length} total={servers.total} onPageChange={setPage} />
-        </>
-      )}
+      <PagedTable
+        label="Servers"
+        columns={columns}
+        list={servers}
+        sort={sort}
+        sortFields={SORT_FIELDS}
+        onSort={onSort}
+        page={page}
+        onPageChange={setPage}
+        empty="No servers yet."
+      />
     </section>
   )
 }

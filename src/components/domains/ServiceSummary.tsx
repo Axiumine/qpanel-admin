@@ -1,22 +1,12 @@
+import type { ListedService } from '@/components/domains/ServiceTable'
 import { NoteText } from '@/components/ui/NoteText'
 import { WebLink } from '@/components/ui/WebLink'
 import { serviceAddress } from '@/domains/address'
-import type { InvoiceFrequencyName } from '@/domains/frequency'
 import { serviceBilling } from '@/domains/price'
 
 interface ServiceSummaryProps {
-  service: {
-    readonly name: string
-    readonly host?: string | null
-    readonly port?: number | null
-    readonly url?: string | null
-    readonly version?: string | null
-    readonly repositoryUrl?: string | null
-    readonly priceCents?: number | null
-    readonly invoiceFrequency?: InvoiceFrequencyName | null
-    readonly paymentTermsDays?: number | null
-    readonly notes?: string | null
-  }
+  /** A service as it is listed. One not saved yet has no id, and its server is told apart. */
+  service: Omit<ListedService, 'id' | 'server'>
   /** The server it runs on, as a person tells it (`serverLabel`), if it has one. */
   server: string | undefined
 }
