@@ -2,7 +2,7 @@ import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outpu
 import { describe, expect, it } from 'vitest'
 
 import type { ConnectionSource } from '@/connection/describe'
-import { describeConnection } from '@/connection/describe'
+import { describeConnection, hasNodeChoice } from '@/connection/describe'
 import type { EngineName, TopologyName } from '@/instances/engines'
 import { ENGINE_TOPOLOGIES, ENGINES, nameFieldOf, TOPOLOGIES } from '@/instances/engines'
 
@@ -53,9 +53,10 @@ describe('describeConnection', () => {
         params: { authSource: 'admin', retryWrites: true, maxPoolSize: 20 }
       },
       nodes: [
-        { host: 'db1.example.test', port: 27_017, position: 0 },
-        { host: 'db2.example.test', port: 27_018, position: 1 }
+        { host: 'db1.example.test', port: 27_017, position: 0, nodeRole: 'data' },
+        { host: 'db2.example.test', port: 27_018, position: 1, nodeRole: null }
       ],
+      nodeChoice: 'first',
       database: 'shop',
       user: { username: 'app', hostPattern: '10.0.%', authDatabase: 'admin', roles: ['readWrite', 'read@reports'] }
     })
@@ -68,9 +69,13 @@ describe('describeConnection', () => {
     ]
 
     expect(describeConnection(source({ instance: { ...source().instance, nodes } })).nodes).toEqual([
-      { host: 'b.example.test', port: 1, position: 0 },
-      { host: 'a.example.test', port: 2, position: 1 }
+      { host: 'b.example.test', port: 1, position: 0, nodeRole: null },
+      { host: 'a.example.test', port: 2, position: 1, nodeRole: null }
     ])
+  })
+
+  it('carries the choice of a node as it was made', () => {
+    expect(describeConnection(source(), 'by_role').nodeChoice).toBe('by_role')
   })
 
   it('keeps the nulls: no database for a management account, no replica set, no SRV host, no host part, no authentication database', () => {
@@ -88,7 +93,7 @@ describe('describeConnection', () => {
   })
 
   it('carries no password and no secret id', () => {
-    expect(Object.keys(describeConnection(source())).sort()).toEqual(['database', 'instance', 'nodes', 'user'])
+    expect(Object.keys(describeConnection(source())).sort()).toEqual(['database', 'instance', 'nodeChoice', 'nodes', 'user'])
     expect(JSON.stringify(describeConnection(source()))).not.toContain('sec-1')
   })
 
@@ -190,5 +195,24 @@ describe('the nodes a client is pointed at', () => {
     expect(snippet).toContain('c.example.test')
     expect(snippet).toContain('name: "mymaster"')
     expect(nameFieldOf('REDIS', 'SENTINEL')?.hint).toContain('mymaster')
+  })
+})
+
+describe('the choice of a node', () => {
+  const instance = (topology: TopologyName, engine: EngineName, ...roles: readonly (string | null)[]) => ({
+    ...connectionSource().instance,
+    engine,
+    topology,
+    nodes: nodesWith(...roles)
+  })
+
+  it('is there for an instance with more than one node to reach', () => {
+    expect(hasNodeChoice(instance('REPLICA_SET', 'POSTGRES', 'standby', 'primary'))).toBe(true)
+    expect(hasNodeChoice(instance('SHARDED', 'MONGODB', 'mongos', 'mongos', 'shard'))).toBe(true)
+  })
+
+  it('is not there with one node, or one way in', () => {
+    expect(hasNodeChoice(instance('STANDALONE', 'POSTGRES', null))).toBe(false)
+    expect(hasNodeChoice(instance('SHARDED', 'MONGODB', 'mongos', 'shard', 'shard'))).toBe(false)
   })
 })

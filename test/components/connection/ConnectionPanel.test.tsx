@@ -15,7 +15,13 @@ import {
 import { REVEAL_VISIBLE_MS } from '@/accounts/useSecretReveal'
 import { ENDPOINT } from '@/api/endpoints'
 import { setAccessToken } from '@/api/tokenStore'
-import { ConnectionPanel, MASKED_NOTE, NO_PASSWORD_NOTE, REVEALED_NOTE } from '@/components/connection/ConnectionPanel'
+import {
+  ConnectionPanel,
+  MASKED_NOTE,
+  NO_PASSWORD_NOTE,
+  NODE_CHOICE_HINT,
+  REVEALED_NOTE
+} from '@/components/connection/ConnectionPanel'
 import { IconEye, IconEyeOff } from '@/components/ui/icons'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import type { ConnectionSource } from '@/connection/describe'
@@ -500,5 +506,67 @@ describe('ConnectionPanel', () => {
     it('says its sentence', () => {
       expect(NO_PASSWORD_NOTE).toBe('No password is stored: the outputs carry a placeholder where it goes.')
     })
+  })
+})
+
+describe('the choice of the nodes named', () => {
+  const nodes = [
+    connectionNode({ nodeRole: 'standby' }),
+    connectionNode({ host: 'db2.example.test', position: 1, nodeRole: 'primary' })
+  ]
+  const replicated = (secretId: string | null = 'sec-1') =>
+    connectionSource({ instance: connectionInstance({ topology: 'REPLICA_SET', nodes }), secretId })
+
+  const choice = () => screen.getByRole('combobox', { name: 'Nodes named for app' })
+  const choose = (value: string) => {
+    fireEvent.change(choice(), { target: { value } })
+  }
+
+  it.each([
+    ['a stored password', 'sec-1'],
+    ['no stored password', null]
+  ])('starts with the first node and can go by role, with %s', (_label, secretId) => {
+    mount(replicated(secretId))
+
+    expect(choice()).toHaveValue('first')
+    expect(choice()).toHaveAccessibleDescription(NODE_CHOICE_HINT)
+    expect(
+      within(choice())
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    ).toStrictEqual(['First node', 'By role'])
+    expect(uri()).toContain('@db1.example.test:5432')
+
+    choose('by_role')
+
+    expect(choice()).toHaveValue('by_role')
+    expect(uri()).toMatch(/^[^,]*@db2\.example\.test:5432/)
+
+    choose('first')
+
+    expect(uri()).toContain('@db1.example.test:5432')
+  })
+
+  it('keeps a revealed password while the choice changes', async () => {
+    stubGraphQL({ RevealSecret: revealed() })
+    mount(replicated())
+    reveal()
+    await waitFor(() => {
+      expect(uri()).toContain(FAKE_PASSWORD)
+    })
+
+    choose('by_role')
+
+    expect(uri()).toContain(`${FAKE_PASSWORD}@db2.example.test`)
+  })
+
+  it('is not offered for an instance with one node', () => {
+    mount()
+
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+
+  it('says its hint', () => {
+    expect(NODE_CHOICE_HINT).toBe('By role puts the node that takes writes first, and never names a witness or an arbiter.')
   })
 })

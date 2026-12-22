@@ -10,6 +10,7 @@ import {
   REPOSITORY_URL_MESSAGE,
   SERVICE_NAME_MAX,
   SERVICE_URL_MESSAGE,
+  SERVICE_VERSION_MESSAGE,
   serviceSchema,
   subdomainSchema
 } from '@/domains/schemas'
@@ -304,9 +305,19 @@ describe('serviceSchema', () => {
     expect(issuesOf(service({ version: 'v'.repeat(101) }))).toEqual([['version', 'Use at most 100 characters.']])
   })
 
-  it('says its sentences for the addresses', () => {
-    expect([SERVICE_URL_MESSAGE, REPOSITORY_URL_MESSAGE]).toEqual([
+  it('counts a version in characters, as the service does', () => {
+    expect(service({ version: '\u{1F680}'.repeat(100) }).success).toBe(true)
+    expect(issuesOf(service({ version: '\u{1F680}'.repeat(101) }))).toEqual([['version', 'Use at most 100 characters.']])
+  })
+
+  it('refuses a version with a control character in it', () => {
+    expect(issuesOf(service({ version: '1\t2' }))).toEqual([['version', SERVICE_VERSION_MESSAGE]])
+  })
+
+  it('says its sentences for the address, the version and the repository', () => {
+    expect([SERVICE_URL_MESSAGE, SERVICE_VERSION_MESSAGE, REPOSITORY_URL_MESSAGE]).toEqual([
       'Enter an http or https address with no user name or password in it.',
+      'Enter a version with no tab or other control character in it.',
       'Enter an http, https or ssh address, or git@host:path, with no password in it.'
     ])
   })

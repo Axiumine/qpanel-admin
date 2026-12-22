@@ -1,4 +1,4 @@
-import type { ConnectionInput } from '@axiumine/qpanel-common/connection/types'
+import type { ConnectionInput, NodeChoice } from '@axiumine/qpanel-common/connection/types'
 
 import type { EngineName, TopologyName } from '@/instances/engines'
 import { ENGINE_KEY, TOPOLOGY_KEY } from '@/instances/engines'
@@ -15,7 +15,7 @@ export interface ConnectionInstance {
   readonly nodes: readonly ConnectionNode[]
 }
 
-/** A node of that instance, with the role it was given: the builders know nothing of roles. */
+/** A node of that instance, with the role it was given. */
 export interface ConnectionNode {
   readonly host: string
   readonly port: number
@@ -60,12 +60,18 @@ const clientNodes = ({ engine, topology, nodes }: ConnectionInstance): readonly 
   return entries.length === 0 ? nodes : entries
 }
 
+/** Whether the choice of a node can change anything: a client is pointed at more than one. */
+export const hasNodeChoice = (instance: ConnectionInstance): boolean => clientNodes(instance).length > 1
+
 /**
  * The input of qpanel-common's connection builders, made of what the service answers: the enums in the lower case the library spells
- * them, and the nodes a client is pointed at, in the order the service gave them. Nothing else is added, trimmed or reordered here: the
- * builders decide what they can write.
+ * them, the nodes a client is pointed at, in the order the service gave them, with their roles, and how the admin chose among them.
+ * Nothing else is added, trimmed or reordered here: the builders decide what they can write, and order the nodes `by_role`.
  */
-export const describeConnection = ({ instance, database, user }: ConnectionSource): ConnectionDescription => ({
+export const describeConnection = (
+  { instance, database, user }: ConnectionSource,
+  nodeChoice: NodeChoice = 'first'
+): ConnectionDescription => ({
   instance: {
     engine: ENGINE_KEY[instance.engine],
     topology: TOPOLOGY_KEY[instance.topology],
@@ -74,7 +80,8 @@ export const describeConnection = ({ instance, database, user }: ConnectionSourc
     srvHost: instance.srvHost,
     params: instance.params
   },
-  nodes: clientNodes(instance).map(({ host, port, position }) => ({ host, port, position })),
+  nodes: clientNodes(instance).map(({ host, port, position, nodeRole }) => ({ host, port, position, nodeRole })),
+  nodeChoice,
   database,
   user: { username: user.username, hostPattern: user.hostPattern, roles: user.roles, authDatabase: user.authDatabase }
 })

@@ -122,7 +122,7 @@ export const ServiceTable = <Service extends ListedService>({
                 field={header}
                 sort={sort}
                 onSort={setSort}
-                className="px-2 py-2 font-semibold @3xl:px-3"
+                className="px-2 py-2 font-semibold whitespace-nowrap @3xl:px-3"
               >
                 {header}
               </SortableHeader>

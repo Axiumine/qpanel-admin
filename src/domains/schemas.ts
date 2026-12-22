@@ -1,10 +1,16 @@
+import {
+  isRepositoryUrl,
+  isServiceUrl,
+  isServiceVersion,
+  SERVICE_URL_MAX_LENGTH,
+  SERVICE_VERSION_MAX_LENGTH
+} from '@axiumine/qpanel-common/catalogues/service'
 import { z } from 'zod'
 
 import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeDomainName, normalizeServiceHost, normalizeSubdomainLabel } from '@/domains/dns'
 import { ENVIRONMENTS } from '@/domains/environment'
 import { INVOICE_FREQUENCIES } from '@/domains/frequency'
-import { isRepositoryUrl, isServiceUrl, SERVICE_ADDRESS_MAX } from '@/domains/links'
 import { centsToEuros, eurosToCents } from '@/domains/money'
 import { blankToNull, isBlankOr, optionalText } from '@/lib/optional'
 
@@ -26,15 +32,13 @@ export const PORT_MAX = 65_535
 /** The longest service name. */
 export const SERVICE_NAME_MAX = 100
 
-/** The longest version of a service. */
-export const SERVICE_VERSION_MAX = 100
-
 const DOMAIN_NAME_MESSAGE = 'Enter a domain name such as example.com or müller.de.'
 const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS_MAX)}.`
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
 const HOST_MESSAGE = 'Enter localhost or an IP address, such as 10.0.0.5 or fd00::1.'
 export const SERVICE_URL_MESSAGE = 'Enter an http or https address with no user name or password in it.'
+export const SERVICE_VERSION_MESSAGE = 'Enter a version with no tab or other control character in it.'
 export const REPOSITORY_URL_MESSAGE = 'Enter an http, https or ssh address, or git@host:path, with no password in it.'
 const HOST_NEEDS_SERVER = 'Choose the server this address is on.'
 const HOST_NEEDED = 'Enter the IP or localhost it listens on: a port on a server needs one.'
@@ -137,12 +141,13 @@ const hostField = z
     return host
   })
 
-/** An optional address of a service, trimmed, a blank one as `null`; `test` says whether it is one the service takes. */
-const addressField = (test: (text: string) => boolean, message: string) =>
+/** An optional text of a service, trimmed, a blank one as `null`; `test` says whether the service takes it. */
+const checkedField = (max: number, test: (text: string) => boolean, message: string) =>
   z
     .string()
     .trim()
-    .max(SERVICE_ADDRESS_MAX, `Use at most ${String(SERVICE_ADDRESS_MAX)} characters.`)
+    // In characters, as qpanel-common and PostgreSQL count them. Too long says only that: `test` refuses it as well.
+    .refine((text) => [...text].length <= max, { error: `Use at most ${String(max)} characters.`, abort: true })
     .refine(isBlankOr(test), message)
     .transform(blankToNull)
 
@@ -228,9 +233,9 @@ export const serviceSchema = z
     idServer: z.string().transform(blankToNull),
     host: hostField,
     port: portField,
-    url: addressField(isServiceUrl, SERVICE_URL_MESSAGE),
-    version: optionalText(SERVICE_VERSION_MAX),
-    repositoryUrl: addressField(isRepositoryUrl, REPOSITORY_URL_MESSAGE),
+    url: checkedField(SERVICE_URL_MAX_LENGTH, isServiceUrl, SERVICE_URL_MESSAGE),
+    version: checkedField(SERVICE_VERSION_MAX_LENGTH, isServiceVersion, SERVICE_VERSION_MESSAGE),
+    repositoryUrl: checkedField(SERVICE_URL_MAX_LENGTH, isRepositoryUrl, REPOSITORY_URL_MESSAGE),
     notes: optionalText(NOTE_BODY_MAX),
     invoiced: z.boolean(),
     price: z.string(),
