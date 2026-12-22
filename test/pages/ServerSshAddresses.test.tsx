@@ -94,8 +94,9 @@ describe('the other addresses of a server', () => {
     press('Add address')
     fill('Label of address 3', 'vpn')
     fill('Host of address 3', 'vpn.example.test')
-    press('Move address 3 up')
-    press('Move address 1 down')
+    // From the middle, both ways: a move by the wrong number of places shows there and nowhere else.
+    press('Move address 2 down')
+    press('Move address 2 up')
     press('Remove address 3')
     press('Save other addresses')
 
@@ -188,6 +189,14 @@ describe('the host keys of a server', () => {
     press('Delete host key SHA256:made-up-1')
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete host key' }))
   }
+
+  it('takes a key line as typed, with no spelling check', async () => {
+    await open({})
+
+    press('Add host key')
+
+    expect(screen.getByLabelText('Host key line')).toHaveAttribute('spellcheck', 'false')
+  })
 
   it('says there is none', async () => {
     await open({ sshEndpoint: null })

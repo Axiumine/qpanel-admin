@@ -200,6 +200,16 @@ describe('the new domain page', () => {
       })
     })
 
+    it('shows the registrar and the client that are chosen', async () => {
+      await openNew()
+
+      await pick('Registrar', 'Registrar 2')
+      await pick('Client', 'Gamma S.r.l.')
+
+      expect(screen.getByLabelText('Registrar')).toHaveValue('Registrar 2')
+      expect(screen.getByLabelText('Client')).toHaveValue('Gamma S.r.l.')
+    })
+
     it('says what is wrong with a value that is typed, and sends nothing', async () => {
       const { stub } = await openNew()
 

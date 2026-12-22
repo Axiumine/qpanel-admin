@@ -82,6 +82,7 @@ export const MenuDrawer = ({ pathname }: { pathname: string }) => {
   if (openedOn !== null && openedOn !== pathname) setOpenedOn(null)
 
   // A window widened past the breakpoint has the menu beside the page, so nothing may stay over it.
+  // Stryker disable ArrayDeclaration: equivalent, a constant dependency runs the effect once, as none does
   useEffect(() => {
     // A browser without `matchMedia` (jsdom is one) has no width to follow.
     const wide: MediaQueryList | undefined = window.matchMedia?.(WIDE_WINDOW)
@@ -96,8 +97,8 @@ export const MenuDrawer = ({ pathname }: { pathname: string }) => {
     return () => {
       wide.removeEventListener('change', close)
     }
-    // Stryker disable next-line ArrayDeclaration: equivalent, a constant dependency runs the effect once, as none does
   }, [])
+  // Stryker restore ArrayDeclaration
 
   return (
     <Dialog.Root
