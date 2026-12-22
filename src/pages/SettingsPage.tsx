@@ -1,7 +1,7 @@
 import { PASSWORD_MIN_LENGTH } from '@axiumine/qpanel-common/auth/credentials'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactNode } from 'react'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { useClient } from 'urql'
 
@@ -25,6 +25,7 @@ import { IconMail } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import { useToasts } from '@/lib/toasts'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 /**
  * ⚠️ A reset **with values**, never a bare `reset()`. The bare one empties the inputs through `form.reset()`, which React does not
@@ -46,7 +47,7 @@ const ChangePasswordForm = () => {
   const client = useClient()
   const session = useSession()
   /** Why the service refused the last try. A change that worked is said in a toast. */
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const [refusal, setRefusal] = useSaveFailure()
   const toasts = useToasts()
 
   const {
@@ -118,7 +119,7 @@ const ChangePasswordForm = () => {
 const ChangeEmailForm = () => {
   const client = useClient()
   /** Why the service refused the last try. A request that worked is said in a toast. */
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const [refusal, setRefusal] = useSaveFailure()
   const toasts = useToasts()
 
   const {

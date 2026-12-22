@@ -461,7 +461,7 @@ describe('a refused save of a form that is no longer open', () => {
 
     saving.release()
 
-    expect(await screen.findByText(SERVER_SAVE_UNAVAILABLE)).toBeInTheDocument()
+    expect(await screen.findByText(`From the form you closed: ${SERVER_SAVE_UNAVAILABLE}`)).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'New server' })).not.toHaveTextContent(SERVER_SAVE_UNAVAILABLE)
   })
 })

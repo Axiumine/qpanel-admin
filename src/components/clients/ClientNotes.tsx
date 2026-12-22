@@ -18,6 +18,7 @@ import { IconPen, IconTrash, IconX } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { dayOf } from '@/lib/format'
+import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface ClientNote {
   readonly id: string
@@ -36,7 +37,7 @@ interface ClientNotesProps {
 /** The form that adds a note. The body is emptied once the note is saved, and kept when the service refuses it. */
 const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' | 'onChanged'>) => {
   const client = useClient()
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,
@@ -75,7 +76,7 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
 const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void }) => {
   const client = useClient()
   const [editing, setEditing] = useState(false)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useSaveFailure()
   // A note has no name: the day it was written, which it shows, is what its buttons are named with.
   const day = dayOf(note.createdAt)
 

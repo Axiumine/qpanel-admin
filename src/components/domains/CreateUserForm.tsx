@@ -31,13 +31,15 @@ interface CreateUserFormProps {
  */
 export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => {
   const client = useClient()
-  const [idInstance, setIdInstance] = useState('')
-  const [choice, setChoice] = useState(NO_DATABASE)
+  const [{ idInstance, choice }, setPicked] = useState({ idInstance: '', choice: NO_DATABASE })
   const { instance, failed, reload } = useInstanceDatabases(idInstance)
 
   const chooseInstance = (id: string) => {
-    setIdInstance(id)
-    setChoice(NO_DATABASE)
+    setPicked({ idInstance: id, choice: NO_DATABASE })
+  }
+
+  const chooseDatabase = (next: string) => {
+    setPicked({ idInstance, choice: next })
   }
 
   const createDatabase = async (name: string): Promise<string | null> => {
@@ -48,7 +50,10 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
     if (database === undefined) return databaseCreateFailure(result.error)
 
     reload()
-    setChoice(database.id)
+    // Another instance, or another database, may have been chosen meanwhile: the new one does not take its place.
+    setPicked((current) =>
+      current.idInstance === idInstance && current.choice === NEW_DATABASE ? { idInstance, choice: database.id } : current
+    )
     return null
   }
 
@@ -78,7 +83,7 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
       ) : (
         <>
           <div className="max-w-xl">
-            <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={setChoice} />
+            <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={chooseDatabase} />
           </div>
           {choice === NEW_DATABASE ? (
             <DatabaseNameForm instance={instance} submitLabel="Save new database" onSave={createDatabase} />
