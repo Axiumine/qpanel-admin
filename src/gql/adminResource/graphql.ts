@@ -429,6 +429,7 @@ export type KnockProtocol =
   | 'TCP'
   | 'UDP';
 
+/** Which of a server's two stored knock sequences: the one that opens the port, or the one that closes it. */
 export type KnockSequenceKind =
   | 'CLOSE'
   | 'OPEN';
@@ -548,6 +549,10 @@ export type ServiceCredentialUpdateInput = {
  * blank or null for none, and only with a server (else BAD_USER_INPUT). A server, host and port that are all set are unique among
  * all services, localhost counting as 127.0.0.1 (else CONFLICT). The three billing fields come together or not at all: all null
  * (or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The subdomain must exist, else NOT_FOUND.
+ *
+ * url is an http or https URL with no user name or password, at most 2048 characters. version is 1 to 100 characters.
+ * repositoryUrl is an http, https or ssh URL or git@host:path, with no password, at most 2048 characters. Each of the three is
+ * trimmed and takes blank or null for none; any other value is BAD_USER_INPUT.
  */
 export type ServiceInput = {
   host?: string | null | undefined;
@@ -565,10 +570,11 @@ export type ServiceInput = {
 };
 
 /**
- * A patch: a field left out is unchanged; port, idServer, host and notes take null, which clears them. The rules of ServiceInput
- * hold for the service as the patch leaves it: removing the server of a service with a host takes host: null too. The billing
- * fields are written as a group: when the input names any of the three, an absent one counts as null, and the three must be all
- * null (the service is no longer invoiced on its own) or all set. A service does not move to another subdomain.
+ * A patch: a field left out is unchanged; port, idServer, host, url, version, repositoryUrl and notes take null, which clears
+ * them. The rules of ServiceInput hold for the service as the patch leaves it: removing the server of a service with a host takes
+ * host: null too. The billing fields are written as a group: when the input names any of the three, an absent one counts as null,
+ * and the three must be all null (the service is no longer invoiced on its own) or all set. A service does not move to another
+ * subdomain.
  */
 export type ServiceUpdateInput = {
   host?: string | null | undefined;

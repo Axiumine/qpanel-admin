@@ -1,15 +1,15 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-21 by the delivery of the
-# new SSH and credential API and pasted below the header.
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-22 by the delivery of the
+# second wave (service fields and the port knock) and pasted below the header.
 # Today the service has seventeen modules: `session`, `account` (me, changePassword, confirmPassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
 # deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
 # `datacenter` (datacenters, datacenter, createDatacenter, updateDatacenter, deleteDatacenter), `server` (servers, server, createServer,
 # updateServer, deleteServer; Service.server), `ssh` (Server.sshEndpoint, sshAddresses, sshHostKeys and sshUsers, sshJumpUsers, the shared
-# identities, and their mutations, ADR-039 and ADR-043), `serviceCredential` (Service.credentials and its three mutations), `dbInstance` (dbInstances, dbInstance, the three
+# identities, and their mutations, ADR-039 and ADR-043; knockServer), `serviceCredential` (Service.credentials and its three mutations), `dbInstance` (dbInstances, dbInstance, the three
 # mutations; nodes are part of the instance), `dbAccount` (DbInstance.accounts, createDbAccount, updateDbAccount, deleteDbAccount; the password is
 # written, never read) and `secret` (revealSecret, the one operation that answers a stored password) and `appDatabase` (appDatabaseUser, the application databases and their users, the subdomain links; DbInstance.appDatabases, AppDatabase.subdomains, Subdomain.databaseUsers, dbAccount and DbAccount.instance feed the connection panel);
 # `audit` (auditEvents, auditActions: the audit log, read only); `stats` (globalStats, clientStats, engineStats: counts and money, read only);
@@ -179,7 +179,6 @@ type Query {
 }
 
 type Mutation {
-  knockServer(idServer: ID!, sequence: KnockSequenceKind! = OPEN): Boolean!
   """
   Changes the admin's password. Every other session of the admin ends; this one stays signed in. Errors: INVALID_PASSWORD (the
   current password is wrong), WEAK_PASSWORD (the new one breaks the policy), RATE_LIMITED.
@@ -320,6 +319,17 @@ type Mutation {
   Answers true. Errors: NOT_FOUND (no endpoint), CONFLICT (the route to another server jumps through a user of this one).
   """
   deleteSshEndpoint(idServer: ID!): Boolean!
+
+  """
+  Sends the server's stored knock sequence (OPEN) or closing sequence (CLOSE) from the machine qPanel runs on to the host of its
+  SSH endpoint: each TCP port as a connection attempt, each UDP port as one empty datagram, in the stored order with the stored
+  pause between two knocks. Nothing but the server and which of its two sequences comes from the caller. Answers true when the
+  packets were sent, which does not prove that the port opened, and false when they could not be sent (the host name does not
+  resolve, or this machine has no route to it). At most 10 calls a minute per login (RATE_LIMITED); every call that sends is
+  audited. Errors: NOT_FOUND (no SSH endpoint: no such server, or a server with none), BAD_USER_INPUT (the server is reached
+  through a jump user, the sequence is empty, or its pauses are too long to send within 30 seconds), RATE_LIMITED.
+  """
+  knockServer(idServer: ID!, sequence: KnockSequenceKind! = OPEN): Boolean!
 
   """
   Writes the whole list of the server's other addresses, at most 8, in the order given; an empty list removes them all. The ids
@@ -1354,8 +1364,20 @@ type Service {
   null. A service has a host only with a server.
   """
   host: String
+
+  """
+  Where the service is reached with a browser: an http or https URL with no user name or password, or null.
+  """
   url: String
+
+  """
+  The version that runs, 1 to 100 characters, as the admin wrote it, or null.
+  """
   version: String
+
+  """
+  Where its source code is: an http, https or ssh URL, or git@host:path, with no password, or null.
+  """
   repositoryUrl: String
 
   """
@@ -1393,6 +1415,10 @@ server it runs on (else BAD_USER_INPUT). host is localhost, an IPv4 address or a
 blank or null for none, and only with a server (else BAD_USER_INPUT). A server, host and port that are all set are unique among
 all services, localhost counting as 127.0.0.1 (else CONFLICT). The three billing fields come together or not at all: all null
 (or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The subdomain must exist, else NOT_FOUND.
+
+url is an http or https URL with no user name or password, at most 2048 characters. version is 1 to 100 characters.
+repositoryUrl is an http, https or ssh URL or git@host:path, with no password, at most 2048 characters. Each of the three is
+trimmed and takes blank or null for none; any other value is BAD_USER_INPUT.
 """
 input ServiceInput {
   idSubdomain: ID!
@@ -1410,10 +1436,11 @@ input ServiceInput {
 }
 
 """
-A patch: a field left out is unchanged; port, idServer, host and notes take null, which clears them. The rules of ServiceInput
-hold for the service as the patch leaves it: removing the server of a service with a host takes host: null too. The billing
-fields are written as a group: when the input names any of the three, an absent one counts as null, and the three must be all
-null (the service is no longer invoiced on its own) or all set. A service does not move to another subdomain.
+A patch: a field left out is unchanged; port, idServer, host, url, version, repositoryUrl and notes take null, which clears
+them. The rules of ServiceInput hold for the service as the patch leaves it: removing the server of a service with a host takes
+host: null too. The billing fields are written as a group: when the input names any of the three, an absent one counts as null,
+and the three must be all null (the service is no longer invoiced on its own) or all set. A service does not move to another
+subdomain.
 """
 input ServiceUpdateInput {
   name: String
@@ -1600,6 +1627,14 @@ datacenter.
 input ServerUpdateInput {
   name: String
   notes: String
+}
+
+"""
+Which of a server's two stored knock sequences: the one that opens the port, or the one that closes it.
+"""
+enum KnockSequenceKind {
+  OPEN
+  CLOSE
 }
 
 """
@@ -2727,9 +2762,4 @@ input ServiceCredentialUpdateInput {
   username: String
   secret: String
   notes: String
-}
-
-enum KnockSequenceKind {
-  OPEN
-  CLOSE
 }

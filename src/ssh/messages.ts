@@ -60,7 +60,8 @@ export const SSH_REVEAL_UNAVAILABLE = 'Could not reveal the secret. Try again in
 export const SSH_COMMANDS_UNWRITABLE = 'No command can be written for this user. Check the server name and the key locations.'
 export const SSH_COMMANDS_NEED_ADDRESS = 'Add the SSH address of this server to get the commands.'
 
-export const KNOCK_REFUSED = 'The knock was refused: qPanel knocks only a server with a knock sequence that is reached directly.'
+export const KNOCK_REFUSED =
+  'The knock was refused. qPanel sends it only to a server reached directly, with pauses that add up to 30 seconds at most.'
 export const KNOCK_RATE_LIMITED = 'Too many knocks in a short time. Wait a while and try again.'
 export const KNOCK_UNAVAILABLE = 'Could not send the knock. Try again in a moment.'
 

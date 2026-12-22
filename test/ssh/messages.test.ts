@@ -28,7 +28,8 @@ describe('the SSH sentences', () => {
       ENDPOINT_IN_USE: 'Another server is reached through this one. Change that route first.',
       ENDPOINT_DELETE_UNAVAILABLE: 'Could not delete the SSH address. Try again in a moment.',
       JUMP_USERS_UNAVAILABLE: 'Could not load the users to pass through. Try again in a moment.',
-      KNOCK_REFUSED: 'The knock was refused: qPanel knocks only a server with a knock sequence that is reached directly.',
+      KNOCK_REFUSED:
+        'The knock was refused. qPanel sends it only to a server reached directly, with pauses that add up to 30 seconds at most.',
       KNOCK_RATE_LIMITED: 'Too many knocks in a short time. Wait a while and try again.',
       KNOCK_UNAVAILABLE: 'Could not send the knock. Try again in a moment.',
       SSH_USER_REFUSED: 'The user was refused: check the fields.',
