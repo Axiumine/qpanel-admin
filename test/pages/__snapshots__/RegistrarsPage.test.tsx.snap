@@ -408,7 +408,7 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                   >
                     <a
                       class="block max-w-40 truncate @3xl:max-w-80 text-brand underline"
-                      href="https://registrar-1.example.test"
+                      href="https://registrar-1.example.test/"
                       rel="noopener noreferrer"
                       target="_blank"
                       title="https://registrar-1.example.test"

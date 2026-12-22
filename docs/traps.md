@@ -158,8 +158,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   sentences first; a rule changes with a release of the library.
 
 - **What a service's URL, version and repository may be, and how nodes are ordered by role, are qpanel-common's too** (`catalogues/service`,
-  `ConnectionInput.nodeChoice`): no copy of either here. `isWebAddress` (`src/lib/webAddress.ts`) answers another question, whether a saved text
-  may become a link.
+  `ConnectionInput.nodeChoice`): no copy of either here. `webHref` (`src/lib/webAddress.ts`) answers another question, where a saved text may link to.
+- ⚠️ **A link to a stored address takes `webHref`'s result, never the stored text**: only `http` and `https`, no user name, spelled by the URL
+  parser. CodeQL (`js/xss-through-dom`) refuses the raw text in an `href`, even after a check of its protocol.
 
 ## Forms, lists and pages
 

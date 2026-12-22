@@ -58,7 +58,7 @@ describe('the registrars page', () => {
     await screen.findByRole('table')
 
     const link = within(rowOf('Registrar 1')).getByRole('link', { name: 'https://registrar-1.example.test' })
-    expect(link).toHaveAttribute('href', 'https://registrar-1.example.test')
+    expect(link).toHaveAttribute('href', 'https://registrar-1.example.test/')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     // Cut where it is longer than its room, and whole in its tooltip.
