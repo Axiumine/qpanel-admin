@@ -916,7 +916,7 @@ describe('the tree of a domain', () => {
       expect(screen.getByLabelText('URL')).toHaveAttribute('placeholder', 'https://example.com')
       expect(screen.getByLabelText('Version')).toHaveValue(links.version)
       expect(screen.getByLabelText('Repository')).toHaveValue(links.repositoryUrl)
-      expect(screen.getByLabelText('Repository')).toHaveAccessibleDescription('An https or ssh address, or git@host:path.')
+      expect(screen.getByLabelText('Repository')).toHaveAccessibleDescription('An http, https or ssh address, or git@host:path.')
       expect(screen.getByLabelText('Repository')).toHaveAttribute('placeholder', 'git@host:owner/repository.git')
       for (const label of ['URL', 'Version', 'Repository']) {
         expect(screen.getByLabelText(label)).toHaveAttribute('autocomplete', 'off')

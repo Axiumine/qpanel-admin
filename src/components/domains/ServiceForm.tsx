@@ -98,7 +98,7 @@ export const ServiceForm = ({
           label="Repository"
           autoComplete="off"
           placeholder="git@host:owner/repository.git"
-          hint="An https or ssh address, or git@host:path."
+          hint="An http, https or ssh address, or git@host:path."
           error={errors.repositoryUrl?.message}
           {...register('repositoryUrl')}
         />

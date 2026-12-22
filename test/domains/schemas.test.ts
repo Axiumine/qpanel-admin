@@ -318,7 +318,7 @@ describe('serviceSchema', () => {
     expect([SERVICE_URL_MESSAGE, SERVICE_VERSION_MESSAGE, REPOSITORY_URL_MESSAGE]).toEqual([
       'Enter an http or https address with no user name or password in it.',
       'Enter a version with no tab or other control character in it.',
-      'Enter an http, https or ssh address, or git@host:path, with no password in it.'
+      'Enter an http, https or ssh address, or git@host:path, with no password in it, and no user name in an http or https one.'
     ])
   })
 

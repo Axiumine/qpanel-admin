@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -32,6 +33,7 @@ interface SshUsersProps {
 export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
   const client = useClient()
   const toasts = useToasts()
+  const knocking = useState(false)
   /** `problem` is said on the card of the user it was about. */
   const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
 
@@ -97,6 +99,7 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
       {server.sshUsers.length === 0 ? <p className="text-sm text-ink-muted">No SSH users yet.</p> : null}
       {server.sshUsers.map((user) => (
         <SshUserCard
+          knocking={knocking}
           key={user.id}
           server={server}
           user={user}

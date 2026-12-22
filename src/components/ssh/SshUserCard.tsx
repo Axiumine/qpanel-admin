@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { StoredPassword } from '@/components/instances/StoredPassword'
+import type { Knocking } from '@/components/ssh/KnockButtons'
 import { SshCommands } from '@/components/ssh/SshCommands'
 import { SshKeys } from '@/components/ssh/SshKeys'
 import type { SshUserSaveValues } from '@/components/ssh/SshUserForm'
@@ -17,6 +18,7 @@ import { describeLogin } from '@/ssh/logins'
 import type { SshServer, SshUser } from '@/ssh/outputs'
 
 interface SshUserCardProps {
+  knocking: Knocking
   server: SshServer
   user: SshUser
   editing: boolean
@@ -43,7 +45,8 @@ export const SshUserCard = ({
   onSave,
   onCancel,
   onDelete,
-  onChanged
+  onChanged,
+  knocking
 }: SshUserCardProps) => {
   const [commands, setCommands] = useState(false)
 
@@ -98,6 +101,7 @@ export const SshUserCard = ({
           {commands ? (
             <section aria-label={`Commands of ${user.username}`} className="rounded-box border border-line bg-canvas p-3">
               <SshCommands
+                knocking={knocking}
                 idServer={server.id}
                 serverName={server.name}
                 endpoint={server.sshEndpoint ?? null}

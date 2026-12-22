@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { CopyBox } from '@/components/ssh/CopyBox'
+import type { Knocking } from '@/components/ssh/KnockButtons'
 import { KnockButtons } from '@/components/ssh/KnockButtons'
 import { FormError } from '@/components/ui/FormError'
 import { SelectField } from '@/components/ui/SelectField'
@@ -9,6 +10,7 @@ import type { SshAddress, SshEndpoint, SshUser } from '@/ssh/outputs'
 import { sshOutputs } from '@/ssh/outputs'
 
 interface SshCommandsProps {
+  knocking: Knocking
   idServer: string
   serverName: string
   endpoint: SshEndpoint | null
@@ -23,7 +25,7 @@ interface SshCommandsProps {
  * None holds a secret: those are typed at the prompt. They are built on every render and kept nowhere. Above them, for a server that
  * knocks and is reached directly, the buttons that have qPanel send the knock itself (`KnockButtons`).
  */
-export const SshCommands = ({ idServer, serverName, endpoint, addresses, user }: SshCommandsProps) => {
+export const SshCommands = ({ knocking, idServer, serverName, endpoint, addresses, user }: SshCommandsProps) => {
   const [chosen, setChosen] = useState<string>()
 
   if (endpoint === null) return <p className="text-sm text-ink-muted">{SSH_COMMANDS_NEED_ADDRESS}</p>
@@ -55,7 +57,7 @@ export const SshCommands = ({ idServer, serverName, endpoint, addresses, user }:
           </SelectField>
         </div>
       )}
-      <KnockButtons idServer={idServer} serverName={serverName} endpoint={endpoint} />
+      <KnockButtons knocking={knocking} idServer={idServer} serverName={serverName} endpoint={endpoint} />
       {outputs === null ? (
         <FormError message={SSH_COMMANDS_UNWRITABLE} />
       ) : (

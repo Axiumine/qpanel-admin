@@ -199,20 +199,27 @@ describe('the nodes a client is pointed at', () => {
 })
 
 describe('the choice of a node', () => {
-  const instance = (topology: TopologyName, engine: EngineName, ...roles: readonly (string | null)[]) => ({
-    ...connectionSource().instance,
-    engine,
-    topology,
-    nodes: nodesWith(...roles)
+  const source = (
+    topology: TopologyName,
+    engine: EngineName,
+    roles: readonly (string | null)[],
+    srvHost: string | null = null
+  ) => connectionSource({ instance: { ...connectionSource().instance, engine, topology, srvHost, nodes: nodesWith(...roles) } })
+
+  it('is there where the order by role names other nodes, or names them in another order', () => {
+    expect(hasNodeChoice(source('REPLICA_SET', 'POSTGRES', ['standby', 'primary']))).toBe(true)
+    // A MongoDB address lists every node, so leaving the arbiter out changes it.
+    expect(hasNodeChoice(source('REPLICA_SET', 'MONGODB', ['primary', 'arbiter']))).toBe(true)
   })
 
-  it('is there for an instance with more than one node to reach', () => {
-    expect(hasNodeChoice(instance('REPLICA_SET', 'POSTGRES', 'standby', 'primary'))).toBe(true)
-    expect(hasNodeChoice(instance('SHARDED', 'MONGODB', 'mongos', 'mongos', 'shard'))).toBe(true)
-  })
-
-  it('is not there with one node, or one way in', () => {
-    expect(hasNodeChoice(instance('STANDALONE', 'POSTGRES', null))).toBe(false)
-    expect(hasNodeChoice(instance('SHARDED', 'MONGODB', 'mongos', 'shard', 'shard'))).toBe(false)
+  it.each([
+    ['one node', source('STANDALONE', 'POSTGRES', [null])],
+    ['nodes already in the order of their roles', source('REPLICA_SET', 'POSTGRES', ['primary', 'standby'])],
+    ['two mongos routers', source('SHARDED', 'MONGODB', ['mongos', 'mongos', 'shard'])],
+    ['two Sentinels', source('SENTINEL', 'REDIS', ['master', 'sentinel', 'sentinel'])],
+    ['a DNS seed list', source('REPLICA_SET', 'MONGODB', ['secondary', 'primary'], 'db.example.test')],
+    ['no node that holds data', source('REPLICA_SET', 'MONGODB', ['arbiter', 'arbiter'])]
+  ])('is not there with %s', (_label, value) => {
+    expect(hasNodeChoice(value)).toBe(false)
   })
 })

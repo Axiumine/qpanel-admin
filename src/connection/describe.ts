@@ -1,3 +1,4 @@
+import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outputs'
 import type { ConnectionInput, NodeChoice } from '@axiumine/qpanel-common/connection/types'
 
 import type { EngineName, TopologyName } from '@/instances/engines'
@@ -60,9 +61,6 @@ const clientNodes = ({ engine, topology, nodes }: ConnectionInstance): readonly 
   return entries.length === 0 ? nodes : entries
 }
 
-/** Whether the choice of a node can change anything: a client is pointed at more than one. */
-export const hasNodeChoice = (instance: ConnectionInstance): boolean => clientNodes(instance).length > 1
-
 /**
  * The input of qpanel-common's connection builders, made of what the service answers: the enums in the lower case the library spells
  * them, the nodes a client is pointed at, in the order the service gave them, with their roles, and how the admin chose among them.
@@ -85,3 +83,19 @@ export const describeConnection = (
   database,
   user: { username: user.username, hostPattern: user.hostPattern, roles: user.roles, authDatabase: user.authDatabase }
 })
+
+/**
+ * Whether the choice of a node can change anything: ordered by role, some output names other nodes, or names them in another order.
+ * It does not with one node, with nodes of one entry role (`mongos`, Sentinels), with a DNS seed list in their place, or where the
+ * order by role is the order listed. `false` as well where the library cannot write them by role at all.
+ */
+export const hasNodeChoice = (source: ConnectionSource): boolean => {
+  const outputs = (nodeChoice: NodeChoice) =>
+    JSON.stringify(buildConnectionOutputs({ ...describeConnection(source, nodeChoice), password: null }))
+
+  try {
+    return outputs('first') !== outputs('by_role')
+  } catch {
+    return false
+  }
+}

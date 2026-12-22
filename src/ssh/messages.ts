@@ -61,7 +61,7 @@ export const SSH_COMMANDS_UNWRITABLE = 'No command can be written for this user.
 export const SSH_COMMANDS_NEED_ADDRESS = 'Add the SSH address of this server to get the commands.'
 
 export const KNOCK_REFUSED =
-  'The knock was refused. qPanel sends it only to a server reached directly, with pauses that add up to 30 seconds at most.'
+  'The knock was refused. qPanel sends it only to a server reached directly, and only a sequence it can send in 25 seconds: its pauses, and half a second for each TCP port.'
 export const KNOCK_RATE_LIMITED = 'Too many knocks in a short time. Wait a while and try again.'
 export const KNOCK_UNAVAILABLE = 'Could not send the knock. Try again in a moment.'
 
@@ -78,8 +78,9 @@ export const knockFailure = (error: CombinedError | undefined): string => {
   switch (codeOf(error)) {
     case ERROR_CODE.badUserInput:
       return KNOCK_REFUSED
+    // The service looks for the server's SSH address, so this is said of a server that is gone as well.
     case ERROR_CODE.notFound:
-      return SERVER_GONE
+      return ENDPOINT_GONE
     default:
       return KNOCK_UNAVAILABLE
   }

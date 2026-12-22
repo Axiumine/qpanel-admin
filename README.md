@@ -368,6 +368,10 @@ search, sort or filter starts again from the first page.
   datacenter's page.", whose link opens the datacenters. "IP or localhost" (the schema's `host`) is `localhost`, an IPv4 or an IPv6 address
   (`normalizeServiceHost`), and needs a server. A port on a chosen server needs it too, in both forms ("Enter the IP or localhost it listens on: a
   port on a server needs one.", beside the field). Server, address and port together are unique: the service answers `CONFLICT`.
+- **A service's web address, version and repository** (`url`, `version`, `repositoryUrl`) are optional. The forms check them with
+  qpanel-common's `catalogues/service`: the address is http or https with no user name or password, the version 1 to 100 characters, the
+  repository an http or https URL with no user name or password, an ssh URL with no password, or `git@host:path`. The services table has
+  a column for each; an http or https address is a link that opens in a new tab (`WebLink`), anything else is text.
 - **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
   it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
@@ -579,6 +583,10 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
 - **Commands** (`SshCommands`, `src/ssh/outputs.ts`): the knock of each host, one `ssh` command per way to log in and an `~/.ssh/config`
   block, built in the browser by qpanel-common's `connection/ssh`. They hold no secret. On a server with other addresses a `<select>` chooses the
   one the commands are written for: its host and port replace the endpoint's, the knock and the jump hosts stay.
+- **Send knock** (`KnockButtons`): for a server that knocks and is reached directly, the commands of a user have a button that has qPanel
+  send the opening sequence and, when there is one, a button for the closing one (`knockServer`). The packets go to the stored main
+  address, whatever address the commands are written for. Success only says they were sent. While one sequence of a server is being sent
+  its buttons are off under every user, so two sequences cannot mix; a refusal that comes after the commands were closed is a toast.
 - **Other addresses** (`SshAddressesCard`, shown once the server has an SSH address): a private network, a VPN, IPv6. At most eight, ordered,
   each with a label unique on the server; the whole list is edited and saved at once (`setSshAddresses`). Deleting the SSH address deletes them.
 - **Host keys** (`SshHostKeysCard`): a pasted public key line (`ssh_host_ed25519_key.pub`; the service drops its comment) is shown with its type
@@ -614,6 +622,9 @@ Deleting a database says its users, their passwords and their subdomain links go
   qpanel-common's `buildConnectionOutputs`. The library knows nothing of node roles, so the SPA chooses the nodes: of a MongoDB sharded cluster with a
   node marked `mongos`, only those routers; of a Redis Sentinel deployment with a node marked `sentinel`, only those Sentinels; otherwise every node.
   The order is the instance's.
+- **First node or By role** (`ConnectionPanel`, the library's `nodeChoice`): which nodes the outputs name, and in what order. "First node"
+  is the default and keeps the instance's order; "By role" puts the node that takes writes first and never names a witness or an arbiter.
+  The choice lasts while the panel is open, and is there only where it changes an output (`hasNodeChoice`).
 - **A MongoDB SRV host** (`src/connection/outputs.ts`). The library writes `mongodb+srv` alone for an instance that has one, so the SPA asks it twice.
   The connection through the nodes is always shown, first, exactly as for an instance with no SRV host (`mongodb://`, `tls=true` and `MONGODB_TLS`
   when the instance uses TLS, `mongosh` with `--host`). When an SRV host is saved, what the library writes with it follows in each group, each
