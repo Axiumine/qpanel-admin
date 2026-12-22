@@ -47,7 +47,7 @@ describe('useSaveFailure', () => {
 
     report('No.')
 
-    expect(toasts.show).toHaveBeenCalledExactlyOnceWith({ message: 'From the form you closed: No.', tone: 'error' })
+    expect(toasts.show).toHaveBeenCalledExactlyOnceWith({ message: 'Earlier action not done. No.', tone: 'error' })
   })
 
   it('says nothing of a save that worked after the form was closed', () => {
