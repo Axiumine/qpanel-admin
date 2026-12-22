@@ -12,8 +12,8 @@ profile:
 # Qodana for JS/TS: the Ultimate-tier linter (no community JS variant exists).
 # Docker images go under `image:`; `linter:` is for the linter *name*.
 # The tag must be a real image tag: only 2026.2, 2026.1, 2025.3, 2025.2 and latest are published. 2026.1.x and 2026.2.x
-# are CLI versions and do NOT exist as image tags.
-image: jetbrains/qodana-js:2026.2
+# are CLI versions and do NOT exist as image tags. The digest pins what the tag named: move both together.
+image: jetbrains/qodana-js:2026.2@sha256:404d9f77a5ec6b9d78b82c022135d6b3d1c1891a2e454cad671faa10766f48d2
 
 # ── SCA: third-party license audit (Ultimate Plus) ────────────────────────────
 # Scans npm/Yarn deps and surfaces license conflicts as problems. qpanel-admin is AGPL-3.0-or-later
