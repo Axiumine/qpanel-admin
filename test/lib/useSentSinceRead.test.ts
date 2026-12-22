@@ -28,4 +28,16 @@ describe('useSentSinceRead', () => {
     rerender({ value: SECOND })
     expect(result.current[0]).toBeUndefined()
   })
+
+  it('stands for the read there is when the service takes it, not for the one the save started from', () => {
+    const { result, rerender } = read()
+    const remember = result.current[1]
+    rerender({ value: SECOND })
+
+    act(() => {
+      remember('b')
+    })
+
+    expect(result.current[0]).toBe('b')
+  })
 })

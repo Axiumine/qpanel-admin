@@ -83,4 +83,40 @@ describe('useOneEditor', () => {
     expect(result.current.editor).toBe('second')
     expect(onChanged).toHaveBeenCalledTimes(1)
   })
+
+  it('still closes a form that was asked for again while it was being saved', () => {
+    const { result } = open()
+    act(() => {
+      result.current.open('first')
+    })
+    const { done } = result.current
+    act(() => {
+      result.current.open('first')
+    })
+
+    act(() => {
+      done()
+    })
+
+    expect(result.current.editor).toBeNull()
+  })
+
+  it('keeps the very form that was open when it is asked for again', () => {
+    const onChanged = vi.fn()
+    const { result } = renderHook(() => useOneEditor<{ id: string }>(onChanged))
+    const first = { id: 'a' }
+    act(() => {
+      result.current.open(first)
+    })
+
+    act(() => {
+      result.current.open({ id: 'a' })
+    })
+    expect(result.current.editor).toBe(first)
+
+    act(() => {
+      result.current.open({ id: 'b' })
+    })
+    expect(result.current.editor).toStrictEqual({ id: 'b' })
+  })
 })

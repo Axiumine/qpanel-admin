@@ -42,6 +42,7 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
     register,
     handleSubmit,
     setError,
+    clearErrors,
     resetField,
     formState: { errors, isSubmitting }
   } = useForm<CredentialFormInput, unknown, CredentialFormValues>({
@@ -93,7 +94,12 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
             event.preventDefault()
             setError('secret', { message: CREDENTIAL_SECRET_MULTILINE })
           }}
-          {...register('secret')}
+          // The sentence about a refused paste goes once the field is written in: a form already sent checks it again.
+          {...register('secret', {
+            onChange: () => {
+              clearErrors('secret')
+            }
+          })}
         />
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>

@@ -295,14 +295,17 @@ describe('a saved identity', () => {
     ['CONFLICT', SSH_IDENTITY_IN_USE],
     ['NOT_FOUND', SSH_IDENTITY_GONE],
     ['INTERNAL', SSH_IDENTITY_DELETE_UNAVAILABLE]
-  ])('says why it was not deleted (%s), reads the list again and says it until the next action', async (code, sentence) => {
+  ])('says why it was not deleted (%s), until the next action', async (code, sentence) => {
     const { stub } = await open({ DeleteSshIdentity: refusedWithCode(code, 'a message of the service') })
 
     press('Delete identity deploy-1')
     await confirmDelete()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-    await sent(stub.calls, 'SshIdentities', 2)
+    // A list that is behind is read again; with the service out of reach it stays on the screen.
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'SshIdentities')).toHaveLength(code === 'INTERNAL' ? 1 : 2)
+    })
 
     press('New SSH identity')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

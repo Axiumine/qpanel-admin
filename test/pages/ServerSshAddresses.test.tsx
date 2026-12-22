@@ -329,13 +329,16 @@ describe('the host keys of a server', () => {
   it.each([
     ['NOT_FOUND', SSH_HOST_KEY_GONE],
     ['INTERNAL', SSH_HOST_KEY_DELETE_UNAVAILABLE]
-  ])('says why it was not deleted (%s), reads the server again and says it until the form is used', async (code, sentence) => {
+  ])('says why it was not deleted (%s), until the form is used', async (code, sentence) => {
     const { stub } = await open({ sshHostKeys: KEYS }, { DeleteSshHostKey: refusedWithCode(code, 'a message of the service') })
 
     await confirmDelete()
 
     expect(await hostKeys().findByRole('alert')).toHaveTextContent(sentence)
-    await sent(stub.calls, 'SshServer', 2)
+    // Only a key that is gone already makes the page read again.
+    await waitFor(() => {
+      expect(callsOf(stub.calls, 'SshServer')).toHaveLength(code === 'NOT_FOUND' ? 2 : 1)
+    })
 
     press('Add host key')
     expect(hostKeys().queryByText(sentence)).not.toBeInTheDocument()

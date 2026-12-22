@@ -14,9 +14,10 @@ export const useOneEditor = <Editor>(onChanged: () => void) => {
   const [editor, setEditor] = useState<Editor | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
 
+  // Asked again for the form that is open, it stays the same one: a save that is in flight still closes it.
   const open = (next: Editor) => {
     setProblem(null)
-    setEditor(next)
+    setEditor((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next))
   }
 
   const close = () => {

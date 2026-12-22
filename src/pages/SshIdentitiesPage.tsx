@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { codeOf, ERROR_CODE } from '@/api/errors'
 import { CreateSshIdentityDocument } from '@/api/operations/adminResource/createSshIdentity'
 import { DeleteSshIdentityDocument } from '@/api/operations/adminResource/deleteSshIdentity'
 import { SshIdentitiesDocument } from '@/api/operations/adminResource/sshIdentities'
@@ -74,8 +75,10 @@ export const SshIdentitiesPage = () => {
 
     if (result.data?.deleteSshIdentity !== true) {
       setProblem({ id, message: sshIdentityDeleteFailure(result.error) })
-      // What refused it may be newer than the list: the identity is gone, or has users now.
-      reexecute()
+      // The identity is gone, or has users now: the list is behind. No other refusal reads again, which would drop the list and
+      // the open form when the service is out of reach.
+      const code = codeOf(result.error)
+      if (code === ERROR_CODE.notFound || code === ERROR_CODE.conflict) reexecute()
       return
     }
 
