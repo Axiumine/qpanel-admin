@@ -1,6 +1,6 @@
-import { buildConnectionOutputs } from '@axiumine/qpanel-common/connection/outputs'
 import type { ConnectionInput, NodeChoice } from '@axiumine/qpanel-common/connection/types'
 
+import { connectionOutputs } from '@/connection/outputs'
 import type { EngineName, TopologyName } from '@/instances/engines'
 import { ENGINE_KEY, TOPOLOGY_KEY } from '@/instances/engines'
 
@@ -85,17 +85,13 @@ export const describeConnection = (
 })
 
 /**
- * Whether the choice of a node can change anything: ordered by role, some output names other nodes, or names them in another order.
- * It does not with one node, with nodes of one entry role (`mongos`, Sentinels), with a DNS seed list in their place, or where the
- * order by role is the order listed. `false` as well where the library cannot write them by role at all.
+ * Whether the choice of a node can change anything: ordered by role, some output the panel shows names other nodes, or names them in
+ * another order. It does not with one node, with nodes of one entry role (`mongos`, Sentinels), or where the order by role is the
+ * order listed. `false` as well where nothing can be written by role.
  */
 export const hasNodeChoice = (source: ConnectionSource): boolean => {
-  const outputs = (nodeChoice: NodeChoice) =>
-    JSON.stringify(buildConnectionOutputs({ ...describeConnection(source, nodeChoice), password: null }))
+  const outputs = (nodeChoice: NodeChoice) => connectionOutputs(describeConnection(source, nodeChoice), null)
+  const byRole = outputs('by_role')
 
-  try {
-    return outputs('first') !== outputs('by_role')
-  } catch {
-    return false
-  }
+  return byRole !== null && JSON.stringify(byRole) !== JSON.stringify(outputs('first'))
 }
