@@ -164,7 +164,7 @@ describe('ServiceTable', () => {
     mount()
 
     const link = within(lineOf('alpha')).getByRole('link', { name: 'https://alpha.example.test' })
-    expect(link).toHaveAttribute('href', 'https://alpha.example.test')
+    expect(link).toHaveAttribute('href', 'https://alpha.example.test/')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(link).toHaveAttribute('title', 'https://alpha.example.test')

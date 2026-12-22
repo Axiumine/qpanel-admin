@@ -371,7 +371,8 @@ search, sort or filter starts again from the first page.
 - **A service's web address, version and repository** (`url`, `version`, `repositoryUrl`) are optional. The forms check them with
   qpanel-common's `catalogues/service`: the address is http or https with no user name or password, the version 1 to 100 characters, the
   repository an http or https URL with no user name or password, an ssh URL with no password, or `git@host:path`. The services table has
-  a column for each; an http or https address is a link that opens in a new tab (`WebLink`), anything else is text.
+  a column for each; an http or https address with no user name is a link that opens in a new tab (`WebLink`), to the address as the URL parser spells
+  it; anything else is text.
 - **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
   it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
