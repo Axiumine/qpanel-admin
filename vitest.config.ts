@@ -24,6 +24,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    // A test that walks the pages of a list takes some 5 s on a loaded machine, as the shared CI runner often is: at
+    // vitest's default of 5 s it failed there without anything being wrong.
+    testTimeout: 15_000,
     // Node 26 defines its own experimental Web Storage `globalThis.localStorage`, which is `undefined` (with a
     // warning) unless `--localstorage-file` is given. Vitest keeps a global that already exists instead of
     // replacing it with jsdom's, so a test that read `localStorage.length` threw. Switching the Node feature off lets
