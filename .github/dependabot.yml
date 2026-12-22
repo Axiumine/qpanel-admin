@@ -30,7 +30,6 @@ updates:
     # A release is not taken the day it appears (S-10): most poisoned packages are pulled within days. Security updates are not delayed.
     cooldown:
       default-days: 7
-      semver-major-days: 21
       semver-minor-days: 10
       semver-patch-days: 7
     commit-message:
@@ -53,6 +52,10 @@ updates:
       # publish, owner approval), then each consumer moves. A bot PR arriving out of that order
       # would land the range move before — or instead of — the release it belongs to.
       - dependency-name: '@axiumine/qpanel-common'
+      # The app stays on @sentry/react 10 (owner, 2026-12-22; the services do the same, workspace ADR-059): no major is proposed.
+      - dependency-name: '@sentry/react'
+        update-types:
+          - 'version-update:semver-major'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
