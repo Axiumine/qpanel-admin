@@ -130,6 +130,7 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   adding something that leaves the instance, so it needs the ADR's argument and a test with made-up secret text in it. Never turn on a
   default integration, breadcrumbs, tracing or replay, never set a tag, user, context or extra, and never point the SDK at another host
   than `/sentry-tunnel` (the CSP is `connect-src 'self'`). Sentry is imported by `src/reporting/` only.
+- ⚠️ **`@sentry/react` stays on 10** (owner, 2026-12-22), as the services do (parent ADR-059). Do not move it to 11.
 
 ## Endpoints and requests
 
