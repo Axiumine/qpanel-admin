@@ -122,6 +122,16 @@ describe('the knock qPanel sends', () => {
     expectOn(button(OPEN))
   })
 
+  it('says nothing was sent when the service could not send the packets', async () => {
+    await showCommands(knocking(), { KnockServer: { data: { knockServer: false } } })
+
+    press(OPEN)
+
+    expect(await commands().findByRole('alert')).toHaveTextContent(KNOCK_UNAVAILABLE)
+    expect(toastItems()).toHaveLength(0)
+    expectOn(button(OPEN))
+  })
+
   it('takes the last refusal away when it tries again', async () => {
     await showCommands(knocking(), {
       KnockServer: [refusedWithCode('INTERNAL', 'a message of the service'), { pending: true }]
