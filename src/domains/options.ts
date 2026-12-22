@@ -70,6 +70,15 @@ export const useClientOptions = (includeArchived: boolean, search = '', paused =
 }
 
 /**
+ * A filter's entries: `all`, the entry that narrows nothing, comes first while nothing is typed, so that a chosen filter can be taken
+ * off again.
+ */
+export const withAll = ({ page, failed }: OptionsQuery, search: string, all: Option): OptionsQuery => ({
+  page: page === undefined || search !== '' ? page : { options: [all, ...page.options], total: page.total + 1 },
+  failed
+})
+
+/**
  * The entries of a page with `current` among them, first: the registrar or the holder a saved domain already has is offered even when
  * it is not in the page (an archived client, a name past the first 100), so that the form starts on what is saved.
  */

@@ -20,6 +20,7 @@ const SECTIONS = [
   { to: '/domains', label: 'Domains', prefixes: ['/domains'] },
   { to: '/datacenters', label: 'Datacenters', prefixes: ['/datacenters'] },
   { to: '/instances', label: 'Instances', prefixes: ['/instances'] },
+  { to: '/ssh-identities', label: 'SSH identities', prefixes: ['/ssh-identities'] },
   { to: '/audit', label: 'Audit log', prefixes: ['/audit'] },
   { to: '/settings', label: 'Settings', prefixes: ['/settings'] }
 ] as const

@@ -2,9 +2,9 @@ import { buildSshOutputs } from '@axiumine/qpanel-common/connection/ssh'
 import { describe, expect, it } from 'vitest'
 
 import { describeHop, describeKnock } from '@/ssh/describe'
-import { type SshEndpoint, sshOutputs, type SshUser } from '@/ssh/outputs'
+import { knownHosts, type SshEndpoint, sshOutputs, type SshUser } from '@/ssh/outputs'
 
-import { knockPort, sshEndpoint, sshHop, sshKey, sshLogin, sshUser } from '../helpers/ssh'
+import { knockPort, linkedIdentity, sshEndpoint, sshHop, sshHostKey, sshKey, sshLogin, sshUser } from '../helpers/ssh'
 
 const endpoint = (overrides: Record<string, unknown> = {}) => sshEndpoint(overrides) as SshEndpoint
 const user = (overrides: Record<string, unknown> = {}) => sshUser(1, overrides) as SshUser
@@ -91,6 +91,61 @@ describe('sshOutputs', () => {
 
   it('is null when the library can write nothing', () => {
     expect(sshOutputs('two\nlines', endpoint(), user())).toBeNull()
+  })
+})
+
+describe('the shared identities of a user', () => {
+  const linked = (number: number, location: string | null) => linkedIdentity(number, { location })
+
+  it('are used as the keys of the user are, each file named once', () => {
+    const outputs = sshOutputs(
+      'server-1',
+      endpoint(),
+      user({
+        keys: [sshKey(1, { location: '~/.ssh/own' })],
+        identities: [linked(1, '~/.ssh/shared'), linked(2, '~/.ssh/own'), linked(3, null)]
+      })
+    )
+
+    expect(outputs?.find((output) => output.id === 'ssh.command.0')?.text).toBe(
+      "ssh -i '~/.ssh/own' -i '~/.ssh/shared' -o IdentitiesOnly=yes -o PreferredAuthentications=publickey 'user-1@web1.example.test'"
+    )
+  })
+})
+
+describe('the ways a command can ask for', () => {
+  it.each([
+    ['GSSAPI_WITH_MIC', '-o GSSAPIAuthentication=yes', 'gssapi-with-mic'],
+    ['HOSTBASED', '-o HostbasedAuthentication=yes', 'hostbased']
+  ] as const)('writes the command of %s with what turns it on', (method, option, name) => {
+    const outputs = sshOutputs('server-1', endpoint(), user({ logins: [sshLogin(1, { methods: [method] })] }))
+    const command = outputs?.find((output) => output.id === 'ssh.command.0')?.text
+
+    expect(command).toContain(option)
+    expect(command).toContain(`PreferredAuthentications=${name}`)
+  })
+})
+
+describe('knownHosts', () => {
+  const hosts = [
+    { host: 'web1.example.test', port: 22 },
+    { host: '10.0.0.5', port: 2222 }
+  ]
+
+  it('writes one line for each key, naming every address', () => {
+    expect(knownHosts(hosts, [sshHostKey(1), sshHostKey(2)])).toStrictEqual([
+      'web1.example.test,[10.0.0.5]:2222 ssh-ed25519 AAAAmadeup1',
+      'web1.example.test,[10.0.0.5]:2222 ssh-ed25519 AAAAmadeup2'
+    ])
+  })
+
+  it('writes none without an address or without a key', () => {
+    expect(knownHosts([], [sshHostKey(1)])).toStrictEqual([])
+    expect(knownHosts(hosts, [])).toStrictEqual([])
+  })
+
+  it('answers null for what cannot be written safely', () => {
+    expect(knownHosts(hosts, [sshHostKey(1, { publicKey: 'two\nlines' })])).toBeNull()
   })
 })
 

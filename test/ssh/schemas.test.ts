@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  addressesSchema,
   CERTIFICATE_MESSAGE,
   DELAY_MESSAGE,
+  EMPTY_ADDRESS,
   type EndpointFormInput,
   endpointSchema,
+  HOST_KEY_MESSAGE,
   HOST_MESSAGE,
+  hostKeySchema,
   KEY_KIND_LABEL,
   KEY_KINDS,
   LOCATION_MESSAGE,
@@ -14,6 +18,8 @@ import {
   PUBLIC_KEY_MESSAGE,
   SECRET_TOO_LONG,
   secretVariables,
+  SSH_ADDRESS_LABEL_MAX,
+  SSH_ADDRESSES_MAX,
   SSH_DEFAULT_PORT,
   SSH_KEY_LABEL_MAX,
   SSH_KEY_LOCATION_MAX,
@@ -274,5 +280,73 @@ describe('secretVariables', () => {
     expect(secretVariables('password', '', false)).toStrictEqual({})
     expect(secretVariables('otp', 'typed', true)).toStrictEqual({ otp: null })
     expect(secretVariables('pin', '', true)).toStrictEqual({ pin: null })
+  })
+})
+
+describe('the form of the other addresses', () => {
+  const problemsOf = (addresses: unknown[]) =>
+    addressesSchema.safeParse({ addresses }).error?.issues.map((issue) => [issue.path.join('.'), issue.message]) ?? []
+  const row = (overrides: Record<string, unknown> = {}) => ({ label: 'lan', host: '10.0.0.5', port: '', ...overrides })
+
+  it('reads each address as the service takes it, port 22 for an empty one', () => {
+    expect(
+      addressesSchema.parse({ addresses: [row({ label: ' vpn ', host: ' VPN.Example.test. ' }), row({ port: ' 2222 ' })] })
+    ).toStrictEqual({
+      addresses: [
+        { label: 'vpn', host: 'vpn.example.test', port: 22 },
+        { label: 'lan', host: '10.0.0.5', port: 2222 }
+      ]
+    })
+  })
+
+  it('adds a row with every field empty', () => {
+    expect(EMPTY_ADDRESS).toStrictEqual({ label: '', host: '', port: '' })
+  })
+
+  it('takes an empty list and at most eight addresses', () => {
+    expect(problemsOf([])).toStrictEqual([])
+    expect(problemsOf(Array.from({ length: SSH_ADDRESSES_MAX }, () => row()))).toStrictEqual([])
+    expect(problemsOf(Array.from({ length: SSH_ADDRESSES_MAX + 1 }, () => row()))).toHaveLength(1)
+  })
+
+  it('says what is wrong field by field', () => {
+    expect(problemsOf([row({ label: ' ', host: 'https://x', port: '0' })])).toStrictEqual([
+      ['addresses.0.label', 'Enter a label.'],
+      ['addresses.0.host', HOST_MESSAGE],
+      ['addresses.0.port', 'Enter a port from 1 to 65535.']
+    ])
+    expect(problemsOf([row({ label: 'l'.repeat(SSH_ADDRESS_LABEL_MAX) })])).toStrictEqual([])
+    expect(problemsOf([row({ label: 'l'.repeat(SSH_ADDRESS_LABEL_MAX + 1) })])).toStrictEqual([
+      ['addresses.0.label', 'The label is at most 100 characters.']
+    ])
+  })
+})
+
+describe('the form of a host key', () => {
+  const problemsOf = (publicKey: string) =>
+    hostKeySchema.safeParse({ publicKey }).error?.issues.map((issue) => issue.message) ?? []
+
+  it('takes one public key line, trimmed, with or without a comment', () => {
+    expect(hostKeySchema.parse({ publicKey: '  ssh-ed25519 AAAAmadeup root@web1 \n' })).toStrictEqual({
+      publicKey: 'ssh-ed25519 AAAAmadeup root@web1'
+    })
+    expect(problemsOf('ecdsa-sha2-nistp256 AAAAmadeup')).toStrictEqual([])
+  })
+
+  it.each([
+    ['nothing', ''],
+    ['a line of known_hosts', 'web1.example.test ssh-ed25519 AAAAmadeup'],
+    ['two lines', 'ssh-ed25519 AAAAmadeup\nssh-rsa AAAAmadeup'],
+    ['a private key', '-----BEGIN MADE UP-----']
+  ])('refuses %s', (_label, publicKey) => {
+    expect(problemsOf(publicKey)).toStrictEqual([HOST_KEY_MESSAGE])
+  })
+
+  it('takes a line of the longest, and no longer', () => {
+    const start = 'ssh-ed25519 AAAA '
+    const longest = `${start}${'c'.repeat(SSH_PUBLIC_KEY_MAX - start.length)}`
+
+    expect(problemsOf(longest)).toStrictEqual([])
+    expect(problemsOf(`${longest}c`)).toStrictEqual(['Use at most 16384 characters.'])
   })
 })

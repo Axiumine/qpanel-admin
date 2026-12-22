@@ -13,7 +13,6 @@ export const DOMAIN_REFUSED = 'The domain was refused: check the fields.'
 export const DOMAIN_EXISTS = 'A domain with this name already exists.'
 export const DOMAIN_SAVE_UNAVAILABLE = 'Could not save the domain. Try again in a moment.'
 export const DOMAIN_DELETE_UNAVAILABLE = 'Could not delete the domain. Try again in a moment.'
-export const OPTIONS_UNAVAILABLE = 'Could not load the registrars and the clients. Try again in a moment.'
 
 export const SUBDOMAIN_GONE = 'This subdomain no longer exists.'
 export const SUBDOMAIN_REFUSED = 'The subdomain was refused: check the label.'

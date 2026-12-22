@@ -45,6 +45,18 @@ export const SshServerDocument = graphql(`
           knockDelayMs
         }
       }
+      sshAddresses {
+        id
+        label
+        host
+        port
+      }
+      sshHostKeys {
+        id
+        publicKey
+        keyType
+        fingerprint
+      }
       sshUsers {
         id
         username
@@ -65,6 +77,12 @@ export const SshServerDocument = graphql(`
           privateKeySecretId
           passphraseSecretId
           pinSecretId
+        }
+        identities {
+          id
+          kind
+          label
+          location
         }
       }
     }

@@ -35,8 +35,10 @@ const exportedDomain = (number: number) => ({
   notes: null
 })
 
-const choose = (label: string, value: string) => {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+/** Opens a filter that searches and chooses the entry of this name. */
+const pick = async (label: string, name: string) => {
+  fireEvent.click(screen.getByRole('combobox', { name: label }))
+  fireEvent.click(await screen.findByRole('option', { name }))
 }
 
 const range = (first: number, count: number) => Array.from({ length: count }, (_, index) => first + index)
@@ -161,7 +163,6 @@ describe('the export of the domains', () => {
     const downloads = stubDownloads()
     await renderRoute('/domains')
     await screen.findByRole('table', { name: 'Domains' })
-    await screen.findByRole('option', { name: 'Beta S.p.A.' })
 
     return { stub, downloads, button: screen.getByRole('button', { name: 'Export domains as CSV' }) }
   }
@@ -173,8 +174,8 @@ describe('the export of the domains', () => {
     expectIconButton(button, 'Export domains as CSV', IconDownload)
     fill('Search domains', 'd1')
     fireEvent.submit(screen.getByLabelText('Search domains'))
-    choose('Client', 'cli-2')
-    choose('Registrar', 'reg-3')
+    await pick('Client', 'Beta S.p.A.')
+    await pick('Registrar', 'Registrar 3')
     press('30 days')
     await screen.findByRole('table', { name: 'Domains' })
     pressHeader(screen.getByRole('table', { name: 'Domains' }), 'Price')

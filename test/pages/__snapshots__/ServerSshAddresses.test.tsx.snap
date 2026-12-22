@@ -1,0 +1,746 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the host keys of a server > shows each with its type, its fingerprint and its line 1`] = `
+<section
+  aria-label="Host keys"
+  class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+>
+  <div
+    class="flex items-center justify-between gap-4"
+  >
+    <h2
+      class="text-lg font-semibold"
+    >
+      Host keys
+    </h2>
+    <button
+      aria-label="Add host key"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      data-state="closed"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12 5v14"
+        />
+        <path
+          d="M5 12h14"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    aria-label="Host key SHA256:made-up-1"
+    class="flex flex-col gap-2 rounded-box border border-line p-3"
+    role="group"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-2"
+    >
+      <p
+        class="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+      >
+        <span
+          class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+        >
+          ssh-ed25519
+        </span>
+        <span
+          class="font-mono break-all"
+          translate="no"
+        >
+          SHA256:made-up-1
+        </span>
+      </p>
+      <button
+        aria-expanded="false"
+        aria-haspopup="dialog"
+        aria-label="Delete host key SHA256:made-up-1"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M4 7h16"
+          />
+          <path
+            d="M9 7V4h6v3"
+          />
+          <path
+            d="m6 7 1 13h10l1-13"
+          />
+          <path
+            d="M10 11v6"
+          />
+          <path
+            d="M14 11v6"
+          />
+        </svg>
+      </button>
+    </div>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <span
+        class="text-xs text-ink-muted"
+      >
+        Public key
+      </span>
+      <div
+        class="flex items-start rounded-box border border-line bg-surface"
+      >
+        <pre
+          class="min-w-0 flex-1 p-2.5 text-xs break-all whitespace-pre-wrap"
+          translate="no"
+        >
+          <code>
+            ssh-ed25519 AAAAmadeup1
+          </code>
+        </pre>
+        <button
+          aria-label="Copy public key SHA256:made-up-1"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <rect
+              height="13"
+              rx="2"
+              width="13"
+              x="8"
+              y="8"
+            />
+            <path
+              d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div
+    aria-label="Host key SHA256:made-up-2"
+    class="flex flex-col gap-2 rounded-box border border-line p-3"
+    role="group"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-2"
+    >
+      <p
+        class="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+      >
+        <span
+          class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+        >
+          ssh-ed25519
+        </span>
+        <span
+          class="font-mono break-all"
+          translate="no"
+        >
+          SHA256:made-up-2
+        </span>
+      </p>
+      <button
+        aria-expanded="false"
+        aria-haspopup="dialog"
+        aria-label="Delete host key SHA256:made-up-2"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M4 7h16"
+          />
+          <path
+            d="M9 7V4h6v3"
+          />
+          <path
+            d="m6 7 1 13h10l1-13"
+          />
+          <path
+            d="M10 11v6"
+          />
+          <path
+            d="M14 11v6"
+          />
+        </svg>
+      </button>
+    </div>
+    <div
+      class="flex flex-col gap-1"
+    >
+      <span
+        class="text-xs text-ink-muted"
+      >
+        Public key
+      </span>
+      <div
+        class="flex items-start rounded-box border border-line bg-surface"
+      >
+        <pre
+          class="min-w-0 flex-1 p-2.5 text-xs break-all whitespace-pre-wrap"
+          translate="no"
+        >
+          <code>
+            ssh-ed25519 AAAAmadeup2
+          </code>
+        </pre>
+        <button
+          aria-label="Copy public key SHA256:made-up-2"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <rect
+              height="13"
+              rx="2"
+              width="13"
+              x="8"
+              y="8"
+            />
+            <path
+              d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div
+    class="flex flex-col gap-1"
+  >
+    <span
+      class="text-xs text-ink-muted"
+    >
+      known_hosts lines
+    </span>
+    <div
+      class="flex items-start rounded-box border border-line bg-surface"
+    >
+      <pre
+        class="min-w-0 flex-1 p-2.5 text-xs break-all whitespace-pre-wrap"
+        translate="no"
+      >
+        <code>
+          web1.example.test ssh-ed25519 AAAAmadeup1
+web1.example.test ssh-ed25519 AAAAmadeup2
+        </code>
+      </pre>
+      <button
+        aria-label="Copy known_hosts lines"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent text-ink-muted hover:text-ink"
+        data-state="closed"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <rect
+            height="13"
+            rx="2"
+            width="13"
+            x="8"
+            y="8"
+          />
+          <path
+            d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+`;
+
+exports[`the other addresses of a server > are edited as one list: moved, removed, added, then saved 1`] = `
+<section
+  aria-label="Other SSH addresses"
+  class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+>
+  <div
+    class="flex items-center justify-between gap-4"
+  >
+    <h2
+      class="text-lg font-semibold"
+    >
+      Other SSH addresses
+    </h2>
+    <button
+      aria-label="Cancel other addresses form"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      data-state="closed"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6 18 18"
+        />
+        <path
+          d="M18 6 6 18"
+        />
+      </svg>
+    </button>
+  </div>
+  <form
+    class="flex flex-col gap-3"
+    novalidate=""
+  >
+    <div
+      class="flex max-w-3xl flex-col gap-3"
+    >
+      <div
+        aria-label="Address 1"
+        class="flex flex-col gap-2 rounded-box border border-line p-3"
+        role="group"
+      >
+        <div
+          class="flex items-center justify-between gap-2"
+        >
+          <p
+            class="text-sm font-semibold"
+          >
+            Address 1
+          </p>
+          <div
+            class="flex gap-2"
+          >
+            <button
+              aria-disabled="true"
+              aria-label="Move address 1 up"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 19V5"
+                />
+                <path
+                  d="m5 12 7-7 7 7"
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Move address 1 down"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 5v14"
+                />
+                <path
+                  d="m19 12-7 7-7-7"
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Remove address 1"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M4 7h16"
+                />
+                <path
+                  d="M9 7V4h6v3"
+                />
+                <path
+                  d="m6 7 1 13h10l1-13"
+                />
+                <path
+                  d="M10 11v6"
+                />
+                <path
+                  d="M14 11v6"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div
+          class="flex flex-wrap items-start gap-2"
+        >
+          <div
+            class="flex flex-col gap-1"
+          >
+            <label
+              class="text-sm font-medium"
+              for=":id-0:"
+            >
+              Label of address 1
+            </label>
+            <input
+              aria-invalid="false"
+              autocomplete="off"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              id=":id-0:"
+              name="addresses.0.label"
+            />
+          </div>
+          <div
+            class="flex flex-col gap-1"
+          >
+            <label
+              class="text-sm font-medium"
+              for=":id-1:"
+            >
+              Host of address 1
+            </label>
+            <input
+              aria-invalid="false"
+              autocomplete="off"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              id=":id-1:"
+              name="addresses.0.host"
+            />
+          </div>
+          <div
+            class="flex flex-col gap-1"
+          >
+            <label
+              class="text-sm font-medium"
+              for=":id-2:"
+            >
+              SSH port of address 1
+            </label>
+            <input
+              aria-invalid="false"
+              autocomplete="off"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              id=":id-2:"
+              inputmode="numeric"
+              name="addresses.0.port"
+            />
+          </div>
+        </div>
+      </div>
+      <div
+        aria-label="Address 2"
+        class="flex flex-col gap-2 rounded-box border border-line p-3"
+        role="group"
+      >
+        <div
+          class="flex items-center justify-between gap-2"
+        >
+          <p
+            class="text-sm font-semibold"
+          >
+            Address 2
+          </p>
+          <div
+            class="flex gap-2"
+          >
+            <button
+              aria-label="Move address 2 up"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 19V5"
+                />
+                <path
+                  d="m5 12 7-7 7 7"
+                />
+              </svg>
+            </button>
+            <button
+              aria-disabled="true"
+              aria-label="Move address 2 down"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 5v14"
+                />
+                <path
+                  d="m19 12-7 7-7-7"
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Remove address 2"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+              data-state="closed"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-4"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M4 7h16"
+                />
+                <path
+                  d="M9 7V4h6v3"
+                />
+                <path
+                  d="m6 7 1 13h10l1-13"
+                />
+                <path
+                  d="M10 11v6"
+                />
+                <path
+                  d="M14 11v6"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div
+          class="flex flex-wrap items-start gap-2"
+        >
+          <div
+            class="flex flex-col gap-1"
+          >
+            <label
+              class="text-sm font-medium"
+              for=":id-3:"
+            >
+              Label of address 2
+            </label>
+            <input
+              aria-invalid="false"
+              autocomplete="off"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              id=":id-3:"
+              name="addresses.1.label"
+            />
+          </div>
+          <div
+            class="flex flex-col gap-1"
+          >
+            <label
+              class="text-sm font-medium"
+              for=":id-4:"
+            >
+              Host of address 2
+            </label>
+            <input
+              aria-invalid="false"
+              autocomplete="off"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              id=":id-4:"
+              name="addresses.1.host"
+            />
+          </div>
+          <div
+            class="flex flex-col gap-1"
+          >
+            <label
+              class="text-sm font-medium"
+              for=":id-5:"
+            >
+              SSH port of address 2
+            </label>
+            <input
+              aria-invalid="false"
+              autocomplete="off"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              id=":id-5:"
+              inputmode="numeric"
+              name="addresses.1.port"
+            />
+          </div>
+        </div>
+      </div>
+      <div>
+        <button
+          aria-label="Add address"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+          data-state="closed"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M12 5v14"
+            />
+            <path
+              d="M5 12h14"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div
+      class="flex justify-end"
+    >
+      <button
+        aria-label="Save other addresses"
+        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+        type="submit"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+          />
+          <path
+            d="M17 21v-8H7v8"
+          />
+          <path
+            d="M7 3v5h8"
+          />
+        </svg>
+        Save
+      </button>
+    </div>
+  </form>
+</section>
+`;

@@ -4,7 +4,9 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { codeOf, ERROR_CODE } from '@/api/errors'
 import { SshServerDocument } from '@/api/operations/adminResource/sshServer'
+import { SshAddressesCard } from '@/components/ssh/SshAddressesCard'
 import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
+import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
@@ -16,8 +18,9 @@ import { SERVER_LOAD_UNAVAILABLE } from '@/ssh/messages'
 const route = getRouteApi('/app/servers/$id')
 
 /**
- * `/servers/$id`: one server and how it is reached over SSH: its address, the knock and the route (`SshEndpointCard`), and the users who
- * log in with their secrets, keys and commands (`SshUsers`). Always asked of the service (`network-only`), and asked again after every
+ * `/servers/$id`: one server and how it is reached over SSH: its address, the knock and the route (`SshEndpointCard`), its other
+ * addresses (`SshAddressesCard`), its host keys (`SshHostKeysCard`), and the users who log in with their secrets, keys and commands
+ * (`SshUsers`). Always asked of the service (`network-only`), and asked again after every
  * change. A server that is gone (`NOT_FOUND`) says so and shows nothing else.
  */
 export const ServerDetailPage = () => {
@@ -65,6 +68,16 @@ export const ServerDetailPage = () => {
       </div>
 
       <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
+      {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}
+      {server.sshEndpoint == null ? null : (
+        <SshAddressesCard idServer={server.id} addresses={server.sshAddresses} onChanged={reload} />
+      )}
+      <SshHostKeysCard
+        idServer={server.id}
+        keys={server.sshHostKeys}
+        hosts={server.sshEndpoint == null ? [] : [server.sshEndpoint, ...server.sshAddresses]}
+        onChanged={reload}
+      />
       <SshUsers server={server} onChanged={reload} />
     </div>
   )

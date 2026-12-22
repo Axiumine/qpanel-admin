@@ -120,6 +120,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   says its own sentence for a 400, never the service's. The page is public and works signed in or out; on success it drops the token store and the
   session and links to `/login` with a plain `<a>` (a full page load), because the service ended every session.
 
+- ⚠️ **A service credential's secret and a shared identity's key, passphrase and PIN follow the same rules** (`CredentialForm`, `SshKeyForm`): empty
+  on edit means "send no key at all", and the field is emptied after every attempt. `updateServiceCredential` takes no `null` for `kind`, `label` or
+  `secret`, and `updateSshIdentity` takes no `kind`: an identity keeps the one it was made with.
+
 ## Error reporting
 
 - ⚠️ **An error report carries no text** (parent ADR-028). `withholdText` builds the event from lists of allowed fields: adding a field is
@@ -195,6 +199,11 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   against the schema and against the `Client` query's selection, and `src/clients/schemas.ts` mirrors the service's caps by hand (`CLIENT_FIELDS` in
   the service's `src/modules/client/fields.mts`): a cap that changes there is a change here, with its boundary test.
 
+- **`setSshUserIdentities` replaces the whole list**, so linking and unlinking both send every id that stays, built from the server as last read.
+  `UserIdentities` asks the pickable identities `network-only` each time the picker opens: an identity made meanwhile must be there.
+- **`ServiceTable` draws what `detail` answers on a row of its own under the service.** `DomainTree` holds which service is open (one id), so the
+  credentials of two services are never open at once.
+
 ## Router
 
 - **The route tree is built in a function** (`createAppRouteTree` in `src/router.tsx`), not at module load: Stryker re-runs tests against a
@@ -217,6 +226,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   mutation gate. Lead the row with a short label.
 - **A Semgrep rule that looks like a vendor key**: a test value of the shape `key-` plus 32 hex characters is read as a Mailgun key. Test
   key material is an obvious made-up sentence.
+- **`-u` goes last** (`yarn test <files> -u`): `vitest -u <path>` reads the path as the value of `-u`, runs the whole suite and, with tests failing,
+  deletes the snapshots it did not reach as obsolete.
 
 ## Mutation gate
 

@@ -70,6 +70,14 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
+            href="/ssh-identities"
+          >
+            SSH identities
+          </a>
+        </li>
+        <li>
+          <a
+            class="block rounded-box px-3 py-2 text-sm "
             href="/audit"
           >
             Audit log
@@ -818,6 +826,37 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                               class="flex gap-1"
                             >
                               <button
+                                aria-expanded="false"
+                                aria-label="Show credentials of api"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                                data-state="closed"
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="size-4"
+                                  fill="none"
+                                  focusable="false"
+                                  stroke="currentColor"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="1.75"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    cx="7.5"
+                                    cy="15.5"
+                                    r="4.5"
+                                  />
+                                  <path
+                                    d="m10.7 12.3 9.8-9.8"
+                                  />
+                                  <path
+                                    d="m16 7 3 3"
+                                  />
+                                </svg>
+                              </button>
+                              <button
                                 aria-label="Edit service api"
                                 class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
                                 data-state="closed"
@@ -939,6 +978,37 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             <div
                               class="flex gap-1"
                             >
+                              <button
+                                aria-expanded="false"
+                                aria-label="Show credentials of web"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                                data-state="closed"
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="size-4"
+                                  fill="none"
+                                  focusable="false"
+                                  stroke="currentColor"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="1.75"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    cx="7.5"
+                                    cy="15.5"
+                                    r="4.5"
+                                  />
+                                  <path
+                                    d="m10.7 12.3 9.8-9.8"
+                                  />
+                                  <path
+                                    d="m16 7 3 3"
+                                  />
+                                </svg>
+                              </button>
                               <button
                                 aria-label="Edit service web"
                                 class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"

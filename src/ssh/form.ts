@@ -46,8 +46,10 @@ export const EMPTY_SSH_KEY: SshKeyFormInput = {
   pin: ''
 }
 
-/** What a saved key puts in the form. ⚠️ Never a private key, a passphrase or a PIN. */
-export const sshKeyToFormInput = (key: SshKey): SshKeyFormInput => ({
+/** What a saved key, or a shared identity, puts in the form. ⚠️ Never a private key, a passphrase or a PIN. */
+export const sshKeyToFormInput = (
+  key: Pick<SshKey, 'kind' | 'label' | 'publicKey' | 'certificate' | 'location'>
+): SshKeyFormInput => ({
   ...EMPTY_SSH_KEY,
   kind: key.kind,
   label: key.label,

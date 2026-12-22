@@ -1,0 +1,192 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the shared identities of an SSH user > draws the list with the picker open 1`] = `
+<section
+  aria-label="Shared identities of user-1"
+  class="flex flex-col gap-3"
+>
+  <div
+    class="flex items-center justify-between gap-4"
+  >
+    <h4
+      class="text-sm font-semibold"
+    >
+      Shared identities
+    </h4>
+    <button
+      aria-label="Cancel linking to user-1"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+      data-state="closed"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6 18 18"
+        />
+        <path
+          d="M18 6 6 18"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    class="max-w-xl"
+  >
+    <div
+      class="flex max-w-full min-w-0 flex-col gap-1"
+    >
+      <label
+        class="text-sm font-medium"
+        for=":id-0:"
+      >
+        Identity to link to user-1
+      </label>
+      <select
+        aria-invalid="false"
+        class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        id=":id-0:"
+      >
+        <option
+          value=""
+        >
+          Choose an identity
+        </option>
+        <option
+          value="ide-3"
+        >
+          deploy-3
+        </option>
+      </select>
+    </div>
+  </div>
+  <div
+    aria-label="Identity deploy-1"
+    class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-line p-3"
+    role="group"
+  >
+    <div
+      class="flex min-w-0 flex-col gap-1"
+    >
+      <p
+        class="flex flex-wrap items-center gap-2 text-sm font-semibold break-words"
+      >
+        deploy-1
+        <span
+          class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+        >
+          Key file
+        </span>
+      </p>
+      <p
+        class="font-mono text-xs break-all text-ink-muted"
+      >
+        ~/.ssh/id_deploy
+      </p>
+    </div>
+    <button
+      aria-label="Unlink identity deploy-1 from user-1"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+      data-state="closed"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="m18.8 12.3 1.7-1.7a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+        />
+        <path
+          d="m5.2 11.7-1.7 1.7a5 5 0 0 0 7.1 7.1l1.7-1.7"
+        />
+        <path
+          d="M8 2v3"
+        />
+        <path
+          d="M2 8h3"
+        />
+        <path
+          d="M16 19v3"
+        />
+        <path
+          d="M19 16h3"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    aria-label="Identity deploy-2"
+    class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-line p-3"
+    role="group"
+  >
+    <div
+      class="flex min-w-0 flex-col gap-1"
+    >
+      <p
+        class="flex flex-wrap items-center gap-2 text-sm font-semibold break-words"
+      >
+        deploy-2
+        <span
+          class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
+        >
+          Certificate
+        </span>
+      </p>
+    </div>
+    <button
+      aria-label="Unlink identity deploy-2 from user-1"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+      data-state="closed"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="size-4"
+        fill="none"
+        focusable="false"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="m18.8 12.3 1.7-1.7a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+        />
+        <path
+          d="m5.2 11.7-1.7 1.7a5 5 0 0 0 7.1 7.1l1.7-1.7"
+        />
+        <path
+          d="M8 2v3"
+        />
+        <path
+          d="M2 8h3"
+        />
+        <path
+          d="M16 19v3"
+        />
+        <path
+          d="M19 16h3"
+        />
+      </svg>
+    </button>
+  </div>
+</section>
+`;

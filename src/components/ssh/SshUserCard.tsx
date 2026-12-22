@@ -6,6 +6,7 @@ import { SshKeys } from '@/components/ssh/SshKeys'
 import type { SshUserSaveValues } from '@/components/ssh/SshUserForm'
 import { SshUserForm } from '@/components/ssh/SshUserForm'
 import { StoredSecret } from '@/components/ssh/StoredSecret'
+import { UserIdentities } from '@/components/ssh/UserIdentities'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -30,8 +31,8 @@ interface SshUserCardProps {
 }
 
 /**
- * One SSH user of a server: the ways they log in, each with its stored secrets and note, their keys, and the commands that log them in, which open and close
- * with their button. Editing gives the card to the form, which drops a revealed value with it.
+ * One SSH user of a server: the ways they log in, each with its stored secrets and note, their keys, the shared identities linked to them,
+ * and the commands that log them in, which open and close with their button. Editing gives the card to the form, which drops a revealed value with it.
  */
 export const SshUserCard = ({
   server,
@@ -96,7 +97,12 @@ export const SshUserCard = ({
           {refusal === null ? null : <FormError message={refusal} />}
           {commands ? (
             <section aria-label={`Commands of ${user.username}`} className="rounded-box border border-line bg-canvas p-3">
-              <SshCommands serverName={server.name} endpoint={server.sshEndpoint ?? null} user={user} />
+              <SshCommands
+                serverName={server.name}
+                endpoint={server.sshEndpoint ?? null}
+                addresses={server.sshAddresses}
+                user={user}
+              />
             </section>
           ) : null}
           <div className="flex flex-col gap-2">
@@ -131,6 +137,7 @@ export const SshUserCard = ({
         </>
       )}
       <SshKeys user={user} onChanged={onChanged} />
+      <UserIdentities user={user} onChanged={onChanged} />
     </article>
   )
 }

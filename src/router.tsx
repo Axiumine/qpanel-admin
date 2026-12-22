@@ -34,6 +34,7 @@ import { RegistrarsPage } from '@/pages/RegistrarsPage'
 import { ServerDetailPage } from '@/pages/ServerDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SetupPage } from '@/pages/SetupPage'
+import { SshIdentitiesPage } from '@/pages/SshIdentitiesPage'
 
 /**
  * The route tree, written in code rather than generated from a `routes/` directory.
@@ -183,6 +184,12 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
 
   const serverDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/servers/$id', component: ServerDetailPage })
 
+  const sshIdentitiesRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/ssh-identities',
+    component: SshIdentitiesPage
+  })
+
   const instancesRoute = createRoute({ getParentRoute: () => appRoute, path: '/instances', component: InstancesPage })
   const instanceCreateRoute = createRoute({
     getParentRoute: () => appRoute,
@@ -226,6 +233,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       datacenterDetailRoute,
       datacenterEditRoute,
       serverDetailRoute,
+      sshIdentitiesRoute,
       instancesRoute,
       instanceCreateRoute,
       instanceDetailRoute,

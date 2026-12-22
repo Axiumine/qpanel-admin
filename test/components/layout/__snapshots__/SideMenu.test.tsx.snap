@@ -67,6 +67,14 @@ exports[`SideMenu > lights nothing when the path belongs to no section 1`] = `
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
           href="/audit"
         >
           Audit log
@@ -147,6 +155,14 @@ exports[`SideMenu > lists the audit log before the settings, and lights it on it
           href="/instances"
         >
           Instances
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
         </a>
       </li>
       <li>
@@ -237,6 +253,14 @@ exports[`SideMenu > lists the clients after the registrars, and lights them on t
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
           href="/audit"
         >
           Audit log
@@ -317,6 +341,14 @@ exports[`SideMenu > lists the datacenters after the domains, and lights them on 
           href="/instances"
         >
           Instances
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
         </a>
       </li>
       <li>
@@ -407,6 +439,14 @@ exports[`SideMenu > lists the domains after the clients, and lights them on thei
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
           href="/audit"
         >
           Audit log
@@ -487,6 +527,14 @@ exports[`SideMenu > lists the instances after the datacenters, and lights them o
           href="/instances"
         >
           Instances
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
         </a>
       </li>
       <li>
@@ -577,6 +625,14 @@ exports[`SideMenu > lists the registrars below the dashboard, and lights them on
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
           href="/audit"
         >
           Audit log
@@ -662,6 +718,14 @@ exports[`SideMenu > lists the sections and lights the one the admin is standing 
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
           href="/audit"
         >
           Audit log
@@ -742,6 +806,14 @@ exports[`SideMenu > lists the settings last, and lights them on their own path o
           href="/instances"
         >
           Instances
+        </a>
+      </li>
+      <li>
+        <a
+          class="block rounded-box px-3 py-2 text-sm "
+          href="/ssh-identities"
+        >
+          SSH identities
         </a>
       </li>
       <li>

@@ -23,18 +23,28 @@ import {
 
 describe('the methods', () => {
   it('are the three of the service, in this order, each with the library name and label', () => {
-    expect(METHODS).toStrictEqual(['PUBLICKEY', 'PASSWORD', 'KEYBOARD_INTERACTIVE'])
+    expect(METHODS).toStrictEqual(['PUBLICKEY', 'PASSWORD', 'KEYBOARD_INTERACTIVE', 'GSSAPI_WITH_MIC', 'HOSTBASED'])
     expect(CATALOGUE_METHOD).toStrictEqual({
       PUBLICKEY: 'publickey',
       PASSWORD: 'password',
-      KEYBOARD_INTERACTIVE: 'keyboard-interactive'
+      KEYBOARD_INTERACTIVE: 'keyboard-interactive',
+      GSSAPI_WITH_MIC: 'gssapi-with-mic',
+      HOSTBASED: 'hostbased'
     })
-    expect(METHODS.map(methodLabel)).toStrictEqual(['Public key', 'Password', 'One-time code'])
+    expect(METHODS.map(methodLabel)).toStrictEqual([
+      'Public key',
+      'Password',
+      'One-time code',
+      'Kerberos (GSSAPI)',
+      'Host-based'
+    ])
   })
 
   it('describe a way in the order of its steps', () => {
     expect(describeLogin(['PUBLICKEY'])).toBe('Public key')
     expect(describeLogin(['KEYBOARD_INTERACTIVE', 'PASSWORD'])).toBe('One-time code, then password')
+    expect(describeLogin(['PUBLICKEY', 'HOSTBASED'])).toBe('Public key, then host-based')
+    expect(describeLogin(['PUBLICKEY', 'GSSAPI_WITH_MIC'])).toBe('Public key, then Kerberos (GSSAPI)')
   })
 })
 
@@ -44,6 +54,9 @@ describe('what can be added', () => {
     expect(canAddStep(['PUBLICKEY'], 'PASSWORD')).toBe(true)
     expect(canAddStep(['PASSWORD'], 'PASSWORD')).toBe(false)
     expect(canAddStep(['KEYBOARD_INTERACTIVE'], 'KEYBOARD_INTERACTIVE')).toBe(false)
+    expect(canAddStep(['GSSAPI_WITH_MIC'], 'GSSAPI_WITH_MIC')).toBe(false)
+    expect(canAddStep(['HOSTBASED'], 'HOSTBASED')).toBe(false)
+    expect(canAddStep(['GSSAPI_WITH_MIC'], 'HOSTBASED')).toBe(true)
   })
 
   it('stops at four steps', () => {
@@ -156,7 +169,7 @@ describe('loginsProblem', () => {
     [Array.from({ length: 9 }, () => ['PUBLICKEY'] as const), 'At most 8 ways to log in.'],
     [[['PASSWORD'], []], 'Every way to log in needs at least one step.'],
     [[['PUBLICKEY', 'PUBLICKEY', 'PUBLICKEY', 'PUBLICKEY', 'PUBLICKEY']], 'At most 4 steps in one way to log in.'],
-    [[['PASSWORD', 'PASSWORD']], 'A password or a one-time code is asked once in one way to log in.'],
+    [[['PASSWORD', 'PASSWORD']], 'Only a public key can be asked for twice in one way to log in.'],
     [[['PASSWORD'], ['PASSWORD']], 'Two ways to log in are the same.']
   ])('says what is wrong with %j', (logins, sentence) => {
     expect(loginsProblem(logins)).toBe(sentence)

@@ -51,11 +51,13 @@ const SERVICES: readonly ListedService[] = [
 const mount = ({
   services = SERVICES,
   editing,
-  problem = null
+  problem = null,
+  shown
 }: {
   services?: readonly ListedService[]
   editing?: string
   problem?: { id: string; message: string } | null
+  shown?: string
 } = {}) =>
   render(
     <ServiceTable
@@ -64,6 +66,7 @@ const mount = ({
       actions={(service) => <button type="button">Edit {service.name}</button>}
       editor={(service) => (service.id === editing ? <p>The form of {service.name}</p> : null)}
       problem={problem}
+      detail={(service) => (service.id === shown ? <p>The credentials of {service.name}</p> : null)}
     />
   )
 
@@ -208,5 +211,15 @@ describe('ServiceTable', () => {
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(lines()).toHaveLength(4)
+  })
+
+  it('draws what is shown of a service on a line of its own under it, before what was refused', () => {
+    mount({ shown: 'svc-4', problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
+
+    expect(lines()).toHaveLength(6)
+    const shown = screen.getByText('The credentials of delta')
+    expect(shown.closest('tr')).toBe(lines()[2])
+    expect(shown.closest('td')).toHaveAttribute('colspan', '9')
+    expect(screen.getByRole('alert').closest('tr')).toBe(lines()[3])
   })
 })

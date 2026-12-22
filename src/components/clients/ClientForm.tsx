@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
+import { italianWarnings } from '@/clients/italian'
 import type { ClientFormInput, ClientFormValues } from '@/clients/schemas'
 import { clientSchema } from '@/clients/schemas'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -25,6 +26,9 @@ export interface ClientFormProps {
  * The client form, for a new client and for an existing one: every field of the service's `ClientInput`, in four groups (identity,
  * address, contacts, billing), rendered from `CLIENT_FIELD_GROUPS`.
  *
+ * For a client in Italy the VAT number, the tax code and the SDI code are checked as they are typed (`italianWarnings`): a warning under the
+ * field, which the save never waits for.
+ *
  * Every input has `autoComplete="off"`. This is a back office: the browser's idea of "email" is the admin's own, and a form that
  * offered it for a client's would fill it in for them.
  */
@@ -33,9 +37,16 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm<ClientFormInput, unknown, ClientFormValues>({ resolver: zodResolver(clientSchema), defaultValues: initial })
+
+  const [countryCode, vatNumber, taxCode, sdiCode] = useWatch({
+    control,
+    name: ['countryCode', 'vatNumber', 'taxCode', 'sdiCode']
+  })
+  const warnings = italianWarnings({ countryCode, vatNumber, taxCode, sdiCode })
 
   const submit = handleSubmit(async (values) => {
     setFailure(await onSave(values))
@@ -61,6 +72,7 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
                 type={field.type}
                 autoComplete="off"
                 error={errors[field.name]?.message}
+                warning={warnings[field.name]}
                 {...register(field.name)}
               />
             ))}

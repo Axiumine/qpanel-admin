@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import type { ClientFieldName } from '@/clients/fields'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
+import { SDI_CODE_WARNING, TAX_CODE_WARNING, VAT_NUMBER_WARNING } from '@/clients/italian'
 import { CLIENT_GONE, CLIENT_LOAD_UNAVAILABLE, CLIENT_REFUSED, CLIENT_SAVE_UNAVAILABLE } from '@/clients/messages'
 
 import { clientReply, clientsPage, EMPTY_FIELDS, FULL_FIELDS } from '../helpers/clients'
@@ -362,5 +363,45 @@ describe('the edit client page', () => {
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/clients/cli-1/edit')
     expect(screen.getByLabelText('Legal name')).toHaveValue('Acme S.r.l.')
+  })
+})
+
+describe('the Italian codes of the client form', () => {
+  const warned = () => screen.queryAllByRole('status').filter((status) => status.textContent !== '')
+
+  it('are warned about under each field, only while the country is Italy, and saved as typed', async () => {
+    const stub = stubGraphQL({ CreateClient: created, Client: { pending: true } })
+    await renderRoute('/clients/new')
+    fill(LABELS.legalName, 'Example S.r.l.')
+    fill(LABELS.vatNumber, '12345678901')
+    fill(LABELS.taxCode, 'nope')
+    fill(LABELS.sdiCode, 'AB')
+
+    expect(screen.queryByText(VAT_NUMBER_WARNING)).not.toBeInTheDocument()
+
+    fill(LABELS.countryCode, 'it')
+
+    for (const [name, sentence] of [
+      ['vatNumber', VAT_NUMBER_WARNING],
+      ['taxCode', TAX_CODE_WARNING],
+      ['sdiCode', SDI_CODE_WARNING]
+    ] as const) {
+      const input = screen.getByLabelText(LABELS[name])
+      expect(input).toHaveAccessibleDescription(expect.stringContaining(sentence))
+      expect(input).toHaveAttribute('aria-invalid', 'false')
+    }
+    expect(warned().map((status) => status.textContent)).toStrictEqual([VAT_NUMBER_WARNING, TAX_CODE_WARNING, SDI_CODE_WARNING])
+
+    fill(LABELS.vatNumber, '12345678903')
+    expect(screen.queryByText(VAT_NUMBER_WARNING)).not.toBeInTheDocument()
+
+    press('Save new client')
+
+    await waitFor(() => {
+      expect(stub.calls.some((call) => call.operationName === 'CreateClient')).toBe(true)
+    })
+    expect(stub.calls.find((call) => call.operationName === 'CreateClient')?.variables).toMatchObject({
+      input: { countryCode: 'IT', vatNumber: '12345678903', taxCode: 'nope', sdiCode: 'AB' }
+    })
   })
 })

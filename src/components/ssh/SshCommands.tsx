@@ -1,31 +1,62 @@
+import { useState } from 'react'
+
 import { CopyBox } from '@/components/ssh/CopyBox'
 import { FormError } from '@/components/ui/FormError'
+import { SelectField } from '@/components/ui/SelectField'
 import { SSH_COMMANDS_NEED_ADDRESS, SSH_COMMANDS_UNWRITABLE } from '@/ssh/messages'
-import type { SshEndpoint, SshUser } from '@/ssh/outputs'
+import type { SshAddress, SshEndpoint, SshUser } from '@/ssh/outputs'
 import { sshOutputs } from '@/ssh/outputs'
 
 interface SshCommandsProps {
   serverName: string
   endpoint: SshEndpoint | null
+  /** The server's other addresses, any of which the commands can be written for. */
+  addresses: readonly SshAddress[]
   user: SshUser
 }
 
 /**
  * The commands that log a user in: the knock of each host that has one, `ssh` for each way to log in and the `~/.ssh/config` block, each
- * in a box with its copy button. None holds a secret: those are typed at the prompt. They are built on every render and kept nowhere.
+ * in a box with its copy button, for the server's address or for one of its others, as chosen. The route and the knock stay the same.
+ * None holds a secret: those are typed at the prompt. They are built on every render and kept nowhere.
  */
-export const SshCommands = ({ serverName, endpoint, user }: SshCommandsProps) => {
+export const SshCommands = ({ serverName, endpoint, addresses, user }: SshCommandsProps) => {
+  const [chosen, setChosen] = useState<string>()
+
   if (endpoint === null) return <p className="text-sm text-ink-muted">{SSH_COMMANDS_NEED_ADDRESS}</p>
 
-  const outputs = sshOutputs(serverName, endpoint, user)
-
-  if (outputs === null) return <FormError message={SSH_COMMANDS_UNWRITABLE} />
+  // An address that is gone from the list falls back to the main one.
+  const address = addresses.find(({ id }) => id === chosen)
+  const reached = address === undefined ? endpoint : { ...endpoint, host: address.host, port: address.port }
+  const outputs = sshOutputs(serverName, reached, user)
 
   return (
     <div className="flex flex-col gap-2">
-      {outputs.map((output) => (
-        <CopyBox key={output.id} label={output.label} copyName={`${output.label} of ${user.username}`} text={output.text} />
-      ))}
+      {addresses.length === 0 ? null : (
+        <div className="max-w-xl">
+          {/* Uncontrolled: when the chosen option goes, the browser selects the first one, the main address, as the lookup above does. */}
+          <SelectField
+            label={`Address to reach ${user.username}`}
+            onChange={(event) => {
+              setChosen(event.target.value)
+            }}
+          >
+            <option value="">{`Main address (${endpoint.host})`}</option>
+            {addresses.map(({ id, label, host }) => (
+              <option key={id} value={id}>
+                {`${label} (${host})`}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      )}
+      {outputs === null ? (
+        <FormError message={SSH_COMMANDS_UNWRITABLE} />
+      ) : (
+        outputs.map((output) => (
+          <CopyBox key={output.id} label={output.label} copyName={`${output.label} of ${user.username}`} text={output.text} />
+        ))
+      )}
     </div>
   )
 }

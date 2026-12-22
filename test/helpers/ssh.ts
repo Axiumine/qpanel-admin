@@ -59,6 +59,7 @@ export const sshUser = (number: number, overrides: Record<string, unknown> = {})
   username: `user-${String(number)}`,
   logins: [sshLogin(1)],
   keys: [],
+  identities: [],
   ...overrides
 })
 
@@ -72,6 +73,8 @@ export const sshServer = (overrides: Record<string, unknown> = {}) => ({
       name: 'server-1',
       notes: null,
       sshEndpoint: null,
+      sshAddresses: [],
+      sshHostKeys: [],
       sshUsers: [],
       ...overrides
     }
@@ -86,4 +89,51 @@ export const jumpUser = (number: number) => ({
   username: `jump-${String(number)}`,
   serverName: `bastion-${String(number)}`,
   datacenterName: 'Helsinki'
+})
+
+/** A shared identity as `sshIdentities` answers it: a key file with nothing stored and no user, unless told otherwise. */
+export const sshIdentity = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `ide-${String(number)}`,
+  kind: 'KEY',
+  label: `deploy-${String(number)}`,
+  publicKey: null,
+  certificate: null,
+  location: null,
+  privateKeySecretId: null,
+  passphraseSecretId: null,
+  pinSecretId: null,
+  userCount: 0,
+  ...overrides
+})
+
+/** The answer of `sshIdentities`: these, out of `total`. */
+export const sshIdentityPage = (items: readonly unknown[], total = items.length) => ({
+  data: { sshIdentities: { total, items } }
+})
+
+/** A shared identity as `server.sshUsers.identities` answers it. */
+export const linkedIdentity = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `ide-${String(number)}`,
+  kind: 'KEY',
+  label: `deploy-${String(number)}`,
+  location: null,
+  ...overrides
+})
+
+/** Another address of a server, as `server.sshAddresses` answers it. */
+export const sshAddress = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `adr-${String(number)}`,
+  label: `net-${String(number)}`,
+  host: `10.0.0.${String(number)}`,
+  port: 22,
+  ...overrides
+})
+
+/** A host key as `server.sshHostKeys` answers it. */
+export const sshHostKey = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `hk-${String(number)}`,
+  publicKey: `ssh-ed25519 AAAAmadeup${String(number)}`,
+  keyType: 'ssh-ed25519',
+  fingerprint: `SHA256:made-up-${String(number)}`,
+  ...overrides
 })

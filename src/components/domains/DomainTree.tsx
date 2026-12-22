@@ -9,6 +9,8 @@ import { DeleteServiceDocument } from '@/api/operations/adminResource/deleteServ
 import { DeleteSubdomainDocument } from '@/api/operations/adminResource/deleteSubdomain'
 import { UpdateServiceDocument } from '@/api/operations/adminResource/updateService'
 import { UpdateSubdomainDocument } from '@/api/operations/adminResource/updateSubdomain'
+import type { ListedCredential } from '@/components/domains/ServiceCredentials'
+import { ServiceCredentials } from '@/components/domains/ServiceCredentials'
 import { ServiceForm } from '@/components/domains/ServiceForm'
 import { ServiceTable } from '@/components/domains/ServiceTable'
 import { SubdomainCreateForm } from '@/components/domains/SubdomainCreateForm'
@@ -18,7 +20,7 @@ import { Badge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconChevronUp, IconKey, IconPen, IconPlus, IconTrash } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { APEX_LABEL } from '@/domains/dns'
 import type { NewSubdomain } from '@/domains/drafts'
@@ -37,6 +39,7 @@ import {
 } from '@/domains/messages'
 import { aLabelTitle } from '@/domains/names'
 import type { ServiceFormValues, SubdomainFormValues } from '@/domains/schemas'
+import { useOneEditor } from '@/lib/useOneEditor'
 import { serverLabel } from '@/servers/options'
 
 interface TreeService {
@@ -50,6 +53,7 @@ interface TreeService {
   readonly invoiceFrequency?: InvoiceFrequencyName | null
   readonly paymentTermsDays?: number | null
   readonly notes?: string | null
+  readonly credentials: readonly ListedCredential[]
 }
 
 interface TreeSubdomain {
@@ -82,12 +86,6 @@ type Editor =
 /** The server a service runs on, as its form's picker offers it, if it has one. */
 const savedServerOf = ({ server }: TreeService) => (server ? { id: server.id, label: serverLabel(server) } : undefined)
 
-/** A refusal of a delete, said under the item it was about. */
-interface Problem {
-  readonly id: string
-  readonly message: string
-}
-
 /**
  * A domain's subdomains, each with its services (a table, `ServiceTable`) and its databases, and what can be done to them in place:
  * add, edit, delete. One form is open at a time.
@@ -95,22 +93,9 @@ interface Problem {
  */
 export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) => {
   const client = useClient()
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const [problem, setProblem] = useState<Problem | null>(null)
-
-  const open = (next: Editor) => {
-    setProblem(null)
-    setEditor(next)
-  }
-
-  const close = () => {
-    setEditor(null)
-  }
-
-  const done = () => {
-    setEditor(null)
-    onChanged()
-  }
+  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  /** The service whose credentials are open, by id: one at a time. */
+  const [shown, setShown] = useState<string | null>(null)
 
   const createSubdomain = async (subdomain: NewSubdomain): Promise<string | null> => {
     const input = { idDomain: domain.id, ...subdomain }
@@ -292,6 +277,9 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                     label={`Services of ${subdomain.unicodeFqdn}`}
                     services={subdomain.services}
                     problem={problem}
+                    detail={(service) =>
+                      shown === service.id ? <ServiceCredentials service={service} onChanged={onChanged} /> : null
+                    }
                     editor={(service) =>
                       editor?.kind === 'editService' && editor.id === service.id ? (
                         <ServiceForm
@@ -305,6 +293,16 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                     }
                     actions={(service) => (
                       <>
+                        <IconButton
+                          aria-expanded={shown === service.id}
+                          label={`${shown === service.id ? 'Hide' : 'Show'} credentials of ${service.name}`}
+                          tooltip={shown === service.id ? 'Hide credentials' : 'Show credentials'}
+                          onClick={() => {
+                            setShown(shown === service.id ? null : service.id)
+                          }}
+                        >
+                          {shown === service.id ? <IconChevronUp /> : <IconKey />}
+                        </IconButton>
                         <IconButton
                           label={`Edit service ${service.name}`}
                           tooltip="Edit service"

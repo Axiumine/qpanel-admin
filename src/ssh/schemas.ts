@@ -23,6 +23,9 @@ export const SSH_KEY_LABEL_MAX = 100
 export const SSH_KEY_LOCATION_MAX = 512
 export const SSH_PUBLIC_KEY_MAX = 16_384
 export const SSH_DEFAULT_PORT = 22
+/** How many other addresses a server has at most, and the longest label of one. */
+export const SSH_ADDRESSES_MAX = 8
+export const SSH_ADDRESS_LABEL_MAX = 100
 
 export const PROTOCOLS = ['TCP', 'UDP'] as const satisfies readonly KnockProtocol[]
 
@@ -50,6 +53,7 @@ export const USERNAME_MESSAGE = 'Use letters, digits and . - _ @ \\ $, starting 
 export const PUBLIC_KEY_MESSAGE = 'Paste one public key line, as in a .pub file.'
 export const CERTIFICATE_MESSAGE = 'Paste one certificate line, as in a -cert.pub file.'
 export const LOCATION_MESSAGE = 'One line with no quote, not starting with -.'
+export const HOST_KEY_MESSAGE = 'Paste one public key line: its type and its base64, as in ssh_host_ed25519_key.pub.'
 export const SECRET_TOO_LONG = 'This is at most 64 KB.'
 
 /** A port typed as text, as a number. `blank` is what an empty field means, when it means anything. */
@@ -88,21 +92,24 @@ const optionalNumber = (lowest: number, highest: number, message: string) =>
 
 const knockPortSchema = z.object({ port: portText(), protocol: z.enum(PROTOCOLS) })
 
+/** A host name or an IP address as typed, as the service stores it. */
+const hostText = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    const host = normalizeHost(text)
+
+    if (host === null) {
+      context.addIssue(HOST_MESSAGE)
+      return z.NEVER
+    }
+
+    return host
+  })
+
 export const endpointSchema = z
   .object({
-    host: z
-      .string()
-      .trim()
-      .transform((text, context) => {
-        const host = normalizeHost(text)
-
-        if (host === null) {
-          context.addIssue(HOST_MESSAGE)
-          return z.NEVER
-        }
-
-        return host
-      }),
+    host: hostText,
     port: portText(SSH_DEFAULT_PORT),
     knockSequence: z.array(knockPortSchema).max(KNOCK_MAX_PORTS),
     knockCloseSequence: z.array(knockPortSchema).max(KNOCK_MAX_PORTS),
@@ -119,6 +126,41 @@ export const endpointSchema = z
 
 export type EndpointFormInput = z.input<typeof endpointSchema>
 export type EndpointFormValues = z.output<typeof endpointSchema>
+
+/** The other addresses of a server, the whole list in order. */
+export const addressesSchema = z.object({
+  addresses: z
+    .array(
+      z.object({
+        label: z
+          .string()
+          .trim()
+          .min(1, 'Enter a label.')
+          .max(SSH_ADDRESS_LABEL_MAX, `The label is at most ${String(SSH_ADDRESS_LABEL_MAX)} characters.`),
+        host: hostText,
+        port: portText(SSH_DEFAULT_PORT)
+      })
+    )
+    .max(SSH_ADDRESSES_MAX)
+})
+
+/** The row of an address that is being added: every field empty. */
+export const EMPTY_ADDRESS = { label: '', host: '', port: '' }
+
+export type AddressesFormInput = z.input<typeof addressesSchema>
+export type AddressesFormValues = z.output<typeof addressesSchema>
+
+/** A host key line: the service keeps its type and base64, and drops a comment. */
+export const hostKeySchema = z.object({
+  publicKey: z
+    .string()
+    .trim()
+    .max(SSH_PUBLIC_KEY_MAX, `Use at most ${String(SSH_PUBLIC_KEY_MAX)} characters.`)
+    .refine((text) => KEY_LINE.test(text), HOST_KEY_MESSAGE)
+})
+
+export type HostKeyFormInput = z.input<typeof hostKeySchema>
+export type HostKeyFormValues = z.output<typeof hostKeySchema>
 
 const fitsASecret = (text: string) => new TextEncoder().encode(text).length <= PASSWORD_MAX_BYTES
 
