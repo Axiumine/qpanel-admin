@@ -43,6 +43,9 @@ export const DomainDocument = graphql(`
             datacenterName
           }
           host
+          url
+          version
+          repositoryUrl
           priceCents
           invoiceFrequency
           paymentTermsDays

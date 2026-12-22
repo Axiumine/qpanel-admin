@@ -4,6 +4,7 @@ import { Fragment } from 'react'
 import { FormError } from '@/components/ui/FormError'
 import { NoteText } from '@/components/ui/NoteText'
 import { SortableHeader } from '@/components/ui/SortableHeader'
+import { WebLink } from '@/components/ui/WebLink'
 import { WideRow } from '@/components/ui/WideRow'
 import type { InvoiceFrequencyName } from '@/domains/frequency'
 import { FREQUENCY_LABEL } from '@/domains/frequency'
@@ -20,6 +21,9 @@ export interface ListedService {
   readonly server?: { readonly id: string; readonly name: string; readonly datacenterName: string } | null
   readonly host?: string | null
   readonly port?: number | null
+  readonly url?: string | null
+  readonly version?: string | null
+  readonly repositoryUrl?: string | null
   readonly priceCents?: number | null
   readonly invoiceFrequency?: InvoiceFrequencyName | null
   readonly paymentTermsDays?: number | null
@@ -36,12 +40,23 @@ interface Column {
 
 const serverOf = ({ server }: ListedService): string | null => (server ? serverLabel(server) : null)
 
+/** An address in a cell: cut to its room, and whole in its tooltip, so that the columns after it stay in sight. */
+const addressCell = (address: string | null | undefined): ReactNode =>
+  address ? <WebLink address={address} className="block max-w-40 truncate @3xl:max-w-64" /> : null
+
 const serviceColumns = (): readonly Column[] => [
   { header: 'Name', value: (service) => service.name },
   { header: 'Server', value: serverOf },
   { header: 'Host', value: (service) => service.host ?? null },
   // A port is a number to sort by and a name to read: never written with a thousands separator.
   { header: 'Port', value: (service) => service.port ?? null },
+  { header: 'URL', value: (service) => service.url ?? null, show: ({ url }) => addressCell(url) },
+  { header: 'Version', value: (service) => service.version ?? null },
+  {
+    header: 'Repository',
+    value: (service) => service.repositoryUrl ?? null,
+    show: ({ repositoryUrl }) => addressCell(repositoryUrl)
+  },
   {
     header: 'Price',
     value: (service) => service.priceCents ?? null,

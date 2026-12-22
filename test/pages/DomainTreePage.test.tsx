@@ -16,6 +16,7 @@ import {
   SUBDOMAIN_REFUSED,
   SUBDOMAIN_SAVE_UNAVAILABLE
 } from '@/domains/messages'
+import { REPOSITORY_URL_MESSAGE, SERVICE_URL_MESSAGE } from '@/domains/schemas'
 import { SERVER_OPTIONS_UNAVAILABLE } from '@/servers/messages'
 
 import { domainReply, serviceRow, subdomainRow } from '../helpers/domains'
@@ -82,6 +83,9 @@ const SERVICES = [
     idServer: null,
     host: null,
     port: 8080,
+    url: null,
+    version: null,
+    repositoryUrl: null,
     priceCents: 550,
     invoiceFrequency: 'MONTHLY',
     paymentTermsDays: 15,
@@ -192,10 +196,35 @@ describe('the tree of a domain', () => {
         within(servicesTable())
           .getAllByRole('columnheader')
           .map((header) => (header.querySelector('button') ?? header).firstChild?.textContent)
-      ).toEqual(['Name', 'Server', 'Host', 'Port', 'Price', 'Invoiced', 'Days to pay', 'Notes', 'Actions'])
+      ).toEqual([
+        'Name',
+        'Server',
+        'Host',
+        'Port',
+        'URL',
+        'Version',
+        'Repository',
+        'Price',
+        'Invoiced',
+        'Days to pay',
+        'Notes',
+        'Actions'
+      ])
       expect(within(servicesTable()).getAllByRole('row')).toHaveLength(3)
-      expect(valuesOf('api')).toEqual(['api', '—', '—', '8080', '€5.50', 'Monthly', '15 days', 'Behind the proxy.'])
-      expect(valuesOf('web')).toEqual(['web', '—', '—', '—', '—', '—', '—', '—'])
+      expect(valuesOf('api')).toEqual([
+        'api',
+        '—',
+        '—',
+        '8080',
+        '—',
+        '—',
+        '—',
+        '€5.50',
+        'Monthly',
+        '15 days',
+        'Behind the proxy.'
+      ])
+      expect(valuesOf('web')).toEqual(['web', ...Array<string>(10).fill('—')])
     })
 
     it('offers the actions of each subdomain and service as icons, named after it', async () => {
@@ -683,6 +712,9 @@ describe('the tree of a domain', () => {
           idServer: null,
           host: null,
           port: null,
+          url: null,
+          version: null,
+          repositoryUrl: null,
           notes: null,
           priceCents: null,
           invoiceFrequency: null,
@@ -716,6 +748,9 @@ describe('the tree of a domain', () => {
           idServer: null,
           host: null,
           port: 8080,
+          url: null,
+          version: null,
+          repositoryUrl: null,
           notes: 'A note.',
           priceCents: 550,
           invoiceFrequency: 'MONTHLY',
@@ -776,7 +811,7 @@ describe('the tree of a domain', () => {
       // The form stands in the place of the service's line, across the table.
       expect(queryServiceLine('api')).not.toBeInTheDocument()
       const form = screen.getByLabelText('Name').closest('td') as HTMLElement
-      expect(form).toHaveAttribute('colspan', '9')
+      expect(form).toHaveAttribute('colspan', '12')
       expect(form.closest('tr')?.nextElementSibling).toBe(serviceLine('web'))
       expectSaveButton(screen.getByRole('button', { name: 'Save service' }), 'Save service')
       expectFormCross(screen.getByRole('button', { name: 'Cancel service form' }), 'Cancel service form')
@@ -846,6 +881,9 @@ describe('the tree of a domain', () => {
           idServer: null,
           host: null,
           port: null,
+          url: null,
+          version: null,
+          repositoryUrl: null,
           notes: null,
           priceCents: 700,
           invoiceFrequency: 'QUARTERLY',
@@ -856,6 +894,60 @@ describe('the tree of a domain', () => {
       await waitFor(() => {
         expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
       })
+    })
+
+    it('shows where a service is opened, its version and its repository, takes them back in the form and sends them', async () => {
+      const links = {
+        url: 'https://shop.example.test',
+        version: '2.4.1',
+        repositoryUrl: 'git@git.example.test:agency/shop.git'
+      }
+      const tree = [subdomainRow(1, [serviceRow('sub-1', 1, { name: 'shop', ...links })])]
+      const { stub } = await open(tree, { UpdateService: { data: { updateService: { id: 'svc-1' } } } }, tree)
+
+      expect(valuesOf('shop').slice(4, 7)).toEqual([links.url, links.version, links.repositoryUrl])
+      expect(within(serviceLine('shop')).getByRole('link', { name: links.url })).toHaveAttribute('rel', 'noopener noreferrer')
+
+      edit('shop')
+
+      expect(screen.getByLabelText('URL')).toHaveValue(links.url)
+      expect(screen.getByLabelText('URL')).toHaveAccessibleDescription('Where it is opened, or empty.')
+      expect(screen.getByLabelText('URL')).toHaveAttribute('inputmode', 'url')
+      expect(screen.getByLabelText('URL')).toHaveAttribute('placeholder', 'https://example.com')
+      expect(screen.getByLabelText('Version')).toHaveValue(links.version)
+      expect(screen.getByLabelText('Repository')).toHaveValue(links.repositoryUrl)
+      expect(screen.getByLabelText('Repository')).toHaveAccessibleDescription('An https or ssh address, or git@host:path.')
+      expect(screen.getByLabelText('Repository')).toHaveAttribute('placeholder', 'git@host:owner/repository.git')
+      for (const label of ['URL', 'Version', 'Repository']) {
+        expect(screen.getByLabelText(label)).toHaveAttribute('autocomplete', 'off')
+      }
+
+      fill('URL', 'https://new.example.test')
+      fill('Version', '3.0.0')
+      fill('Repository', '')
+      press('Save service')
+
+      await waitForCalls(stub.calls, 'UpdateService', 1)
+      expect(callsOf(stub.calls, 'UpdateService')[0]?.variables).toMatchObject({
+        input: { url: 'https://new.example.test', version: '3.0.0', repositoryUrl: null }
+      })
+    })
+
+    it('says beside its field why an address or a version is refused, and sends nothing', async () => {
+      const { stub } = await open(TWO)
+      edit('web')
+
+      fill('URL', 'ftp://example.test')
+      fill('Version', 'v'.repeat(101))
+      fill('Repository', 'example.test/site')
+      press('Save service')
+
+      await waitFor(() => {
+        expect(screen.getByLabelText('URL')).toHaveAccessibleDescription(SERVICE_URL_MESSAGE)
+      })
+      expect(screen.getByLabelText('Version')).toHaveAccessibleDescription('Use at most 100 characters.')
+      expect(screen.getByLabelText('Repository')).toHaveAccessibleDescription(REPOSITORY_URL_MESSAGE)
+      expect(asked(stub.calls)).toHaveLength(1)
     })
 
     it('clears the whole billing group when the box is unticked', async () => {
@@ -873,6 +965,9 @@ describe('the tree of a domain', () => {
           idServer: null,
           host: null,
           port: 8080,
+          url: null,
+          version: null,
+          repositoryUrl: null,
           notes: 'Behind the proxy.',
           priceCents: null,
           invoiceFrequency: null,
@@ -897,6 +992,9 @@ describe('the tree of a domain', () => {
           idServer: null,
           host: null,
           port: null,
+          url: null,
+          version: null,
+          repositoryUrl: null,
           notes: null,
           priceCents: 300,
           invoiceFrequency: 'ANNUAL',
@@ -983,7 +1081,7 @@ describe('the tree of a domain', () => {
       const alert = await within(servicesTable()).findByRole('alert')
       expect(alert).toHaveTextContent(sentence)
       // Under that service's line, across the table, and before the next one.
-      expect(alert.closest('td')).toHaveAttribute('colspan', '9')
+      expect(alert.closest('td')).toHaveAttribute('colspan', '12')
       expect(alert.closest('tr')?.previousElementSibling).toBe(serviceLine('api'))
       expect(alert.closest('tr')?.nextElementSibling).toBe(serviceLine('web'))
       expect(within(subdomainItem('label1.müller.de')).getAllByRole('alert')).toHaveLength(1)
@@ -1071,7 +1169,7 @@ describe('the tree of a domain', () => {
     it('says its server, and the address it listens on', async () => {
       await open(HOSTED)
 
-      expect(valuesOf('db')).toEqual(['db', 'web-2 (Falkenstein)', 'fd00::1', '5432', '—', '—', '—', '—'])
+      expect(valuesOf('db')).toEqual(['db', 'web-2 (Falkenstein)', 'fd00::1', '5432', ...Array<string>(7).fill('—')])
     })
 
     it('shows a dash for the server of a service on none', async () => {

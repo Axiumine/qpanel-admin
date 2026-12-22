@@ -85,13 +85,32 @@ describe('a saved row put back in its form and saved again', () => {
       fc.constant({ priceCents: null, invoiceFrequency: null, paymentTermsDays: null })
     )
 
-    fc.assert(
-      fc.property(localeTags, trimmed(100), orNull(trimmed(20)), where, billing, (locale, name, notes, at, invoice) => {
-        stubLocale(locale)
-        const saved = { name, notes, ...at, ...invoice }
+    const links = fc.record({
+      url: orNull(fc.webUrl()),
+      version: orNull(trimmed(100)),
+      repositoryUrl: orNull(
+        fc.oneof(
+          fc.webUrl(),
+          domainName.map((host) => `git@${host}:agency/site.git`)
+        )
+      )
+    })
 
-        expect(serviceSchema.parse(serviceToFormInput(saved))).toStrictEqual(saved)
-      })
+    fc.assert(
+      fc.property(
+        localeTags,
+        trimmed(100),
+        orNull(trimmed(20)),
+        where,
+        links,
+        billing,
+        (locale, name, notes, at, link, invoice) => {
+          stubLocale(locale)
+          const saved = { name, notes, ...at, ...link, ...invoice }
+
+          expect(serviceSchema.parse(serviceToFormInput(saved))).toStrictEqual(saved)
+        }
+      )
     )
   })
 

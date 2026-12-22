@@ -173,6 +173,22 @@ export const IconKey = () => (
   </svg>
 )
 
+/** Close a port: the closing knock. */
+export const IconLock = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </svg>
+)
+
+/** Open a port: the opening knock. */
+export const IconLockOpen = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 7.7-1.5" />
+  </svg>
+)
+
 /** Send an email. */
 export const IconMail = () => (
   <svg {...ICON_PROPS}>

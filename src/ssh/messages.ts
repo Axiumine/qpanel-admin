@@ -1,3 +1,4 @@
+import type { KnockSequenceKind } from '@gql/adminResource/graphql'
 import type { CombinedError } from '@urql/core'
 
 import { REVEAL_RATE_LIMITED } from '@/accounts/messages'
@@ -58,6 +59,30 @@ export const SSH_REVEAL_UNAVAILABLE = 'Could not reveal the secret. Try again in
 
 export const SSH_COMMANDS_UNWRITABLE = 'No command can be written for this user. Check the server name and the key locations.'
 export const SSH_COMMANDS_NEED_ADDRESS = 'Add the SSH address of this server to get the commands.'
+
+export const KNOCK_REFUSED = 'The knock was refused: qPanel knocks only a server with a knock sequence that is reached directly.'
+export const KNOCK_RATE_LIMITED = 'Too many knocks in a short time. Wait a while and try again.'
+export const KNOCK_UNAVAILABLE = 'Could not send the knock. Try again in a moment.'
+
+/** What is said once the service has sent a knock: that the packets left, never that the port answered. */
+export const knockSent = (sequence: KnockSequenceKind, serverName: string): string =>
+  sequence === 'OPEN'
+    ? `The opening knock packets were sent to ${serverName}. This does not show that the port is open.`
+    : `The closing knock packets were sent to ${serverName}. This does not show that the port is closed.`
+
+/** Why `knockServer` refused. */
+export const knockFailure = (error: CombinedError | undefined): string => {
+  if (isRateLimited(error)) return KNOCK_RATE_LIMITED
+
+  switch (codeOf(error)) {
+    case ERROR_CODE.badUserInput:
+      return KNOCK_REFUSED
+    case ERROR_CODE.notFound:
+      return SERVER_GONE
+    default:
+      return KNOCK_UNAVAILABLE
+  }
+}
 
 /** Why `setSshEndpoint` refused: a `NOT_FOUND` there is the server. */
 export const endpointSaveFailure = (error: CombinedError | undefined): string => {

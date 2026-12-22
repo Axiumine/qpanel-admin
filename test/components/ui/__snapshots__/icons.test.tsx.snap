@@ -376,6 +376,60 @@ exports[`icons > draws IconLink 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconLock 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="10"
+      rx="2"
+      width="16"
+      x="4"
+      y="11"
+    />
+    <path
+      d="M8 11V7a4 4 0 0 1 8 0v4"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconLockOpen 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="10"
+      rx="2"
+      width="16"
+      x="4"
+      y="11"
+    />
+    <path
+      d="M8 11V7a4 4 0 0 1 7.7-1.5"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconLogIn 1`] = `
 <div>
   <svg

@@ -70,6 +70,9 @@ export const EMPTY_SERVICE: ServiceFormInput = {
   idServer: '',
   host: '',
   port: '',
+  url: '',
+  version: '',
+  repositoryUrl: '',
   notes: '',
   invoiced: false,
   price: '',
@@ -86,6 +89,9 @@ export const serviceToFormInput = (service: {
   readonly idServer?: string | null
   readonly host?: string | null
   readonly port?: number | null
+  readonly url?: string | null
+  readonly version?: string | null
+  readonly repositoryUrl?: string | null
   readonly notes?: string | null
   readonly priceCents?: number | null
   readonly invoiceFrequency?: ServiceFormInput['invoiceFrequency'] | null
@@ -95,6 +101,9 @@ export const serviceToFormInput = (service: {
   idServer: service.idServer ?? '',
   host: service.host ?? '',
   port: service.port == null ? '' : String(service.port),
+  url: service.url ?? '',
+  version: service.version ?? '',
+  repositoryUrl: service.repositoryUrl ?? '',
   notes: service.notes ?? '',
   invoiced: service.priceCents != null,
   price: service.priceCents == null ? EMPTY_SERVICE.price : centsToEuros(service.priceCents),

@@ -98,6 +98,7 @@ export const SshUserCard = ({
           {commands ? (
             <section aria-label={`Commands of ${user.username}`} className="rounded-box border border-line bg-canvas p-3">
               <SshCommands
+                idServer={server.id}
                 serverName={server.name}
                 endpoint={server.sshEndpoint ?? null}
                 addresses={server.sshAddresses}
