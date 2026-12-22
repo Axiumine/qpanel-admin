@@ -23,8 +23,9 @@ export const useOneEditor = <Editor>(onChanged: () => void) => {
     setEditor(null)
   }
 
+  // Only the form that saved is closed: the service answers later, and another form may have been opened meanwhile.
   const done = () => {
-    setEditor(null)
+    setEditor((current) => (current === editor ? null : current))
     onChanged()
   }
 

@@ -33,6 +33,7 @@ export const CREDENTIAL_KIND_LABEL: Readonly<Record<ServiceCredentialKind, strin
 export const URL_MESSAGE = 'Enter an http, https, ftp, ftps or sftp address with no user name or password in it.'
 export const SECRET_MISSING = 'Enter the secret.'
 export const CREDENTIAL_SECRET_TOO_LONG = 'This is at most 64 KB.'
+export const CREDENTIAL_SECRET_MULTILINE = 'This field takes one line: the text you pasted has several.'
 
 const SCHEME = /^(?:https?|ftps?|sftp):\/\/\S+$/iu
 

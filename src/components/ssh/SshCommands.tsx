@@ -28,7 +28,9 @@ export const SshCommands = ({ serverName, endpoint, addresses, user }: SshComman
   // An address that is gone from the list falls back to the main one.
   const address = addresses.find(({ id }) => id === chosen)
   const reached = address === undefined ? endpoint : { ...endpoint, host: address.host, port: address.port }
-  const outputs = sshOutputs(serverName, reached, user)
+  // The `Host` of another address has its own name: pasted beside the main one's under one name, `ssh` would only use the first.
+  const named = address === undefined ? serverName : `${serverName} via ${address.label}`
+  const outputs = sshOutputs(named, reached, user)
 
   return (
     <div className="flex flex-col gap-2">

@@ -586,8 +586,8 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
   the `known_hosts` lines to copy: one for each key, naming every address of the server (`knownHostsLines` of qpanel-common).
 - **Shared identities** (`/ssh-identities`, `SshIdentitiesPage`; `UserIdentities` on a user's card): the same fields as a user's key, held once and
   linked to many users. The page shows how many users have each, and the service refuses to delete one that is linked. On a user's card one is
-  linked or unlinked (`setSshUserIdentities` sends the whole list, at most sixteen), and the commands use a linked identity's key file as they use
-  the user's own.
+  linked, found by searching its label, or unlinked (`setSshUserIdentities` sends the whole list, at most sixteen), and the commands use a linked
+  identity's key file as they use the user's own.
 
 ## Application databases, their users and connection panels
 

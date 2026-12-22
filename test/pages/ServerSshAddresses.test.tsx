@@ -111,6 +111,20 @@ describe('the other addresses of a server', () => {
     expect(screen.queryByLabelText('Label of address 1')).not.toBeInTheDocument()
   })
 
+  it('starts the next edit from what was saved, until the server is read again', async () => {
+    const read = sshServer({ sshEndpoint: sshEndpoint(), sshAddresses: ADDRESSES })
+    const { stub } = await open({}, { SshServer: [read, { pending: true }], SetSshAddresses: SET })
+    press('Edit other addresses')
+    fill('Label of address 1', 'office')
+    press('Save other addresses')
+    await sent(stub.calls, 'SshServer', 2)
+
+    press('Edit other addresses')
+
+    expect(screen.getByLabelText('Label of address 1')).toHaveValue('office')
+    expect(screen.getByLabelText('SSH port of address 2')).toHaveValue('2222')
+  })
+
   it('takes no more than eight', async () => {
     await open({ sshAddresses: Array.from({ length: SSH_ADDRESSES_MAX - 1 }, (_, index) => sshAddress(index + 1)) })
     press('Edit other addresses')
@@ -315,13 +329,13 @@ describe('the host keys of a server', () => {
   it.each([
     ['NOT_FOUND', SSH_HOST_KEY_GONE],
     ['INTERNAL', SSH_HOST_KEY_DELETE_UNAVAILABLE]
-  ])('says why it was not deleted (%s), until the form is used', async (code, sentence) => {
+  ])('says why it was not deleted (%s), reads the server again and says it until the form is used', async (code, sentence) => {
     const { stub } = await open({ sshHostKeys: KEYS }, { DeleteSshHostKey: refusedWithCode(code, 'a message of the service') })
 
     await confirmDelete()
 
     expect(await hostKeys().findByRole('alert')).toHaveTextContent(sentence)
-    expect(callsOf(stub.calls, 'SshServer')).toHaveLength(1)
+    await sent(stub.calls, 'SshServer', 2)
 
     press('Add host key')
     expect(hostKeys().queryByText(sentence)).not.toBeInTheDocument()
@@ -380,5 +394,15 @@ describe('the address the commands are written for', () => {
 
     fireEvent.change(select, { target: { value: '' } })
     expect(command(region)).toContain("'user-1@web1.example.test'")
+  })
+
+  it('names the config block of another address apart from that of the main one', async () => {
+    const region = await commands({ sshAddresses: ADDRESSES })
+    const hostLine = () => region.getByText(/^Host /).textContent.split('\n')[0]
+    expect(hostLine()).toBe('Host server-1-user-1')
+
+    fireEvent.change(region.getByLabelText('Address to reach user-1'), { target: { value: 'adr-2' } })
+
+    expect(hostLine()).toBe('Host server-1-via-v6-user-1')
   })
 })

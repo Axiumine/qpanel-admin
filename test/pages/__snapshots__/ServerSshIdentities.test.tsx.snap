@@ -43,7 +43,7 @@ exports[`the shared identities of an SSH user > draws the list with the picker o
     class="max-w-xl"
   >
     <div
-      class="flex max-w-full min-w-0 flex-col gap-1"
+      class="flex flex-col gap-1"
     >
       <label
         class="text-sm font-medium"
@@ -51,22 +51,40 @@ exports[`the shared identities of an SSH user > draws the list with the picker o
       >
         Identity to link to user-1
       </label>
-      <select
-        aria-invalid="false"
-        class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-        id=":id-0:"
+      <div
+        class="relative flex flex-col"
       >
-        <option
+        <input
+          aria-autocomplete="list"
+          aria-controls=":id-0:-list"
+          aria-expanded="false"
+          aria-invalid="false"
+          autocomplete="off"
+          class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          id=":id-0:"
+          maxlength="200"
+          placeholder="Type to search"
+          role="combobox"
+          spellcheck="false"
+          type="text"
           value=""
+        />
+        <div
+          class="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
+          hidden=""
         >
-          Choose an identity
-        </option>
-        <option
-          value="ide-3"
-        >
-          deploy-3
-        </option>
-      </select>
+          <p
+            class="px-3 py-2 text-xs text-ink-muted"
+            role="status"
+          />
+          <ul
+            aria-label="Matches for Identity to link to user-1"
+            class="max-h-60 overflow-y-auto"
+            id=":id-0:-list"
+            role="listbox"
+          />
+        </div>
+      </div>
     </div>
   </div>
   <div

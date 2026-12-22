@@ -852,7 +852,10 @@ describe('the tree of a domain', () => {
           paymentTermsDays: 0
         }
       })
-      expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+      // The form closes before the new read is sent.
+      await waitFor(() => {
+        expect(callsOf(stub.calls, 'Domain')).toHaveLength(2)
+      })
     })
 
     it('clears the whole billing group when the box is unticked', async () => {

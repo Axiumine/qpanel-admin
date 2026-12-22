@@ -10,6 +10,7 @@ import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowDown, IconArrowUp, IconPen, IconPlus, IconTrash, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
+import { useSentSinceRead } from '@/lib/useSentSinceRead'
 import { addressesSaveFailure } from '@/ssh/messages'
 import type { SshAddress } from '@/ssh/outputs'
 import {
@@ -148,6 +149,7 @@ interface SshAddressesCardProps {
 export const SshAddressesCard = ({ idServer, addresses, onChanged }: SshAddressesCardProps) => {
   const client = useClient()
   const [editing, setEditing] = useState(false)
+  const [sent, remember] = useSentSinceRead<typeof addresses, AddressesFormValues['addresses']>(addresses)
 
   const save = async ({ addresses: typed }: AddressesFormValues): Promise<string | null> => {
     const variables = { idServer, addresses: typed }
@@ -155,12 +157,13 @@ export const SshAddressesCard = ({ idServer, addresses, onChanged }: SshAddresse
 
     if (result.data?.setSshAddresses === undefined) return addressesSaveFailure(result.error)
 
+    remember(typed)
     setEditing(false)
     onChanged()
     return null
   }
 
-  const initial = { addresses: addresses.map(({ label, host, port }) => ({ label, host, port: String(port) })) }
+  const initial = { addresses: (sent ?? addresses).map(({ label, host, port }) => ({ label, host, port: String(port) })) }
 
   return (
     <section aria-label="Other SSH addresses" className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">

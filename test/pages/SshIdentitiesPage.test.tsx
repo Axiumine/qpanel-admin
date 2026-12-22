@@ -214,6 +214,23 @@ describe('a new identity', () => {
 describe('a saved identity', () => {
   const UPDATED = { UpdateSshIdentity: { data: { updateSshIdentity: { id: 'ide-1' } } } }
 
+  it('closes only its own form, not one opened while the service answered', async () => {
+    let answer: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    const { stub } = await open({ UpdateSshIdentity: { ...UPDATED.UpdateSshIdentity, gate } })
+    press('Edit identity deploy-1')
+    press('Save identity')
+    await sent(stub.calls, 'UpdateSshIdentity')
+
+    press('Edit identity deploy-2')
+    answer()
+
+    await sent(stub.calls, 'SshIdentities', 2)
+    expect(screen.getByLabelText('Label')).toHaveValue('deploy-2')
+  })
+
   it('is edited in place, its secrets empty, and its kind kept', async () => {
     const { stub } = await open(UPDATED)
 
@@ -278,14 +295,14 @@ describe('a saved identity', () => {
     ['CONFLICT', SSH_IDENTITY_IN_USE],
     ['NOT_FOUND', SSH_IDENTITY_GONE],
     ['INTERNAL', SSH_IDENTITY_DELETE_UNAVAILABLE]
-  ])('says why it was not deleted (%s), until the next action', async (code, sentence) => {
+  ])('says why it was not deleted (%s), reads the list again and says it until the next action', async (code, sentence) => {
     const { stub } = await open({ DeleteSshIdentity: refusedWithCode(code, 'a message of the service') })
 
     press('Delete identity deploy-1')
     await confirmDelete()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-    expect(callsOf(stub.calls, 'SshIdentities')).toHaveLength(1)
+    await sent(stub.calls, 'SshIdentities', 2)
 
     press('New SSH identity')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

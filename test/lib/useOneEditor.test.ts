@@ -65,4 +65,22 @@ describe('useOneEditor', () => {
     expect(result.current.editor).toBeNull()
     expect(onChanged).toHaveBeenCalledTimes(1)
   })
+
+  it('leaves open the form opened while the other was being saved', () => {
+    const { result, onChanged } = open()
+    act(() => {
+      result.current.open('first')
+    })
+    const { done } = result.current
+    act(() => {
+      result.current.open('second')
+    })
+
+    act(() => {
+      done()
+    })
+
+    expect(result.current.editor).toBe('second')
+    expect(onChanged).toHaveBeenCalledTimes(1)
+  })
 })
