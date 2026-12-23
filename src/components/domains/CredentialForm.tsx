@@ -90,7 +90,8 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
           error={errors.secret?.message}
           onPaste={(event) => {
             // The field takes one line, and the browser would join the lines of a longer text without a word.
-            if (!/[\r\n]/u.test(event.clipboardData.getData('text').replace(/[\r\n]+$/u, ''))) return
+            // A line break at the end of the text joins nothing.
+            if (!/[\r\n][^\r\n]/u.test(event.clipboardData.getData('text'))) return
             event.preventDefault()
             setError('secret', { message: CREDENTIAL_SECRET_MULTILINE })
           }}

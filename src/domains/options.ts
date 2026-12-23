@@ -72,6 +72,16 @@ export const useClientOptions = (includeArchived: boolean, search: string, pause
   }
 }
 
+/** A page of identities without the ones in `linked`, which are not counted either. */
+const withoutLinked = (
+  { items, total }: { items: readonly Option[]; total: number },
+  linked: readonly string[]
+): OptionsPage => {
+  const options = items.filter(({ id }) => !linked.includes(id)).map(({ id, label }) => ({ id, label }))
+
+  return { options, total: total - (items.length - options.length) }
+}
+
 /** The shared SSH identities, by label, those in `linked` left out; `search` and `paused` as for the registrars. */
 export const useSshIdentityOptions = (linked: readonly string[], search: string, paused: boolean): OptionsQuery => {
   const [{ data, error, fetching }] = useQuery({
@@ -83,13 +93,10 @@ export const useSshIdentityOptions = (linked: readonly string[], search: string,
   })
   const identities = data?.sshIdentities
 
-  if (identities === undefined || fetching) return { page: undefined, failed: error !== undefined && !fetching }
-
-  const options = identities.items.filter(({ id }) => !linked.includes(id)).map(({ id, label }) => ({ id, label }))
-
   return {
-    page: { options, total: identities.total - (identities.items.length - options.length) },
-    failed: error !== undefined
+    page: identities === undefined || fetching ? undefined : withoutLinked(identities, linked),
+    // urql keeps the last error while it asks again.
+    failed: error !== undefined && !fetching
   }
 }
 
