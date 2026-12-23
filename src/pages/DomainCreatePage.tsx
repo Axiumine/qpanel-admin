@@ -8,6 +8,7 @@ import { IconX } from '@/components/ui/icons'
 import { EMPTY_DOMAIN } from '@/domains/form'
 import { domainSaveFailure } from '@/domains/messages'
 import type { DomainFormValues } from '@/domains/schemas'
+import { focusFirstField } from '@/lib/focusFirstField'
 
 /**
  * `/domains/new`: the form of a new domain. A domain that is saved opens its own page, where its subdomains are added. A name another
@@ -27,7 +28,7 @@ export const DomainCreatePage = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={focusFirstField} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New domain</h1>
       <DomainForm
         initial={EMPTY_DOMAIN}

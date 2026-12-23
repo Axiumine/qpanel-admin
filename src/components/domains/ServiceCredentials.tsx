@@ -16,6 +16,7 @@ import { IconPen, IconPlus } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { credentialCreateFailure, credentialDeleteFailure, credentialUpdateFailure } from '@/domains/credentialMessages'
 import { CREDENTIAL_KIND_LABEL, type CredentialFormValues, EMPTY_CREDENTIAL } from '@/domains/credentialSchema'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 
@@ -95,7 +96,12 @@ export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsPro
       </div>
 
       {editor?.kind === 'add' ? (
-        <div role="group" aria-label="New credential" className="rounded-box border border-line bg-canvas p-3">
+        <div
+          ref={focusFirstField}
+          role="group"
+          aria-label="New credential"
+          className="rounded-box border border-line bg-canvas p-3"
+        >
           <CredentialForm
             initial={EMPTY_CREDENTIAL}
             creating

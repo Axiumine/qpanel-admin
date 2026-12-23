@@ -288,6 +288,7 @@ describe('the application databases of an instance', () => {
     const openAdd = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
       const rendered = await open({ appDatabases: [], ...overrides }, replies)
       fireEvent.click(section().getByRole('button', { name: 'Add database' }))
+      expect(screen.getByLabelText('Database name')).toHaveFocus()
 
       return rendered
     }
@@ -593,6 +594,7 @@ describe('the application databases of an instance', () => {
     const openAdd = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}) => {
       const rendered = await open({ appDatabases: [SHOP, appDatabase(2, [])], ...overrides }, replies)
       fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Add user to shop1' }))
+      expect(screen.getByLabelText('Username')).toHaveFocus()
 
       return rendered
     }

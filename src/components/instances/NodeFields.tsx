@@ -114,7 +114,8 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
           label="Add node"
           disabled={nodes.fields.length >= NODES_MAX}
           onClick={() => {
-            nodes.append(EMPTY_NODE)
+            // The row starts with its datacenter's list, which would take the focus.
+            nodes.append(EMPTY_NODE, { focusName: `nodes.${nodes.fields.length}.host` })
           }}
         >
           <IconPlus />

@@ -39,6 +39,7 @@ import {
 } from '@/domains/messages'
 import { aLabelTitle } from '@/domains/names'
 import type { ServiceFormValues, SubdomainFormValues } from '@/domains/schemas'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { serverLabel } from '@/servers/options'
 
@@ -165,7 +166,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
       </div>
 
       {editor?.kind === 'addSubdomain' ? (
-        <div className="rounded-box border border-line bg-surface p-4">
+        <div ref={focusFirstField} className="rounded-box border border-line bg-surface p-4">
           <SubdomainCreateForm domainName={domain.name} onSave={createSubdomain} onCancel={close} />
         </div>
       ) : null}
@@ -243,6 +244,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
 
                 {editor?.kind === 'addService' && editor.idSubdomain === subdomain.id ? (
                   <ServiceForm
+                    ref={focusFirstField}
                     initial={EMPTY_SERVICE}
                     submitLabel="Save new service"
                     onSave={(values) => createService(subdomain.id, values)}

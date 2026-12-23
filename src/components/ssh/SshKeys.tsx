@@ -12,6 +12,7 @@ import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { EMPTY_SSH_KEY, sshKeyToFormInput } from '@/ssh/form'
@@ -82,7 +83,7 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
       </div>
 
       {editor?.kind === 'add' ? (
-        <div role="group" aria-label="New key" className="rounded-box border border-line bg-canvas p-3">
+        <div ref={focusFirstField} role="group" aria-label="New key" className="rounded-box border border-line bg-canvas p-3">
           <SshKeyForm initial={EMPTY_SSH_KEY} saved={null} submitLabel="Save new key" onSave={create} onCancel={close} />
         </div>
       ) : null}

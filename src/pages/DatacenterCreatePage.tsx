@@ -8,6 +8,7 @@ import { IconX } from '@/components/ui/icons'
 import { EMPTY_DATACENTER } from '@/datacenters/form'
 import { datacenterSaveFailure } from '@/datacenters/messages'
 import type { DatacenterFormValues } from '@/datacenters/schemas'
+import { focusFirstField } from '@/lib/focusFirstField'
 
 /**
  * `/datacenters/new`: the form of a new datacenter. A datacenter that is saved opens its own page, where its servers are added. A name
@@ -27,7 +28,7 @@ export const DatacenterCreatePage = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={focusFirstField} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New datacenter</h1>
       <DatacenterForm
         initial={EMPTY_DATACENTER}

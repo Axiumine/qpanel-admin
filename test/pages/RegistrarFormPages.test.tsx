@@ -68,6 +68,8 @@ describe('the new registrar page', () => {
     expect(screen.getByRole('link', { name: 'Cancel registrar form' })).toHaveAttribute('href', '/registrars')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
+    // The page is for typing: the first field has the focus.
+    expect(document.activeElement).toBe(screen.getAllByRole('textbox')[0])
     expectSaveButton(button('Save new registrar'), 'Save new registrar')
     expectFormCross(screen.getByRole('link', { name: 'Cancel registrar form' }), 'Cancel registrar form')
   })

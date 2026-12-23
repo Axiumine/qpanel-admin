@@ -115,6 +115,7 @@ describe('the tree of a domain', () => {
       await open([])
 
       press('Add subdomain')
+      expect(screen.getByLabelText('Label')).toHaveFocus()
       expect(screen.getByLabelText('Label')).toBeInTheDocument()
       expect(tree().queryByText('No subdomains yet.')).not.toBeInTheDocument()
       press('Cancel subdomain form')
@@ -589,6 +590,7 @@ describe('the tree of a domain', () => {
       await open(TWO)
 
       fireEvent.click(screen.getByRole('button', { name: 'Add service to münchen.müller.de' }))
+      expect(screen.getByLabelText('Name')).toHaveFocus()
 
       expect(screen.getAllByLabelText('Name')).toHaveLength(1)
       expect(within(subdomainItem('münchen.müller.de')).getByLabelText('Name')).toHaveValue('')

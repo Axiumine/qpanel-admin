@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { ReactElement } from 'react'
+import type { ReactElement, Ref } from 'react'
 import { useEffect } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
@@ -47,6 +47,8 @@ export interface InstanceFormProps {
   cancel: ReactElement
   /** Saves the instance and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: InstanceFormValues) => Promise<string | null>
+  /** The form itself: where a + opens it, `focusFirstField`. */
+  ref?: Ref<HTMLFormElement> | undefined
 }
 
 interface FieldsProps extends Omit<InstanceFormProps, 'current'> {
@@ -58,7 +60,17 @@ interface FieldsProps extends Omit<InstanceFormProps, 'current'> {
 const beyondCluster = (databases: readonly string[]): readonly string[] =>
   databases.filter((name) => name !== '0').toSorted((left, right) => Number(left) - Number(right))
 
-const Fields = ({ initial, datacenters, saved, databases = [], engineLocked, submitLabel, cancel, onSave }: FieldsProps) => {
+const Fields = ({
+  initial,
+  datacenters,
+  saved,
+  databases = [],
+  engineLocked,
+  submitLabel,
+  cancel,
+  onSave,
+  ref
+}: FieldsProps) => {
   const [failure, setFailure] = useSaveFailure()
 
   const form = useForm<InstanceFormInput, unknown, InstanceFormValues>({
@@ -109,7 +121,7 @@ const Fields = ({ initial, datacenters, saved, databases = [], engineLocked, sub
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
+      <form ref={ref} onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
         <FormCorner>
           <IconButton asChild label="Cancel instance form">
             {cancel}

@@ -193,6 +193,7 @@ describe('the servers of a datacenter', () => {
       pressHere('Add server')
       const form = within(section().getByRole('group', { name: 'New server' }))
       expect(form.getByLabelText('Server name')).toHaveValue('')
+      expect(form.getByLabelText('Server name')).toHaveFocus()
       expect(form.getByLabelText('Server notes')).toHaveValue('')
       expectSaveButton(form.getByRole('button', { name: 'Save new server' }), 'Save new server')
       expectFormCross(form.getByRole('button', { name: 'Cancel server form' }), 'Cancel server form')

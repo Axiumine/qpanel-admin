@@ -15,6 +15,7 @@ import { CredentialTable } from '@/components/instances/CredentialTable'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import type { EngineName } from '@/instances/engines'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useOneEditor } from '@/lib/useOneEditor'
 
 export interface InstanceAccountsProps {
@@ -88,6 +89,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
       {editor?.kind === 'add' ? (
         <div className="rounded-box border border-line bg-surface p-4">
           <AccountForm
+            ref={focusFirstField}
             variant="account"
             engine={instance.engine}
             initial={EMPTY_ACCOUNT}

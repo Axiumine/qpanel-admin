@@ -15,6 +15,7 @@ import { OneLine } from '@/components/ui/OneLine'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 
@@ -144,7 +145,11 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
       </div>
 
       {editor === 'link' ? <LinkUserForm onLink={(user) => link(user.id)} onCancel={close} /> : null}
-      {editor === 'create' ? <CreateUserForm onCreated={created} onCancel={close} /> : null}
+      {editor === 'create' ? (
+        <div ref={focusFirstField}>
+          <CreateUserForm onCreated={created} onCancel={close} />
+        </div>
+      ) : null}
 
       {users.length === 0 ? (
         <p className="text-sm text-ink-muted">No database users.</p>

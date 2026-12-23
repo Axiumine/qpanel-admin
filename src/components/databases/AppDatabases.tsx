@@ -30,6 +30,7 @@ import {
   userUpdateFailure
 } from '@/databases/messages'
 import type { EngineName, TopologyName } from '@/instances/engines'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useOneEditor } from '@/lib/useOneEditor'
 
 interface AppDatabase {
@@ -145,7 +146,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
       </div>
 
       {editor?.kind === 'addDatabase' ? (
-        <div className="rounded-box border border-line bg-surface p-4">
+        <div ref={focusFirstField} className="rounded-box border border-line bg-surface p-4">
           <DatabaseNameForm instance={instance} submitLabel="Save new database" onSave={createDatabase} onCancel={close} />
         </div>
       ) : null}
@@ -239,6 +240,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
 
               {editor?.kind === 'addUser' && editor.idAppDatabase === database.id ? (
                 <AccountForm
+                  ref={focusFirstField}
                   variant="user"
                   engine={instance.engine}
                   initial={EMPTY_ACCOUNT}

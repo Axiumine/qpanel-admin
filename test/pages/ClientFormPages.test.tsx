@@ -56,6 +56,8 @@ describe('the new client page', () => {
     expect(screen.getByRole('link', { name: 'Cancel client form' })).toHaveAttribute('href', '/clients')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
+    // The page is for typing: the first field has the focus.
+    expect(document.activeElement).toBe(screen.getAllByRole('textbox')[0])
     expectSaveButton(screen.getByRole('button', { name: 'Save new client' }), 'Save new client')
     expectFormCross(screen.getByRole('link', { name: 'Cancel client form' }), 'Cancel client form')
   })

@@ -609,6 +609,7 @@ describe('the database users of a subdomain', () => {
       const rendered = await open(withUsers(linkedUser(9)), { ...PICKERS, ...replies }, after)
       fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
       await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+      expect(screen.getByLabelText('Instance')).toHaveFocus()
 
       return rendered
     }

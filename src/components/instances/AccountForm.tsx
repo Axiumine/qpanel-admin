@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { Ref } from 'react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
@@ -46,6 +47,8 @@ interface AccountFormProps {
   onSave: (values: AccountSaveValues) => Promise<string | null>
   /** None where what holds the form has the cross that leaves it. */
   onCancel?: (() => void) | undefined
+  /** The form itself: where a + opens it, `focusFirstField`. */
+  ref?: Ref<HTMLFormElement> | undefined
 }
 
 /**
@@ -57,6 +60,7 @@ interface AccountFormProps {
  * (an account that was saved closes its form). The password is a form value and a mutation variable, never cached.
  */
 export const AccountForm = ({
+  ref,
   variant,
   engine,
   initial,
@@ -94,7 +98,7 @@ export const AccountForm = ({
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+    <form ref={ref} onSubmit={submit} noValidate className="flex flex-col gap-3">
       {onCancel === undefined ? null : (
         <FormCorner>
           <IconButton label={`Cancel ${variant} form`} onClick={onCancel}>
