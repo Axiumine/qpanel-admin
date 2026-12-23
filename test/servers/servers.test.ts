@@ -18,7 +18,7 @@ import {
   serverUpdateFailure
 } from '@/servers/messages'
 import { serverLabel } from '@/servers/options'
-import { SERVER_NAME_MAX, serverSchema } from '@/servers/schemas'
+import { SERVER_ADDRESSES_MAX, SERVER_NAME_MAX, serverSchema } from '@/servers/schemas'
 
 const coded = (code: string) =>
   new CombinedError({ graphQLErrors: [new GraphQLError('a message of the service', { extensions: { code } })] })
@@ -71,38 +71,110 @@ describe('the server sentences', () => {
   })
 })
 
+const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '' }
+const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [] }
+
+/** What the schema says of a server whose only filled fields are these. */
+const parsed = (fields: Record<string, string>) => serverSchema.safeParse({ name: 'web', notes: '', ...NO_TEXT, ...fields })
+
 describe('serverSchema', () => {
-  it('trims the name and the notes, and reads blank notes as null', () => {
-    expect(serverSchema.safeParse({ name: ' web-1 ', notes: ' Rack 3. ' }).data).toEqual({ name: 'web-1', notes: 'Rack 3.' })
-    expect(serverSchema.safeParse({ name: 'web-1', notes: '  ' }).data).toEqual({ name: 'web-1', notes: null })
+  it('trims the name and the notes, reads blank notes as null and blank address lists as empty', () => {
+    expect(parsed({ name: ' web-1 ', notes: ' Rack 3. ' }).data).toEqual({ name: 'web-1', notes: 'Rack 3.', ...NO_ADDRESS })
+    expect(parsed({ name: 'web-1', notes: '  ', publicIpv4: ' \n , ' }).data).toEqual({
+      name: 'web-1',
+      notes: null,
+      ...NO_ADDRESS
+    })
   })
 
   it('asks for the name, 100 characters at most', () => {
     expect(SERVER_NAME_MAX).toBe(100)
-    expect(issuesOf(serverSchema.safeParse({ name: ' ', notes: '' }))).toEqual([['name', 'Enter the server name.']])
-    expect(serverSchema.safeParse({ name: 'n'.repeat(100), notes: '' }).success).toBe(true)
-    expect(issuesOf(serverSchema.safeParse({ name: 'n'.repeat(101), notes: '' }))).toEqual([
-      ['name', 'The name is at most 100 characters.']
-    ])
+    expect(issuesOf(parsed({ name: ' ' }))).toEqual([['name', 'Enter the server name.']])
+    expect(parsed({ name: 'n'.repeat(100) }).success).toBe(true)
+    expect(issuesOf(parsed({ name: 'n'.repeat(101) }))).toEqual([['name', 'The name is at most 100 characters.']])
   })
 
   it('holds the notes to 10000 characters', () => {
-    expect(serverSchema.safeParse({ name: 'web', notes: 'n'.repeat(10_000) }).success).toBe(true)
-    expect(issuesOf(serverSchema.safeParse({ name: 'web', notes: 'n'.repeat(10_001) }))).toEqual([
-      ['notes', 'Use at most 10000 characters.']
-    ])
+    expect(parsed({ notes: 'n'.repeat(10_000) }).success).toBe(true)
+    expect(issuesOf(parsed({ notes: 'n'.repeat(10_001) }))).toEqual([['notes', 'Use at most 10000 characters.']])
+  })
+
+  it('reads each address list from lines, spaces and commas, in lower case and the order typed', () => {
+    expect(
+      parsed({
+        publicIpv4: ' 203.0.113.5\n203.0.113.4 ',
+        publicIpv6: '2001:DB8::5',
+        privateIpv4: '10.0.0.5, 10.0.0.6',
+        privateIpv6: 'fd00::1 ::1',
+        floatingIps: '203.0.113.9\n2001:db8::9'
+      }).data
+    ).toMatchObject({
+      publicIpv4: ['203.0.113.5', '203.0.113.4'],
+      publicIpv6: ['2001:db8::5'],
+      privateIpv4: ['10.0.0.5', '10.0.0.6'],
+      privateIpv6: ['fd00::1', '::1'],
+      floatingIps: ['203.0.113.9', '2001:db8::9']
+    })
+  })
+
+  const IPV4_MESSAGE = 'Enter IPv4 addresses, such as 203.0.113.5.'
+  const IPV6_MESSAGE = 'Enter IPv6 addresses, such as 2001:db8::1.'
+  const EITHER_MESSAGE = 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.'
+
+  it.each([
+    ['publicIpv4', '2001:db8::5', IPV4_MESSAGE],
+    ['publicIpv4', 'localhost', IPV4_MESSAGE],
+    ['publicIpv4', '10.0.0.1\n10.0.0.0/8', IPV4_MESSAGE],
+    ['publicIpv6', '10.0.0.1', IPV6_MESSAGE],
+    ['privateIpv4', 'fd00::1', IPV4_MESSAGE],
+    ['privateIpv4', 'db1.example.test', IPV4_MESSAGE],
+    ['privateIpv6', 'localhost', IPV6_MESSAGE],
+    ['privateIpv6', '[::1]', IPV6_MESSAGE],
+    ['floatingIps', 'localhost', EITHER_MESSAGE],
+    ['floatingIps', 'fe80::1%eth0', EITHER_MESSAGE],
+    ['publicIpv4', '10.0.0.1 10.0.0.1', 'Enter each address once.'],
+    ['floatingIps', 'fd00::1 FD00:0::1', 'Enter each address once.']
+  ])('refuses as %s %j', (list, text, message) => {
+    expect(issuesOf(parsed({ [list]: text }))).toEqual([[list, message]])
+  })
+
+  it('takes 32 addresses in a list and no more', () => {
+    const many = (count: number) => Array.from({ length: count }, (_, n) => `10.0.0.${String(n)}`).join('\n')
+
+    expect(SERVER_ADDRESSES_MAX).toBe(32)
+    expect(parsed({ privateIpv4: many(32) }).success).toBe(true)
+    expect(issuesOf(parsed({ privateIpv4: many(33) }))).toEqual([['privateIpv4', 'Enter at most 32 addresses.']])
   })
 })
 
 describe('the server form', () => {
   it('starts empty for a server that does not exist yet', () => {
-    expect(EMPTY_SERVER).toEqual({ name: '', notes: '' })
+    expect(EMPTY_SERVER).toEqual({ name: '', notes: '', ...NO_TEXT })
   })
 
-  it('starts on what is saved, with a blank where there are no notes', () => {
-    expect(serverToFormInput({ name: 'web-1', notes: 'Rack 3.' })).toEqual({ name: 'web-1', notes: 'Rack 3.' })
-    expect(serverToFormInput({ name: 'web-1', notes: null })).toEqual({ name: 'web-1', notes: '' })
-    expect(serverToFormInput({ name: 'web-1' })).toEqual({ name: 'web-1', notes: '' })
+  it('starts on what is saved, a line each address, with a blank where there are no notes', () => {
+    expect(
+      serverToFormInput({
+        name: 'web-1',
+        notes: 'Rack 3.',
+        ...NO_ADDRESS,
+        publicIpv4: ['203.0.113.5', '203.0.113.4'],
+        publicIpv6: ['2001:db8::5'],
+        privateIpv4: ['10.0.0.5'],
+        privateIpv6: ['fd00::1'],
+        floatingIps: ['203.0.113.9', '2001:db8::9']
+      })
+    ).toEqual({
+      name: 'web-1',
+      notes: 'Rack 3.',
+      publicIpv4: '203.0.113.5\n203.0.113.4',
+      publicIpv6: '2001:db8::5',
+      privateIpv4: '10.0.0.5',
+      privateIpv6: 'fd00::1',
+      floatingIps: '203.0.113.9\n2001:db8::9'
+    })
+    expect(serverToFormInput({ name: 'web-1', notes: null, ...NO_ADDRESS })).toEqual({ name: 'web-1', notes: '', ...NO_TEXT })
+    expect(serverToFormInput({ name: 'web-1', ...NO_ADDRESS })).toEqual({ name: 'web-1', notes: '', ...NO_TEXT })
   })
 })
 

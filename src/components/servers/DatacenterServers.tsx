@@ -23,11 +23,12 @@ import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
+import type { ServerAddresses } from '@/servers/addresses'
 import { EMPTY_SERVER, serverToFormInput } from '@/servers/form'
 import { serverCreateFailure, serverDeleteFailure, SERVERS_LOAD_UNAVAILABLE, serverUpdateFailure } from '@/servers/messages'
 import type { ServerFormValues } from '@/servers/schemas'
 
-interface Row {
+interface Row extends ServerAddresses {
   readonly id: string
   readonly name: string
   readonly notes?: string | null

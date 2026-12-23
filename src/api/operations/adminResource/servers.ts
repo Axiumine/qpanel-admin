@@ -8,6 +8,11 @@ export const ServersDocument = graphql(`
         id
         name
         notes
+        publicIpv4
+        publicIpv6
+        privateIpv4
+        privateIpv6
+        floatingIps
         createdAt
       }
       total

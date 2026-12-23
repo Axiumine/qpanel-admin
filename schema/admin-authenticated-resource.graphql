@@ -1559,6 +1559,23 @@ type Server {
   notes: String
 
   """
+  The public addresses of each family, in the order they were given, in canonical form. Empty for none.
+  """
+  publicIpv4: [String!]!
+  publicIpv6: [String!]!
+
+  """
+  The private addresses of each family, in the same form.
+  """
+  privateIpv4: [String!]!
+  privateIpv6: [String!]!
+
+  """
+  The floating addresses, IPv4 and IPv6 in one list, in the same form.
+  """
+  floatingIps: [String!]!
+
+  """
   ISO 8601, UTC.
   """
   createdAt: String!
@@ -1620,6 +1637,11 @@ input ServerInput {
   idDatacenter: ID!
   name: String!
   notes: String
+  publicIpv4: [String!]
+  publicIpv6: [String!]
+  privateIpv4: [String!]
+  privateIpv6: [String!]
+  floatingIps: [String!]
 }
 
 """
@@ -1629,6 +1651,11 @@ datacenter.
 input ServerUpdateInput {
   name: String
   notes: String
+  publicIpv4: [String!]
+  publicIpv6: [String!]
+  privateIpv4: [String!]
+  privateIpv6: [String!]
+  floatingIps: [String!]
 }
 
 """

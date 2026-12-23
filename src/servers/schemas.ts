@@ -1,10 +1,44 @@
 import { z } from 'zod'
 
 import { NOTE_BODY_MAX } from '@/clients/schemas'
+import { normalizeServiceHost } from '@/domains/dns'
 import { optionalText } from '@/lib/optional'
 
 /** The longest server name, as the service holds it (its `SERVER_NAME_MAX`). */
 export const SERVER_NAME_MAX = 100
+
+/** The most addresses in one list of a server, as the service holds it (its `SERVER_ADDRESSES_MAX`). */
+export const SERVER_ADDRESSES_MAX = 32
+
+const isAddress = (text: string): boolean => text !== 'localhost' && normalizeServiceHost(text) !== null
+const isIpv4 = (text: string): boolean => isAddress(text) && !text.includes(':')
+const isIpv6 = (text: string): boolean => isAddress(text) && text.includes(':')
+
+/** An address as the service compares it: an IPv6 one is one however it is written. */
+const compared = (address: string): string => (address.includes(':') ? new URL(`http://[${address}]`).hostname : address)
+
+/** An address list, typed one per line (spaces and commas part them as well), in lower case; `takes` says what it holds. */
+const addressList = (takes: (address: string) => boolean, message: string) =>
+  z.string().transform((text, context) => {
+    const addresses = text
+      .toLowerCase()
+      .split(/[\s,]+/u)
+      .filter((entry) => entry !== '')
+
+    const refuse = (problem: string) => {
+      context.addIssue(problem)
+      return z.NEVER
+    }
+
+    if (!addresses.every(takes)) return refuse(message)
+    if (addresses.length > SERVER_ADDRESSES_MAX) return refuse(`Enter at most ${String(SERVER_ADDRESSES_MAX)} addresses.`)
+    if (new Set(addresses.map(compared)).size < addresses.length) return refuse('Enter each address once.')
+
+    return addresses
+  })
+
+const ipv4List = addressList(isIpv4, 'Enter IPv4 addresses, such as 203.0.113.5.')
+const ipv6List = addressList(isIpv6, 'Enter IPv6 addresses, such as 2001:db8::1.')
 
 /**
  * The server form, rule for rule what the service reads (its `src/modules/server/input.mts`): the name trimmed, 1 to 100 characters; the
@@ -19,7 +53,12 @@ export const serverSchema = z.object({
     .trim()
     .min(1, 'Enter the server name.')
     .max(SERVER_NAME_MAX, `The name is at most ${String(SERVER_NAME_MAX)} characters.`),
-  notes: optionalText(NOTE_BODY_MAX)
+  notes: optionalText(NOTE_BODY_MAX),
+  publicIpv4: ipv4List,
+  publicIpv6: ipv6List,
+  privateIpv4: ipv4List,
+  privateIpv6: ipv6List,
+  floatingIps: addressList(isAddress, 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.')
 })
 
 export type ServerFormInput = z.input<typeof serverSchema>

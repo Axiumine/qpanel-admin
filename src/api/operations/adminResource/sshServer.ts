@@ -12,6 +12,11 @@ export const SshServerDocument = graphql(`
       datacenterName
       name
       notes
+      publicIpv4
+      publicIpv6
+      privateIpv4
+      privateIpv6
+      floatingIps
       sshEndpoint {
         host
         port

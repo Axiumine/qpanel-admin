@@ -8,6 +8,7 @@ import { IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { useSaveFailure } from '@/lib/useSaveFailure'
+import { SERVER_ADDRESS_GROUPS } from '@/servers/addresses'
 import type { ServerFormInput, ServerFormValues } from '@/servers/schemas'
 import { serverSchema } from '@/servers/schemas'
 
@@ -20,7 +21,7 @@ interface ServerFormProps {
   onCancel: () => void
 }
 
-/** The form of a server, for a new one and for an existing one: a name and a note. Its datacenter is the page's. */
+/** The form of a server, for a new one and for an existing one: a name, its address lists and a note. Its datacenter is the page's. */
 export const ServerForm = ({ initial, submitLabel, onSave, onCancel }: ServerFormProps) => {
   const [failure, setFailure] = useSaveFailure()
 
@@ -44,6 +45,21 @@ export const ServerForm = ({ initial, submitLabel, onSave, onCancel }: ServerFor
       <div className="flex max-w-xl flex-col gap-3">
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Server name" autoComplete="off" error={errors.name?.message} {...register('name')} />
+        {SERVER_ADDRESS_GROUPS.map(({ title, lists }) => (
+          <fieldset key={title} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <legend className="mb-1 text-sm font-semibold">{title}</legend>
+            {lists.map(([list, label]) => (
+              <TextareaField
+                key={list}
+                label={label}
+                placeholder="One address per line"
+                autoComplete="off"
+                error={errors[list]?.message}
+                {...register(list)}
+              />
+            ))}
+          </fieldset>
+        ))}
         <TextareaField label="Server notes" error={errors.notes?.message} {...register('notes')} />
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />

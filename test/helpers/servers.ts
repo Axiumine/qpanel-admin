@@ -3,6 +3,11 @@ export const serverRow = (number: number, overrides: Record<string, unknown> = {
   id: `srv-${String(number)}`,
   name: `server-${String(number)}`,
   notes: null,
+  publicIpv4: [],
+  publicIpv6: [],
+  privateIpv4: [],
+  privateIpv6: [],
+  floatingIps: [],
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
 })
