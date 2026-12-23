@@ -16,7 +16,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
-| `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address | the same guard as `/` |
+| `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
 | `/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
@@ -72,7 +72,10 @@ confirm button calls `logoutAll`.
   the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen. Only a
   `true` answer confirms it; otherwise the page is `/login?signout=unconfirmed`, which says "The server did not confirm the sign-out,
   so a session may still be open. Log in and use "Sign out everywhere" to end every session."
-- **Settings** (`/settings`, `src/pages/SettingsPage.tsx`). Two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
+- **Settings** (`/settings`, `src/pages/SettingsPage.tsx`). *ISO images* (`src/components/isoImages/`): the images a server can be installed
+  from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
+  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), monthly price and renewal period, all optional; the server's page
+  shows them under *Server info*. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
     to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once
