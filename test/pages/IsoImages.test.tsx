@@ -79,6 +79,7 @@ describe('the ISO images of the settings', () => {
     await findList()
 
     press('Add ISO image')
+    expect(section().getByLabelText('ISO image name')).toHaveFocus()
     fill('ISO image name', ' Debian 13 ')
     press('Save new ISO image')
 
