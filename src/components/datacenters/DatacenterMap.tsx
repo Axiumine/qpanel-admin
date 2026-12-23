@@ -133,7 +133,7 @@ export const DatacenterMap = ({ initialView, locations, onViewChange, onOpen }: 
       ref={box}
       role="application"
       aria-label="Datacenter map"
-      className="isolate h-96 w-full rounded-box border border-line"
+      className="isolate h-144 w-full rounded-box border border-line"
     />
   )
 }
