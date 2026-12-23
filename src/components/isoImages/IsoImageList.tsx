@@ -14,6 +14,7 @@ import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { ISO_IMAGES_LOAD_UNAVAILABLE, isoImageDeleteFailure, isoImageSaveFailure } from '@/isoImages/messages'
 import type { IsoImageFormValues } from '@/isoImages/schemas'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import type { IconChange } from '@/registrars/iconChange'
@@ -95,7 +96,7 @@ export const IsoImageList = () => {
       </div>
 
       {editor?.kind === 'add' ? (
-        <div role="group" aria-label="New ISO image">
+        <div ref={focusFirstField} role="group" aria-label="New ISO image">
           <IsoImageForm
             initial={{ name: '', imageDataUrl: null }}
             submitLabel="Save new ISO image"
