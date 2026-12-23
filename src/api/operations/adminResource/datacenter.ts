@@ -8,6 +8,11 @@ export const DatacenterDocument = graphql(`
       name
       provider
       region
+      geoRegion {
+        name
+        latitude
+        longitude
+      }
       notes
       createdAt
       updatedAt

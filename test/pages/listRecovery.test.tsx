@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { auditActions, auditEvents, auditPage } from '../helpers/audit'
 import { callsOf } from '../helpers/calls'
 import { clientRows, clientsPage } from '../helpers/clients'
-import { datacenterDetail, datacenterRows, datacentersPage } from '../helpers/datacenters'
+import { datacenterDetail, datacenterMap, datacenterRows, datacentersPage } from '../helpers/datacenters'
 import { domainRows, domainsPage, PICKERS } from '../helpers/domains'
 import { press } from '../helpers/forms'
 import type { GraphQLReplies, GraphQLReply } from '../helpers/graphql'
@@ -47,7 +47,7 @@ const LISTS: readonly (readonly [string, List])[] = [
       path: '/datacenters',
       operation: 'Datacenters',
       rows: datacentersPage(datacenterRows(1, 25), 26),
-      others: {},
+      others: { DatacenterMap: datacenterMap() },
       heading: 'Datacenters'
     }
   ],
@@ -156,7 +156,7 @@ const DELETING: readonly (readonly [string, Deleting])[] = [
       path: '/datacenters',
       operation: 'Datacenters',
       mutation: 'DeleteDatacenter',
-      others: {},
+      others: { DatacenterMap: datacenterMap() },
       heading: 'Datacenters',
       page: (count, total) => datacentersPage(datacenterRows(1, count), total),
       bin: 'Delete datacenter Datacenter 1',

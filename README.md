@@ -29,8 +29,8 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
 | `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) and the credentials of each service | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
-| `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row | the same guard as `/` |
-| `/datacenters/new` | New datacenter: name, provider, region, notes; saved, it opens the datacenter's page | the same guard as `/` |
+| `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row; under it, the map | the same guard as `/` |
+| `/datacenters/new` | New datacenter: name, provider, region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
 | `/datacenters/$id` | One datacenter: its fields, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/servers/$id` | One server: its public, private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
@@ -444,6 +444,7 @@ Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: 
 | `VITE_GRAPHQL_ENDPOINT_*` | bundle | the four endpoint paths, optional: the defaults match the services |
 | `DEV_PROXY_TARGET_*` | Vite dev server only | where `yarn dev` forwards each endpoint; required for `yarn dev` |
 | `VITE_SENTRY_DSN` | bundle | optional: turns error reporting on ("Error reports") |
+| `VITE_MAP_TILE_URL` | bundle | the tiles of the datacenter map (`{z}`, `{x}`, `{y}`), OpenStreetMap's when empty; another server needs its origin in nginx's `img-src` |
 | `VITE_SENTRY_ENVIRONMENT` | bundle | the environment a report is filed under, `development` when empty |
 
 Every `VITE_` value is compiled into the public bundle: never put a secret in one (Semgrep refuses the obvious names).
@@ -472,6 +473,11 @@ The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` m
 or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers." Deleting an instance asks first and says its nodes and its accounts,
 passwords included, go with it; an application database that still uses it is `CONFLICT`.
 
+- **Region and GEO Region.** A datacenter needs one of the two, or both. "GEO Region" (`GeoRegionField`) searches OpenStreetMap through the
+  service on its button or Enter, never while typing (their usage policy), and keeps the chosen place's name and coordinates.
+- **The map** (`DatacenterMap`, Leaflet, under the list) has a marker per datacenter with a GEO Region; its popup names its servers and opens
+  it. After every move or zoom, once the map has rested half a second, the centre and zoom level are saved in the database, and the map opens
+  there next time, on any machine. Tiles come from `VITE_MAP_TILE_URL`, OpenStreetMap's by default.
 - **A datacenter's page** (`DatacenterDetailPage`, `/datacenters/$id`) shows its fields (the note in italics), the button that edits it and its
   servers. The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
   goes back to it.

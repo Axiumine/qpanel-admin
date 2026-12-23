@@ -24,6 +24,7 @@ describe('readEnv', () => {
       adminAuthorization: '/admin-authenticated-authorization',
       adminResource: '/admin-authenticated-resource',
       logout: '/logout',
+      mapTileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       sentryDsn: '',
       sentryEnvironment: 'development'
     })
@@ -38,7 +39,8 @@ describe('readEnv', () => {
           VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE: '/a-res',
           VITE_GRAPHQL_ENDPOINT_LOGOUT: '/bye',
           VITE_SENTRY_DSN: 'https://public@collector.example.test/1',
-          VITE_SENTRY_ENVIRONMENT: 'staging'
+          VITE_SENTRY_ENVIRONMENT: 'staging',
+          VITE_MAP_TILE_URL: 'https://tiles.example.test/{z}/{x}/{y}.png'
         })
       )
     ).toEqual({
@@ -46,6 +48,7 @@ describe('readEnv', () => {
       adminAuthorization: '/a-auth',
       adminResource: '/a-res',
       logout: '/bye',
+      mapTileUrl: 'https://tiles.example.test/{z}/{x}/{y}.png',
       sentryDsn: 'https://public@collector.example.test/1',
       sentryEnvironment: 'staging'
     })

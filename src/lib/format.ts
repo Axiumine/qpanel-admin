@@ -33,3 +33,7 @@ export const countOf = (count: number, noun: string): string => `${formatNumber(
 
 /** What a table cell or a detail line shows for a value the row does not have. */
 export const EMPTY_CELL = '—'
+
+/** A point on the globe as `latitude, longitude`, to four decimals (about ten metres). */
+export const coordinatesOf = ({ latitude, longitude }: { readonly latitude: number; readonly longitude: number }): string =>
+  `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`

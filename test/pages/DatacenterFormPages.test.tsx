@@ -62,6 +62,7 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
+      fill('Region', 'fsn1')
       fill(label, 'x'.repeat(max + 1))
       press('Save new datacenter')
       expect(await screen.findByText(sentence)).toBeInTheDocument()
@@ -95,7 +96,7 @@ describe('the new datacenter page', () => {
         authorization: 'Bearer access:tok-1'
       })
       expect(stub.calls[0]?.variables).toStrictEqual({
-        input: { name: 'Hetzner FSN1', provider: 'Hetzner', region: 'fsn1', notes: 'rack 3' }
+        input: { name: 'Hetzner FSN1', provider: 'Hetzner', region: 'fsn1', geoRegion: null, notes: 'rack 3' }
       })
     })
 
@@ -104,10 +105,13 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
+      fill('Region', 'fsn1')
       press('Save new datacenter')
 
       await screen.findByRole('region', { name: 'Servers' })
-      expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'Home', provider: null, region: null, notes: null } })
+      expect(stub.calls[0]?.variables).toStrictEqual({
+        input: { name: 'Home', provider: null, region: 'fsn1', geoRegion: null, notes: null }
+      })
     })
 
     it('keeps the button off while the request is in flight', async () => {
@@ -119,6 +123,7 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
+      fill('Region', 'fsn1')
       press('Save new datacenter')
 
       await waitFor(() => {
@@ -138,6 +143,7 @@ describe('the new datacenter page', () => {
       const { router } = await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
+      fill('Region', 'fsn1')
       press('Save new datacenter')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
@@ -152,6 +158,7 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
+      fill('Region', 'fsn1')
       press('Save new datacenter')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_SAVE_UNAVAILABLE)
@@ -162,6 +169,7 @@ describe('the new datacenter page', () => {
       await renderRoute('/datacenters/new')
 
       fill('Name', 'Home')
+      fill('Region', 'fsn1')
       press('Save new datacenter')
       await screen.findByRole('alert')
       press('Save new datacenter')
@@ -257,7 +265,7 @@ describe('the edit datacenter page', () => {
     expect(update).toMatchObject({ authorization: 'Bearer access:tok-1' })
     expect(update?.variables).toStrictEqual({
       id: 'dc-1',
-      input: { name: 'Renamed', provider: null, region: 'region-1', notes: 'Notes 1' }
+      input: { name: 'Renamed', provider: null, region: 'region-1', geoRegion: null, notes: 'Notes 1' }
     })
   })
 

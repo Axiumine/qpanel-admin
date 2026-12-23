@@ -16,6 +16,16 @@ export const DATACENTER_IN_USE = 'This datacenter still hosts instance nodes or 
 export const DATACENTER_DELETE_UNAVAILABLE = 'Could not delete the datacenter. Try again in a moment.'
 export const DATACENTER_OPTIONS_UNAVAILABLE = 'Could not load the datacenters to choose from. Try again in a moment.'
 
+export const DATACENTER_MAP_UNAVAILABLE = 'Could not load the datacenter map. Try again in a moment.'
+export const MAP_VIEW_SAVE_UNAVAILABLE = 'Could not save the map view.'
+export const GEO_SEARCH_TOO_FAST = 'One search a second: wait a moment and search again.'
+export const GEO_SEARCH_UNAVAILABLE = 'The place search is not available. Try again in a moment.'
+export const GEO_SEARCH_EMPTY = 'No place found.'
+
+/** Why `geoRegionSearch` refused: the panel sends one search a second to OpenStreetMap, or OpenStreetMap did not answer. */
+export const geoSearchFailure = (error: CombinedError | undefined): string =>
+  codeOf(error) === ERROR_CODE.rateLimited ? GEO_SEARCH_TOO_FAST : GEO_SEARCH_UNAVAILABLE
+
 /** Why `datacenter(id)` found nothing: the row is gone (deleted from another tab), or the service could not be asked. */
 export const datacenterLoadFailure = (error: CombinedError | undefined): string =>
   codeOf(error) === ERROR_CODE.notFound ? DATACENTER_GONE : DATACENTER_LOAD_UNAVAILABLE

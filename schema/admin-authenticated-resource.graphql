@@ -7,7 +7,7 @@
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
 # deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
-# `datacenter` (datacenters, datacenter, createDatacenter, updateDatacenter, deleteDatacenter), `server` (servers, server, createServer,
+# `datacenter` (datacenters, datacenter, datacenterMap, geoRegionSearch, createDatacenter, updateDatacenter, deleteDatacenter, saveDatacenterMapView), `server` (servers, server, createServer,
 # updateServer, deleteServer; Service.server), `ssh` (Server.sshEndpoint, sshAddresses, sshHostKeys and sshUsers, sshJumpUsers, the shared
 # identities, and their mutations, ADR-039 and ADR-043; knockServer), `serviceCredential` (Service.credentials and its three mutations), `dbInstance` (dbInstances, dbInstance, the three
 # mutations; nodes are part of the instance), `dbAccount` (DbInstance.accounts, createDbAccount, updateDbAccount, deleteDbAccount; the password is
@@ -23,6 +23,7 @@
 # MAIL_FAILED, RATE_LIMITED and BAD_USER_INPUT, which arrive in a 200 and end no session; the registrar and client operations add
 # NOT_FOUND and CONFLICT (a name taken, a registrar or a client still named by a domain, a subdomain label or a service name already used, a server name or a server's host and
 # port already used, a server that still runs a service, a datacenter that still hosts instance nodes or servers, an instance that still holds databases, a database name or user name already used) the same way; `revealSecret` adds RATE_LIMITED and answers INTERNAL_SERVER_ERROR for a secret it cannot decrypt.
+
 type Query {
   """
   The current session. Read from the session data in Redis: no database read.
@@ -80,7 +81,7 @@ type Query {
   domain(id: ID!): Domain!
 
   """
-  A page of datacenters. search matches the name, the provider and the region anywhere in them, ignoring case (% and _ match
+  A page of datacenters. search matches the name, the provider, the region and the GEO Region's name anywhere in them, ignoring case (% and _ match
   themselves); sort defaults to NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable.
   Errors: BAD_USER_INPUT.
   """
@@ -90,6 +91,17 @@ type Query {
   One datacenter. Errors: NOT_FOUND.
   """
   datacenter(id: ID!): Datacenter!
+
+  """
+  The datacenters on the world map, and the view it was left at.
+  """
+  datacenterMap: DatacenterMap!
+
+  """
+  Up to five places OpenStreetMap knows by this text (1 to 200 characters), best first. One search a second for everyone
+  together. Errors: BAD_USER_INPUT, RATE_LIMITED, GEOCODER_UNAVAILABLE.
+  """
+  geoRegionSearch(query: String!): [GeoRegion!]!
 
   """
   A page of the servers of one datacenter (idDatacenter) or of all of them, which is the picker of a service. search matches the
@@ -303,6 +315,11 @@ type Mutation {
   Answers true. Errors: NOT_FOUND, CONFLICT (a database instance still has a node in this datacenter, or it still has a server).
   """
   deleteDatacenter(id: ID!): Boolean!
+
+  """
+  Keeps the centre and zoom level of the datacenter map. Answers true. Errors: BAD_USER_INPUT.
+  """
+  saveDatacenterMapView(view: DatacenterMapViewInput!): Boolean!
 
   """
   Errors: NOT_FOUND (no such datacenter), BAD_USER_INPUT (a field is refused), CONFLICT (the name is taken in the datacenter).
@@ -1507,9 +1524,14 @@ type Datacenter {
   provider: String
 
   """
-  Where it is (fsn1, Milan, rack 3).
+  Where it is (fsn1, Milan, rack 3). A datacenter has this, a geoRegion or both.
   """
   region: String
+
+  """
+  Its place in the world, the one the map shows. Null when none was chosen.
+  """
+  geoRegion: GeoRegion
   notes: String
 
   """
@@ -1524,6 +1546,62 @@ type Datacenter {
 }
 
 """
+A place in the world: the name OpenStreetMap gives it and its coordinates, in degrees.
+"""
+type GeoRegion {
+  name: String!
+  latitude: Float!
+  longitude: Float!
+}
+
+"""
+name is 1 to 300 characters; latitude -90 to 90; longitude -180 to 180.
+"""
+input GeoRegionInput {
+  name: String!
+  latitude: Float!
+  longitude: Float!
+}
+
+"""
+The centre and zoom level (0 to 19) the datacenter map was left at.
+"""
+type DatacenterMapView {
+  latitude: Float!
+  longitude: Float!
+  zoom: Int!
+}
+
+input DatacenterMapViewInput {
+  latitude: Float!
+  longitude: Float!
+  zoom: Int!
+}
+
+"""
+A datacenter that has a GEO Region, as the map shows it, with the names of its servers.
+"""
+type DatacenterLocation {
+  id: ID!
+  name: String!
+  provider: String
+  geoRegion: GeoRegion!
+  servers: [String!]!
+}
+
+type DatacenterMap {
+  """
+  Null until the map was first moved or zoomed.
+  """
+  view: DatacenterMapView
+
+  """
+  Every datacenter with a GEO Region, by name.
+  """
+  locations: [DatacenterLocation!]!
+}
+
+"""
 One page of datacenters and how many match in all.
 """
 type DatacenterPage {
@@ -1532,12 +1610,13 @@ type DatacenterPage {
 }
 
 """
-What datacenters can be sorted by. Text is compared case-insensitively, and a datacenter with no provider or no region comes last.
+What datacenters can be sorted by. Text is compared case-insensitively, and a datacenter with no value for the field comes last.
 """
 enum DatacenterSortField {
   NAME
   PROVIDER
   REGION
+  GEO_REGION
   CREATED_AT
   UPDATED_AT
 }
@@ -1559,9 +1638,14 @@ input DatacenterInput {
   provider: String
 
   """
-  Up to 100 characters. Blank or null for none.
+  Up to 100 characters. Blank or null for none. region, geoRegion or both are required.
   """
   region: String
+
+  """
+  Null for none.
+  """
+  geoRegion: GeoRegionInput
 
   """
   Up to 10000 characters. Blank or null for none.
@@ -1570,12 +1654,14 @@ input DatacenterInput {
 }
 
 """
-What updateDatacenter changes. A field that is absent stays as it is; provider, region and notes accept null (or a blank text) to clear the value.
+What updateDatacenter changes. A field that is absent stays as it is; provider, region, geoRegion and notes accept null (or, for a
+text, a blank one) to clear the value, but a datacenter keeps a region or a geoRegion.
 """
 input DatacenterUpdateInput {
   name: String
   provider: String
   region: String
+  geoRegion: GeoRegionInput
   notes: String
 }
 

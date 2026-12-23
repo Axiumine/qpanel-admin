@@ -4,6 +4,7 @@ export const datacenter = (number: number, overrides: Record<string, unknown> = 
   name: `Datacenter ${String(number)}`,
   provider: `Provider ${String(number)}`,
   region: `region-${String(number)}`,
+  geoRegion: null,
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
 })
@@ -27,4 +28,26 @@ export const datacenterDetail = (number: number, overrides: Record<string, unkno
 /** The answer of `datacenters` for a picker: the id and the name of each. */
 export const datacenterOptionsPage = (items: readonly { id: string; name: string }[], total = items.length) => ({
   data: { datacenters: { total, items } }
+})
+
+/** A place OpenStreetMap knows, as `geoRegionSearch` answers it. */
+export const geoPlace = (number: number) => ({
+  name: `Town ${String(number)}, Country`,
+  latitude: 45 + number,
+  longitude: 9 + number
+})
+
+/** A datacenter on the map, as `datacenterMap` answers it. */
+export const mapLocation = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `dc-${String(number)}`,
+  name: `Datacenter ${String(number)}`,
+  provider: `Provider ${String(number)}`,
+  geoRegion: geoPlace(number),
+  servers: [],
+  ...overrides
+})
+
+/** The answer of `datacenterMap`: the view it was left at (none by default) and the datacenters on it. */
+export const datacenterMap = (view: unknown = null, locations: readonly unknown[] = []) => ({
+  data: { datacenterMap: { view, locations } }
 })
