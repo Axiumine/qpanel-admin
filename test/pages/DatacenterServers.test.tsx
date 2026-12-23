@@ -229,7 +229,16 @@ describe('the servers of a datacenter', () => {
         authorization: 'Bearer access:tok-1'
       })
       expect(callsOf(stub.calls, 'CreateServer')[0]?.variables).toStrictEqual({
-        input: { idDatacenter: 'dc-1', name: 'db-1', notes: null }
+        input: {
+          idDatacenter: 'dc-1',
+          name: 'db-1',
+          notes: null,
+          publicIpv4: [],
+          publicIpv6: [],
+          privateIpv4: [],
+          privateIpv6: [],
+          floatingIps: []
+        }
       })
       expect(callsOf(stub.calls, 'Servers')).toHaveLength(2)
     })
@@ -254,6 +263,56 @@ describe('the servers of a datacenter', () => {
   })
 
   describe('editing a server', () => {
+    it('takes the address lists in their groups, and sends what was saved with what was typed', async () => {
+      const saved = serverRow(1, { publicIpv4: ['203.0.113.5', '203.0.113.4'], floatingIps: ['2001:db8::9'] })
+      const { stub } = await open({ UpdateServer: { data: { updateServer: { id: 'srv-1' } } }, Servers: serversPage([saved]) })
+      await findTable()
+      pressHere('Edit server server-1')
+      const form = within(section().getByRole('group', { name: 'Server server-1' }))
+
+      expect(within(form.getByRole('group', { name: 'Public IPs' })).getByLabelText('Public IPv4')).toHaveValue(
+        '203.0.113.5\n203.0.113.4'
+      )
+      expect(within(form.getByRole('group', { name: 'Public IPs' })).getByLabelText('Public IPv6')).toHaveValue('')
+      expect(within(form.getByRole('group', { name: 'Private IPs' })).getByLabelText('Private IPv4')).toHaveAttribute(
+        'placeholder',
+        'One address per line'
+      )
+      expect(within(form.getByRole('group', { name: 'Floating IPs' })).getByLabelText('Floating IPv4 or IPv6')).toHaveValue(
+        '2001:db8::9'
+      )
+      fill('Private IPv4', '10.0.0.5')
+      fill('Private IPv6', 'fd00::1')
+      press('Save server')
+
+      await waitForCalls(stub.calls, 'UpdateServer', 1)
+      expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toStrictEqual({
+        id: 'srv-1',
+        input: {
+          name: 'server-1',
+          notes: null,
+          publicIpv4: ['203.0.113.5', '203.0.113.4'],
+          publicIpv6: [],
+          privateIpv4: ['10.0.0.5'],
+          privateIpv6: ['fd00::1'],
+          floatingIps: ['2001:db8::9']
+        }
+      })
+    })
+
+    it('says beside the field why an address list is refused, and sends nothing', async () => {
+      const { stub } = await open()
+      pressHere('Add server')
+
+      fill('Server name', 'db-1')
+      fill('Public IPv4', 'fd00::1')
+      press('Save new server')
+
+      expect(await screen.findByText('Enter IPv4 addresses, such as 203.0.113.5.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Public IPv4')).toBeInvalid()
+      expect(callsOf(stub.calls, 'CreateServer')).toHaveLength(0)
+    })
+
     const UPDATED = { data: { updateServer: { id: 'srv-1' } } }
 
     it('opens a form on what is saved, and starts again on another server', async () => {
@@ -316,7 +375,15 @@ describe('the servers of a datacenter', () => {
       })
       expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toStrictEqual({
         id: 'srv-1',
-        input: { name: 'renamed', notes: null }
+        input: {
+          name: 'renamed',
+          notes: null,
+          publicIpv4: [],
+          publicIpv6: [],
+          privateIpv4: [],
+          privateIpv6: [],
+          floatingIps: []
+        }
       })
     })
 

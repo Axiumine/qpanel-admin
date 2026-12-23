@@ -8,9 +8,11 @@ import { SshAddressesCard } from '@/components/ssh/SshAddressesCard'
 import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
 import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
+import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
+import { SERVER_ADDRESS_GROUPS } from '@/servers/addresses'
 import { SERVER_GONE } from '@/servers/messages'
 import { SERVER_LOAD_UNAVAILABLE } from '@/ssh/messages'
 
@@ -18,7 +20,7 @@ import { SERVER_LOAD_UNAVAILABLE } from '@/ssh/messages'
 const route = getRouteApi('/app/servers/$id')
 
 /**
- * `/servers/$id`: one server and how it is reached over SSH: its address, the knock and the route (`SshEndpointCard`), its other
+ * `/servers/$id`: one server, its IP addresses and how it is reached over SSH: the SSH address, the knock and the route (`SshEndpointCard`), its other
  * addresses (`SshAddressesCard`), its host keys (`SshHostKeysCard`), and the users who log in with their secrets, keys and commands
  * (`SshUsers`). Always asked of the service (`network-only`), and asked again after every
  * change. A server that is gone (`NOT_FOUND`) says so and shows nothing else.
@@ -66,6 +68,16 @@ export const ServerDetailPage = () => {
           </div>
         ) : null}
       </div>
+
+      {/* A group with no address says nothing; in one that has some, the other family says it has none. */}
+      {SERVER_ADDRESS_GROUPS.filter(({ lists }) => lists.some(([list]) => server[list].length > 0)).map(({ title, lists }) => (
+        <DetailsSection
+          key={title}
+          title={title}
+          keepsLines
+          lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None'])}
+        />
+      ))}
 
       <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
       {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}

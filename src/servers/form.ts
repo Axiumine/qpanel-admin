@@ -1,10 +1,26 @@
+import type { ServerAddresses } from '@/servers/addresses'
 import type { ServerFormInput } from '@/servers/schemas'
 
 /** The form of a server that does not exist yet. */
-export const EMPTY_SERVER: ServerFormInput = { name: '', notes: '' }
+export const EMPTY_SERVER: ServerFormInput = {
+  name: '',
+  notes: '',
+  publicIpv4: '',
+  publicIpv6: '',
+  privateIpv4: '',
+  privateIpv6: '',
+  floatingIps: ''
+}
 
-/** What a saved server puts in the form: a blank where it has no notes. */
-export const serverToFormInput = (server: { readonly name: string; readonly notes?: string | null }): ServerFormInput => ({
+/** What a saved server puts in the form: a blank where it has no notes, and each address on a line of its own. */
+export const serverToFormInput = (
+  server: ServerAddresses & { readonly name: string; readonly notes?: string | null }
+): ServerFormInput => ({
   name: server.name,
-  notes: server.notes ?? ''
+  notes: server.notes ?? '',
+  publicIpv4: server.publicIpv4.join('\n'),
+  publicIpv6: server.publicIpv6.join('\n'),
+  privateIpv4: server.privateIpv4.join('\n'),
+  privateIpv6: server.privateIpv6.join('\n'),
+  floatingIps: server.floatingIps.join('\n')
 })
