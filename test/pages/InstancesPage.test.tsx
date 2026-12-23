@@ -295,12 +295,13 @@ describe('the instances page', () => {
       const { stub } = await open({
         DbInstances: [
           instancesPage(instanceRows(1, 25), 60),
+          instancesPage(instanceRows(26, 25), 60),
           instancesPage(instanceRows(1, 1)),
           instancesPage(instanceRows(1, 25), 60)
         ]
       })
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitForCalls(stub.calls, 2)
+      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
 
       fill('Search instances', '  main  ')
       press('Search instances now')
