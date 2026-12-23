@@ -165,6 +165,7 @@ describe('the registrars page', () => {
       const stub = stubGraphQL({
         Registrars: [
           registrarsPage(registrarRows(1, 25), 60),
+          registrarsPage(registrarRows(26, 25), 60),
           registrarsPage(registrarRows(1, 1)),
           registrarsPage(registrarRows(1, 25), 60)
         ]
@@ -172,9 +173,7 @@ describe('the registrars page', () => {
       await renderRoute('/registrars')
       await screen.findByRole('table')
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitFor(() => {
-        expect(listCalls(stub.calls)).toHaveLength(2)
-      })
+      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
 
       fill('Search registrars', '  gandi  ')
       press('Search registrars now')

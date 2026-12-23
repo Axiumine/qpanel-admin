@@ -152,6 +152,7 @@ describe('the datacenters page', () => {
       const stub = stubGraphQL({
         Datacenters: [
           datacentersPage(datacenterRows(1, 25), 60),
+          datacentersPage(datacenterRows(26, 25), 60),
           datacentersPage(datacenterRows(1, 1)),
           datacentersPage(datacenterRows(1, 25), 60)
         ]
@@ -159,9 +160,7 @@ describe('the datacenters page', () => {
       await renderRoute('/datacenters')
       await screen.findByRole('table')
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-      await waitFor(() => {
-        expect(listCalls(stub.calls)).toHaveLength(2)
-      })
+      expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
 
       fill('Search datacenters', '  hetzner  ')
       press('Search datacenters now')
