@@ -141,7 +141,7 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   (nginx in production, the Vite proxy in development, `DEV_PROXY_TARGET_*`), which is what lets the `SameSite=Strict` refresh cookie travel
   without CORS. `src/api/endpointPaths.ts` holds the default paths and `vite.config.ts` reads the same table.
 
-- ⚠️ **The map's tiles are the one request to another origin** (ADR-077). nginx answers `Referrer-Policy: no-referrer`, so the tile layer
+- ⚠️ **The map's tiles are the one request to another origin** (ADR-078). nginx answers `Referrer-Policy: no-referrer`, so the tile layer
   sets `referrerPolicy: 'origin'`: OpenStreetMap refuses a tile without a referrer. Its origin is in nginx's `img-src` and nowhere else in the CSP.
 - ⚠️ **A test that zooms the Leaflet map turns the zoom animation off** (`L.Map.mergeOptions({ zoomAnimation: false })`, restored after): an
   animated zoom ends on a frame of the real clock, which Leaflet took when it loaded, so fake timers never reach its `moveend`.
