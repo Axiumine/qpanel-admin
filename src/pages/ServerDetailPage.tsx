@@ -4,6 +4,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { codeOf, ERROR_CODE } from '@/api/errors'
 import { SshServerDocument } from '@/api/operations/adminResource/sshServer'
+import { ServerHardwareCard } from '@/components/servers/ServerHardwareCard'
 import { SshAddressesCard } from '@/components/ssh/SshAddressesCard'
 import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
 import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
@@ -78,6 +79,7 @@ export const ServerDetailPage = () => {
           lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None'])}
         />
       ))}
+      <ServerHardwareCard server={server} />
 
       <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
       {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}

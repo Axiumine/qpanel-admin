@@ -17,6 +17,19 @@ export const SshServerDocument = graphql(`
       privateIpv4
       privateIpv6
       floatingIps
+      cpuCount
+      ramGb
+      disks {
+        sizeGb
+        technology
+      }
+      monthlyPriceCents
+      renewalMonths
+      isoImage {
+        id
+        name
+        imageDataUrl
+      }
       sshEndpoint {
         host
         port

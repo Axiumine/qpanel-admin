@@ -18,6 +18,7 @@ import type {
 } from '@/auth/schemas'
 import { changeEmailSchema, createChangePasswordSchema } from '@/auth/schemas'
 import { useSession } from '@/auth/session'
+import { IsoImageList } from '@/components/isoImages/IsoImageList'
 import { Button } from '@/components/ui/Button'
 import { SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
@@ -192,7 +193,7 @@ const SettingsSection = ({ title, children }: { title: string; children: ReactNo
   )
 }
 
-/** The account settings of the one admin: the password and the email address. */
+/** The settings of the one admin: the password, the email address and the ISO images of the servers. */
 export const SettingsPage = () => (
   <div className="flex max-w-xl flex-col gap-6">
     <h1 className="text-2xl font-semibold">Settings</h1>
@@ -201,6 +202,9 @@ export const SettingsPage = () => (
     </SettingsSection>
     <SettingsSection title="Change email address">
       <ChangeEmailForm />
+    </SettingsSection>
+    <SettingsSection title="ISO images">
+      <IsoImageList />
     </SettingsSection>
   </div>
 )

@@ -24,3 +24,32 @@ export const serverOptions = (names: readonly string[] = ['web-1', 'web-2'], tot
     }
   }
 })
+
+/** The hardware of a server as the edit form reads it: nothing known of the machine unless `overrides` says. */
+export const serverHardware = (number = 1, overrides: Record<string, unknown> = {}) => ({
+  data: {
+    server: {
+      id: `srv-${String(number)}`,
+      cpuCount: null,
+      ramGb: null,
+      disks: [],
+      monthlyPriceCents: null,
+      renewalMonths: null,
+      isoImage: null,
+      ...overrides
+    }
+  }
+})
+
+/** An ISO image as `isoImages` answers it. */
+export const isoImage = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `iso-${String(number)}`,
+  name: `image-${String(number)}`,
+  imageDataUrl: null,
+  ...overrides
+})
+
+/** The answer of `isoImages`, for the settings and for a picker alike. */
+export const isoImagesPage = (items: readonly unknown[] = [isoImage(1), isoImage(2)], total = items.length) => ({
+  data: { isoImages: { total, items } }
+})

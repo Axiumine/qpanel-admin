@@ -1,4 +1,5 @@
 import type { ServerAddresses } from '@/servers/addresses'
+import { EMPTY_HARDWARE, type Hardware, hardwareToFormInput } from '@/servers/hardware'
 import type { ServerFormInput } from '@/servers/schemas'
 
 /** The form of a server that does not exist yet. */
@@ -9,12 +10,13 @@ export const EMPTY_SERVER: ServerFormInput = {
   publicIpv6: '',
   privateIpv4: '',
   privateIpv6: '',
-  floatingIps: ''
+  floatingIps: '',
+  ...EMPTY_HARDWARE
 }
 
 /** What a saved server puts in the form: a blank where it has no notes, and each address on a line of its own. */
 export const serverToFormInput = (
-  server: ServerAddresses & { readonly name: string; readonly notes?: string | null }
+  server: ServerAddresses & Hardware & { readonly name: string; readonly notes?: string | null }
 ): ServerFormInput => ({
   name: server.name,
   notes: server.notes ?? '',
@@ -22,5 +24,6 @@ export const serverToFormInput = (
   publicIpv6: server.publicIpv6.join('\n'),
   privateIpv4: server.privateIpv4.join('\n'),
   privateIpv6: server.privateIpv6.join('\n'),
-  floatingIps: server.floatingIps.join('\n')
+  floatingIps: server.floatingIps.join('\n'),
+  ...hardwareToFormInput(server)
 })

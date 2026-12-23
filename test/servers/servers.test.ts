@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DATACENTER_GONE } from '@/datacenters/messages'
 import { EMPTY_SERVER, serverToFormInput } from '@/servers/form'
+import { EMPTY_HARDWARE } from '@/servers/hardware'
 import {
   SERVER_DELETE_UNAVAILABLE,
   SERVER_GONE,
@@ -71,19 +72,35 @@ describe('the server sentences', () => {
   })
 })
 
+/** What the schema makes of a form with nothing said of the machine. */
+const NO_HARDWARE = {
+  cpuCount: null,
+  ramGb: null,
+  disks: [],
+  monthlyPriceCents: null,
+  renewalMonths: null,
+  idIsoImage: null
+}
 const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '' }
 const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [] }
 
 /** What the schema says of a server whose only filled fields are these. */
-const parsed = (fields: Record<string, string>) => serverSchema.safeParse({ name: 'web', notes: '', ...NO_TEXT, ...fields })
+const parsed = (fields: Record<string, string>) =>
+  serverSchema.safeParse({ name: 'web', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE, ...fields })
 
 describe('serverSchema', () => {
   it('trims the name and the notes, reads blank notes as null and blank address lists as empty', () => {
-    expect(parsed({ name: ' web-1 ', notes: ' Rack 3. ' }).data).toEqual({ name: 'web-1', notes: 'Rack 3.', ...NO_ADDRESS })
+    expect(parsed({ name: ' web-1 ', notes: ' Rack 3. ' }).data).toEqual({
+      name: 'web-1',
+      notes: 'Rack 3.',
+      ...NO_ADDRESS,
+      ...NO_HARDWARE
+    })
     expect(parsed({ name: 'web-1', notes: '  ', publicIpv4: ' \n , ' }).data).toEqual({
       name: 'web-1',
       notes: null,
-      ...NO_ADDRESS
+      ...NO_ADDRESS,
+      ...NO_HARDWARE
     })
   })
 
@@ -149,7 +166,7 @@ describe('serverSchema', () => {
 
 describe('the server form', () => {
   it('starts empty for a server that does not exist yet', () => {
-    expect(EMPTY_SERVER).toEqual({ name: '', notes: '', ...NO_TEXT })
+    expect(EMPTY_SERVER).toEqual({ name: '', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE })
   })
 
   it('starts on what is saved, a line each address, with a blank where there are no notes', () => {
@@ -158,6 +175,7 @@ describe('the server form', () => {
         name: 'web-1',
         notes: 'Rack 3.',
         ...NO_ADDRESS,
+        disks: [],
         publicIpv4: ['203.0.113.5', '203.0.113.4'],
         publicIpv6: ['2001:db8::5'],
         privateIpv4: ['10.0.0.5'],
@@ -171,10 +189,14 @@ describe('the server form', () => {
       publicIpv6: '2001:db8::5',
       privateIpv4: '10.0.0.5',
       privateIpv6: 'fd00::1',
-      floatingIps: '203.0.113.9\n2001:db8::9'
+      floatingIps: '203.0.113.9\n2001:db8::9',
+      ...EMPTY_HARDWARE
     })
-    expect(serverToFormInput({ name: 'web-1', notes: null, ...NO_ADDRESS })).toEqual({ name: 'web-1', notes: '', ...NO_TEXT })
-    expect(serverToFormInput({ name: 'web-1', ...NO_ADDRESS })).toEqual({ name: 'web-1', notes: '', ...NO_TEXT })
+    const saved = { name: 'web-1', ...NO_ADDRESS, disks: [] }
+    const blank = { name: 'web-1', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE }
+
+    expect(serverToFormInput({ ...saved, notes: null })).toEqual(blank)
+    expect(serverToFormInput(saved)).toEqual(blank)
   })
 })
 

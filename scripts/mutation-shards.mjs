@@ -26,9 +26,11 @@ export const SHARDS = {
     'src/components/clients/',
     'src/components/databases/',
     'src/components/domains/',
+    'src/components/isoImages/',
     'src/components/registrars/',
     'src/databases/',
     'src/domains/',
+    'src/isoImages/',
     'src/registrars/'
   ],
   machines: [

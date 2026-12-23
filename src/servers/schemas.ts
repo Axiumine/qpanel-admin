@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeServiceHost } from '@/domains/dns'
 import { optionalText } from '@/lib/optional'
+import { hardwareShape } from '@/servers/hardware'
 
 /** The longest server name, as the service holds it (its `SERVER_NAME_MAX`). */
 export const SERVER_NAME_MAX = 100
@@ -47,19 +48,22 @@ const ipv6List = addressList(isIpv6, 'Enter IPv6 addresses, such as 2001:db8::1.
  *
  * ⚠️ A rule here is a courtesy: the service checks all of it again, and its answer is `BAD_USER_INPUT`.
  */
-export const serverSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Enter the server name.')
-    .max(SERVER_NAME_MAX, `The name is at most ${String(SERVER_NAME_MAX)} characters.`),
-  notes: optionalText(NOTE_BODY_MAX),
-  publicIpv4: ipv4List,
-  publicIpv6: ipv6List,
-  privateIpv4: ipv4List,
-  privateIpv6: ipv6List,
-  floatingIps: addressList(isAddress, 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.')
-})
+export const serverSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Enter the server name.')
+      .max(SERVER_NAME_MAX, `The name is at most ${String(SERVER_NAME_MAX)} characters.`),
+    notes: optionalText(NOTE_BODY_MAX),
+    publicIpv4: ipv4List,
+    publicIpv6: ipv6List,
+    privateIpv4: ipv4List,
+    privateIpv6: ipv6List,
+    floatingIps: addressList(isAddress, 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.'),
+    ...hardwareShape
+  })
+  .transform(({ monthlyPrice, ...values }) => ({ ...values, monthlyPriceCents: monthlyPrice }))
 
 export type ServerFormInput = z.input<typeof serverSchema>
 export type ServerFormValues = z.output<typeof serverSchema>

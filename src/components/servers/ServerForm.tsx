@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
+import { ServerHardwareFields } from '@/components/servers/ServerHardwareFields'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -15,18 +16,21 @@ import { serverSchema } from '@/servers/schemas'
 interface ServerFormProps {
   /** What the form starts with: the server being edited, or an empty one. */
   initial: ServerFormInput
+  /** The ISO image the server has, for the picker to offer at once. */
+  isoImage?: { readonly id: string; readonly name: string } | null
   submitLabel: string
   /** Saves the server and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: ServerFormValues) => Promise<string | null>
   onCancel: () => void
 }
 
-/** The form of a server, for a new one and for an existing one: a name, its address lists and a note. Its datacenter is the page's. */
-export const ServerForm = ({ initial, submitLabel, onSave, onCancel }: ServerFormProps) => {
+/** The form of a server, for a new one and for an existing one: a name, its address lists, a note, and what is known of the machine. Its datacenter is the page's. */
+export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCancel }: ServerFormProps) => {
   const [failure, setFailure] = useSaveFailure()
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm<ServerFormInput, unknown, ServerFormValues>({ resolver: zodResolver(serverSchema), defaultValues: initial })
@@ -61,6 +65,7 @@ export const ServerForm = ({ initial, submitLabel, onSave, onCancel }: ServerFor
           </fieldset>
         ))}
         <TextareaField label="Server notes" error={errors.notes?.message} {...register('notes')} />
+        <ServerHardwareFields control={control} register={register} errors={errors} current={isoImage} />
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>

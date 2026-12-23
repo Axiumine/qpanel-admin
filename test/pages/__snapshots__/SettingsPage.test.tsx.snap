@@ -556,6 +556,55 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
               </div>
             </form>
           </section>
+          <section
+            aria-labelledby=":id-7:"
+            class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+          >
+            <h2
+              class="text-lg font-semibold"
+              id=":id-7:"
+            >
+              ISO images
+            </h2>
+            <div
+              class="flex flex-col gap-3"
+            >
+              <div
+                class="flex justify-end"
+              >
+                <button
+                  aria-label="Add ISO image"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                  data-state="closed"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    focusable="false"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 5v14"
+                    />
+                    <path
+                      d="M5 12h14"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <p
+                class="text-sm text-ink-muted"
+              >
+                No ISO images yet.
+              </p>
+            </div>
+          </section>
         </div>
       </main>
     </div>
