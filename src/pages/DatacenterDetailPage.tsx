@@ -13,7 +13,7 @@ import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { RecordDates } from '@/components/ui/RecordDates'
 import { datacenterLoadFailure } from '@/datacenters/messages'
-import { EMPTY_CELL } from '@/lib/format'
+import { coordinatesOf, EMPTY_CELL } from '@/lib/format'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/datacenters/$id')
@@ -52,6 +52,7 @@ export const DatacenterDetailPage = () => {
   const lines: readonly (readonly [string, ReactNode])[] = [
     ['Provider', saved.provider ?? EMPTY_CELL],
     ['Region', saved.region ?? EMPTY_CELL],
+    ['GEO Region', saved.geoRegion ? `${saved.geoRegion.name} (${coordinatesOf(saved.geoRegion)})` : EMPTY_CELL],
     // A blank note is no note: a dash, which is not written in italic.
     ['Notes', saved.notes ? <NoteText key="notes">{saved.notes}</NoteText> : EMPTY_CELL]
   ]

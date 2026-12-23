@@ -36,6 +36,7 @@ describe('the page of a datacenter', () => {
     expect(lines()).toEqual([
       ['Provider', 'Provider 1'],
       ['Region', 'region-1'],
+      ['GEO Region', '—'],
       ['Notes', 'Notes 1']
     ])
     expect(details().getByText('Notes 1')).toHaveClass('italic')
@@ -81,6 +82,7 @@ describe('the page of a datacenter', () => {
     expect(lines()).toEqual([
       ['Provider', '—'],
       ['Region', '—'],
+      ['GEO Region', '—'],
       ['Notes', '—']
     ])
     expect(details().getAllByText('—')[2]).not.toHaveClass('italic')

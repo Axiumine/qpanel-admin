@@ -11,10 +11,10 @@ import {
 } from '@/datacenters/messages'
 
 import { columnsOf } from '../helpers/credentials'
-import { datacenter, datacenterDetail, datacenterRows, datacentersPage } from '../helpers/datacenters'
+import { datacenter, datacenterDetail, datacenterMap, datacenterRows, datacentersPage } from '../helpers/datacenters'
 import { cancelDeletion } from '../helpers/dialogs'
 import { fill, press } from '../helpers/forms'
-import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
@@ -25,9 +25,16 @@ import { findToast, shownToasts } from '../helpers/toasts'
 
 const { listCalls, table, rowOf, names } = listTable('Datacenters', 'Datacenters')
 
+/** The page asks for the map beside the list: an empty one, unless a test says otherwise. */
+const stubPage = (replies: GraphQLReplies) => stubGraphQL({ DatacenterMap: datacenterMap(), ...replies })
+
+/** The operations of the list and of what is done to its rows, the map's own left out. */
+const operations = (calls: readonly { operationName: string }[]) =>
+  calls.map((call) => call.operationName).filter((name) => name !== 'DatacenterMap')
+
 describe('the datacenters page', () => {
   it('lists the datacenters, in the shell, and asks for the first page by name', async () => {
-    const stub = stubGraphQL({
+    const stub = stubPage({
       Datacenters: datacentersPage([datacenter(1), datacenter(2, { provider: null, region: null })], 2)
     })
     await renderRoute('/datacenters')
@@ -39,7 +46,7 @@ describe('the datacenters page', () => {
     expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
     expect(screen.queryByText('Loading the datacenters…')).not.toBeInTheDocument()
     expect(screen.queryByText('No datacenters found.')).not.toBeInTheDocument()
-    expect(stub.calls).toHaveLength(1)
+    expect(operations(stub.calls)).toEqual(['Datacenters'])
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Datacenters',
       url: ENDPOINT.adminResource,
@@ -49,27 +56,32 @@ describe('the datacenters page', () => {
   })
 
   it('shows the provider, the region and the created day, and a dash where there is none', async () => {
-    stubGraphQL({ Datacenters: datacentersPage([datacenter(1), datacenter(2, { provider: null, region: null })]) })
+    stubPage({
+      Datacenters: datacentersPage([
+        datacenter(1, { geoRegion: { name: 'Falkenstein, Germany' } }),
+        datacenter(2, { provider: null, region: null })
+      ])
+    })
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
-    expect(columnsOf(table())).toEqual(['Name', 'Provider', 'Region', 'Created', 'Actions'])
+    expect(columnsOf(table())).toEqual(['Name', 'Provider', 'Region', 'GEO Region', 'Created', 'Actions'])
     const [first, second] = [rowOf('Datacenter 1'), rowOf('Datacenter 2')] as [HTMLElement, HTMLElement]
     expect(
       within(first)
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    ).toEqual(['Datacenter 1', 'Provider 1', 'region-1', '28/11/2026', ''])
+    ).toEqual(['Datacenter 1', 'Provider 1', 'region-1', 'Falkenstein, Germany', '28/11/2026', ''])
     expect(
       within(second)
         .getAllByRole('cell')
-        .slice(1, 3)
+        .slice(1, 4)
         .map((cell) => cell.textContent)
-    ).toEqual(['—', '—'])
+    ).toEqual(['—', '—', '—'])
   })
 
   it('says it is loading until the first answer', async () => {
-    stubGraphQL({ Datacenters: { pending: true } })
+    stubPage({ Datacenters: { pending: true } })
     await renderRoute('/datacenters')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the datacenters…')
@@ -77,7 +89,7 @@ describe('the datacenters page', () => {
   })
 
   it('says so when nothing matches', async () => {
-    stubGraphQL({ Datacenters: datacentersPage([]) })
+    stubPage({ Datacenters: datacentersPage([]) })
     await renderRoute('/datacenters')
 
     expect(await screen.findByText('No datacenters found.')).toBeInTheDocument()
@@ -85,7 +97,7 @@ describe('the datacenters page', () => {
   })
 
   it('says a fixed sentence when the list cannot be read, never the service text', async () => {
-    stubGraphQL({ Datacenters: refusedWithCode('INTERNAL', 'a message of the service') })
+    stubPage({ Datacenters: refusedWithCode('INTERNAL', 'a message of the service') })
     await renderRoute('/datacenters')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTERS_LOAD_UNAVAILABLE)
@@ -95,7 +107,7 @@ describe('the datacenters page', () => {
   })
 
   it('links to the new datacenter form, and from a row to the page of the datacenter and to its edit form', async () => {
-    stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]) })
+    stubPage({ Datacenters: datacentersPage([datacenter(7)]) })
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
@@ -110,7 +122,7 @@ describe('the datacenters page', () => {
     ['the name', 'Datacenter 7'],
     ['the servers button', 'Servers of datacenter Datacenter 7']
   ])('opens the page of a datacenter and its servers from %s of its row', async (_label, link) => {
-    stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]), Datacenter: datacenterDetail(7), Servers: serversPage([]) })
+    stubPage({ Datacenters: datacentersPage([datacenter(7)]), Datacenter: datacenterDetail(7), Servers: serversPage([]) })
     const { router } = await renderRoute('/datacenters')
     await screen.findByRole('table')
 
@@ -121,7 +133,7 @@ describe('the datacenters page', () => {
   })
 
   it('offers the actions of a row as icons: a link to its servers, one to edit it and a button to delete it', async () => {
-    stubGraphQL({ Datacenters: datacentersPage([datacenter(7)]) })
+    stubPage({ Datacenters: datacentersPage([datacenter(7)]) })
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
@@ -135,7 +147,7 @@ describe('the datacenters page', () => {
   })
 
   it('asks the service again each time it is opened', async () => {
-    const stub = stubGraphQL({ Datacenters: datacentersPage([datacenter(1)]) })
+    const stub = stubPage({ Datacenters: datacentersPage([datacenter(1)]) })
     await renderRoute('/datacenters')
     await screen.findByRole('table')
 
@@ -149,7 +161,7 @@ describe('the datacenters page', () => {
 
   describe('searching', () => {
     it('sends the trimmed term from the first row, and shows everything again for an empty one', async () => {
-      const stub = stubGraphQL({
+      const stub = stubPage({
         Datacenters: [
           datacentersPage(datacenterRows(1, 25), 60),
           datacentersPage(datacenterRows(26, 25), 60),
@@ -187,7 +199,7 @@ describe('the datacenters page', () => {
     operation: 'Datacenters',
     table,
     open: async (total) => {
-      const stub = stubGraphQL({ Datacenters: datacentersPage(datacenterRows(1, 25), total) })
+      const stub = stubPage({ Datacenters: datacentersPage(datacenterRows(1, 25), total) })
       await renderRoute('/datacenters')
       await screen.findByRole('table')
 
@@ -197,6 +209,7 @@ describe('the datacenters page', () => {
       ['Name', 'NAME'],
       ['Provider', 'PROVIDER'],
       ['Region', 'REGION'],
+      ['GEO Region', 'GEO_REGION'],
       ['Created', 'CREATED_AT']
     ],
     first: ['Name', 'NAME'],
@@ -219,8 +232,8 @@ describe('the datacenters page', () => {
   })
 
   describe('deleting', () => {
-    const open = async (replies: Parameters<typeof stubGraphQL>[0]) => {
-      const stub = stubGraphQL({ Datacenters: datacentersPage([datacenter(1), datacenter(2)]), ...replies })
+    const open = async (replies: GraphQLReplies) => {
+      const stub = stubPage({ Datacenters: datacentersPage([datacenter(1), datacenter(2)]), ...replies })
       await renderRoute('/datacenters')
       await screen.findByRole('table')
       fireEvent.click(screen.getByRole('button', { name: 'Delete datacenter Datacenter 1' }))
@@ -234,7 +247,7 @@ describe('the datacenters page', () => {
       const dialog = await screen.findByRole('alertdialog', { name: 'Delete this datacenter?' })
       expect(dialog).toHaveTextContent('Datacenter 1 will be deleted. This cannot be undone.')
       await cancelDeletion(dialog, 'Delete datacenter')
-      expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenters'])
+      expect(operations(stub.calls)).toEqual(['Datacenters'])
     })
 
     it('deletes on confirmation, says so, and shows the list as it is now', async () => {
@@ -249,8 +262,11 @@ describe('the datacenters page', () => {
       await waitFor(() => {
         expect(names()).toEqual(['Datacenter 2'])
       })
-      expect(stub.calls.map((call) => call.operationName)).toEqual(['Datacenters', 'DeleteDatacenter', 'Datacenters'])
-      expect(stub.calls[1]).toMatchObject({ variables: { id: 'dc-1' }, authorization: 'Bearer access:tok-1' })
+      expect(operations(stub.calls)).toEqual(['Datacenters', 'DeleteDatacenter', 'Datacenters'])
+      expect(stub.calls.find((call) => call.operationName === 'DeleteDatacenter')).toMatchObject({
+        variables: { id: 'dc-1' },
+        authorization: 'Bearer access:tok-1'
+      })
     })
 
     it('goes on saying so on the page the admin goes to next', async () => {

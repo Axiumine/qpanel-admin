@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { DatacenterMapDocument } from '@/api/operations/adminResource/datacenterMap'
 import { DatacentersDocument } from '@/api/operations/adminResource/datacenters'
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
+import { DatacenterMapSection } from '@/components/datacenters/DatacenterMapSection'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
@@ -26,6 +28,7 @@ interface Row {
   readonly name: string
   readonly provider?: string | null
   readonly region?: string | null
+  readonly geoRegion?: { readonly name: string } | null
   readonly createdAt: string
 }
 
@@ -36,12 +39,13 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = {
   name: 'NAME',
   provider: 'PROVIDER',
   region: 'REGION',
+  geoRegion: 'GEO_REGION',
   createdAt: 'CREATED_AT'
 }
 
 /**
  * `/datacenters`: the datacenters, a page at a time. Search, sort and page are the service's work (the table registers none of the
- * features that would do them here), and any of the three starts again from the first page.
+ * features that would do them here), and any of the three starts again from the first page. Under the table, the map of the datacenters.
  *
  * The query always asks the service (`network-only`): a list drawn from the cache after a datacenter was created, edited or deleted
  * elsewhere would show the old rows. A delete answers `true` and names no type, so the page asks again itself.
@@ -57,12 +61,28 @@ export const DatacentersPage = () => {
     requestPolicy: 'network-only'
   })
 
-  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
-  const { refusal, remove } = useRowDelete<Row>(async (row) => {
-    const result = await client.mutation(DeleteDatacenterDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
+  // The map shows every datacenter with a GEO Region, whatever the table is showing, and the view it was left at.
+  const [{ data: mapData, error: mapError }, reexecuteMap] = useQuery({
+    query: DatacenterMapDocument,
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const reloadMap = () => {
+    reexecuteMap({ requestPolicy: 'network-only' })
+  }
 
-    return result.data?.deleteDatacenter === true ? null : datacenterDeleteFailure(result.error)
-  }, reexecute)
+  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
+  const { refusal, remove } = useRowDelete<Row>(
+    async (row) => {
+      const result = await client.mutation(DeleteDatacenterDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
+
+      return result.data?.deleteDatacenter === true ? null : datacenterDeleteFailure(result.error)
+    },
+    () => {
+      reexecute()
+      reloadMap()
+    }
+  )
 
   const columns = column.columns([
     column.accessor('name', {
@@ -75,6 +95,7 @@ export const DatacentersPage = () => {
     }),
     column.accessor('provider', { header: 'Provider', cell: (info) => info.getValue() ?? EMPTY_CELL }),
     column.accessor('region', { header: 'Region', cell: (info) => info.getValue() ?? EMPTY_CELL }),
+    column.accessor('geoRegion', { header: 'GEO Region', cell: (info) => info.getValue()?.name ?? EMPTY_CELL }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
     column.display({
       id: 'actions',
@@ -152,6 +173,8 @@ export const DatacentersPage = () => {
         onPageChange={setPage}
         empty="No datacenters found."
       />
+
+      <DatacenterMapSection map={mapData?.datacenterMap} error={mapError} onRetry={reloadMap} />
     </div>
   )
 }

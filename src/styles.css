@@ -119,3 +119,11 @@ input[data-masked-secret] {
     max-width: 100%;
   }
 }
+
+/* A datacenter's marker on the map: a dot, so that Leaflet's image icons are not needed. */
+.datacenter-marker {
+  background: var(--color-brand);
+  border: 2px solid var(--color-surface);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px var(--color-ink);
+}

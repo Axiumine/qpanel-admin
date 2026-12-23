@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
+import { GeoRegionField } from '@/components/datacenters/GeoRegionField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -21,12 +22,14 @@ export interface DatacenterFormProps {
   onSave: (values: DatacenterFormValues) => Promise<string | null>
 }
 
-/** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is, a note. */
+/** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is (a region, a GEO Region or both), a note. */
 export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: DatacenterFormProps) => {
   const [failure, setFailure] = useSaveFailure()
 
   const {
     register,
+    control,
+    clearErrors,
     handleSubmit,
     formState: { errors, isSubmitting }
   } = useForm<DatacenterFormInput, unknown, DatacenterFormValues>({
@@ -58,9 +61,23 @@ export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: Datacen
         <TextField
           label="Region"
           autoComplete="off"
-          hint="Optional. Where it is: fsn1, Milan, rack 3."
+          hint="Where it is: fsn1, Milan, rack 3. Optional when a GEO Region is chosen."
           error={errors.region?.message}
           {...register('region')}
+        />
+        <Controller
+          control={control}
+          name="geoRegion"
+          render={({ field }) => (
+            <GeoRegionField
+              value={field.value}
+              onChange={(place) => {
+                field.onChange(place)
+                // The missing-region refusal is told on the region field, which this choice answers.
+                if (place !== null) clearErrors('region')
+              }}
+            />
+          )}
         />
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>

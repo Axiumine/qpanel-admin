@@ -15,11 +15,16 @@ export interface AppEnv {
   readonly adminAuthorization: string
   readonly adminResource: string
   readonly logout: string
+  /** The tiles of the datacenter map, `{z}`, `{x}` and `{y}` in the address. OpenStreetMap's own by default. */
+  readonly mapTileUrl: string
   /** Where Sentry's reports belong (a DSN is public by design). Empty leaves error reporting off. */
   readonly sentryDsn: string
   /** The environment a report is filed under. */
   readonly sentryEnvironment: string
 }
+
+/** OpenStreetMap's tile server. A browser loads its images from there, so nginx's `img-src` names it too. */
+export const DEFAULT_MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 /** An empty string is treated as absent: dotenv writes `KEY=` for "unset", and so does the template. */
 const value = (raw: string | undefined, fallback: string): string => (raw === undefined || raw === '' ? fallback : raw)
@@ -32,6 +37,7 @@ export const readEnv = (source: ImportMetaEnv): AppEnv => ({
   ),
   adminResource: value(source.VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE, DEFAULT_ENDPOINTS.adminResource),
   logout: value(source.VITE_GRAPHQL_ENDPOINT_LOGOUT, DEFAULT_ENDPOINTS.logout),
+  mapTileUrl: value(source.VITE_MAP_TILE_URL, DEFAULT_MAP_TILE_URL),
   sentryDsn: value(source.VITE_SENTRY_DSN, ''),
   sentryEnvironment: value(source.VITE_SENTRY_ENVIRONMENT, 'development')
 })
