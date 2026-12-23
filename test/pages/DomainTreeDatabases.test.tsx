@@ -1127,4 +1127,42 @@ describe('a database saved after another instance was chosen', () => {
     await waitForCalls(stub.calls, 'InstanceDatabases', 3)
     expect(instancesRead(stub.calls).at(-1)).toEqual({ id: 'ins-1' })
   })
+
+  it('leaves the new database that is being named for the other instance', async () => {
+    const { saving } = await saveThenChooseAnother()
+    choose('Database', 'new')
+
+    saving.release()
+    await settle()
+
+    expect(screen.getByLabelText('Instance')).toHaveValue('ins-3')
+    expect(screen.getByLabelText('Database')).toHaveValue('new')
+    expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
+  })
+})
+
+describe('a database saved after another database was chosen', () => {
+  it('does not take the place of the chosen one', async () => {
+    const saving = held()
+    const { stub } = await open(withUsers(linkedUser(9)), {
+      ...PICKERS,
+      InstanceDatabases: POSTGRES,
+      CreateAppDatabase: { data: { createAppDatabase: { id: 'db-9' } }, gate: saving.gate }
+    })
+    fireEvent.click(screen.getByRole('button', { name: `New database user for ${FQDN}` }))
+    await screen.findByRole('option', { name: 'Main PostgreSQL (PostgreSQL)' })
+    choose('Instance', 'ins-1')
+    await screen.findByLabelText('Database')
+    choose('Database', 'new')
+    fill('Database name', 'ledger')
+    press('Save new database')
+    await waitForCalls(stub.calls, 'CreateAppDatabase')
+    choose('Database', 'db-2')
+
+    saving.release()
+    await waitForCalls(stub.calls, 'InstanceDatabases', 2)
+    await settle()
+
+    expect(screen.getByLabelText('Database')).toHaveValue('db-2')
+  })
 })

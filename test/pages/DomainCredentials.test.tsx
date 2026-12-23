@@ -138,6 +138,9 @@ describe('the credentials of a service', () => {
   })
 })
 
+/** A paste of this text. As in a browser, the clipboard has nothing under another type. */
+const pasted = (text: string) => ({ clipboardData: { getData: (type: string) => (type === 'text' ? text : '') } })
+
 describe('a new credential', () => {
   const openForm = async (replies: GraphQLReplies = {}) => {
     const rendered = await open(replies, [])
@@ -197,7 +200,7 @@ describe('a new credential', () => {
     async (text) => {
       await openForm()
 
-      const kept = fireEvent.paste(screen.getByLabelText('Secret'), { clipboardData: { getData: () => text } })
+      const kept = fireEvent.paste(screen.getByLabelText('Secret'), pasted(text))
 
       expect(kept).toBe(false)
       expect(await screen.findByText(CREDENTIAL_SECRET_MULTILINE)).toBeInTheDocument()
@@ -206,7 +209,7 @@ describe('a new credential', () => {
 
   it('takes the sentence about a refused paste away once the field is written in', async () => {
     await openForm()
-    fireEvent.paste(screen.getByLabelText('Secret'), { clipboardData: { getData: () => 'one\ntwo' } })
+    fireEvent.paste(screen.getByLabelText('Secret'), pasted('one\ntwo'))
     await screen.findByText(CREDENTIAL_SECRET_MULTILINE)
 
     fill('Secret', SECRET)
@@ -216,10 +219,23 @@ describe('a new credential', () => {
     })
   })
 
+  it('leaves what is wrong with another field in place when the secret is written', async () => {
+    await openForm()
+    press('Save new credential')
+    await screen.findByText('Enter a label.')
+
+    fill('Secret', SECRET)
+
+    await waitFor(() => {
+      expect(screen.queryByText(SECRET_MISSING)).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('Enter a label.')).toBeInTheDocument()
+  })
+
   it.each(['one line', 'one line\n', 'one line\r\n\r\n'])('lets one line be pasted (%j)', async (text) => {
     await openForm()
 
-    const kept = fireEvent.paste(screen.getByLabelText('Secret'), { clipboardData: { getData: () => text } })
+    const kept = fireEvent.paste(screen.getByLabelText('Secret'), pasted(text))
 
     expect(kept).toBe(true)
     expect(screen.queryByText(CREDENTIAL_SECRET_MULTILINE)).not.toBeInTheDocument()
