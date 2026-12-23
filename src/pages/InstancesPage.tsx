@@ -9,6 +9,7 @@ import { columnHelper } from '@/components/ui/DataTable'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -89,7 +90,7 @@ export const InstancesPage = () => {
   const { sort, onSort, page, setPage } = useSortedPaging<DbInstanceSortField>()
   const datacenters = useDatacenterOptions()
 
-  const [{ data, error }] = useQuery({
+  const [{ data, error }, reexecute] = useQuery({
     query: DbInstancesDocument,
     variables: {
       search: search === '' ? null : search,
@@ -175,7 +176,14 @@ export const InstancesPage = () => {
 
       {datacenters.failed ? <FormError message={DATACENTERS_FILTER_UNAVAILABLE} /> : null}
 
-      {error === undefined ? null : <FormError message={INSTANCES_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={INSTANCES_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
 
       {instances === undefined && error === undefined ? <Loading label="Loading the instances…" /> : null}
 

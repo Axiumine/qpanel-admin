@@ -15,6 +15,7 @@ import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -121,12 +122,19 @@ export const SshIdentitiesPage = () => {
       ) : null}
 
       {problem === null ? null : <FormError message={problem.message} />}
-      {error === undefined ? null : <FormError message={SSH_IDENTITIES_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={SSH_IDENTITIES_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
       {identities === undefined && error === undefined ? <Loading label="Loading the identities…" /> : null}
 
       {identities === undefined ? null : (
         <>
-          {identities.items.length === 0 ? <p className="text-sm text-ink-muted">No identities found.</p> : null}
+          {identities.total === 0 ? <p className="text-sm text-ink-muted">No identities found.</p> : null}
           {identities.items.map((identity) => (
             <article
               key={identity.id}

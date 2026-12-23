@@ -16,5 +16,8 @@ export const rangeLabel = (page: number, shown: number, total: number): string =
   return `${formatNumber(first)}–${formatNumber(offsetOf(page) + shown)} of ${formatNumber(total)}`
 }
 
+/** The last page that has rows. A list with none still has its first page. */
+export const lastPageOf = (total: number): number => Math.max(1, Math.ceil(total / PAGE_SIZE))
+
 /** Whether a page follows this one. */
 export const hasNextPage = (page: number, total: number): boolean => page * PAGE_SIZE < total

@@ -116,4 +116,44 @@ describe('DataTable', () => {
     expect(within(day).getByRole('button')).toHaveAccessibleName('Day, sorted ascending')
     expect(within(left).getByRole('button')).toHaveAccessibleName('Time left, sorted ascending')
   })
+
+  // A page builds its columns as it renders: a cell mounted as a component of its own function would be a new one each time, and the
+  // focus on its button would be lost (a refused delete).
+  it('keeps the element of a cell, and the focus on it, when the columns are built again', () => {
+    const fresh = () => (
+      <DataTable<Thing, Field>
+        label="Things"
+        columns={column.columns([
+          column.display({ id: 'actions', header: 'Actions', cell: () => <button type="button">Bin</button> })
+        ])}
+        rows={[A]}
+        sort={[]}
+        sortFields={{}}
+        onSort={vi.fn()}
+      />
+    )
+    const { rerender } = render(fresh())
+    const button = screen.getByRole('button', { name: 'Bin' })
+    button.focus()
+
+    rerender(fresh())
+
+    expect(screen.getByRole('button', { name: 'Bin' })).toBe(button)
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('writes a cell that is given as words', () => {
+    render(
+      <DataTable<Thing, Field>
+        label="Things"
+        columns={column.columns([column.display({ id: 'actions', header: 'Actions', cell: 'Nothing to do' })])}
+        rows={[A]}
+        sort={[]}
+        sortFields={{}}
+        onSort={vi.fn()}
+      />
+    )
+
+    expect(bodyRows().map((row) => row.textContent)).toEqual(['Nothing to do'])
+  })
 })

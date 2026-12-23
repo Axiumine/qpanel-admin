@@ -35,6 +35,14 @@ export const IconTrash = () => (
   </svg>
 )
 
+/** Ask again for what could not be read. */
+export const IconRetry = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+    <path d="M20 4v5h-5" />
+  </svg>
+)
+
 /** Cancel: leave a form or a question without doing anything. */
 export const IconX = () => (
   <svg {...ICON_PROPS}>

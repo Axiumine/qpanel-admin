@@ -10,9 +10,9 @@ import { CLIENTS_LOAD_UNAVAILABLE } from '@/clients/messages'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { OneLine } from '@/components/ui/OneLine'
 import { PagedTable } from '@/components/ui/PagedTable'
@@ -84,7 +84,7 @@ export const ClientsPage = () => {
   // What the list is narrowed and ordered by: the export reads the same, every page of it.
   const filter = { search: search === '' ? null : search, sort: [...sort], includeArchived }
 
-  const [{ data, error }] = useQuery({
+  const [{ data, error }, reexecute] = useQuery({
     query: ClientsDocument,
     variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -140,7 +140,14 @@ export const ClientsPage = () => {
         />
       </div>
 
-      {error === undefined ? null : <FormError message={CLIENTS_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={CLIENTS_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
 
       {clients === undefined && error === undefined ? <Loading label="Loading the clients…" /> : null}
 

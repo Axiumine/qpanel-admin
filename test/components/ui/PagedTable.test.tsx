@@ -54,6 +54,12 @@ describe('PagedTable', () => {
     expect(screen.getByText('No things found.')).toHaveClass('text-sm text-ink-muted')
   })
 
+  it('says nothing of emptiness of an empty page of a list that has rows', () => {
+    renderList({ items: [], total: 25 }, 2)
+
+    expect(screen.queryByText('No things found.')).not.toBeInTheDocument()
+  })
+
   it('leads to the other pages of the list', () => {
     const { onPageChange } = renderList({ items: [{ id: '1', name: 'Alpha' }], total: 100 }, 2)
 

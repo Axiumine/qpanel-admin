@@ -10,6 +10,7 @@ import { AUDIT_ACTIONS_UNAVAILABLE, AUDIT_LOAD_UNAVAILABLE } from '@/audit/messa
 import { AuditFilterForm } from '@/components/audit/AuditFilterForm'
 import { AuditTable } from '@/components/audit/AuditTable'
 import { FormError } from '@/components/ui/FormError'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
@@ -26,7 +27,7 @@ export const AuditPage = () => {
   const { sort, onSort, page, setPage } = useSortedPaging<AuditEventSortField>()
 
   const [actions] = useQuery({ query: AuditActionsDocument, context: CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
-  const [{ data, error }] = useQuery({
+  const [{ data, error }, reexecute] = useQuery({
     query: AuditEventsDocument,
     variables: { filter, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -49,14 +50,21 @@ export const AuditPage = () => {
 
       {actions.error === undefined ? null : <FormError message={AUDIT_ACTIONS_UNAVAILABLE} />}
 
-      {error === undefined ? null : <FormError message={AUDIT_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={AUDIT_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
 
       {events === undefined && error === undefined ? <Loading label="Loading the audit log…" /> : null}
 
       {events === undefined ? null : (
         <>
           <AuditTable events={events.items} sort={sort} onSort={onSort} />
-          {events.items.length === 0 ? <p className="text-sm text-ink-muted">No events found.</p> : null}
+          {events.total === 0 ? <p className="text-sm text-ink-muted">No events found.</p> : null}
           <Pagination page={page} shown={events.items.length} total={events.total} onPageChange={setPage} />
         </>
       )}

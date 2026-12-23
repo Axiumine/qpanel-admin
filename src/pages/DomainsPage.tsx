@@ -10,9 +10,9 @@ import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -119,7 +119,7 @@ export const DomainsPage = () => {
     expiringWithinDays: expiringWithin
   }
 
-  const [{ data, error }] = useQuery({
+  const [{ data, error }, reexecute] = useQuery({
     query: DomainsDocument,
     variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -193,7 +193,14 @@ export const DomainsPage = () => {
         }}
       />
 
-      {error === undefined ? null : <FormError message={DOMAINS_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={DOMAINS_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
 
       {domains === undefined && error === undefined ? <Loading label="Loading the domains…" /> : null}
 

@@ -10,7 +10,7 @@ type PagedTableProps<Row extends RowData & { readonly id: string }, Field extend
 > & {
   /** The page the service answered: nothing is drawn until it has. */
   list: { readonly items: readonly Row[]; readonly total: number } | undefined
-  /** What is said of a page with no rows. */
+  /** What is said of a list with no rows at all: a page emptied by a delete is left at once (`Pagination`), so it says nothing. */
   empty: string
   page: number
   onPageChange: (page: number) => void
@@ -27,7 +27,7 @@ export const PagedTable = <Row extends RowData & { readonly id: string }, Field 
   list === undefined ? null : (
     <>
       <DataTable {...table} rows={list.items} />
-      {list.items.length === 0 ? <p className="text-sm text-ink-muted">{empty}</p> : null}
+      {list.total === 0 ? <p className="text-sm text-ink-muted">{empty}</p> : null}
       <Pagination page={page} shown={list.items.length} total={list.total} onPageChange={onPageChange} />
     </>
   )
