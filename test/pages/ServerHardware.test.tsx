@@ -1,0 +1,234 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
+import { SERVER_GONE, SERVERS_LOAD_UNAVAILABLE } from '@/servers/messages'
+
+import { callsOf, waitForCalls } from '../helpers/calls'
+import { datacenterDetail } from '../helpers/datacenters'
+import { fill, press } from '../helpers/forms'
+import type { GraphQLReplies } from '../helpers/graphql'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { renderRoute } from '../helpers/render'
+import { isoImage, isoImagesPage, serverHardware, serverRow, serversPage } from '../helpers/servers'
+import { sshJumpUsers, sshServer } from '../helpers/ssh'
+
+const SAVED = {
+  cpuCount: 8,
+  ramGb: 32,
+  disks: [
+    { sizeGb: 512, technology: 'NVME' },
+    { sizeGb: 4000, technology: 'HDD' }
+  ],
+  monthlyPriceCents: 4950,
+  renewalMonths: 12,
+  isoImage: { id: 'iso-2', name: 'image-2' }
+}
+
+/** The page of `dc-1` with one server. */
+const open = async (replies: GraphQLReplies = {}) => {
+  const stub = stubGraphQL({
+    Datacenter: datacenterDetail(1),
+    Servers: serversPage([serverRow(1)]),
+    IsoImageOptions: isoImagesPage(),
+    ServerHardware: serverHardware(1, SAVED),
+    UpdateServer: { data: { updateServer: { id: 'srv-1' } } },
+    CreateServer: { data: { createServer: { id: 'srv-2' } } },
+    ...replies
+  })
+  await renderRoute('/datacenters/dc-1')
+  await screen.findByRole('table', { name: 'Servers' })
+
+  return stub
+}
+
+const edit = async () => {
+  press('Edit server server-1')
+  await screen.findByLabelText('Server name')
+}
+
+const options = (label: string) =>
+  within(screen.getByLabelText(label))
+    .getAllByRole('option')
+    .map((option) => option.textContent)
+
+describe('the hardware in the form of a server', () => {
+  it('offers the technologies, the periods and the ISO images', async () => {
+    await open()
+    press('Add server')
+    press('Add disk')
+
+    await waitFor(() => {
+      expect(options('ISO image')).toEqual(['None', 'image-1', 'image-2'])
+    })
+    expect(options('Disk 1 technology')).toEqual(['HDD', 'SATA', 'NVMe'])
+    expect(screen.getByLabelText('Disk 1 technology')).toHaveValue('NVME')
+    expect(options('Renewed')).toEqual([
+      'Not set',
+      'Every month',
+      'Every 2 months',
+      'Every 4 months',
+      'Every 6 months',
+      'Every 12 months',
+      'Every 24 months',
+      'Every 36 months',
+      'Every 48 months'
+    ])
+  })
+
+  it('sends what was typed, the disks left after one was removed', async () => {
+    const stub = await open()
+    press('Add server')
+    await waitFor(() => {
+      expect(options('ISO image')).toHaveLength(3)
+    })
+
+    fill('Server name', 'db-1')
+    fill('CPUs', '4')
+    fill('RAM (GB)', '16')
+    press('Add disk')
+    press('Add disk')
+    fill('Disk 1 size (GB)', '100')
+    fill('Disk 2 size (GB)', '200')
+    fill('Disk 2 technology', 'SATA')
+    press('Remove disk 1')
+    fill('Monthly price (EUR)', '12.50')
+    fill('Renewed', '6')
+    fill('ISO image', 'iso-1')
+    press('Save new server')
+
+    await waitForCalls(stub.calls, 'CreateServer', 1)
+    expect(callsOf(stub.calls, 'CreateServer')[0]?.variables).toStrictEqual({
+      input: {
+        idDatacenter: 'dc-1',
+        name: 'db-1',
+        notes: null,
+        publicIpv4: [],
+        publicIpv6: [],
+        privateIpv4: [],
+        privateIpv6: [],
+        floatingIps: [],
+        cpuCount: 4,
+        ramGb: 16,
+        disks: [{ sizeGb: 200, technology: 'SATA' }],
+        monthlyPriceCents: 1250,
+        renewalMonths: 6,
+        idIsoImage: 'iso-1'
+      }
+    })
+  })
+
+  it('starts on what is saved, and sends it again', async () => {
+    const stub = await open()
+    await edit()
+
+    expect(callsOf(stub.calls, 'ServerHardware')[0]?.variables).toStrictEqual({ id: 'srv-1' })
+    expect(screen.getByLabelText('CPUs')).toHaveValue('8')
+    expect(screen.getByLabelText('RAM (GB)')).toHaveValue('32')
+    expect(screen.getByLabelText('Disk 1 size (GB)')).toHaveValue('512')
+    expect(screen.getByLabelText('Disk 2 technology')).toHaveValue('HDD')
+    expect(screen.getByLabelText('Monthly price (EUR)')).toHaveValue('49.50')
+    expect(screen.getByLabelText('Renewed')).toHaveValue('12')
+    expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
+
+    press('Save server')
+
+    await waitForCalls(stub.calls, 'UpdateServer', 1)
+    expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toMatchObject({
+      input: { cpuCount: 8, monthlyPriceCents: 4950, renewalMonths: 12, idIsoImage: 'iso-2', disks: SAVED.disks }
+    })
+  })
+
+  it('keeps the image of the server when the list does not reach it, or is not read', async () => {
+    await open({ IsoImageOptions: isoImagesPage([isoImage(1)]) })
+    await edit()
+
+    await waitFor(() => {
+      expect(options('ISO image')).toEqual(['None', 'image-2', 'image-1'])
+    })
+    expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
+  })
+
+  it('says the images could not be read', async () => {
+    await open({ IsoImageOptions: refusedWithCode('INTERNAL', 'a message of the service') })
+    await edit()
+
+    expect(await screen.findByText(ISO_IMAGE_OPTIONS_UNAVAILABLE)).toBeInTheDocument()
+    expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
+  })
+
+  it('takes no more than 64 disks', async () => {
+    const disks = Array.from({ length: 63 }, () => ({ sizeGb: 1, technology: 'HDD' }))
+    await open({ ServerHardware: serverHardware(1, { disks }) })
+    await edit()
+
+    press('Add disk')
+
+    expect(screen.queryByRole('button', { name: 'Add disk' })).not.toBeInTheDocument()
+  })
+
+  it('says it is loading the server, and can be left meanwhile', async () => {
+    await open({ ServerHardware: { pending: true } })
+
+    press('Edit server server-1')
+
+    expect(screen.getByText('Loading the server…')).toBeInTheDocument()
+    press('Cancel server form')
+    expect(screen.queryByText('Loading the server…')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['NOT_FOUND', SERVER_GONE],
+    ['INTERNAL', SERVERS_LOAD_UNAVAILABLE]
+  ])('offers no form for a server that could not be read (%s)', async (code, sentence) => {
+    await open({ ServerHardware: refusedWithCode(code, 'a message of the service') })
+
+    press('Edit server server-1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    expect(screen.queryByLabelText('Server name')).not.toBeInTheDocument()
+  })
+})
+
+describe('the server info of a server page', () => {
+  const page = async (overrides: Record<string, unknown>) => {
+    stubGraphQL({ SshServer: sshServer(overrides), SshJumpUsers: sshJumpUsers() })
+    await renderRoute('/servers/srv-1')
+    await screen.findByRole('heading', { level: 1, name: 'server-1' })
+  }
+  const card = () => screen.getByRole('region', { name: 'Server info' })
+  const lines = () => [...card().querySelectorAll('dt')].map((term) => [term.textContent, term.nextSibling?.textContent])
+
+  it('writes what is known, with the picture of the ISO image', async () => {
+    await page({ ...SAVED, isoImage: { id: 'iso-2', name: 'Debian 13', imageDataUrl: 'data:image/png;base64,AA==' } })
+
+    expect(lines()).toEqual([
+      ['CPUs', '8'],
+      ['RAM', '32 GB'],
+      ['Disks', '512 GB NVMe, 4,000 GB HDD'],
+      ['Monthly price', '€49.50'],
+      ['Renewal', 'Every 12 months'],
+      ['ISO image', 'Debian 13']
+    ])
+    expect(card().querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AA==')
+  })
+
+  it('writes an ISO image with no picture, alone', async () => {
+    await page({ isoImage: { id: 'iso-2', name: 'Debian 13', imageDataUrl: null } })
+
+    expect(lines()).toEqual([['ISO image', 'Debian 13']])
+    expect(card().querySelector('img')).toBeNull()
+  })
+
+  it('writes no ISO image for a server with none', async () => {
+    await page({ cpuCount: 2 })
+
+    expect(lines()).toEqual([['CPUs', '2']])
+  })
+
+  it('shows no card when nothing is known', async () => {
+    await page({})
+
+    expect(screen.queryByRole('region', { name: 'Server info' })).not.toBeInTheDocument()
+  })
+})

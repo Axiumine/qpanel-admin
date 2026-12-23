@@ -22,15 +22,31 @@ import type { GraphQLReplies } from '../helpers/graphql'
 import { held, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
-import { serverRow, serversPage } from '../helpers/servers'
+import { isoImagesPage, serverHardware, serverRow, serversPage } from '../helpers/servers'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
 import { findToast } from '../helpers/toasts'
+
+/** What the form sends when nothing is said of the machine. */
+const NOTHING = {
+  cpuCount: null,
+  ramGb: null,
+  disks: [],
+  monthlyPriceCents: null,
+  renewalMonths: null,
+  idIsoImage: null
+}
 
 const TWO = serversPage([serverRow(1, { notes: 'Rack 3.' }), serverRow(2, { createdAt: '2026-11-29T09:30:00.000Z' })])
 
 /** The page of `dc-1`, with its servers: two of them unless `replies` says otherwise. */
 const open = async (replies: GraphQLReplies = {}) => {
-  const stub = stubGraphQL({ Datacenter: datacenterDetail(1), Servers: TWO, ...replies })
+  const stub = stubGraphQL({
+    Datacenter: datacenterDetail(1),
+    Servers: TWO,
+    IsoImageOptions: isoImagesPage([]),
+    ServerHardware: serverHardware(1),
+    ...replies
+  })
   const rendered = await renderRoute('/datacenters/dc-1')
   await screen.findByRole('region', { name: 'Servers' })
 
@@ -238,7 +254,8 @@ describe('the servers of a datacenter', () => {
           publicIpv6: [],
           privateIpv4: [],
           privateIpv6: [],
-          floatingIps: []
+          floatingIps: [],
+          ...NOTHING
         }
       })
       expect(callsOf(stub.calls, 'Servers')).toHaveLength(2)
@@ -269,6 +286,7 @@ describe('the servers of a datacenter', () => {
       const { stub } = await open({ UpdateServer: { data: { updateServer: { id: 'srv-1' } } }, Servers: serversPage([saved]) })
       await findTable()
       pressHere('Edit server server-1')
+      await screen.findByLabelText('Server name')
       const form = within(section().getByRole('group', { name: 'Server server-1' }))
 
       expect(within(form.getByRole('group', { name: 'Public IPs' })).getByLabelText('Public IPv4')).toHaveValue(
@@ -296,7 +314,8 @@ describe('the servers of a datacenter', () => {
           publicIpv6: [],
           privateIpv4: ['10.0.0.5'],
           privateIpv6: ['fd00::1'],
-          floatingIps: ['2001:db8::9']
+          floatingIps: ['2001:db8::9'],
+          ...NOTHING
         }
       })
     })
@@ -317,10 +336,11 @@ describe('the servers of a datacenter', () => {
     const UPDATED = { data: { updateServer: { id: 'srv-1' } } }
 
     it('opens a form on what is saved, and starts again on another server', async () => {
-      await open()
+      await open({ ServerHardware: [serverHardware(1), serverHardware(2)] })
       await findTable()
 
       pressHere('Edit server server-1')
+      await screen.findByLabelText('Server name')
       const first = within(section().getByRole('group', { name: 'Server server-1' }))
       expect(first.getByLabelText('Server name')).toHaveValue('server-1')
       expect(first.getByLabelText('Server notes')).toHaveValue('Rack 3.')
@@ -329,7 +349,7 @@ describe('the servers of a datacenter', () => {
       pressHere('Edit server server-2')
 
       expect(section().queryByRole('group', { name: 'Server server-1' })).not.toBeInTheDocument()
-      expect(screen.getByLabelText('Server name')).toHaveValue('server-2')
+      expect(await screen.findByLabelText('Server name')).toHaveValue('server-2')
       expect(screen.getByLabelText('Server notes')).toHaveValue('')
     })
 
@@ -350,6 +370,7 @@ describe('the servers of a datacenter', () => {
       const { stub } = await open()
       await findTable()
       pressHere('Edit server server-1')
+      await screen.findByLabelText('Server name')
 
       press('Cancel server form')
 
@@ -361,6 +382,7 @@ describe('the servers of a datacenter', () => {
       const { stub } = await open({ UpdateServer: UPDATED, Servers: [TWO, serversPage([serverRow(1, { name: 'renamed' })])] })
       await findTable()
       pressHere('Edit server server-1')
+      await screen.findByLabelText('Server name')
 
       fill('Server name', 'renamed')
       fill('Server notes', '')
@@ -383,7 +405,8 @@ describe('the servers of a datacenter', () => {
           publicIpv6: [],
           privateIpv4: [],
           privateIpv6: [],
-          floatingIps: []
+          floatingIps: [],
+          ...NOTHING
         }
       })
     })
@@ -397,6 +420,7 @@ describe('the servers of a datacenter', () => {
       await open({ UpdateServer: refusedWithCode(code, 'a message of the service') })
       await findTable()
       pressHere('Edit server server-1')
+      await screen.findByLabelText('Server name')
 
       press('Save server')
 
@@ -495,6 +519,7 @@ describe('a form opened while another is being saved', () => {
     const { stub } = await open({ UpdateServer: { data: { updateServer: { id: 'srv-1' } }, gate: saving.gate } })
     await findTable()
     pressHere('Edit server server-1')
+    await screen.findByLabelText('Server name')
     press('Save server')
     await waitFor(() => {
       expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(1)
@@ -520,6 +545,7 @@ describe('a refused save of a form that is no longer open', () => {
     })
     await findTable()
     pressHere('Edit server server-1')
+    await screen.findByLabelText('Server name')
     press('Save server')
     await waitFor(() => {
       expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(1)

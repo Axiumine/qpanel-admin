@@ -81,6 +81,11 @@ export const stubGraphQL = (replies: GraphQLReplies): GraphQLStub => {
     const body = JSON.parse(String(init?.body ?? '{}')) as { operationName?: string; variables?: Record<string, unknown> }
     const operationName = body.operationName ?? '(anonymous)'
 
+    // The settings page reads the ISO images as it opens, and many tests use it as any page of the app: unless a test says
+    // what the service answers, the list is empty and the request is not counted among the calls.
+    if (operationName === 'IsoImages' && !queues.has(operationName))
+      return Promise.resolve(jsonResponse({ data: { isoImages: { total: 0, items: [] } } }))
+
     calls.push({
       operationName,
       variables: body.variables ?? {},

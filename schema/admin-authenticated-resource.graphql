@@ -105,6 +105,17 @@ type Query {
   server(id: ID!): Server!
 
   """
+  A page of ISO images. search matches the name anywhere in it, ignoring case (% and _ match themselves); sort defaults to
+  NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
+  """
+  isoImages(search: String, sort: [IsoImageSort!], limit: Int = 25, offset: Int = 0): IsoImagePage!
+
+  """
+  One ISO image. Errors: NOT_FOUND.
+  """
+  isoImage(id: ID!): IsoImage!
+
+  """
   The users the server can be reached through: those of the other servers that have an SSH endpoint and whose own route does
   not pass this server, by server name, then username. Errors: NOT_FOUND (no id).
   """
@@ -308,6 +319,21 @@ type Mutation {
   runs on it, or the SSH route to another server jumps through one of its users).
   """
   deleteServer(id: ID!): Boolean!
+
+  """
+  Errors: BAD_USER_INPUT (a field or the picture is refused), CONFLICT (the name is taken).
+  """
+  createIsoImage(input: IsoImageInput!): IsoImage!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the name is taken).
+  """
+  updateIsoImage(id: ID!, input: IsoImageUpdateInput!): IsoImage!
+
+  """
+  Answers true. Errors: NOT_FOUND, CONFLICT (a server still names this image).
+  """
+  deleteIsoImage(id: ID!): Boolean!
 
   """
   Writes the server's SSH endpoint, new or in place of the one it has. Errors: NOT_FOUND (no such server), BAD_USER_INPUT (a
@@ -571,6 +597,15 @@ enum SshKeyKind {
   KEY
   SECURITY_KEY
   CERTIFICATE
+}
+
+"""
+What a disk of a server is.
+"""
+enum DiskTechnology {
+  HDD
+  SATA
+  NVME
 }
 
 """
@@ -1576,6 +1611,32 @@ type Server {
   floatingIps: [String!]!
 
   """
+  At least 1, or null when not known, like ramGb.
+  """
+  cpuCount: Int
+  ramGb: Int
+
+  """
+  In the order they were given. Empty for none.
+  """
+  disks: [ServerDisk!]!
+
+  """
+  What a month of the server costs, in euro cents.
+  """
+  monthlyPriceCents: Int
+
+  """
+  How many months a renewal covers: 1, 2, 4, 6, 12, 24, 36 or 48.
+  """
+  renewalMonths: Int
+
+  """
+  The ISO image the server was installed from.
+  """
+  isoImage: IsoImage
+
+  """
   ISO 8601, UTC.
   """
   createdAt: String!
@@ -1606,6 +1667,16 @@ type Server {
   sshUsers: [SshUser!]!
 }
 
+type ServerDisk {
+  sizeGb: Int!
+  technology: DiskTechnology!
+}
+
+input ServerDiskInput {
+  sizeGb: Int!
+  technology: DiskTechnology!
+}
+
 """
 One page of servers and how many match in all.
 """
@@ -1631,7 +1702,11 @@ input ServerSort {
 
 """
 A new server. name is 1 to 100 characters, unique within its datacenter ignoring case (else CONFLICT). notes is up to 10000
-characters, blank or null for none. The datacenter must exist, else NOT_FOUND.
+characters, blank or null for none. The datacenter must exist, else NOT_FOUND. publicIpv4, publicIpv6, privateIpv4 and
+privateIpv6 each take up to 32 addresses of their family, none twice in one list, with no netmask or zone id (else
+BAD_USER_INPUT); floatingIps takes the same, of either family; left out or null for none.
+cpuCount and ramGb are at least 1, monthlyPriceCents at least 0, renewalMonths 1, 2, 4, 6, 12, 24, 36 or 48; disks takes up
+to 64, each of at least 1 GB; idIsoImage names an ISO image (else BAD_USER_INPUT). Each is left out or null for none.
 """
 input ServerInput {
   idDatacenter: ID!
@@ -1642,11 +1717,18 @@ input ServerInput {
   privateIpv4: [String!]
   privateIpv6: [String!]
   floatingIps: [String!]
+  cpuCount: Int
+  ramGb: Int
+  disks: [ServerDiskInput!]
+  monthlyPriceCents: Int
+  renewalMonths: Int
+  idIsoImage: ID
 }
 
 """
-A patch: a field left out is unchanged; notes takes null (or a blank text), which clears it. A server does not move to another
-datacenter.
+A patch: a field left out is unchanged; notes takes null (or a blank text), which clears it, and so does null for a field of
+the hardware, the price or the ISO image. An address list or disks, when given, replaces the whole list; null or [] empties
+it. A server does not move to another datacenter.
 """
 input ServerUpdateInput {
   name: String
@@ -1656,6 +1738,77 @@ input ServerUpdateInput {
   privateIpv4: [String!]
   privateIpv6: [String!]
   floatingIps: [String!]
+  cpuCount: Int
+  ramGb: Int
+  disks: [ServerDiskInput!]
+  monthlyPriceCents: Int
+  renewalMonths: Int
+  idIsoImage: ID
+}
+
+"""
+An ISO image a server can be installed from. The list is kept in the settings.
+"""
+type IsoImage {
+  id: ID!
+
+  """
+  1 to 100 characters, unique ignoring case.
+  """
+  name: String!
+
+  """
+  The picture as a data URL (data:<mime>;base64,...) an <img> renders as it is, or null when it has none.
+  """
+  imageDataUrl: String
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+One page of ISO images and how many match in all.
+"""
+type IsoImagePage {
+  items: [IsoImage!]!
+  total: Int!
+}
+
+"""
+What ISO images can be sorted by. Text is compared case-insensitively.
+"""
+enum IsoImageSortField {
+  NAME
+  CREATED_AT
+  UPDATED_AT
+}
+
+input IsoImageSort {
+  field: IsoImageSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+name is 1 to 100 characters, unique ignoring case. image follows the rules of IconInput; absent or null: no picture.
+"""
+input IsoImageInput {
+  name: String!
+  image: IconInput
+}
+
+"""
+What updateIsoImage changes. A field that is absent stays as it is; image accepts null to remove the picture.
+"""
+input IsoImageUpdateInput {
+  name: String
+  image: IconInput
 }
 
 """

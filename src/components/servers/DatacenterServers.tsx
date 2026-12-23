@@ -7,6 +7,7 @@ import { CreateServerDocument } from '@/api/operations/adminResource/createServe
 import { DeleteServerDocument } from '@/api/operations/adminResource/deleteServer'
 import { ServersDocument } from '@/api/operations/adminResource/servers'
 import { UpdateServerDocument } from '@/api/operations/adminResource/updateServer'
+import { ServerEditForm } from '@/components/servers/ServerEditForm'
 import { ServerForm } from '@/components/servers/ServerForm'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
@@ -24,7 +25,7 @@ import { useOneEditor } from '@/lib/useOneEditor'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import type { ServerAddresses } from '@/servers/addresses'
-import { EMPTY_SERVER, serverToFormInput } from '@/servers/form'
+import { EMPTY_SERVER } from '@/servers/form'
 import { serverCreateFailure, serverDeleteFailure, SERVERS_LOAD_UNAVAILABLE, serverUpdateFailure } from '@/servers/messages'
 import type { ServerFormValues } from '@/servers/schemas'
 
@@ -180,10 +181,9 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
       ) : null}
       {editor?.kind === 'edit' ? (
         <div role="group" aria-label={`Server ${editor.server.name}`} className="rounded-box border border-line bg-surface p-4">
-          <ServerForm
+          <ServerEditForm
             key={editor.server.id}
-            initial={serverToFormInput(editor.server)}
-            submitLabel="Save server"
+            server={editor.server}
             onSave={(values) => update(editor.server.id, values)}
             onCancel={close}
           />

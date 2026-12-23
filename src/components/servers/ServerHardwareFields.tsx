@@ -1,0 +1,133 @@
+import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
+import { useFieldArray } from 'react-hook-form'
+import { useQuery } from 'urql'
+
+import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { IsoImageOptionsDocument } from '@/api/operations/adminResource/isoImageOptions'
+import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { IconPlus, IconTrash } from '@/components/ui/icons'
+import { SelectField } from '@/components/ui/SelectField'
+import { TextField } from '@/components/ui/TextField'
+import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
+import { DISK_TECHNOLOGIES, DISK_TECHNOLOGY_LABEL, RENEWAL_MONTHS, renewalText, SERVER_DISKS_MAX } from '@/servers/hardware'
+import type { ServerFormInput, ServerFormValues } from '@/servers/schemas'
+
+interface ServerHardwareFieldsProps {
+  control: Control<ServerFormInput, unknown, ServerFormValues>
+  register: UseFormRegister<ServerFormInput>
+  errors: FieldErrors<ServerFormInput>
+  /** The ISO image the server has: offered before the list is read, and when the list does not reach it. */
+  current: { readonly id: string; readonly name: string } | null
+}
+
+/** The part of the server form about the machine and its cost: CPUs, RAM, disks, price, renewal and ISO image. */
+export const ServerHardwareFields = ({ control, register, errors, current }: ServerHardwareFieldsProps) => {
+  const disks = useFieldArray({ control, name: 'disks' })
+  const [{ data, error }] = useQuery({
+    query: IsoImageOptionsDocument,
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const listed = data?.isoImages.items ?? []
+  const images = current === null || listed.some(({ id }) => id === current.id) ? listed : [current, ...listed]
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <TextField
+          label="CPUs"
+          inputMode="numeric"
+          autoComplete="off"
+          error={errors.cpuCount?.message}
+          {...register('cpuCount')}
+        />
+        <TextField
+          label="RAM (GB)"
+          inputMode="numeric"
+          autoComplete="off"
+          error={errors.ramGb?.message}
+          {...register('ramGb')}
+        />
+      </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">Disks</legend>
+        {disks.fields.map((disk, index) => (
+          <div key={disk.id} className="flex items-start gap-2">
+            <TextField
+              label={`Disk ${String(index + 1)} size (GB)`}
+              inputMode="numeric"
+              autoComplete="off"
+              error={errors.disks?.[index]?.sizeGb?.message}
+              {...register(`disks.${index}.sizeGb`)}
+            />
+            <SelectField label={`Disk ${String(index + 1)} technology`} {...register(`disks.${index}.technology`)}>
+              {DISK_TECHNOLOGIES.map((technology) => (
+                <option key={technology} value={technology}>
+                  {DISK_TECHNOLOGY_LABEL[technology]}
+                </option>
+              ))}
+            </SelectField>
+            <div className="pt-6">
+              <IconButton
+                variant="danger"
+                label={`Remove disk ${String(index + 1)}`}
+                onClick={() => {
+                  disks.remove(index)
+                }}
+              >
+                <IconTrash />
+              </IconButton>
+            </div>
+          </div>
+        ))}
+        {disks.fields.length >= SERVER_DISKS_MAX ? null : (
+          <div>
+            <Button
+              type="button"
+              onClick={() => {
+                disks.append({ sizeGb: '', technology: 'NVME' })
+              }}
+            >
+              <IconPlus />
+              Add disk
+            </Button>
+          </div>
+        )}
+      </fieldset>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <TextField
+          label="Monthly price (EUR)"
+          inputMode="decimal"
+          autoComplete="off"
+          error={errors.monthlyPrice?.message}
+          {...register('monthlyPrice')}
+        />
+        <SelectField label="Renewed" {...register('renewalMonths')}>
+          <option value="">Not set</option>
+          {RENEWAL_MONTHS.map((months) => (
+            <option key={months} value={months}>
+              {renewalText(Number(months))}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+
+      <SelectField
+        label="ISO image"
+        hint="The list is kept in Settings."
+        error={error === undefined ? undefined : ISO_IMAGE_OPTIONS_UNAVAILABLE}
+        {...register('idIsoImage')}
+      >
+        <option value="">None</option>
+        {images.map((image) => (
+          <option key={image.id} value={image.id}>
+            {image.name}
+          </option>
+        ))}
+      </SelectField>
+    </>
+  )
+}
