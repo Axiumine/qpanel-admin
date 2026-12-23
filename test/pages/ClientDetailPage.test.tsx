@@ -26,9 +26,9 @@ import { expectFormCross, expectIconButton, expectSaveButton, expectSaveOff, exp
 import { renderRoute } from '../helpers/render'
 
 const ARCHIVED_AT = '2026-11-30T08:00:00.000Z'
-/** The buttons of a note of the fixtures, which are all written on the same day. */
-const EDIT = 'Edit note of 28/11/2026'
-const DELETE = 'Delete note of 28/11/2026'
+/** The buttons of a note of the fixtures, which are all written at the same moment. */
+const EDIT = 'Edit note of 28/11/2026, 09:30:00 UTC'
+const DELETE = 'Delete note of 28/11/2026, 09:30:00 UTC'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -269,6 +269,10 @@ describe('the client page', () => {
 
       await screen.findByRole('table', { name: 'Clients' })
       expect(router.state.location.pathname).toBe('/clients')
+      // The bin went with its page: the focus is on the heading of the one that came.
+      await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Clients' }))
+      })
       expect(stub.calls[1]).toMatchObject({
         operationName: 'DeleteClient',
         url: ENDPOINT.adminResource,
@@ -485,12 +489,28 @@ describe('the client page', () => {
     })
 
     describe('the actions of a note', () => {
-      it('are icons, named after the day each note was written', async () => {
+      it('have names of their own for two notes of one day, which both show that day', async () => {
+        await open({ Client: clientReply({ notes: [note(2, { createdAt: '2026-11-28T17:05:09.000Z' }), note(1)] }) })
+        const list = screen.getByRole('list', { name: 'Client notes' })
+
+        expect(
+          within(list)
+            .getAllByRole('button')
+            .map((button) => button.getAttribute('aria-label'))
+        ).toEqual(['Edit note of 28/11/2026, 17:05:09 UTC', 'Delete note of 28/11/2026, 17:05:09 UTC', EDIT, DELETE])
+        expect(within(list).getAllByText('28/11/2026')).toHaveLength(2)
+      })
+
+      it('are icons, named after the moment each note was written', async () => {
         await open({ Client: clientReply({ notes: [note(2, { createdAt: '2026-11-29T10:00:00.000Z' }), note(1)] }) })
         const notes = within(screen.getByRole('list', { name: 'Client notes' }))
 
-        expectIconButton(notes.getByRole('button', { name: 'Edit note of 29/11/2026' }), 'Edit note', IconPen)
-        expectIconButton(notes.getByRole('button', { name: 'Delete note of 29/11/2026' }), 'Delete note', IconTrash)
+        expectIconButton(notes.getByRole('button', { name: 'Edit note of 29/11/2026, 10:00:00 UTC' }), 'Edit note', IconPen)
+        expectIconButton(
+          notes.getByRole('button', { name: 'Delete note of 29/11/2026, 10:00:00 UTC' }),
+          'Delete note',
+          IconTrash
+        )
         expectIconButton(notes.getByRole('button', { name: EDIT }), 'Edit note', IconPen)
         expectIconButton(notes.getByRole('button', { name: DELETE }), 'Delete note', IconTrash)
       })
@@ -660,6 +680,9 @@ describe('the client page', () => {
           expect(screen.queryByText('Note 2')).not.toBeInTheDocument()
         })
         expect(screen.getByText('Note 1')).toBeInTheDocument()
+        await waitFor(() => {
+          expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Notes' }))
+        })
         expect(stub.calls.map((call) => call.operationName)).toEqual(['Client', 'DeleteClientNote', 'Client'])
         expect(stub.calls[1]).toMatchObject({
           url: ENDPOINT.adminResource,

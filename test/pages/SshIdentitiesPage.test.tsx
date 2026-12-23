@@ -129,6 +129,14 @@ describe('the page of the SSH identities', () => {
     expect(screen.queryByText('No identities found.')).not.toBeInTheDocument()
   })
 
+  it('says nothing of emptiness of an empty page of a list that has identities', async () => {
+    stubGraphQL({ SshIdentities: sshIdentityPage([], 25) })
+    await renderRoute('/ssh-identities')
+
+    expect(await screen.findByRole('navigation', { name: 'Pagination' })).toBeInTheDocument()
+    expect(screen.queryByText('No identities found.')).not.toBeInTheDocument()
+  })
+
   it('says when there is none', async () => {
     stubGraphQL({ SshIdentities: sshIdentityPage([]) })
     await renderRoute('/ssh-identities')

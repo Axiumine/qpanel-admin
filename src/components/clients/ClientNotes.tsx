@@ -17,7 +17,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconX } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
 import { TextareaField } from '@/components/ui/TextareaField'
-import { dayOf } from '@/lib/format'
+import { dayOf, momentOf } from '@/lib/format'
 import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface ClientNote {
@@ -77,8 +77,9 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
   const client = useClient()
   const [editing, setEditing] = useState(false)
   const [failure, setFailure] = useSaveFailure()
-  // A note has no name: the day it was written, which it shows, is what its buttons are named with.
-  const day = dayOf(note.createdAt)
+  // A note has no name: its buttons are named with the moment it was written, to the second, so that two notes of one day differ. The
+  // note itself shows the day alone.
+  const written = momentOf(note.createdAt)
 
   const {
     register,
@@ -142,14 +143,14 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
           <p className="text-sm">
             <NoteText>{note.body}</NoteText>
           </p>
-          <p className="text-xs text-ink-muted">{day}</p>
+          <p className="text-xs text-ink-muted">{dayOf(note.createdAt)}</p>
           <div className="flex gap-2">
-            <IconButton label={`Edit note of ${day}`} tooltip="Edit note" onClick={edit}>
+            <IconButton label={`Edit note of ${written}`} tooltip="Edit note" onClick={edit}>
               <IconPen />
             </IconButton>
             <DeleteButton
               action="Delete note"
-              label={`Delete note of ${day}`}
+              label={`Delete note of ${written}`}
               title="Delete this note?"
               description="The note will be deleted. This cannot be undone."
               onConfirm={() => void remove()}

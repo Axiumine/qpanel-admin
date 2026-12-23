@@ -794,7 +794,7 @@ exports[`the client page > shows the client with every field in its group, insid
                   class="flex gap-2"
                 >
                   <button
-                    aria-label="Edit note of 28/11/2026"
+                    aria-label="Edit note of 28/11/2026, 09:30:00 UTC"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
                     data-state="closed"
                     type="button"
@@ -821,7 +821,7 @@ exports[`the client page > shows the client with every field in its group, insid
                   <button
                     aria-expanded="false"
                     aria-haspopup="dialog"
-                    aria-label="Delete note of 28/11/2026"
+                    aria-label="Delete note of 28/11/2026, 09:30:00 UTC"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
                     type="button"
@@ -877,7 +877,7 @@ exports[`the client page > shows the client with every field in its group, insid
                   class="flex gap-2"
                 >
                   <button
-                    aria-label="Edit note of 28/11/2026"
+                    aria-label="Edit note of 28/11/2026, 09:30:00 UTC"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
                     data-state="closed"
                     type="button"
@@ -904,7 +904,7 @@ exports[`the client page > shows the client with every field in its group, insid
                   <button
                     aria-expanded="false"
                     aria-haspopup="dialog"
-                    aria-label="Delete note of 28/11/2026"
+                    aria-label="Delete note of 28/11/2026, 09:30:00 UTC"
                     class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
                     data-state="closed"
                     type="button"

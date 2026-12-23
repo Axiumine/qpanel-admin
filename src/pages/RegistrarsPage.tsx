@@ -11,6 +11,7 @@ import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
@@ -139,7 +140,14 @@ export const RegistrarsPage = () => {
       />
 
       {refusal === null ? null : <FormError message={refusal} />}
-      {error === undefined ? null : <FormError message={REGISTRARS_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={REGISTRARS_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
 
       {registrars === undefined && error === undefined ? <Loading label="Loading the registrars…" /> : null}
 

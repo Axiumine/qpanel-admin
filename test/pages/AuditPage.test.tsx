@@ -192,6 +192,12 @@ describe('the audit log page', () => {
       expect(screen.getByText('IP address: —')).toBeInTheDocument()
     })
 
+    it('says nothing of emptiness of an empty page of a log that has events', async () => {
+      await open({ AuditEvents: auditPage([], 25) })
+
+      expect(screen.queryByText('No events found.')).not.toBeInTheDocument()
+    })
+
     it('says there is none, under a table with only its header', async () => {
       await open({ AuditEvents: auditPage([]) })
 

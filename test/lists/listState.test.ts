@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasNextPage, offsetOf, PAGE_SIZE, rangeLabel } from '@/lists/listState'
+import { hasNextPage, lastPageOf, offsetOf, PAGE_SIZE, rangeLabel } from '@/lists/listState'
 
 describe('PAGE_SIZE', () => {
   it('is 25 rows', () => {
@@ -41,5 +41,17 @@ describe('hasNextPage', () => {
     expect(hasNextPage(1, 25)).toBe(false)
     expect(hasNextPage(1, 0)).toBe(false)
     expect(hasNextPage(3, 60)).toBe(false)
+  })
+})
+
+describe('lastPageOf', () => {
+  it.each([
+    [0, 1],
+    [1, 1],
+    [25, 1],
+    [26, 2],
+    [60, 3]
+  ])('puts the last of %i rows on page %i', (total, page) => {
+    expect(lastPageOf(total)).toBe(page)
   })
 })

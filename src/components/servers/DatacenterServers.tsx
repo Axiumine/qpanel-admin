@@ -13,6 +13,7 @@ import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconKey, IconPen, IconPlus } from '@/components/ui/icons'
+import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { PagedTable } from '@/components/ui/PagedTable'
@@ -183,7 +184,14 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
       ) : null}
 
       {problem === null ? null : <FormError message={problem.message} />}
-      {error === undefined ? null : <FormError message={SERVERS_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : (
+        <LoadFailure
+          message={SERVERS_LOAD_UNAVAILABLE}
+          onRetry={() => {
+            reexecute()
+          }}
+        />
+      )}
 
       {servers === undefined && error === undefined ? <Loading label="Loading the servers…" /> : null}
 

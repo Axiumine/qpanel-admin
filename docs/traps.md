@@ -180,6 +180,12 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - ⚠️ **A CSV cell is made harmless after `;`, a tab and a line break too** (`src/export/csv.ts`): a spreadsheet of another locale splits there and reads
   the rest as a new cell. Do not reduce the rule to the first character, and do not add a secret or a password column to an export.
 
+- ⚠️ **`DataTable` calls a cell function, it does not mount it** (`flexRender` would): a page builds its columns as it renders, so a mounted cell
+  was a new component each time and lost the focus on its button. A cell function therefore holds no hook.
+- **A button that its own action takes off the page hands the focus on** (`useFocusHandover`): the bin of a delete and the "Try again" of
+  `LoadFailure` give it to the heading of the nearest `section` or `main` that stays. A new list with deletes needs a heading in its section.
+- **A page past the last one is left by `Pagination`** (it asks for the last page with rows), so every paged list draws it. A paged list says
+  a failed read with `LoadFailure`, never `FormError` alone: a failed page change leaves no table and no pager.
 - **Every delete is a `DeleteButton`, every sortable table the service pages is a `PagedTable`**, and the delete of a row of a list
   page is `useRowDelete`. A page about one record ends with `RecordDates` and draws its values with `DetailsSection`.
 - ⚠️ **A field drawn by a child is registered by the form** (`BillingFields` takes `register('price')`, not `register`): a child registers

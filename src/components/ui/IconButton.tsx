@@ -1,3 +1,5 @@
+import type { Ref } from 'react'
+
 import type { ButtonProps, ButtonVariant } from '@/components/ui/Button'
 import { Button } from '@/components/ui/Button'
 import { Tooltip } from '@/components/ui/Tooltip'
@@ -12,6 +14,8 @@ interface IconButtonProps extends Omit<ButtonProps, 'variant' | 'shape' | 'aria-
    * text or in a corner of a dialog.
    */
   variant?: ButtonVariant
+  /** The element itself. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 /**

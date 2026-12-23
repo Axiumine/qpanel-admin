@@ -646,6 +646,29 @@ exports[`icons > draws IconPlus 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconRetry 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M20 12a8 8 0 1 1-2.3-5.6"
+    />
+    <path
+      d="M20 4v5h-5"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconSave 1`] = `
 <div>
   <svg

@@ -90,16 +90,23 @@ export const DataTable = <Row extends RowData & TableRow, Field extends string>(
         <tbody>
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id} className="border-b border-line last:border-b-0">
-              {row.getAllCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  // The column of buttons has no name to show: its header is not a text.
-                  data-label={sortFields[cell.column.id] === undefined ? undefined : String(cell.column.columnDef.header)}
-                  className="px-2 py-2 align-middle @3xl:px-3"
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
+              {row.getAllCells().map((cell) => {
+                // ⚠️ Called, not mounted as `flexRender` does: it takes a function for a component, and a page that builds its columns as
+                // it renders hands over new ones each time, so every cell would be mounted again and the focus on its button lost. A
+                // cell function therefore holds no hook.
+                const draw = cell.column.columnDef.cell
+
+                return (
+                  <td
+                    key={cell.id}
+                    // The column of buttons has no name to show: its header is not a text.
+                    data-label={sortFields[cell.column.id] === undefined ? undefined : String(cell.column.columnDef.header)}
+                    className="px-2 py-2 align-middle @3xl:px-3"
+                  >
+                    {typeof draw === 'function' ? draw(cell.getContext()) : draw}
+                  </td>
+                )
+              })}
             </tr>
           ))}
         </tbody>
