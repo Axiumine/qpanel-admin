@@ -4,6 +4,7 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { CreateRegistrarDocument } from '@/api/operations/adminResource/createRegistrar'
 import { RegistrarForm } from '@/components/registrars/RegistrarForm'
+import { focusFirstField } from '@/lib/focusFirstField'
 import type { IconChange } from '@/registrars/iconChange'
 import { iconVariables } from '@/registrars/iconChange'
 import { registrarSaveFailure } from '@/registrars/messages'
@@ -28,7 +29,7 @@ export const RegistrarCreatePage = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={focusFirstField} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New registrar</h1>
       <RegistrarForm initial={NEW_REGISTRAR} submitLabel="Save new registrar" onSave={save} />
     </div>

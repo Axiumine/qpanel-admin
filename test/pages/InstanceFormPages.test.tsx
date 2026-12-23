@@ -112,6 +112,8 @@ describe('the new instance page', () => {
     expect(screen.queryByRole('group', { name: /Parameter/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cancel instance form' })).toHaveAttribute('href', '/instances')
     expectSaveOn(screen.getByRole('button', { name: 'Save new instance' }))
+    // The page is for typing: the first field has the focus.
+    expect(document.activeElement).toBe(screen.getAllByRole('textbox')[0])
     expectSaveButton(screen.getByRole('button', { name: 'Save new instance' }), 'Save new instance')
     expectFormCross(screen.getByRole('link', { name: 'Cancel instance form' }), 'Cancel instance form')
     expectIconButton(screen.getByRole('button', { name: 'Add node' }), 'Add node', IconPlus)
@@ -362,6 +364,7 @@ describe('the new instance page', () => {
     ])('is a choice among the roles of %s %s, or none, on every node', async (engine, topology, roles) => {
       await openNew()
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
+      expect(screen.getByLabelText('Node 2 host')).toHaveFocus()
 
       choose('Engine', engine)
       choose('Topology', topology)

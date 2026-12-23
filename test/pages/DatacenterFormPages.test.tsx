@@ -34,6 +34,8 @@ describe('the new datacenter page', () => {
     expectSaveOn(screen.getByRole('button', { name: 'Save new datacenter' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
+    // The page is for typing: the first field has the focus.
+    expect(document.activeElement).toBe(screen.getAllByRole('textbox')[0])
     expectSaveButton(screen.getByRole('button', { name: 'Save new datacenter' }), 'Save new datacenter')
     expectFormCross(screen.getByRole('link', { name: 'Cancel datacenter form' }), 'Cancel datacenter form')
   })

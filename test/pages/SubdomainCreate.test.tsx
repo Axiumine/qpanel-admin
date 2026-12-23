@@ -74,6 +74,7 @@ const sent = (calls: readonly GraphQLCall[]) => callsOf(calls, 'CreateSubdomain'
 /** Opens the form of a service, fills the name, and adds it. */
 const addService = async (name: string) => {
   press('Add a service')
+  expect(screen.getByLabelText('Name')).toHaveFocus()
   fill('Name', name)
   press('Save this service')
   await waitFor(() => {
@@ -99,6 +100,7 @@ const linkUser = async (idUser: string) => {
 /** Opens the form of a new database user on the first instance, with this database chosen. */
 const openNewUser = async (database: string, instance = 'ins-1') => {
   press('Add a new database user')
+  expect(screen.getByLabelText('Instance')).toHaveFocus()
   await chooseInstance(instance)
   await screen.findByLabelText('Database')
   choose('Database', database)

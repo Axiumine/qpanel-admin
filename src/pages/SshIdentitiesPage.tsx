@@ -19,6 +19,7 @@ import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
@@ -116,7 +117,12 @@ export const SshIdentitiesPage = () => {
       />
 
       {editor?.kind === 'add' ? (
-        <div role="group" aria-label="New identity" className="rounded-box border border-line bg-surface p-4">
+        <div
+          ref={focusFirstField}
+          role="group"
+          aria-label="New identity"
+          className="rounded-box border border-line bg-surface p-4"
+        >
           <SshKeyForm initial={EMPTY_SSH_KEY} saved={null} submitLabel="Save new identity" onSave={create} onCancel={close} />
         </div>
       ) : null}

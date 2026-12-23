@@ -10,6 +10,7 @@ import type { SshUserSaveValues } from '@/components/ssh/SshUserForm'
 import { SshUserForm } from '@/components/ssh/SshUserForm'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconUserPlus } from '@/components/ui/icons'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { EMPTY_SSH_USER } from '@/ssh/form'
@@ -85,7 +86,12 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
       </div>
 
       {editor?.kind === 'add' ? (
-        <div role="group" aria-label="New SSH user" className="rounded-box border border-line bg-surface p-4">
+        <div
+          ref={focusFirstField}
+          role="group"
+          aria-label="New SSH user"
+          className="rounded-box border border-line bg-surface p-4"
+        >
           <SshUserForm
             initial={EMPTY_SSH_USER}
             initialWays={newUserWays()}

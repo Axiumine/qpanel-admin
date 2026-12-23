@@ -238,6 +238,7 @@ describe('adding a key', () => {
     await open()
 
     press('Add key to user-1')
+    expect(screen.getByLabelText('Label')).toHaveFocus()
 
     expect(screen.getByRole('group', { name: 'New key' })).toBeInTheDocument()
     expect(screen.getByLabelText('Kind')).toHaveValue('KEY')

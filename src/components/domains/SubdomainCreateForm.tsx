@@ -20,6 +20,7 @@ import { SUBDOMAIN_LIST_MAX } from '@/domains/limits'
 import { LINKED_DRAFT_TWICE } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { useSaveFailure } from '@/lib/useSaveFailure'
 import { useServerOptions } from '@/servers/options'
 
@@ -180,6 +181,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
         {servicesFull ? <Full things="services" /> : null}
         {open === 'service' ? (
           <ServiceForm
+            ref={focusFirstField}
             initial={EMPTY_SERVICE}
             schema={draftServiceSchema(services)}
             submitLabel="Save this service"
@@ -252,7 +254,11 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
         {linkedFull ? <Full things="existing users" /> : null}
         {createdFull ? <Full things="new users" /> : null}
         {open === 'link' ? <LinkUserForm onLink={addLinked} onCancel={close} /> : null}
-        {open === 'user' ? <NewUserDraftForm listed={created} onAdd={addCreated} onCancel={close} /> : null}
+        {open === 'user' ? (
+          <div ref={focusFirstField}>
+            <NewUserDraftForm listed={created} onAdd={addCreated} onCancel={close} />
+          </div>
+        ) : null}
       </DraftSection>
 
       {failure === null ? null : <FormError message={failure} />}

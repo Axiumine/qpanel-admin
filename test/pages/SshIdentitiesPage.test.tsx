@@ -173,6 +173,7 @@ describe('a new identity', () => {
   const openForm = async (replies: GraphQLReplies = {}) => {
     const rendered = await open(replies)
     press('New SSH identity')
+    expect(screen.getByLabelText('Label')).toHaveFocus()
 
     return rendered
   }

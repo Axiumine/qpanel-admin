@@ -237,6 +237,7 @@ describe('the ways to log in, in the form', () => {
   const add = async () => {
     const opened = await open({ SshServer: sshServer(), CreateSshUser: { data: { createSshUser: { id: 'usr-3' } } } })
     press('Add SSH user')
+    expect(screen.getByLabelText('Username')).toHaveFocus()
 
     return opened
   }
@@ -260,6 +261,7 @@ describe('the ways to log in, in the form', () => {
   it('give each way its own password, one-time code secret and note, blank in a new way, with nothing to remove', async () => {
     await add()
     press('Add way to log in')
+    expect(screen.getByLabelText('Password of way 2')).toHaveFocus()
 
     for (const number of [1, 2]) {
       const name = String(number)

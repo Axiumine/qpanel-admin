@@ -535,6 +535,7 @@ describe('the management accounts of an instance', () => {
       const rendered = await open(overrides, replies)
       fireEvent.click(screen.getByRole('button', { name: 'Add account' }))
       await screen.findByLabelText('Username')
+      expect(screen.getByLabelText('Username')).toHaveFocus()
 
       return rendered
     }

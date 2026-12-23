@@ -17,6 +17,7 @@ import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { PagedTable } from '@/components/ui/PagedTable'
+import { focusFirstField } from '@/lib/focusFirstField'
 import { dayOf } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
@@ -167,7 +168,12 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
       </div>
 
       {editor?.kind === 'add' ? (
-        <div role="group" aria-label="New server" className="rounded-box border border-line bg-surface p-4">
+        <div
+          ref={focusFirstField}
+          role="group"
+          aria-label="New server"
+          className="rounded-box border border-line bg-surface p-4"
+        >
           <ServerForm initial={EMPTY_SERVER} submitLabel="Save new server" onSave={create} onCancel={close} />
         </div>
       ) : null}

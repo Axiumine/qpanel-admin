@@ -8,6 +8,7 @@ import { IconX } from '@/components/ui/icons'
 import { EMPTY_INSTANCE } from '@/instances/form'
 import { instanceSaveFailure } from '@/instances/messages'
 import type { InstanceFormValues } from '@/instances/schemas'
+import { focusFirstField } from '@/lib/focusFirstField'
 
 /**
  * `/instances/new`: the form of a new instance. An instance that is saved opens its own page, where its management accounts are added.
@@ -30,6 +31,7 @@ export const InstanceCreatePage = () => {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New instance</h1>
       <InstanceForm
+        ref={focusFirstField}
         initial={EMPTY_INSTANCE}
         engineLocked={false}
         submitLabel="Save new instance"

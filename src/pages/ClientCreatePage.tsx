@@ -8,6 +8,7 @@ import { clientSaveFailure } from '@/clients/messages'
 import type { ClientFormValues } from '@/clients/schemas'
 import { ClientForm } from '@/components/clients/ClientForm'
 import { IconX } from '@/components/ui/icons'
+import { focusFirstField } from '@/lib/focusFirstField'
 
 /** `/clients/new`: a new client. Saving opens the client, which is where its notes and its archive button are. */
 export const ClientCreatePage = () => {
@@ -25,7 +26,7 @@ export const ClientCreatePage = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={focusFirstField} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New client</h1>
       <ClientForm
         initial={EMPTY_CLIENT}

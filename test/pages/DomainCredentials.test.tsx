@@ -146,6 +146,7 @@ describe('a new credential', () => {
     const rendered = await open(replies, [])
     show()
     press('Add credential to web')
+    expect(screen.getByLabelText('Label')).toHaveFocus()
 
     return rendered
   }

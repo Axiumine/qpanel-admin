@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { Ref } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { BillingFields } from '@/components/domains/BillingFields'
@@ -26,6 +27,8 @@ interface ServiceFormProps {
   /** Saves the service and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: ServiceFormValues) => Promise<string | null>
   onCancel: () => void
+  /** The form itself: where a + opens it, `focusFirstField`. */
+  ref?: Ref<HTMLFormElement> | undefined
 }
 
 /**
@@ -34,6 +37,7 @@ interface ServiceFormProps {
  * group that is all there or not at all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
  */
 export const ServiceForm = ({
+  ref,
   initial,
   schema = serviceSchema,
   savedServer,
@@ -57,7 +61,7 @@ export const ServiceForm = ({
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+    <form ref={ref} onSubmit={submit} noValidate className="flex flex-col gap-3">
       <FormCorner>
         <IconButton label="Cancel service form" onClick={onCancel}>
           <IconX />
