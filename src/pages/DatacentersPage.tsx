@@ -68,7 +68,7 @@ export const DatacentersPage = () => {
     requestPolicy: 'network-only'
   })
   const reloadMap = () => {
-    reexecuteMap({ requestPolicy: 'network-only' })
+    reexecuteMap()
   }
 
   /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
