@@ -37,6 +37,9 @@ export default {
    */
   concurrency: process.env.CI ? availableParallelism() : Math.max(1, availableParallelism() - 4),
   timeoutMS: 60000,
+  // The first run, all tests once with coverage, takes longer than Stryker's 5 minutes on the slower CI runners: the v0.2.0 release
+  // lost a part to it before a single mutant was tried. Time, not a threshold.
+  dryRunTimeoutMinutes: 15,
   thresholds: { high: 100, low: 100, break: 100 },
   // The sandbox is a file-by-file copy of the repo, and `copyFile` refuses a symlink that points at a directory:
   // `.claude/skills/*` are symlinks into `.agents/`, and the first one aborts the whole run with `EISDIR` before a
