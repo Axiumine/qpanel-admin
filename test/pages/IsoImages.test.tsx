@@ -12,7 +12,7 @@ import {
 } from '@/isoImages/messages'
 
 import { callsOf, waitForCalls } from '../helpers/calls'
-import { choose, stubImage } from '../helpers/files'
+import { choose, stubImage, stubPendingImages } from '../helpers/files'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
@@ -67,6 +67,7 @@ describe('the ISO images of the settings', () => {
   it('says they could not be read, and reads them again on request', async () => {
     const stub = await open({ IsoImages: [refusedWithCode('INTERNAL', 'x'), isoImagesPage([isoImage(1)])] })
     expect(await section().findByRole('alert')).toHaveTextContent(ISO_IMAGES_LOAD_UNAVAILABLE)
+    expect(section().queryByText('Loading the ISO images…')).not.toBeInTheDocument()
 
     fireEvent.click(section().getByRole('button', { name: /again|retry/iu }))
 
@@ -80,6 +81,7 @@ describe('the ISO images of the settings', () => {
 
     press('Add ISO image')
     expect(section().getByLabelText('ISO image name')).toHaveFocus()
+    expect(section().queryByRole('alert')).not.toBeInTheDocument()
     fill('ISO image name', ' Debian 13 ')
     press('Save new ISO image')
 
@@ -107,12 +109,39 @@ describe('the ISO images of the settings', () => {
     await findList()
 
     press('Edit ISO image image-1')
-    expect(section().getByRole('img', { name: 'Icon preview' })).toHaveAttribute('src', PICTURE)
+    const form = within(section().getByRole('group', { name: 'ISO image image-1' }))
+    expect(form.getByRole('img', { name: 'Icon preview' })).toHaveAttribute('src', PICTURE)
     fill('ISO image name', 'Alpine')
     press('Save ISO image')
 
-    await waitForCalls(stub.calls, 'UpdateIsoImage', 1)
+    await waitForCalls(stub.calls, 'IsoImages', 2)
     expect(callsOf(stub.calls, 'UpdateIsoImage')[0]?.variables).toStrictEqual({ id: 'iso-1', input: { name: 'Alpine' } })
+    expect(section().queryByLabelText('ISO image name')).not.toBeInTheDocument()
+  })
+
+  it('cannot be saved a second time while the first save is on its way', async () => {
+    await open({ CreateIsoImage: { pending: true } })
+    await findList()
+    press('Add ISO image')
+    fill('ISO image name', 'Debian')
+    expect(section().getByRole('button', { name: 'Save new ISO image' })).toBeEnabled()
+
+    press('Save new ISO image')
+
+    await waitFor(() => {
+      expect(section().getByRole('button', { name: 'Save new ISO image' })).toBeDisabled()
+    })
+  })
+
+  it('cannot be saved while a chosen picture is still being read', async () => {
+    stubPendingImages()
+    await open()
+    await findList()
+    press('Add ISO image')
+
+    choose('Icon', [new File([new Uint8Array([1])], 'icon.png', { type: 'image/png' })])
+
+    expect(section().getByRole('button', { name: 'Save new ISO image' })).toBeDisabled()
   })
 
   it('sends a chosen picture as its type and bytes', async () => {
@@ -193,6 +222,31 @@ describe('the ISO images of the settings', () => {
     await findToast('Deleted image-2.')
     await waitForCalls(stub.calls, 'IsoImages', 2)
     expect(callsOf(stub.calls, 'DeleteIsoImage')[0]?.variables).toStrictEqual({ id: 'iso-2' })
+  })
+
+  it('names the image it asks to delete, and says that it cannot be undone', async () => {
+    await open()
+    await findList()
+
+    press('Delete ISO image image-2')
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('image-2 will be deleted. This cannot be undone.')
+  })
+
+  it('drops the sentence of a refused delete when the next one works', async () => {
+    const stub = await open({
+      DeleteIsoImage: [refusedWithCode('CONFLICT', 'a message of the service'), { data: { deleteIsoImage: true } }]
+    })
+    await findList()
+    press('Delete ISO image image-2')
+    await confirmDelete()
+    expect(await section().findByRole('alert')).toHaveTextContent(ISO_IMAGE_IN_USE)
+
+    press('Delete ISO image image-1')
+    await confirmDelete()
+
+    await waitForCalls(stub.calls, 'IsoImages', 2)
+    expect(section().queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it.each([

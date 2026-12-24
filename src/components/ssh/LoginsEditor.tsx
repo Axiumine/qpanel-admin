@@ -205,7 +205,7 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
           onClick={() => {
             const next = addWay(ways)
 
-            setAdded(next[ways.length]?.key)
+            setAdded(next[ways.length]!.key)
             onChange(next)
           }}
         >
