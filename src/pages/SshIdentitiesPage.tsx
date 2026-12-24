@@ -141,7 +141,7 @@ export const SshIdentitiesPage = () => {
       {identities === undefined ? null : (
         <>
           {identities.total === 0 ? <p className="text-sm text-ink-muted">No identities found.</p> : null}
-          <div className="card-grid">
+          <div className="card-grid wide-editor">
             {identities.items.map((identity) => (
               <article
                 key={identity.id}

@@ -202,7 +202,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 - **Pages use the whole width** through three utilities of `src/styles.css`, never a `max-w-*` on a page or a form: `card-grid` (cards of
   values), `panel-grid` (cards that hold a table, wide enough that it is not stacked) and `field-grid` (a form's fields; a message, a group and
-  a text area take the whole line by themselves).
+  a text area take the whole line by themselves). A card grid whose cards open a form adds `wide-editor`, so that the form is not squeezed
+  into one column.
 
 - ⚠️ **The drawer's Escape is handled twice** (`MenuDrawer`): a tooltip of the focused cross is Radix's topmost layer and takes the key, so the
   dialog closes on its own `onKeyDown` too.

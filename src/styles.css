@@ -154,6 +154,13 @@ input[data-masked-secret] {
   }
 }
 
+/* On a grid of cards, a card with an open form takes the whole line. Not for a page whose cards are forms. */
+@utility wide-editor {
+  & > :has(form) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* A form's fields side by side. A message, a group of fields and a text area take the whole line. */
 @utility field-grid {
   display: grid;

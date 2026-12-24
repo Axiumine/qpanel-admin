@@ -103,7 +103,7 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
       ) : null}
 
       {server.sshUsers.length === 0 ? <p className="text-sm text-ink-muted">No SSH users yet.</p> : null}
-      <div className="card-grid">
+      <div className="card-grid wide-editor">
         {server.sshUsers.map((user) => (
           <SshUserCard
             knocking={knocking}

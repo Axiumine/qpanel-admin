@@ -57,44 +57,46 @@ export const RoleEditor = ({ engine, roles, onChange }: RoleEditorProps) => {
           }}
         />
       )}
-      <SelectField
-        label="Add a role from the catalogue"
-        value=""
-        onChange={(event) => {
-          add(event.target.value)
-        }}
-      >
-        <option value="">Choose a role</option>
-        {catalogueOf(engine)
-          .filter((role) => !roles.includes(role))
-          .map((role) => (
-            <option key={role} value={role}>
-              {role}
-            </option>
-          ))}
-      </SelectField>
-      <div className="flex items-start gap-2">
-        <TextField
-          label="Add another role"
-          autoComplete="off"
-          value={draft}
-          error={error}
+      <div className="field-grid">
+        <SelectField
+          label="Add a role from the catalogue"
+          value=""
           onChange={(event) => {
-            setDraft(event.target.value)
+            add(event.target.value)
           }}
-          // Enter adds the role: in a form it would otherwise save the whole account with the role still unlisted.
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter') return
+        >
+          <option value="">Choose a role</option>
+          {catalogueOf(engine)
+            .filter((role) => !roles.includes(role))
+            .map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+        </SelectField>
+        <div className="flex items-start gap-2">
+          <TextField
+            label="Add another role"
+            autoComplete="off"
+            value={draft}
+            error={error}
+            onChange={(event) => {
+              setDraft(event.target.value)
+            }}
+            // Enter adds the role: in a form it would otherwise save the whole account with the role still unlisted.
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return
 
-            event.preventDefault()
-            addDraft()
-          }}
-        />
-        <FieldRowAction>
-          <IconButton label="Add role" onClick={addDraft}>
-            <IconPlus />
-          </IconButton>
-        </FieldRowAction>
+              event.preventDefault()
+              addDraft()
+            }}
+          />
+          <FieldRowAction>
+            <IconButton label="Add role" onClick={addDraft}>
+              <IconPlus />
+            </IconButton>
+          </FieldRowAction>
+        </div>
       </div>
     </fieldset>
   )
