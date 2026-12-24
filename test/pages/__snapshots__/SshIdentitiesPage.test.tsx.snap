@@ -95,7 +95,7 @@ exports[`the page of the SSH identities > draws the list 1`] = `
       </button>
     </form>
     <div
-      class="card-grid"
+      class="card-grid wide-editor"
     >
       <article
         aria-label="Identity deploy-1"

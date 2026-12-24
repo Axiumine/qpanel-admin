@@ -70,7 +70,7 @@ export const ServerDetailPage = () => {
         ) : null}
       </div>
 
-      <div className="card-grid">
+      <div className="card-grid wide-editor">
         {/* A group with no address says nothing; in one that has some, the other family says it has none. */}
         {SERVER_ADDRESS_GROUPS.filter(({ lists }) => lists.some(([list]) => server[list].length > 0)).map(({ title, lists }) => (
           <DetailsSection

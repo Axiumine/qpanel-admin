@@ -50,7 +50,7 @@ export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCa
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Server name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         {SERVER_ADDRESS_GROUPS.map(({ title, lists }) => (
-          <fieldset key={title} className="field-grid">
+          <fieldset key={title} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
             <legend className="mb-1 text-sm font-semibold">{title}</legend>
             {lists.map(([list, label]) => (
               <TextareaField
