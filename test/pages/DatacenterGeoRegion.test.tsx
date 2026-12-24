@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import { GEO_SEARCH_EMPTY, GEO_SEARCH_TOO_FAST, GEO_SEARCH_UNAVAILABLE } from '@/datacenters/messages'
-import { REGION_REQUIRED } from '@/datacenters/schemas'
+import { DATACENTER_REGION_MAX, REGION_REQUIRED } from '@/datacenters/schemas'
 
 import { datacenterDetail, geoPlace } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
@@ -57,14 +57,89 @@ describe('the GEO Region of the datacenter form', () => {
   })
 
   it('does not search for a blank text', async () => {
-    const stub = stubGraphQL({})
+    const stub = stubGraphQL({ GeoRegionSearch: found(geoPlace(1)) })
     await renderRoute('/datacenters/new')
 
     fill('GEO Region', '   ')
     press('Search GEO Region')
     fireEvent.keyDown(input(), { key: 'Enter' })
 
-    expect(stub.calls).toEqual([])
+    // A search under way would hold the button from the press on, before any request is seen.
+    expect(screen.getByRole('button', { name: 'Search GEO Region' })).not.toHaveAttribute('aria-disabled')
+    fill('GEO Region', 'Town')
+    press('Search GEO Region')
+    await screen.findByRole('list', { name: 'Places found' })
+    expect(searches(stub.calls)).toHaveLength(1)
+  })
+
+  it('starts with an empty search box, described by what it is for', async () => {
+    await renderRoute('/datacenters/new')
+
+    expect(input()).toHaveValue('')
+    expect(input()).toHaveAccessibleDescription(
+      'A town or an address, searched on OpenStreetMap. It places the datacenter on the map.'
+    )
+  })
+
+  it('takes the sentence of the last search away while the next one is under way', async () => {
+    const answer = held()
+    stubGraphQL({ GeoRegionSearch: [found(), { ...found(geoPlace(1)), gate: answer.gate }] })
+    await renderRoute('/datacenters/new')
+
+    fill('GEO Region', 'Town')
+    press('Search GEO Region')
+    await screen.findByText(GEO_SEARCH_EMPTY)
+    press('Search GEO Region')
+
+    expect(screen.queryByText(GEO_SEARCH_EMPTY)).not.toBeInTheDocument()
+    answer.release()
+    await screen.findByRole('list', { name: 'Places found' })
+  })
+
+  it('gives each place found a key of its own, so React has nothing to complain of', async () => {
+    const complaints = vi.spyOn(console, 'error')
+    stubGraphQL({ GeoRegionSearch: found(geoPlace(1), geoPlace(2)) })
+    await renderRoute('/datacenters/new')
+
+    fill('GEO Region', 'Town')
+    press('Search GEO Region')
+    await screen.findByRole('list', { name: 'Places found' })
+
+    expect(complaints).not.toHaveBeenCalled()
+  })
+
+  it('keeps a refusal of the region that a removed place does not answer', async () => {
+    stubGraphQL({ GeoRegionSearch: found(geoPlace(1)) })
+    await renderRoute('/datacenters/new')
+
+    fill('Name', 'Home')
+    fill('Region', 'r'.repeat(DATACENTER_REGION_MAX + 1))
+    fill('GEO Region', 'Town')
+    press('Search GEO Region')
+    await chooses('Town 1, Country')
+    press('Save new datacenter')
+    await waitFor(() => {
+      expect(screen.getByLabelText('Region')).toBeInvalid()
+    })
+    press('Remove GEO Region')
+
+    expect(screen.getByLabelText('Region')).toBeInvalid()
+  })
+
+  it('leaves the other refusals standing when a chosen place answers the one of the region', async () => {
+    stubGraphQL({ GeoRegionSearch: found(geoPlace(1)) })
+    await renderRoute('/datacenters/new')
+
+    press('Save new datacenter')
+    expect(await screen.findByText(REGION_REQUIRED)).toBeInTheDocument()
+    fill('GEO Region', 'Town')
+    press('Search GEO Region')
+    await chooses('Town 1, Country')
+
+    await waitFor(() => {
+      expect(screen.queryByText(REGION_REQUIRED)).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('Enter the datacenter name.')).toBeInTheDocument()
   })
 
   it('sends one search at a time', async () => {

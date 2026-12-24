@@ -158,4 +158,85 @@ describe('DatacenterMap', () => {
     expect(screen.getByText('No servers')).toBeInTheDocument()
     expect((link.parentElement as HTMLElement).children).toHaveLength(3)
   })
+
+  it('waits for the map to rest again after each further move, before it reports', () => {
+    const { onViewChange } = open()
+
+    zoomIn()
+    rest(MAP_SAVE_DELAY_MS - 1)
+    zoomIn()
+    rest(MAP_SAVE_DELAY_MS - 1)
+    expect(onViewChange).not.toHaveBeenCalled()
+
+    rest(1)
+
+    expect(onViewChange).toHaveBeenCalledOnce()
+  })
+
+  it('leaves no save waiting behind once the map has gone', () => {
+    const setTimer = vi.spyOn(window, 'setTimeout')
+    const clearTimer = vi.spyOn(window, 'clearTimeout')
+    const { unmount } = open()
+
+    zoomIn()
+    const waiting = setTimer.mock.results[setTimer.mock.calls.findIndex(([, delay]) => delay === MAP_SAVE_DELAY_MS)]
+    unmount()
+
+    expect(waiting?.value).toBeDefined()
+    expect(clearTimer).toHaveBeenCalledWith(waiting?.value)
+  })
+
+  it('takes the Leaflet map apart when it goes, leaving its box empty', () => {
+    const { unmount } = open({ locations: [mapLocation(1)] })
+    const box = screen.getByRole('application', { name: 'Datacenter map' })
+
+    unmount()
+
+    expect(box).toBeEmptyDOMElement()
+  })
+
+  it('reports and opens through the callbacks it was last given', () => {
+    const { rerender, element, onViewChange, onOpen } = open({ locations: [mapLocation(1)] })
+    const laterViewChange = vi.fn()
+    const laterOpen = vi.fn()
+
+    rerender(element({ onViewChange: laterViewChange, onOpen: laterOpen }))
+    fireEvent.click(markers()[0] as HTMLElement)
+    fireEvent.click(screen.getByRole('link', { name: 'Datacenter 1' }))
+    zoomIn()
+    rest(MAP_SAVE_DELAY_MS)
+
+    expect(laterOpen).toHaveBeenCalledExactlyOnceWith('dc-1')
+    expect(laterViewChange).toHaveBeenCalledOnce()
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(onViewChange).not.toHaveBeenCalled()
+  })
+
+  it('comes back to the same world, markers included, when the arrows take it past the date line', () => {
+    const start = { latitude: 0, longitude: 179.9, zoom: 3 }
+    open({
+      initialView: start,
+      locations: [mapLocation(1, { geoRegion: { name: 'Fiji', latitude: 0, longitude: -179 } })]
+    })
+    const box = screen.getByRole('application', { name: 'Datacenter map' })
+
+    fireEvent.focus(box)
+    fireEvent.keyDown(document, { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 })
+
+    // A tile is 256px wide: the marker stays beside the centre, not a whole world (2048px at this zoom) away.
+    expect(Math.abs(L.DomUtil.getPosition(markers()[0] as HTMLElement).x)).toBeLessThan(256)
+  })
+
+  it('draws each marker as a 16px dot', () => {
+    open({ locations: [mapLocation(1)] })
+
+    expect(markers()[0]?.style.width).toBe('16px')
+    expect(markers()[0]?.style.height).toBe('16px')
+  })
+
+  it('credits OpenStreetMap alone, with no prefix of Leaflet or anything else', () => {
+    open()
+
+    expect(document.querySelector('.leaflet-control-attribution')?.textContent).toBe('© OpenStreetMap contributors')
+  })
 })

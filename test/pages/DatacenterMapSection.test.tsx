@@ -1,13 +1,18 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import L from 'leaflet'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { Provider as UrqlProvider } from 'urql'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { setAccessToken } from '@/api/tokenStore'
+import { DatacenterMapSection } from '@/components/datacenters/DatacenterMapSection'
 import { DATACENTER_MAP_UNAVAILABLE, MAP_VIEW_SAVE_UNAVAILABLE } from '@/datacenters/messages'
+import { ToastContext } from '@/lib/toasts'
 
 import { datacenter, datacenterDetail, datacenterMap, datacentersPage, mapLocation } from '../helpers/datacenters'
 import { press } from '../helpers/forms'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { renderRoute } from '../helpers/render'
+import { clientWithSpy, renderRoute } from '../helpers/render'
+import { renderInRouter } from '../helpers/routerOf'
 import { serversPage } from '../helpers/servers'
 import { findToast, shownToasts } from '../helpers/toasts'
 
@@ -79,6 +84,30 @@ describe('the map under the datacenters', () => {
     await zoomIn()
 
     await findToast(MAP_VIEW_SAVE_UNAVAILABLE, 'error')
+  })
+
+  it('says a save that failed on the channel of the map, so that a later one takes its place', async () => {
+    stubGraphQL({ SaveDatacenterMapView: refusedWithCode('INTERNAL', 'x') })
+    setAccessToken('tok-1')
+    const toasts = { show: vi.fn(() => 1), dismiss: vi.fn() }
+    const { client } = clientWithSpy()
+    await renderInRouter(
+      <UrqlProvider value={client}>
+        <ToastContext value={toasts}>
+          <DatacenterMapSection map={{ view, locations: [] }} error={undefined} onRetry={vi.fn()} />
+        </ToastContext>
+      </UrqlProvider>
+    )
+
+    await zoomIn()
+
+    await waitFor(() => {
+      expect(toasts.show).toHaveBeenCalledExactlyOnceWith({
+        message: MAP_VIEW_SAVE_UNAVAILABLE,
+        tone: 'error',
+        channel: 'datacenter-map'
+      })
+    })
   })
 
   it('opens a datacenter from its marker', async () => {
