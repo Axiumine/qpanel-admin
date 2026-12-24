@@ -643,7 +643,14 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     class="px-2 py-2 align-middle @3xl:px-3"
                     data-label="Registrar"
                   >
-                    Registrar 1
+                    <span
+                      class="flex items-center gap-2"
+                    >
+                      <span
+                        class="flex size-8 shrink-0"
+                      />
+                      Registrar 1
+                    </span>
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"
@@ -715,7 +722,14 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     class="px-2 py-2 align-middle @3xl:px-3"
                     data-label="Registrar"
                   >
-                    Registrar 2
+                    <span
+                      class="flex items-center gap-2"
+                    >
+                      <span
+                        class="flex size-8 shrink-0"
+                      />
+                      Registrar 2
+                    </span>
                   </td>
                   <td
                     class="px-2 py-2 align-middle @3xl:px-3"

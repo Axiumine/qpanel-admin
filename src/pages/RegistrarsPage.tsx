@@ -6,6 +6,7 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DeleteRegistrarDocument } from '@/api/operations/adminResource/deleteRegistrar'
 import { RegistrarsDocument } from '@/api/operations/adminResource/registrars'
+import { RegistrarName } from '@/components/registrars/RegistrarName'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
@@ -67,19 +68,7 @@ export const RegistrarsPage = () => {
   const columns = column.columns([
     column.accessor('name', {
       header: 'Name',
-      cell: (info) => {
-        const { iconDataUrl } = info.row.original
-
-        return (
-          <span className="flex items-center gap-2">
-            {/* The room of an icon is kept where there is none, so that the names stand in one line. */}
-            <span className="flex size-8 shrink-0">
-              {iconDataUrl == null ? null : <img src={iconDataUrl} alt="" className="size-8 object-contain" />}
-            </span>
-            {info.getValue()}
-          </span>
-        )
-      }
+      cell: (info) => <RegistrarName name={info.getValue()} iconDataUrl={info.row.original.iconDataUrl} />
     }),
     column.accessor('websiteUrl', {
       header: 'Website',

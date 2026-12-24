@@ -55,6 +55,11 @@ export const clientOptions = (names: readonly string[], total = names.length) =>
   data: { clients: { total, items: names.map((legalName, index) => ({ id: `cli-${String(index + 1)}`, legalName })) } }
 })
 
+/** The answer of `registrars` for the icons of the list: `icons[0]` is `reg-1`'s, `null` a registrar with none. */
+export const registrarIcons = (icons: readonly (string | null)[]) => ({
+  data: { registrars: { items: icons.map((iconDataUrl, index) => ({ id: `reg-${String(index + 1)}`, iconDataUrl })) } }
+})
+
 /** Both pickers' answers, as the replies of a stub: three registrars and three clients. */
 export const PICKERS = {
   RegistrarOptions: registrarOptions(['Registrar 1', 'Registrar 2', 'Registrar 3']),

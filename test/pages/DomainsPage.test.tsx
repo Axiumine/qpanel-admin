@@ -6,7 +6,7 @@ import { IconPlus } from '@/components/ui/icons'
 import { SEARCH_UNAVAILABLE, SEARCHING } from '@/components/ui/SearchPicker'
 import { DOMAINS_LOAD_UNAVAILABLE } from '@/domains/messages'
 
-import { domainRow, domainRows, domainsPage, PICKERS } from '../helpers/domains'
+import { domainRow, domainRows, domainsPage, PICKERS, registrarIcons } from '../helpers/domains'
 import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
@@ -124,6 +124,43 @@ describe('the domains page', () => {
           .getAllByRole('cell')
           .map((cell) => cell.textContent)
       ).toEqual(['domain-1.example.test', 'Registrar 1', 'Client 1 S.r.l.', '15/03/2027', '107 days', '€15.00 annual'])
+    })
+
+    it("shows the registrar's icon before its name, asked for once, and keeps its room where there is none", async () => {
+      const icon = 'data:image/png;base64,iVBORw0KGgo='
+      const { stub } = await open({
+        Domains: domainsPage([domainRow(1), domainRow(2, { idRegistrar: 'reg-2' }), domainRow(3, { idRegistrar: 'reg-9' })]),
+        RegistrarIcons: registrarIcons([icon, null])
+      })
+
+      const cell = (number: number) => within(rowOf(`domain-${String(number)}.example.test`)).getAllByRole('cell')[1]
+
+      await waitFor(() => {
+        expect(cell(1)?.querySelector('img')).toHaveAttribute('src', icon)
+      })
+      expect(cell(1)?.querySelector('img')).toHaveAttribute('alt', '')
+
+      for (const number of [1, 2, 3]) {
+        const room = cell(number)?.firstElementChild?.firstElementChild
+
+        expect(room).toHaveClass('size-8', 'shrink-0')
+        expect(room?.nextSibling?.textContent).toBe(`Registrar ${String(number)}`)
+      }
+
+      expect(cell(2)?.querySelector('img')).toBeNull()
+      expect(cell(3)?.querySelector('img')).toBeNull()
+
+      const asked = stub.calls.filter((call) => call.operationName === 'RegistrarIcons')
+
+      expect(asked).toHaveLength(1)
+      expect(asked[0]).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
+    })
+
+    it('lists the domains all the same when the icons cannot be read', async () => {
+      await open({ RegistrarIcons: refusedWithCode('INTERNAL', 'a message of the service') })
+
+      expect(names()).toEqual(['domain-1.example.test', 'domain-2.example.test'])
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('links to the domain and to its client', async () => {

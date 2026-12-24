@@ -50,6 +50,11 @@ const NEVER = new Promise<Response>(() => {
   /* deliberately never settles */
 })
 
+const EMPTY_UNLESS_CONFIGURED: Readonly<Partial<Record<string, unknown>>> = {
+  IsoImages: { isoImages: { total: 0, items: [] } },
+  RegistrarIcons: { registrars: { items: [] } }
+}
+
 const headerOf = (init: RequestInit | undefined, name: string): string | null => {
   const headers = init?.headers
   if (headers === undefined) return null
@@ -81,10 +86,11 @@ export const stubGraphQL = (replies: GraphQLReplies): GraphQLStub => {
     const body = JSON.parse(String(init?.body ?? '{}')) as { operationName?: string; variables?: Record<string, unknown> }
     const operationName = body.operationName ?? '(anonymous)'
 
-    // The settings page reads the ISO images as it opens, and many tests use it as any page of the app: unless a test says
-    // what the service answers, the list is empty and the request is not counted among the calls.
-    if (operationName === 'IsoImages' && !queues.has(operationName))
-      return Promise.resolve(jsonResponse({ data: { isoImages: { total: 0, items: [] } } }))
+    // The settings page reads the ISO images as it opens, and the domains list the registrars' icons; many tests only pass
+    // through them: unless a test says what the service answers, the list is empty and the request is not counted among the calls.
+    const empty = EMPTY_UNLESS_CONFIGURED[operationName]
+
+    if (empty !== undefined && !queues.has(operationName)) return Promise.resolve(jsonResponse({ data: empty }))
 
     calls.push({
       operationName,
