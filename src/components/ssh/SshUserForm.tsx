@@ -114,7 +114,7 @@ export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCance
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
         <LoginsEditor

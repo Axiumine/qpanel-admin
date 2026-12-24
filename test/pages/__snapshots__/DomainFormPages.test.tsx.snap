@@ -228,7 +228,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
             Edit domain
           </h1>
           <form
-            class="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6"
+            class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
             novalidate=""
           >
             <div
@@ -263,7 +263,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
               </a>
             </div>
             <div
-              class="flex flex-col gap-4"
+              class="field-grid"
             >
               <div
                 class="flex flex-col gap-1"
@@ -781,7 +781,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
             New domain
           </h1>
           <form
-            class="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6"
+            class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
             novalidate=""
           >
             <div
@@ -816,7 +816,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
               </a>
             </div>
             <div
-              class="flex flex-col gap-4"
+              class="field-grid"
             >
               <div
                 class="flex flex-col gap-1"

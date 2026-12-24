@@ -46,11 +46,11 @@ export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCa
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Server name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         {SERVER_ADDRESS_GROUPS.map(({ title, lists }) => (
-          <fieldset key={title} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <fieldset key={title} className="field-grid">
             <legend className="mb-1 text-sm font-semibold">{title}</legend>
             {lists.map(([list, label]) => (
               <TextareaField

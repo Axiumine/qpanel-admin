@@ -64,7 +64,7 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <SelectField label="Kind" {...register('kind')}>
           {CREDENTIAL_KINDS.map((kind) => (

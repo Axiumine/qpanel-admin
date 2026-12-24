@@ -200,6 +200,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   (`table.stacked` in `src/styles.css`, unlayered so that it wins over the utilities). A new table takes the class, the attribute and an `@container`
   parent. jsdom has no layout: check widths in a browser at 390, 500 and 1280 px.
 
+- **Pages use the whole width** through three utilities of `src/styles.css`, never a `max-w-*` on a page or a form: `card-grid` (cards of
+  values), `panel-grid` (cards that hold a table, wide enough that it is not stacked) and `field-grid` (a form's fields; a message, a group and
+  a text area take the whole line by themselves).
+
 - ⚠️ **The drawer's Escape is handled twice** (`MenuDrawer`): a tooltip of the focused cross is Radix's topmost layer and takes the key, so the
   dialog closes on its own `onKeyDown` too.
 

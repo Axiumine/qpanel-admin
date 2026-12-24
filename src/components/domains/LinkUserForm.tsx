@@ -90,7 +90,7 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <InstancePicker value={idInstance} onChange={chooseInstance} />
         {instance === undefined ? (

@@ -51,7 +51,7 @@ export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCan
           </IconButton>
         </FormCorner>
       )}
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField
           label="Database name"

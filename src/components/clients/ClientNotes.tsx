@@ -170,7 +170,7 @@ export const ClientNotes = ({ clientId, notes, onChanged }: ClientNotesProps) =>
     {notes.length === 0 ? (
       <p className="text-sm text-ink-muted">No notes yet.</p>
     ) : (
-      <ul aria-label="Client notes" className="flex flex-col gap-3">
+      <ul aria-label="Client notes" className="card-grid">
         {notes.map((note) => (
           <NoteItem key={note.id} note={note} onChanged={onChanged} />
         ))}

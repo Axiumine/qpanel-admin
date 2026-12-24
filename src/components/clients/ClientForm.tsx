@@ -53,7 +53,7 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <FormCorner>
         <IconButton asChild label="Cancel client form">
           {cancel}
@@ -62,7 +62,7 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
       <div className="flex flex-col gap-6">
         {failure === null ? null : <FormError message={failure} />}
         {CLIENT_FIELD_GROUPS.map((group) => (
-          <fieldset key={group.title} className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">
+          <fieldset key={group.title} className="field-grid rounded-box border border-line bg-surface p-6">
             <legend className="px-2 text-lg font-semibold">{group.title}</legend>
             {group.fields.map((field) => (
               <TextField

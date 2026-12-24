@@ -90,7 +90,7 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
     >
       {(instance) => (
         <>
-          <div className="flex max-w-xl flex-col gap-3">
+          <div className="field-grid">
             <DatabaseSelect
               databases={instance.appDatabases}
               value={choice}

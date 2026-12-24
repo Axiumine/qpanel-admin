@@ -165,15 +165,16 @@ export const ClientDetailPage = () => {
         </div>
       )}
 
-      {CLIENT_FIELD_GROUPS.map((group) => (
-        <DetailsSection
-          key={group.title}
-          title={group.title}
-          lines={group.fields.map((field) => [field.label, saved[field.name] ?? EMPTY_CELL] as const)}
-        />
-      ))}
-
-      <ClientDomains domains={saved.domains} />
+      <div className="card-grid">
+        {CLIENT_FIELD_GROUPS.map((group) => (
+          <DetailsSection
+            key={group.title}
+            title={group.title}
+            lines={group.fields.map((field) => [field.label, saved[field.name] ?? EMPTY_CELL] as const)}
+          />
+        ))}
+        <ClientDomains domains={saved.domains} />
+      </div>
 
       <RecordDates createdAt={saved.createdAt} updatedAt={saved.updatedAt} />
 

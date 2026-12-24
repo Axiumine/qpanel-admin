@@ -45,7 +45,7 @@ export const SubdomainForm = ({ domainName, initial, submitLabel, onSave, onCanc
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <SubdomainFields register={register} errors={errors} />
       </div>

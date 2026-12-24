@@ -7,9 +7,9 @@ interface DetailListProps {
   keepsLines?: boolean
 }
 
-/** Values with their labels, in two columns where there is room. */
+/** Values with their labels, in as many columns as there is room for. */
 export const DetailList = ({ lines, keepsLines = false }: DetailListProps) => (
-  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+  <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3">
     {lines.map(([label, value]) => (
       <div key={label}>
         <dt className="text-xs text-ink-muted">{label}</dt>

@@ -117,7 +117,12 @@ export const InstanceDetailPage = () => {
 
       {failure === null ? null : <FormError message={failure} />}
 
-      <DetailsSection title="Details" lines={lines} keepsLines />
+      <div className="card-grid">
+        <DetailsSection title="Details" lines={lines} keepsLines />
+        {params.length === 0 ? null : (
+          <DetailsSection title="Parameters" lines={params.map(([key, value]) => [key, String(value)] as const)} />
+        )}
+      </div>
 
       <section aria-label="Nodes" className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Nodes</h2>
@@ -139,10 +144,6 @@ export const InstanceDetailPage = () => {
           />
         </div>
       </section>
-
-      {params.length === 0 ? null : (
-        <DetailsSection title="Parameters" lines={params.map(([key, value]) => [key, String(value)] as const)} />
-      )}
 
       <InstanceAccounts instance={{ id: saved.id, engine: saved.engine }} accounts={saved.accounts} onChanged={refresh} />
 

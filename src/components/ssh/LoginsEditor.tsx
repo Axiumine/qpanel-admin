@@ -64,9 +64,9 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
             ref={way.key === added ? focusFirstField : undefined}
             role="group"
             aria-label={`Way ${number}`}
-            className="flex flex-col gap-2 rounded-box border border-line p-3"
+            className="field-grid rounded-box border border-line p-3"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="col-span-full flex items-center justify-between gap-2">
               <p className="text-sm font-semibold">{`Way ${number}`}</p>
               <IconButton
                 variant="danger"
@@ -80,9 +80,9 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
               </IconButton>
             </div>
             {way.steps.length === 0 ? (
-              <p className="text-sm text-ink-muted">No step yet.</p>
+              <p className="col-span-full text-sm text-ink-muted">No step yet.</p>
             ) : (
-              <ol aria-label={`Steps of way ${number}`} className="flex list-inside list-decimal flex-col gap-1">
+              <ol aria-label={`Steps of way ${number}`} className="col-span-full flex list-inside list-decimal flex-col gap-1">
                 {way.steps.map((method, step) => {
                   const place = `step ${String(step + 1)} of way ${number}`
 

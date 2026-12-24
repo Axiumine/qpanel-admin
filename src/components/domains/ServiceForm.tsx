@@ -67,7 +67,7 @@ export const ServiceForm = ({
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <ServerSelect saved={savedServer} error={errors.idServer?.message} {...register('idServer')} />
