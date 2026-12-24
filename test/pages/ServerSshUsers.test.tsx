@@ -258,6 +258,16 @@ describe('the ways to log in, in the form', () => {
     expect(screen.queryByText('No step yet.')).not.toBeInTheDocument()
   })
 
+  it('take the focus only when a way is added, not when the form of a saved user opens', async () => {
+    await open({ SshServer: withUsers([STORED]) })
+
+    press('Edit SSH user user-1')
+
+    expect(screen.getByRole('group', { name: 'Ways to log in' })).not.toContainElement(document.activeElement as HTMLElement)
+    press('Add way to log in')
+    expect(screen.getByLabelText('Password of way 3')).toHaveFocus()
+  })
+
   it('give each way its own password, one-time code secret and note, blank in a new way, with nothing to remove', async () => {
     await add()
     press('Add way to log in')

@@ -63,6 +63,7 @@ describe('the hardware in the form of a server', () => {
     })
     expect(options('Disk 1 technology')).toEqual(['HDD', 'SATA', 'NVMe'])
     expect(screen.getByLabelText('Disk 1 technology')).toHaveValue('NVME')
+    expect(screen.getByLabelText('Disk 1 size (GB)')).toHaveValue('')
     expect(options('Renewed')).toEqual([
       'Not set',
       'Every month',
@@ -132,6 +133,10 @@ describe('the hardware in the form of a server', () => {
     expect(screen.getByLabelText('Monthly price (EUR)')).toHaveValue('49.50')
     expect(screen.getByLabelText('Renewed')).toHaveValue('12')
     expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
+    // The image of the server is in the list that was read, so it is offered once.
+    await waitFor(() => {
+      expect(options('ISO image')).toEqual(['None', 'image-1', 'image-2'])
+    })
 
     press('Save server')
 
@@ -149,6 +154,69 @@ describe('the hardware in the form of a server', () => {
       expect(options('ISO image')).toEqual(['None', 'image-2', 'image-1'])
     })
     expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
+  })
+
+  it('offers no image but None for a new server until the list is read', async () => {
+    await open({ IsoImageOptions: { pending: true } })
+
+    press('Add server')
+
+    expect(options('ISO image')).toEqual(['None'])
+  })
+
+  it('asks for the ISO images again each time a form is opened', async () => {
+    const stub = await open()
+    press('Add server')
+    await waitFor(() => {
+      expect(options('ISO image')).toHaveLength(3)
+    })
+
+    press('Cancel server form')
+    press('Add server')
+
+    await waitForCalls(stub.calls, 'IsoImageOptions', 2)
+  })
+
+  it('reads the hardware of a server again each time its form is opened', async () => {
+    const stub = await open()
+    await edit()
+
+    press('Cancel server form')
+    await edit()
+
+    await waitForCalls(stub.calls, 'ServerHardware', 2)
+  })
+
+  it('says beside the disk whose size is refused why, and sends nothing', async () => {
+    const stub = await open()
+    press('Add server')
+    fill('Server name', 'db-1')
+    press('Add disk')
+    press('Add disk')
+    fill('Disk 1 size (GB)', '100')
+    fill('Disk 2 size (GB)', 'many')
+
+    press('Save new server')
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Disk 2 size (GB)')).toHaveAccessibleDescription('Enter a whole number, 1 or more.')
+    })
+    expect(screen.getByLabelText('Disk 1 size (GB)')).toBeValid()
+    expect(callsOf(stub.calls, 'CreateServer')).toHaveLength(0)
+  })
+
+  it('goes to the technology of a saved disk that the form does not know, and sends nothing', async () => {
+    const stub = await open({ ServerHardware: serverHardware(1, { disks: [{ sizeGb: 512, technology: 'TAPE' }] }) })
+    await edit()
+
+    press('Save server')
+
+    // The refusal is of the technology alone: the size beside it has nothing to say.
+    await waitFor(() => {
+      expect(screen.getByLabelText('Disk 1 technology')).toHaveFocus()
+    })
+    expect(screen.getByLabelText('Disk 1 size (GB)')).toBeValid()
+    expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(0)
   })
 
   it('says the images could not be read', async () => {

@@ -23,7 +23,7 @@ const addressList = (takes: (address: string) => boolean, message: string) =>
   z.string().transform((text, context) => {
     const addresses = text
       .toLowerCase()
-      .split(/[\s,]+/u)
+      .split(/[\s,]/u)
       .filter((entry) => entry !== '')
 
     const refuse = (problem: string) => {

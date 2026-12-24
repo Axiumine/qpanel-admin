@@ -179,18 +179,18 @@ describe('the server form', () => {
         ...NO_ADDRESS,
         disks: [],
         publicIpv4: ['203.0.113.5', '203.0.113.4'],
-        publicIpv6: ['2001:db8::5'],
-        privateIpv4: ['10.0.0.5'],
-        privateIpv6: ['fd00::1'],
+        publicIpv6: ['2001:db8::5', '2001:db8::4'],
+        privateIpv4: ['10.0.0.5', '10.0.0.4'],
+        privateIpv6: ['fd00::1', 'fd00::2'],
         floatingIps: ['203.0.113.9', '2001:db8::9']
       })
     ).toEqual({
       name: 'web-1',
       notes: 'Rack 3.',
       publicIpv4: '203.0.113.5\n203.0.113.4',
-      publicIpv6: '2001:db8::5',
-      privateIpv4: '10.0.0.5',
-      privateIpv6: 'fd00::1',
+      publicIpv6: '2001:db8::5\n2001:db8::4',
+      privateIpv4: '10.0.0.5\n10.0.0.4',
+      privateIpv6: 'fd00::1\nfd00::2',
       floatingIps: '203.0.113.9\n2001:db8::9',
       ...EMPTY_HARDWARE
     })

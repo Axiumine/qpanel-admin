@@ -18,6 +18,7 @@ import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import type { IconChange } from '@/registrars/iconChange'
+import { iconVariables } from '@/registrars/iconChange'
 
 interface Row {
   readonly id: string
@@ -28,12 +29,8 @@ interface Row {
 /** The one form that is open: a new image's, or that of the image being edited. */
 type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly image: Row }
 
-/** The `image` of the inputs: absent keeps the picture, `null` removes it, an object replaces it. */
-const imageVariables = (change: IconChange) => {
-  if (change.kind === 'keep') return {}
-
-  return { image: change.kind === 'remove' ? null : change.icon }
-}
+/** The `image` of the inputs: absent keeps the picture (an `undefined` is not sent), `null` removes it, an object replaces it. */
+const imageVariables = (change: IconChange) => ({ image: iconVariables(change).icon })
 
 /** The ISO images a server can be installed from: listed, added, edited and deleted in place, with one form open at a time. */
 export const IsoImageList = () => {
