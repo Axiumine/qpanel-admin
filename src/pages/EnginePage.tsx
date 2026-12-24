@@ -44,25 +44,27 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
             <StatCard label="Clients using it">{stats.clients}</StatCard>
           </StatCards>
 
-          <Panel title="Versions">
-            {stats.versions.length === 0 ? (
-              <p className="text-sm text-ink-muted">No instances yet.</p>
-            ) : (
-              <FigureTable
-                label="Instances by version"
-                headers={['Version', 'Instances']}
-                // Keyed by place: a version is free text, and one typed as `Unknown` would share a key with the unknown ones.
-                rows={stats.versions.map((row, index) => ({
-                  key: String(index),
-                  cells: [{ value: row.version ?? null, content: row.version ?? 'Unknown' }, { value: row.instances }]
-                }))}
-              />
-            )}
-          </Panel>
+          <div className="panel-grid">
+            <Panel title="Versions">
+              {stats.versions.length === 0 ? (
+                <p className="text-sm text-ink-muted">No instances yet.</p>
+              ) : (
+                <FigureTable
+                  label="Instances by version"
+                  headers={['Version', 'Instances']}
+                  // Keyed by place: a version is free text, and one typed as `Unknown` would share a key with the unknown ones.
+                  rows={stats.versions.map((row, index) => ({
+                    key: String(index),
+                    cells: [{ value: row.version ?? null, content: row.version ?? 'Unknown' }, { value: row.instances }]
+                  }))}
+                />
+              )}
+            </Panel>
 
-          <Panel title="Application databases">
-            <AppDatabaseGrid rows={stats.appDatabases} engines={[engine]} />
-          </Panel>
+            <Panel title="Application databases">
+              <AppDatabaseGrid rows={stats.appDatabases} engines={[engine]} />
+            </Panel>
+          </div>
         </>
       )}
     </div>

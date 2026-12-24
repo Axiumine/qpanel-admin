@@ -141,56 +141,58 @@ export const SshIdentitiesPage = () => {
       {identities === undefined ? null : (
         <>
           {identities.total === 0 ? <p className="text-sm text-ink-muted">No identities found.</p> : null}
-          {identities.items.map((identity) => (
-            <article
-              key={identity.id}
-              aria-label={`Identity ${identity.label}`}
-              className="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
-            >
-              {editor?.kind === 'edit' && editor.id === identity.id ? (
-                <SshKeyForm
-                  initial={sshKeyToFormInput(identity)}
-                  saved={{
-                    hasPrivateKey: Boolean(identity.privateKeySecretId),
-                    hasPassphrase: Boolean(identity.passphraseSecretId),
-                    hasPin: Boolean(identity.pinSecretId)
-                  }}
-                  submitLabel="Save identity"
-                  onSave={(values) => update(identity.id, values)}
-                  onCancel={close}
-                />
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <h2 className="text-base font-semibold break-words">{identity.label}</h2>
-                      <Badge tone="neutral">{KEY_KIND_LABEL[identity.kind]}</Badge>
-                      <span className="text-sm text-ink-muted">{usersOf(identity.userCount)}</span>
+          <div className="card-grid">
+            {identities.items.map((identity) => (
+              <article
+                key={identity.id}
+                aria-label={`Identity ${identity.label}`}
+                className="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"
+              >
+                {editor?.kind === 'edit' && editor.id === identity.id ? (
+                  <SshKeyForm
+                    initial={sshKeyToFormInput(identity)}
+                    saved={{
+                      hasPrivateKey: Boolean(identity.privateKeySecretId),
+                      hasPassphrase: Boolean(identity.passphraseSecretId),
+                      hasPin: Boolean(identity.pinSecretId)
+                    }}
+                    submitLabel="Save identity"
+                    onSave={(values) => update(identity.id, values)}
+                    onCancel={close}
+                  />
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <h2 className="text-base font-semibold break-words">{identity.label}</h2>
+                        <Badge tone="neutral">{KEY_KIND_LABEL[identity.kind]}</Badge>
+                        <span className="text-sm text-ink-muted">{usersOf(identity.userCount)}</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <IconButton
+                          label={`Edit identity ${identity.label}`}
+                          tooltip="Edit identity"
+                          onClick={() => {
+                            open({ kind: 'edit', id: identity.id })
+                          }}
+                        >
+                          <IconPen />
+                        </IconButton>
+                        <DeleteButton
+                          action="Delete identity"
+                          label={`Delete identity ${identity.label}`}
+                          title="Delete this identity?"
+                          description={`${identity.label} and its stored secrets will be deleted. This cannot be undone.`}
+                          onConfirm={() => void remove(identity.id, identity.label)}
+                        />
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <IconButton
-                        label={`Edit identity ${identity.label}`}
-                        tooltip="Edit identity"
-                        onClick={() => {
-                          open({ kind: 'edit', id: identity.id })
-                        }}
-                      >
-                        <IconPen />
-                      </IconButton>
-                      <DeleteButton
-                        action="Delete identity"
-                        label={`Delete identity ${identity.label}`}
-                        title="Delete this identity?"
-                        description={`${identity.label} and its stored secrets will be deleted. This cannot be undone.`}
-                        onConfirm={() => void remove(identity.id, identity.label)}
-                      />
-                    </div>
-                  </div>
-                  <KeyDetails sshKey={identity} owner={identity.label} />
-                </>
-              )}
-            </article>
-          ))}
+                    <KeyDetails sshKey={identity} owner={identity.label} />
+                  </>
+                )}
+              </article>
+            ))}
+          </div>
           <Pagination page={page} shown={identities.items.length} total={identities.total} onPageChange={setPage} />
         </>
       )}

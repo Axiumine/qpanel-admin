@@ -43,7 +43,7 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
             key={field.id}
             role="group"
             aria-label={`Node ${number}`}
-            className="flex flex-col gap-3 rounded-box border border-line p-4"
+            className="field-grid rounded-box border border-line p-4"
           >
             <SelectField
               label={`Node ${number} datacenter`}
@@ -73,7 +73,7 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
               {...register(`nodes.${index}.port`)}
             />
             <NodeRoleField index={index} initial={field.nodeRole} />
-            <div className="flex gap-2">
+            <div className="flex gap-2 self-center">
               <IconButton
                 label={`Move node ${number} up`}
                 tooltip="Move node up"

@@ -127,3 +127,48 @@ input[data-masked-secret] {
   border-radius: 9999px;
   box-shadow: 0 0 0 1px var(--color-ink);
 }
+
+/*
+ * The page grids: as many columns as fit, none wider than the box that holds them, so they follow the room left by the sidebar.
+ * `card-grid` is for cards of text and values. `panel-grid` is for cards that hold a table: a column is wide enough that the table
+ * is not stacked (36rem and the card's padding).
+ */
+@utility card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.5rem;
+
+  & > * {
+    min-width: 0;
+  }
+}
+
+@utility panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 39rem), 1fr));
+  gap: 1.5rem;
+
+  & > * {
+    min-width: 0;
+  }
+}
+
+/* A form's fields side by side. A message, a group of fields and a text area take the whole line. */
+@utility field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+
+  & > * {
+    min-width: 0;
+  }
+
+  & > :is(fieldset, [role='alert'], [role='group'], :has(textarea)) {
+    grid-column: 1 / -1;
+  }
+
+  & > label {
+    align-self: center;
+  }
+}

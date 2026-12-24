@@ -359,7 +359,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
     novalidate=""
   >
     <div
-      class="flex max-w-3xl flex-col gap-3"
+      class="field-grid"
     >
       <div
         aria-label="Address 1"

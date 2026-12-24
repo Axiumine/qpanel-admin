@@ -121,7 +121,7 @@ const Fields = ({
 
   return (
     <FormProvider {...form}>
-      <form ref={ref} onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
+      <form ref={ref} onSubmit={submit} noValidate className="flex flex-col gap-4">
         <FormCorner>
           <IconButton asChild label="Cancel instance form">
             {cancel}
@@ -129,7 +129,7 @@ const Fields = ({
         </FormCorner>
         <div className="flex flex-col gap-6">
           {failure === null ? null : <FormError message={failure} />}
-          <div className="flex max-w-xl flex-col gap-4">
+          <div className="field-grid">
             <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
             {engineLocked ? (
               <div className="flex flex-col gap-1">

@@ -42,13 +42,13 @@ export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: Datacen
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4 rounded-box border border-line bg-surface p-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">
       <FormCorner>
         <IconButton asChild label="Cancel datacenter form">
           {cancel}
         </IconButton>
       </FormCorner>
-      <div className="flex flex-col gap-4">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <TextField

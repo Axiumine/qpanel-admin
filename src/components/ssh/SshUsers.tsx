@@ -103,23 +103,25 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
       ) : null}
 
       {server.sshUsers.length === 0 ? <p className="text-sm text-ink-muted">No SSH users yet.</p> : null}
-      {server.sshUsers.map((user) => (
-        <SshUserCard
-          knocking={knocking}
-          key={user.id}
-          server={server}
-          user={user}
-          editing={editor?.kind === 'edit' && editor.id === user.id}
-          refusal={problem?.id === user.id ? problem.message : null}
-          onEdit={() => {
-            open({ kind: 'edit', id: user.id })
-          }}
-          onSave={(values) => update(user.id, values)}
-          onCancel={close}
-          onDelete={() => void remove(user)}
-          onChanged={onChanged}
-        />
-      ))}
+      <div className="card-grid">
+        {server.sshUsers.map((user) => (
+          <SshUserCard
+            knocking={knocking}
+            key={user.id}
+            server={server}
+            user={user}
+            editing={editor?.kind === 'edit' && editor.id === user.id}
+            refusal={problem?.id === user.id ? problem.message : null}
+            onEdit={() => {
+              open({ kind: 'edit', id: user.id })
+            }}
+            onSave={(values) => update(user.id, values)}
+            onCancel={close}
+            onDelete={() => void remove(user)}
+            onChanged={onChanged}
+          />
+        ))}
+      </div>
     </section>
   )
 }

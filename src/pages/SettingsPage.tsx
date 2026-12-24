@@ -195,16 +195,18 @@ const SettingsSection = ({ title, children }: { title: string; children: ReactNo
 
 /** The settings of the one admin: the password, the email address and the ISO images of the servers. */
 export const SettingsPage = () => (
-  <div className="flex max-w-xl flex-col gap-6">
+  <div className="flex flex-col gap-6">
     <h1 className="text-2xl font-semibold">Settings</h1>
-    <SettingsSection title="Change password">
-      <ChangePasswordForm />
-    </SettingsSection>
-    <SettingsSection title="Change email address">
-      <ChangeEmailForm />
-    </SettingsSection>
-    <SettingsSection title="ISO images">
-      <IsoImageList />
-    </SettingsSection>
+    <div className="card-grid">
+      <SettingsSection title="Change password">
+        <ChangePasswordForm />
+      </SettingsSection>
+      <SettingsSection title="Change email address">
+        <ChangeEmailForm />
+      </SettingsSection>
+      <SettingsSection title="ISO images">
+        <IsoImageList />
+      </SettingsSection>
+    </div>
   </div>
 )

@@ -70,28 +70,30 @@ export const ServerDetailPage = () => {
         ) : null}
       </div>
 
-      {/* A group with no address says nothing; in one that has some, the other family says it has none. */}
-      {SERVER_ADDRESS_GROUPS.filter(({ lists }) => lists.some(([list]) => server[list].length > 0)).map(({ title, lists }) => (
-        <DetailsSection
-          key={title}
-          title={title}
-          keepsLines
-          lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None'])}
-        />
-      ))}
-      <ServerHardwareCard server={server} />
+      <div className="card-grid">
+        {/* A group with no address says nothing; in one that has some, the other family says it has none. */}
+        {SERVER_ADDRESS_GROUPS.filter(({ lists }) => lists.some(([list]) => server[list].length > 0)).map(({ title, lists }) => (
+          <DetailsSection
+            key={title}
+            title={title}
+            keepsLines
+            lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None'])}
+          />
+        ))}
+        <ServerHardwareCard server={server} />
 
-      <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
-      {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}
-      {server.sshEndpoint == null ? null : (
-        <SshAddressesCard idServer={server.id} addresses={server.sshAddresses} onChanged={reload} />
-      )}
-      <SshHostKeysCard
-        idServer={server.id}
-        keys={server.sshHostKeys}
-        hosts={server.sshEndpoint == null ? [] : [server.sshEndpoint, ...server.sshAddresses]}
-        onChanged={reload}
-      />
+        <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
+        {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}
+        {server.sshEndpoint == null ? null : (
+          <SshAddressesCard idServer={server.id} addresses={server.sshAddresses} onChanged={reload} />
+        )}
+        <SshHostKeysCard
+          idServer={server.id}
+          keys={server.sshHostKeys}
+          hosts={server.sshEndpoint == null ? [] : [server.sshEndpoint, ...server.sshAddresses]}
+          onChanged={reload}
+        />
+      </div>
       <SshUsers server={server} onChanged={reload} />
     </div>
   )

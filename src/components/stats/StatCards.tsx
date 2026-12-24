@@ -7,7 +7,7 @@ import { formatNumber } from '@/lib/format'
  * that a number is never broken across two lines.
  */
 export const StatCards = ({ children }: { children: ReactNode }) => (
-  <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3">{children}</dl>
+  <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">{children}</dl>
 )
 
 /** One headline figure: what it counts, and the number, written the locale's way. An amount comes written already. */

@@ -351,353 +351,357 @@ exports[`the client page > shows the client with every field in its group, insid
               Statistics
             </a>
           </nav>
-          <section
-            aria-label="Identity"
-            class="rounded-box border border-line bg-surface p-6"
+          <div
+            class="card-grid"
           >
-            <h2
-              class="mb-4 text-lg font-semibold"
+            <section
+              aria-label="Identity"
+              class="rounded-box border border-line bg-surface p-6"
             >
-              Identity
-            </h2>
-            <dl
-              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
+              <h2
+                class="mb-4 text-lg font-semibold"
+              >
+                Identity
+              </h2>
+              <dl
+                class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3"
+              >
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Legal name
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Acme S.r.l.
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Trading name
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Acme
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    VAT number
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    IT01234567890
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Tax code
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    RSSMRA80A01H501U
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              aria-label="Address"
+              class="rounded-box border border-line bg-surface p-6"
             >
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Legal name
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Acme S.r.l.
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Trading name
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Acme
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  VAT number
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  IT01234567890
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Tax code
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  RSSMRA80A01H501U
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <section
-            aria-label="Address"
-            class="rounded-box border border-line bg-surface p-6"
-          >
-            <h2
-              class="mb-4 text-lg font-semibold"
+              <h2
+                class="mb-4 text-lg font-semibold"
+              >
+                Address
+              </h2>
+              <dl
+                class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3"
+              >
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Address
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Via Roma 1
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Postal code
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    00100
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    City
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Roma
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Province
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    RM
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Country code
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    IT
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              aria-label="Contacts"
+              class="rounded-box border border-line bg-surface p-6"
             >
-              Address
-            </h2>
-            <dl
-              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
+              <h2
+                class="mb-4 text-lg font-semibold"
+              >
+                Contacts
+              </h2>
+              <dl
+                class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3"
+              >
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Email
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    info@acme.example.test
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Phone
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    +39 06 1234567
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Certified email (PEC)
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    acme@pec.example.test
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Contact name
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Mario Rossi
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Contact phone
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    +39 333 1234567
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Contact email
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    mario@acme.example.test
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              aria-label="Billing"
+              class="rounded-box border border-line bg-surface p-6"
             >
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Address
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Via Roma 1
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Postal code
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  00100
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  City
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Roma
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Province
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  RM
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Country code
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  IT
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <section
-            aria-label="Contacts"
-            class="rounded-box border border-line bg-surface p-6"
-          >
-            <h2
-              class="mb-4 text-lg font-semibold"
+              <h2
+                class="mb-4 text-lg font-semibold"
+              >
+                Billing
+              </h2>
+              <dl
+                class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3"
+              >
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Billing email
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    billing@acme.example.test
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    SDI code
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    ABC1234
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    IBAN
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    IT60X0542811101000000123456
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Billing address
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Via Milano 2
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Billing postal code
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    20100
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Billing city
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    Milano
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Billing province
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    MI
+                  </dd>
+                </div>
+                <div>
+                  <dt
+                    class="text-xs text-ink-muted"
+                  >
+                    Billing country code
+                  </dt>
+                  <dd
+                    class="text-sm break-words"
+                  >
+                    IT
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              aria-label="Domains"
+              class="rounded-box border border-line bg-surface p-6"
             >
-              Contacts
-            </h2>
-            <dl
-              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
-            >
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Email
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  info@acme.example.test
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Phone
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  +39 06 1234567
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Certified email (PEC)
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  acme@pec.example.test
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Contact name
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Mario Rossi
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Contact phone
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  +39 333 1234567
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Contact email
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  mario@acme.example.test
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <section
-            aria-label="Billing"
-            class="rounded-box border border-line bg-surface p-6"
-          >
-            <h2
-              class="mb-4 text-lg font-semibold"
-            >
-              Billing
-            </h2>
-            <dl
-              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
-            >
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Billing email
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  billing@acme.example.test
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  SDI code
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  ABC1234
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  IBAN
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  IT60X0542811101000000123456
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Billing address
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Via Milano 2
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Billing postal code
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  20100
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Billing city
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  Milano
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Billing province
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  MI
-                </dd>
-              </div>
-              <div>
-                <dt
-                  class="text-xs text-ink-muted"
-                >
-                  Billing country code
-                </dt>
-                <dd
-                  class="text-sm break-words"
-                >
-                  IT
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <section
-            aria-label="Domains"
-            class="rounded-box border border-line bg-surface p-6"
-          >
-            <h2
-              class="mb-4 text-lg font-semibold"
-            >
-              Domains
-            </h2>
-            <p
-              class="text-sm text-ink-muted"
-            >
-              No domains.
-            </p>
-          </section>
+              <h2
+                class="mb-4 text-lg font-semibold"
+              >
+                Domains
+              </h2>
+              <p
+                class="text-sm text-ink-muted"
+              >
+                No domains.
+              </p>
+            </section>
+          </div>
           <p
             class="text-xs text-ink-muted"
           >
@@ -771,7 +775,7 @@ exports[`the client page > shows the client with every field in its group, insid
             </form>
             <ul
               aria-label="Client notes"
-              class="flex flex-col gap-3"
+              class="card-grid"
             >
               <li
                 class="flex flex-col gap-2 rounded-box border border-line bg-surface p-4"

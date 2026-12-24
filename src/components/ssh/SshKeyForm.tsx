@@ -94,7 +94,7 @@ export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: Ss
           <IconX />
         </IconButton>
       </FormCorner>
-      <div className="flex max-w-2xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         {saved === null ? (
           <SelectField label="Kind" {...register('kind')}>

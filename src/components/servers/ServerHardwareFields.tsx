@@ -34,22 +34,14 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <TextField
-          label="CPUs"
-          inputMode="numeric"
-          autoComplete="off"
-          error={errors.cpuCount?.message}
-          {...register('cpuCount')}
-        />
-        <TextField
-          label="RAM (GB)"
-          inputMode="numeric"
-          autoComplete="off"
-          error={errors.ramGb?.message}
-          {...register('ramGb')}
-        />
-      </div>
+      <TextField
+        label="CPUs"
+        inputMode="numeric"
+        autoComplete="off"
+        error={errors.cpuCount?.message}
+        {...register('cpuCount')}
+      />
+      <TextField label="RAM (GB)" inputMode="numeric" autoComplete="off" error={errors.ramGb?.message} {...register('ramGb')} />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">Disks</legend>
@@ -97,23 +89,21 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
         )}
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <TextField
-          label="Monthly price (EUR)"
-          inputMode="decimal"
-          autoComplete="off"
-          error={errors.monthlyPrice?.message}
-          {...register('monthlyPrice')}
-        />
-        <SelectField label="Renewed" {...register('renewalMonths')}>
-          <option value="">Not set</option>
-          {RENEWAL_MONTHS.map((months) => (
-            <option key={months} value={months}>
-              {renewalText(Number(months))}
-            </option>
-          ))}
-        </SelectField>
-      </div>
+      <TextField
+        label="Monthly price (EUR)"
+        inputMode="decimal"
+        autoComplete="off"
+        error={errors.monthlyPrice?.message}
+        {...register('monthlyPrice')}
+      />
+      <SelectField label="Renewed" {...register('renewalMonths')}>
+        <option value="">Not set</option>
+        {RENEWAL_MONTHS.map((months) => (
+          <option key={months} value={months}>
+            {renewalText(Number(months))}
+          </option>
+        ))}
+      </SelectField>
 
       <SelectField
         label="ISO image"

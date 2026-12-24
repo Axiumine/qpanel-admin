@@ -61,7 +61,7 @@ const Fields = ({ initial, jumpUsers, onSave }: Omit<SshEndpointFormProps, 'idSe
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-      <div className="flex max-w-2xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField
           label="Host"

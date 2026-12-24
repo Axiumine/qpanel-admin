@@ -40,7 +40,7 @@ const HostKeyForm = ({ onSave }: FormProps) => {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-      <div className="flex max-w-2xl flex-col gap-3">
+      <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <p className="text-xs text-ink-muted">The public key the server answers with, from /etc/ssh/ssh_host_ed25519_key.pub.</p>
         <TextareaField label="Host key line" spellCheck={false} error={errors.publicKey?.message} {...register('publicKey')} />

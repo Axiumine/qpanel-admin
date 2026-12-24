@@ -228,7 +228,7 @@ exports[`the edit client page > reads the client named in the address and fills 
             Edit client
           </h1>
           <form
-            class="flex max-w-3xl flex-col gap-4"
+            class="flex flex-col gap-4"
             novalidate=""
           >
             <div
@@ -266,7 +266,7 @@ exports[`the edit client page > reads the client named in the address and fills 
               class="flex flex-col gap-6"
             >
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -382,7 +382,7 @@ exports[`the edit client page > reads the client named in the address and fills 
                 </div>
               </fieldset>
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -495,7 +495,7 @@ exports[`the edit client page > reads the client named in the address and fills 
                 </div>
               </fieldset>
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -626,7 +626,7 @@ exports[`the edit client page > reads the client named in the address and fills 
                 </div>
               </fieldset>
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -1082,7 +1082,7 @@ exports[`the new client page > shows the empty form in four groups, inside the s
             New client
           </h1>
           <form
-            class="flex max-w-3xl flex-col gap-4"
+            class="flex flex-col gap-4"
             novalidate=""
           >
             <div
@@ -1120,7 +1120,7 @@ exports[`the new client page > shows the empty form in four groups, inside the s
               class="flex flex-col gap-6"
             >
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -1229,7 +1229,7 @@ exports[`the new client page > shows the empty form in four groups, inside the s
                 </div>
               </fieldset>
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -1342,7 +1342,7 @@ exports[`the new client page > shows the empty form in four groups, inside the s
                 </div>
               </fieldset>
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"
@@ -1473,7 +1473,7 @@ exports[`the new client page > shows the empty form in four groups, inside the s
                 </div>
               </fieldset>
               <fieldset
-                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+                class="field-grid rounded-box border border-line bg-surface p-6"
               >
                 <legend
                   class="px-2 text-lg font-semibold"

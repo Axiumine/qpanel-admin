@@ -125,34 +125,36 @@ export const Dashboard = ({ stats }: { stats: Stats }) => (
       <StatCard label="Datacenters">{stats.datacenters}</StatCard>
     </StatCards>
 
-    <Expiry expiry={stats.expiry} />
-    <OldPasswords old={stats.staleCredentials} />
-    <Revenue revenue={stats.revenue} />
+    <div className="panel-grid">
+      <Expiry expiry={stats.expiry} />
+      <OldPasswords old={stats.staleCredentials} />
+      <Revenue revenue={stats.revenue} />
 
-    <Panel title="Database instances">
-      <FigureTable
-        label="Database instances by engine"
-        headers={['Engine', 'Instances', 'Nodes']}
-        rows={stats.instances.map((row) => ({
-          key: row.engine,
-          cells: [
-            {
-              value: ENGINE_LABEL[row.engine],
-              content: (
-                <Link to="/engines/$engine" params={{ engine: ENGINE_KEY[row.engine] }} className="text-brand underline">
-                  {ENGINE_LABEL[row.engine]}
-                </Link>
-              )
-            },
-            { value: row.instances },
-            { value: row.nodes }
-          ]
-        }))}
-      />
-    </Panel>
+      <Panel title="Database instances">
+        <FigureTable
+          label="Database instances by engine"
+          headers={['Engine', 'Instances', 'Nodes']}
+          rows={stats.instances.map((row) => ({
+            key: row.engine,
+            cells: [
+              {
+                value: ENGINE_LABEL[row.engine],
+                content: (
+                  <Link to="/engines/$engine" params={{ engine: ENGINE_KEY[row.engine] }} className="text-brand underline">
+                    {ENGINE_LABEL[row.engine]}
+                  </Link>
+                )
+              },
+              { value: row.instances },
+              { value: row.nodes }
+            ]
+          }))}
+        />
+      </Panel>
 
-    <Panel title="Application databases">
-      <AppDatabaseGrid rows={stats.appDatabases} engines={ENGINES} />
-    </Panel>
+      <Panel title="Application databases">
+        <AppDatabaseGrid rows={stats.appDatabases} engines={ENGINES} />
+      </Panel>
+    </div>
   </>
 )

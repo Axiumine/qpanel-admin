@@ -322,7 +322,7 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
               Details
             </h2>
             <dl
-              class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2"
+              class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3"
             >
               <div>
                 <dt

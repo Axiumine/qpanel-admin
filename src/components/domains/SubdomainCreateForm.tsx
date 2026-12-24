@@ -140,7 +140,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
           <IconX />
         </IconButton>
       </FormCorner>
-      <form id={formId} onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-3">
+      <form id={formId} onSubmit={submit} noValidate className="field-grid">
         <SubdomainFields register={register} errors={errors} />
       </form>
 
