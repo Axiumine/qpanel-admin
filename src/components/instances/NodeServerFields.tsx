@@ -124,7 +124,8 @@ const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idD
 
   const listed = servers?.items.map((item) => ({ id: item.id, label: item.name })) ?? []
   const current = saved.find((server) => server.id === idServer && server.idDatacenter === idDatacenter)
-  const options = servers === undefined ? [] : withCurrent({ options: listed, total: servers.total }, current)
+  // The saved server is offered while the list loads and when it cannot: the picker shows what the form holds.
+  const options = withCurrent({ options: listed, total: listed.length }, current)
   const chosen = servers?.items.find((item) => item.id === idServer)
   const address = chosen === undefined ? null : defaultServerAddress(chosen)
 
