@@ -24,6 +24,8 @@ export interface DatacenterMapProps {
   onOpen: (id: string) => void
 }
 
+type MapCallbacks = Pick<DatacenterMapProps, 'onViewChange' | 'onOpen'>
+
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
 
@@ -66,51 +68,55 @@ const popupOf = (location: MapLocation, onOpen: (id: string) => void): HTMLEleme
 export const DatacenterMap = ({ initialView, locations, onViewChange, onOpen }: DatacenterMapProps) => {
   const box = useRef<HTMLDivElement>(null)
   const [layer, setLayer] = useState<L.LayerGroup | null>(null)
-  // The latest callbacks, for the listeners the map was made with.
-  const callbacks = useRef({ onViewChange, onOpen })
+  // The latest callbacks, for the listeners the map was made with. The first effect below fills it before the map is made.
+  const callbacks = useRef({} as MapCallbacks)
   const [startView] = useState(initialView ?? WORLD_VIEW)
 
   useEffect(() => {
     callbacks.current = { onViewChange, onOpen }
   })
 
-  useEffect(() => {
-    const map = L.map(box.current as HTMLDivElement, {
-      center: [startView.latitude, startView.longitude],
-      zoom: startView.zoom,
-      // Panning past the date line comes back to the same world, markers included.
-      worldCopyJump: true
-    })
-    let pending: MapView | null = null
-    let timer: number | undefined
+  useEffect(
+    () => {
+      const map = L.map(box.current as HTMLDivElement, {
+        center: [startView.latitude, startView.longitude],
+        zoom: startView.zoom,
+        // Panning past the date line comes back to the same world, markers included.
+        worldCopyJump: true
+      })
+      let pending: MapView | null = null
+      let timer: number | undefined
 
-    map.attributionControl.setPrefix(false)
-    L.tileLayer(env.mapTileUrl, { attribution: ATTRIBUTION, maxZoom: MAP_ZOOM_MAX, referrerPolicy: 'origin' }).addTo(map)
+      map.attributionControl.setPrefix(false)
+      L.tileLayer(env.mapTileUrl, { attribution: ATTRIBUTION, maxZoom: MAP_ZOOM_MAX, referrerPolicy: 'origin' }).addTo(map)
 
-    const flush = () => {
-      window.clearTimeout(timer)
+      const flush = () => {
+        window.clearTimeout(timer)
 
-      if (pending === null) return
+        if (pending === null) return
 
-      callbacks.current.onViewChange(pending)
-      pending = null
-    }
+        callbacks.current.onViewChange(pending)
+        pending = null
+      }
 
-    // Listened to from here on, so that opening the map saves nothing.
-    map.on('moveend', () => {
-      const { lat, lng } = map.getCenter().wrap()
+      // Listened to from here on, so that opening the map saves nothing.
+      map.on('moveend', () => {
+        const { lat, lng } = map.getCenter().wrap()
 
-      pending = { latitude: lat, longitude: lng, zoom: map.getZoom() }
-      window.clearTimeout(timer)
-      timer = window.setTimeout(flush, MAP_SAVE_DELAY_MS)
-    })
-    setLayer(L.layerGroup().addTo(map))
+        pending = { latitude: lat, longitude: lng, zoom: map.getZoom() }
+        window.clearTimeout(timer)
+        timer = window.setTimeout(flush, MAP_SAVE_DELAY_MS)
+      })
+      setLayer(L.layerGroup().addTo(map))
 
-    return () => {
-      flush()
-      map.remove()
-    }
-  }, [startView])
+      return () => {
+        flush()
+        map.remove()
+      }
+    },
+    // Stryker disable next-line ArrayDeclaration: equivalent, `startView` never changes, so the map is made once either way
+    [startView]
+  )
 
   useEffect(() => {
     if (layer === null) return

@@ -157,6 +157,7 @@ describe('the datacenters page', () => {
     await screen.findByRole('table')
 
     expect(listCalls(stub.calls)).toHaveLength(2)
+    expect(stub.calls.filter((call) => call.operationName === 'DatacenterMap')).toHaveLength(2)
   })
 
   describe('searching', () => {
