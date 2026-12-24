@@ -84,6 +84,7 @@ type Documents = {
     "\n  mutation LinkSubdomainDatabaseUser($idSubdomain: ID!, $idAppDatabaseUser: ID!) {\n    linkSubdomainDatabaseUser(idSubdomain: $idSubdomain, idAppDatabaseUser: $idAppDatabaseUser)\n  }\n": typeof types.LinkSubdomainDatabaseUserDocument,
     "\n  query Me {\n    me {\n      email\n    }\n  }\n": typeof types.MeDocument,
     "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n": typeof types.RegistrarDocument,
+    "\n  query RegistrarIcons {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      items {\n        id\n        iconDataUrl\n      }\n    }\n  }\n": typeof types.RegistrarIconsDocument,
     "\n  query RegistrarOptions($search: String) {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }], search: $search) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": typeof types.RegistrarOptionsDocument,
     "\n  query Registrars($search: String, $sort: [RegistrarSort!], $limit: Int, $offset: Int) {\n    registrars(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        iconDataUrl\n        createdAt\n      }\n    }\n  }\n": typeof types.RegistrarsDocument,
     "\n  mutation RequestEmailChange($newEmail: String!, $currentPassword: String!) {\n    requestEmailChange(newEmail: $newEmail, currentPassword: $currentPassword)\n  }\n": typeof types.RequestEmailChangeDocument,
@@ -191,6 +192,7 @@ const documents: Documents = {
     "\n  mutation LinkSubdomainDatabaseUser($idSubdomain: ID!, $idAppDatabaseUser: ID!) {\n    linkSubdomainDatabaseUser(idSubdomain: $idSubdomain, idAppDatabaseUser: $idAppDatabaseUser)\n  }\n": types.LinkSubdomainDatabaseUserDocument,
     "\n  query Me {\n    me {\n      email\n    }\n  }\n": types.MeDocument,
     "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n": types.RegistrarDocument,
+    "\n  query RegistrarIcons {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      items {\n        id\n        iconDataUrl\n      }\n    }\n  }\n": types.RegistrarIconsDocument,
     "\n  query RegistrarOptions($search: String) {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }], search: $search) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": types.RegistrarOptionsDocument,
     "\n  query Registrars($search: String, $sort: [RegistrarSort!], $limit: Int, $offset: Int) {\n    registrars(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        iconDataUrl\n        createdAt\n      }\n    }\n  }\n": types.RegistrarsDocument,
     "\n  mutation RequestEmailChange($newEmail: String!, $currentPassword: String!) {\n    requestEmailChange(newEmail: $newEmail, currentPassword: $currentPassword)\n  }\n": types.RequestEmailChangeDocument,
@@ -522,6 +524,10 @@ export function graphql(source: "\n  query Me {\n    me {\n      email\n    }\n 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n"): (typeof documents)["\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query RegistrarIcons {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      items {\n        id\n        iconDataUrl\n      }\n    }\n  }\n"): (typeof documents)["\n  query RegistrarIcons {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      items {\n        id\n        iconDataUrl\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

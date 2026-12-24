@@ -6,9 +6,11 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DomainExportDocument } from '@/api/operations/adminResource/domainExport'
 import { DomainsDocument } from '@/api/operations/adminResource/domains'
+import { RegistrarIconsDocument } from '@/api/operations/adminResource/registrarIcons'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryBar } from '@/components/domains/ExpiryBar'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
+import { RegistrarName } from '@/components/registrars/RegistrarName'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
 import { IconButton } from '@/components/ui/IconButton'
@@ -34,6 +36,7 @@ interface Row {
   readonly name: string
   readonly unicodeName: string
   readonly registrarName: string
+  readonly registrarIconDataUrl: string | null | undefined
   readonly idClient: string
   readonly clientName: string
   readonly expiresOn: string
@@ -78,7 +81,10 @@ const columns = column.columns([
       </Link>
     )
   }),
-  column.accessor('registrarName', { header: 'Registrar' }),
+  column.accessor('registrarName', {
+    header: 'Registrar',
+    cell: (info) => <RegistrarName name={info.getValue()} iconDataUrl={info.row.original.registrarIconDataUrl} />
+  }),
   column.accessor('clientName', {
     header: 'Client',
     cell: (info) => (
@@ -135,7 +141,18 @@ export const DomainsPage = () => {
     requestPolicy: 'network-only'
   })
 
-  const domains = data?.domains
+  // An icon is an ornament: the list does not wait for them, and one that cannot be read leaves the names as they are.
+  const [{ data: iconData }] = useQuery({
+    query: RegistrarIconsDocument,
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const icons = new Map(iconData?.registrars.items.map((item) => [item.id, item.iconDataUrl]))
+  const list = data?.domains
+  const domains =
+    list === undefined
+      ? undefined
+      : { total: list.total, items: list.items.map((item) => ({ ...item, registrarIconDataUrl: icons.get(item.idRegistrar) })) }
 
   const exportCsv = (): Promise<boolean> =>
     saveCsv(
