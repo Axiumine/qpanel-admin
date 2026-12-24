@@ -1,12 +1,15 @@
 import type { EnvironmentName } from '@/domains/environment'
 import type { EngineName, TopologyName } from '@/instances/engines'
-import type { InstanceFormInput, NodeFormInput, ParamFormInput } from '@/instances/schemas'
+import type { AddressFormInput, InstanceFormInput, NodeFormInput, ParamFormInput } from '@/instances/schemas'
 
 /** The engine a new instance starts on: the form always has one, and it is the one that is most often added. */
 export const DEFAULT_ENGINE: EngineName = 'POSTGRES'
 
-/** A node that is not filled in yet: no datacenter, no host, no port, no role. */
-export const EMPTY_NODE: NodeFormInput = { idDatacenter: '', host: '', port: '', nodeRole: '' }
+/** An address that is not filled in: the server's address and the engine's port. */
+export const EMPTY_ADDRESS: AddressFormInput = { host: '', port: '' }
+
+/** A node that is not filled in yet: no datacenter, no server, one blank address, no role. */
+export const EMPTY_NODE: NodeFormInput = { idDatacenter: '', idServer: '', addresses: [EMPTY_ADDRESS], nodeRole: '' }
 
 /** A parameter that is not filled in yet: a text. */
 export const EMPTY_PARAM: ParamFormInput = { key: '', type: 'text', value: '' }
@@ -53,8 +56,8 @@ export const instanceToFormInput = (instance: {
   readonly notes?: string | null
   readonly nodes: readonly {
     readonly idDatacenter: string
-    readonly host: string
-    readonly port: number
+    readonly idServer?: string | null
+    readonly addresses: readonly { readonly customHost?: string | null; readonly customPort?: number | null }[]
     readonly nodeRole?: string | null
   }[]
 }): InstanceFormInput => ({
@@ -70,8 +73,11 @@ export const instanceToFormInput = (instance: {
   notes: instance.notes ?? '',
   nodes: instance.nodes.map((node) => ({
     idDatacenter: node.idDatacenter,
-    host: node.host,
-    port: String(node.port),
+    idServer: node.idServer ?? '',
+    addresses: node.addresses.map(({ customHost, customPort }) => ({
+      host: customHost ?? '',
+      port: String(customPort ?? '')
+    })),
     nodeRole: node.nodeRole ?? ''
   }))
 })

@@ -1,16 +1,24 @@
 /** An obviously fake password: the only plaintext any test of the reveal may use. */
 export const FAKE_PASSWORD = 'FAKE-not-a-real-password'
 
-/** A node as `dbInstance` answers it. */
-export const node = (number: number, overrides: Record<string, unknown> = {}) => ({
-  id: `node-${String(number)}`,
-  idDatacenter: `dc-${String(number)}`,
-  datacenterName: `Datacenter ${String(number)}`,
-  host: `db${String(number)}.example.test`,
-  port: 5432,
-  nodeRole: null,
-  ...overrides
-})
+/**
+ * A node as `dbInstance` answers it: node `n` runs on server `srv-n` and has one address, written for it. `host` and `port` say
+ * what that address is.
+ */
+export const node = (number: number, overrides: Record<string, unknown> = {}) => {
+  const { host = `db${String(number)}.example.test`, port = 5432, ...others } = overrides
+
+  return {
+    id: `node-${String(number)}`,
+    idDatacenter: `dc-${String(number)}`,
+    datacenterName: `Datacenter ${String(number)}`,
+    idServer: `srv-${String(number)}`,
+    serverName: `server-${String(number)}`,
+    addresses: [{ host, port, customHost: host, customPort: port }],
+    nodeRole: null,
+    ...others
+  }
+}
 
 /** A management account as `dbInstance` answers it: a password is stored, under the secret `sec-<n>`. */
 export const account = (number: number, overrides: Record<string, unknown> = {}) => ({

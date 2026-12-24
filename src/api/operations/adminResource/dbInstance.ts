@@ -25,8 +25,14 @@ export const DbInstanceDocument = graphql(`
         id
         idDatacenter
         datacenterName
-        host
-        port
+        idServer
+        serverName
+        addresses {
+          host
+          port
+          customHost
+          customPort
+        }
         nodeRole
       }
       accounts {

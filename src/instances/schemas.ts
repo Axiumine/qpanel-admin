@@ -9,7 +9,8 @@ import { optionalText } from '@/lib/optional'
 
 /**
  * The database instance form, rule for rule what the service reads (its `src/modules/dbInstance/input.mts`): the name trimmed, 1 to
- * 100 characters; texts trimmed with a blank one as `null`; hosts in the service's own shape; 1 to 50 nodes; `params` a flat object of
+ * 100 characters; texts trimmed with a blank one as `null`; hosts in the service's own shape; 1 to 50 nodes, each on a server, with up to 32 host and port pairs of which each part may be left to its
+ * default; `params` a flat object of
  * at most 4096 bytes of JSON; a topology the engine has, a `replicaSetName` only on a MongoDB replica set (its name) and on Redis
  * Sentinel (the master's name), and an SRV host only on MongoDB.
  *
@@ -23,6 +24,9 @@ export const NODE_ROLE_MAX = 100
 
 /** The most nodes one instance has. */
 export const NODES_MAX = 50
+
+/** The most host and port pairs one node listens on. */
+export const ADDRESSES_MAX = 32
 
 /** What `params` may hold: at most this many bytes of JSON text. */
 export const PARAMS_MAX_BYTES = 4096
@@ -68,13 +72,14 @@ const paramSchema = z
     return [row.key, value]
   })
 
-const nodeSchema = z.object({
-  idDatacenter: z.string().min(1, 'Choose the datacenter.'),
+/** A host or a port left blank is `null`: the server's address, the engine's port. */
+const addressSchema = z.object({
   host: z
     .string()
     .trim()
-    .min(1, 'Enter the host.')
     .transform((text, context) => {
+      if (text === '') return null
+
       const host = normalizeHost(text)
 
       if (host === null) {
@@ -88,6 +93,8 @@ const nodeSchema = z.object({
     .string()
     .trim()
     .transform((text, context) => {
+      if (text === '') return null
+
       const port = wholeNumberBetween(text, 1, PORT_MAX)
 
       if (port === null) {
@@ -96,10 +103,34 @@ const nodeSchema = z.object({
       }
 
       return port
-    }),
-  nodeRole: optionalText(NODE_ROLE_MAX)
+    })
 })
 
+/** A node as the form holds it. The datacenter only narrows the list of servers: the service reads it from the server. */
+const nodeSchema = z
+  .object({
+    idDatacenter: z.string().min(1, 'Choose the datacenter.'),
+    idServer: z.string().min(1, 'Choose the server.'),
+    addresses: z.array(addressSchema).max(ADDRESSES_MAX, `A node has at most ${String(ADDRESSES_MAX)} addresses.`),
+    nodeRole: optionalText(NODE_ROLE_MAX)
+  })
+  .transform(({ idDatacenter: _idDatacenter, ...node }, context) => {
+    const seen = new Set<string>()
+
+    node.addresses.forEach(({ host, port }, index) => {
+      const written = JSON.stringify([host, port])
+
+      if (seen.has(written)) {
+        context.addIssue({ code: 'custom', message: 'This address is listed twice.', path: ['addresses', index, 'host'] })
+      }
+
+      seen.add(written)
+    })
+
+    return node
+  })
+
+export type AddressFormInput = z.input<typeof addressSchema>
 export type NodeFormInput = z.input<typeof nodeSchema>
 export type NodeFormValues = z.output<typeof nodeSchema>
 export type ParamFormInput = z.input<typeof paramSchema>

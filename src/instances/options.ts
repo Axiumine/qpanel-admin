@@ -3,6 +3,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DbInstanceOptionsDocument } from '@/api/operations/adminResource/dbInstanceOptions'
 import { InstanceDatabasesDocument } from '@/api/operations/adminResource/instanceDatabases'
+import { NodeServersDocument } from '@/api/operations/adminResource/nodeServers'
 import type { OptionsQuery } from '@/domains/options'
 import { ENGINE_LABEL } from '@/instances/engines'
 
@@ -50,4 +51,21 @@ export const useInstanceDatabases = (id: string) => {
       reexecute()
     }
   }
+}
+
+/**
+ * The servers of one datacenter, each with its addresses: what the form of a node chooses from. Nothing is asked while no
+ * datacenter is chosen (`idDatacenter` is `''`). A component that uses this is keyed by the datacenter, so an answer is never
+ * that of the one chosen before.
+ */
+export const useNodeServers = (idDatacenter: string) => {
+  const [{ data, error }] = useQuery({
+    query: NodeServersDocument,
+    variables: { idDatacenter },
+    pause: idDatacenter === '',
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+
+  return { servers: data?.servers, failed: error !== undefined }
 }

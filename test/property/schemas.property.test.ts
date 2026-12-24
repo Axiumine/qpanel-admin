@@ -96,7 +96,7 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
           value: typed
         })
       ),
-      nodes: rows(form(['idDatacenter', 'host', 'port', 'nodeRole']))
+      nodes: rows(form(['idDatacenter', 'idServer', 'nodeRole'], { addresses: rows(form(['host', 'port'])) }))
     })
   ],
   ['account', accountSchema('MYSQL'), form(['username', 'authDatabase', 'hostPattern', 'password', 'notes'])],
@@ -214,7 +214,7 @@ describe('what a form accepts', () => {
         { maxLength: 3 }
       ),
       notes: fc.constant(''),
-      nodes: fc.constant([{ idDatacenter: 'dc-1', host: 'db1', port: '5432', nodeRole: '' }])
+      nodes: fc.constant([{ idDatacenter: 'dc-1', idServer: 'srv-1', addresses: [{ host: 'db1', port: '5432' }], nodeRole: '' }])
     })
 
     fc.assert(

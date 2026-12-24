@@ -11,6 +11,7 @@ import {
   paramsToRows
 } from '@/instances/form'
 import {
+  ADDRESSES_MAX,
   INSTANCE_NAME_MAX,
   INSTANCE_VERSION_MAX,
   instanceSchema,
@@ -20,13 +21,18 @@ import {
   REPLICA_SET_NAME_MAX
 } from '@/instances/schemas'
 
-const NODE = { idDatacenter: 'dc-1', host: 'db1.example.test', port: '5432', nodeRole: '' }
+const NODE = { idDatacenter: 'dc-1', idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: '5432' }], nodeRole: '' }
+
+/** `NODE` as the service takes it: no datacenter, which the server says. */
+const WRITTEN = { idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: 5432 }], nodeRole: null }
 
 const VALID = { ...EMPTY_INSTANCE, name: 'Main database', environments: ['PRODUCTION'], nodes: [NODE] }
 
 const instance = (overrides: Record<string, unknown> = {}) => instanceSchema.safeParse({ ...VALID, ...overrides })
 
-const node = (overrides: Record<string, unknown> = {}) => instance({ nodes: [{ ...NODE, ...overrides }] })
+/** A form of one node: `host` and `port` are those of its only address. */
+const node = ({ host = 'db1.example.test', port = '5432', ...overrides }: Record<string, unknown> = {}) =>
+  instance({ nodes: [{ ...NODE, addresses: [{ host, port }], ...overrides }] })
 
 /** Each issue as `[path, message]`, the path joined with dots. */
 const issuesOf = (result: { error?: { issues: readonly { path: readonly PropertyKey[]; message: string }[] } }) =>
@@ -50,7 +56,7 @@ describe('instanceSchema', () => {
           { key: 'appName', type: 'text', value: ' keep spaces ' }
         ],
         notes: ' note ',
-        nodes: [{ idDatacenter: 'dc-1', host: ' DB1.Example.test ', port: ' 27017 ', nodeRole: ' primary ' }]
+        nodes: [{ ...NODE, addresses: [{ host: ' DB1.Example.test ', port: ' 27017 ' }], nodeRole: ' primary ' }]
       }).data
     ).toEqual({
       engine: 'MONGODB',
@@ -63,7 +69,7 @@ describe('instanceSchema', () => {
       srvHost: 'cluster0.example.test',
       params: { retryWrites: true, maxPool: 20, appName: ' keep spaces ' },
       notes: 'note',
-      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 27_017, nodeRole: 'primary' }]
+      nodes: [{ idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: 27_017 }], nodeRole: 'primary' }]
     })
   })
 
@@ -79,7 +85,7 @@ describe('instanceSchema', () => {
       srvHost: null,
       params: {},
       notes: null,
-      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 5432, nodeRole: null }]
+      nodes: [WRITTEN]
     })
   })
 
@@ -346,12 +352,37 @@ describe('instanceSchema', () => {
       expect(issuesOf(node({ idDatacenter: '' }))).toEqual([['nodes.0.idDatacenter', 'Choose the datacenter.']])
     })
 
-    it('need a host, with a sentence of its own for none', () => {
-      expect(issuesOf(node({ host: '   ' }))).toEqual([['nodes.0.host', 'Enter the host.']])
+    it('need a server', () => {
+      expect(issuesOf(node({ idServer: '' }))).toEqual([['nodes.0.idServer', 'Choose the server.']])
+    })
+
+    it('read a blank host and a blank port as none, and take a node with no address at all', () => {
+      expect(node({ host: '   ', port: ' ' }).data?.nodes[0]?.addresses).toEqual([{ host: null, port: null }])
+      expect(instance({ nodes: [{ ...NODE, addresses: [] }] }).data?.nodes[0]?.addresses).toEqual([])
+    })
+
+    it('have at most 32 addresses', () => {
+      const ports = (count: number) => Array.from({ length: count }, (_, index) => ({ host: '', port: String(index + 1) }))
+
+      expect(ADDRESSES_MAX).toBe(32)
+      expect(node({ addresses: ports(32) }).success).toBe(true)
+      expect(issuesOf(node({ addresses: ports(33) }))).toEqual([['nodes.0.addresses', 'A node has at most 32 addresses.']])
+    })
+
+    it('refuse an address written twice, beside the second one', () => {
+      const twice = [
+        { host: 'db1', port: '' },
+        { host: 'db1', port: '5433' },
+        { host: ' DB1 ', port: ' ' }
+      ]
+
+      expect(issuesOf(node({ addresses: twice }))).toEqual([['nodes.0.addresses.2.host', 'This address is listed twice.']])
     })
 
     it.each(['db1:5432', 'http://db1', 'db 1', 'db1/x', '[::1]'])('refuse the host %j', (host) => {
-      expect(issuesOf(node({ host }))).toEqual([['nodes.0.host', 'Enter a host name or an IP address, with no port or scheme.']])
+      expect(issuesOf(node({ host }))).toEqual([
+        ['nodes.0.addresses.0.host', 'Enter a host name or an IP address, with no port or scheme.']
+      ])
     })
 
     it.each([
@@ -360,7 +391,7 @@ describe('instanceSchema', () => {
       ['an IPv4 address', '192.0.2.20', '192.0.2.20'],
       ['an IPv6 address', '2001:DB8::1', '2001:db8::1']
     ])('write %s as the service does', (_label, host, written) => {
-      expect(node({ host }).data?.nodes[0]?.host).toBe(written)
+      expect(node({ host }).data?.nodes[0]?.addresses[0]?.host).toBe(written)
     })
 
     it.each([
@@ -368,11 +399,11 @@ describe('instanceSchema', () => {
       ['5432', 5432],
       [String(PORT_MAX), PORT_MAX]
     ])('take the port %s', (port, value) => {
-      expect(node({ port }).data?.nodes[0]?.port).toBe(value)
+      expect(node({ port }).data?.nodes[0]?.addresses[0]?.port).toBe(value)
     })
 
-    it.each(['', '0', '-1', String(PORT_MAX + 1), '1.5', 'abc', '5432x', '1e3', '0x10'])('refuse the port %j', (port) => {
-      expect(issuesOf(node({ port }))).toEqual([['nodes.0.port', 'Enter a port from 1 to 65535.']])
+    it.each(['0', '-1', String(PORT_MAX + 1), '1.5', 'abc', '5432x', '1e3', '0x10'])('refuse the port %j', (port) => {
+      expect(issuesOf(node({ port }))).toEqual([['nodes.0.addresses.0.port', 'Enter a port from 1 to 65535.']])
     })
 
     it('take a role of 100 characters and refuse 101', () => {
@@ -383,16 +414,20 @@ describe('instanceSchema', () => {
     })
 
     it('name the row that is wrong', () => {
-      expect(issuesOf(instance({ nodes: [NODE, { ...NODE, port: '0' }, NODE] }))).toEqual([
-        ['nodes.1.port', 'Enter a port from 1 to 65535.']
+      const wrong = { ...NODE, addresses: [{ host: '', port: '0' }] }
+
+      expect(issuesOf(instance({ nodes: [NODE, wrong, NODE] }))).toEqual([
+        ['nodes.1.addresses.0.port', 'Enter a port from 1 to 65535.']
       ])
     })
   })
 
   it('judges the rules between fields only once every field is fine on its own', () => {
     // The row's port is wrong, so the cross-field rules (topology) do not run: the form shows one stage at a time.
-    expect(issuesOf(instance({ engine: 'REDIS', topology: 'SHARDED', nodes: [{ ...NODE, port: '0' }] }))).toEqual([
-      ['nodes.0.port', 'Enter a port from 1 to 65535.']
+    const wrong = { ...NODE, addresses: [{ host: '', port: '0' }] }
+
+    expect(issuesOf(instance({ engine: 'REDIS', topology: 'SHARDED', nodes: [wrong] }))).toEqual([
+      ['nodes.0.addresses.0.port', 'Enter a port from 1 to 65535.']
     ])
   })
 })
@@ -424,7 +459,7 @@ describe('the issues the rules raise', () => {
 describe('the instance form values', () => {
   it('starts with PostgreSQL, a standalone, no environment chosen, without TLS and with one empty node', () => {
     expect(DEFAULT_ENGINE).toBe('POSTGRES')
-    expect(EMPTY_NODE).toEqual({ idDatacenter: '', host: '', port: '', nodeRole: '' })
+    expect(EMPTY_NODE).toEqual({ idDatacenter: '', idServer: '', addresses: [{ host: '', port: '' }], nodeRole: '' })
     expect(EMPTY_PARAM).toEqual({ key: '', type: 'text', value: '' })
     expect(EMPTY_INSTANCE).toEqual({
       engine: 'POSTGRES',
@@ -437,7 +472,7 @@ describe('the instance form values', () => {
       srvHost: '',
       params: [],
       notes: '',
-      nodes: [{ idDatacenter: '', host: '', port: '', nodeRole: '' }]
+      nodes: [{ idDatacenter: '', idServer: '', addresses: [{ host: '', port: '' }], nodeRole: '' }]
     })
   })
 
@@ -470,7 +505,14 @@ describe('the instance form values', () => {
     srvHost: 'cluster0.example.test',
     params: { retryWrites: true },
     notes: 'note',
-    nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 27_017, nodeRole: 'primary' }]
+    nodes: [
+      {
+        idDatacenter: 'dc-1',
+        idServer: 'srv-1',
+        addresses: [{ customHost: 'db1.example.test', customPort: 27_017 }],
+        nodeRole: 'primary'
+      }
+    ]
   } as const
 
   it('puts a saved instance in the form, the port as text', () => {
@@ -485,7 +527,14 @@ describe('the instance form values', () => {
       srvHost: 'cluster0.example.test',
       params: [{ key: 'retryWrites', type: 'boolean', value: 'true' }],
       notes: 'note',
-      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: '27017', nodeRole: 'primary' }]
+      nodes: [
+        {
+          idDatacenter: 'dc-1',
+          idServer: 'srv-1',
+          addresses: [{ host: 'db1.example.test', port: '27017' }],
+          nodeRole: 'primary'
+        }
+      ]
     })
   })
 
@@ -504,21 +553,27 @@ describe('the instance form values', () => {
         replicaSetName: null,
         srvHost: null,
         notes: null,
-        nodes: [{ idDatacenter: 'dc-1', host: 'h', port: 1, nodeRole: null }]
+        nodes: [{ idDatacenter: 'dc-1', idServer: null, addresses: [{ customHost: null, customPort: null }], nodeRole: null }]
       })
-    ).toMatchObject({ version: '', replicaSetName: '', srvHost: '', notes: '', nodes: [{ nodeRole: '' }] })
+    ).toMatchObject({
+      version: '',
+      replicaSetName: '',
+      srvHost: '',
+      notes: '',
+      nodes: [{ idServer: '', addresses: [{ host: '', port: '' }], nodeRole: '' }]
+    })
   })
 
   it('puts a blank where a field is absent', () => {
     const { version, replicaSetName, srvHost, notes, ...bare } = SAVED
 
     expect([version, replicaSetName, srvHost, notes]).toHaveLength(4)
-    expect(instanceToFormInput({ ...bare, nodes: [{ idDatacenter: 'dc-1', host: 'h', port: 1 }] })).toMatchObject({
+    expect(instanceToFormInput({ ...bare, nodes: [{ idDatacenter: 'dc-1', addresses: [{}] }] })).toMatchObject({
       version: '',
       replicaSetName: '',
       srvHost: '',
       notes: '',
-      nodes: [{ nodeRole: '' }]
+      nodes: [{ idServer: '', addresses: [{ host: '', port: '' }], nodeRole: '' }]
     })
   })
 
@@ -534,7 +589,7 @@ describe('the instance form values', () => {
       srvHost: 'cluster0.example.test',
       params: { retryWrites: true },
       notes: 'note',
-      nodes: [{ idDatacenter: 'dc-1', host: 'db1.example.test', port: 27_017, nodeRole: 'primary' }]
+      nodes: [{ idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: 27_017 }], nodeRole: 'primary' }]
     })
   })
 })
