@@ -38,7 +38,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
       Dashboard
     </h1>
     <dl
-      class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3"
+      class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3"
     >
       <div
         class="rounded-box border border-line bg-surface p-4"
@@ -374,7 +374,7 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
           Revenue
         </h2>
         <dl
-          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3"
+          class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3"
         >
           <div
             class="rounded-box border border-line bg-surface p-4"
