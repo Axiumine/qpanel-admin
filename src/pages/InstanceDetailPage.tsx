@@ -19,7 +19,7 @@ import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { RecordDates } from '@/components/ui/RecordDates'
 import { ENGINE_LABEL, hasSrvHost, nameFieldOf, topologyLabel } from '@/instances/engines'
-import { environmentsText } from '@/instances/labels'
+import { addressesText, environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
 import { nodeRoleText } from '@/instances/nodeRoles'
 import { EMPTY_CELL } from '@/lib/format'
@@ -129,14 +129,13 @@ export const InstanceDetailPage = () => {
         <div className="rounded-box border border-line bg-surface">
           <FigureTable
             label="Instance nodes"
-            headers={['Datacenter', 'Host', 'Port', 'Role']}
+            headers={['Datacenter', 'Server', 'Addresses', 'Role']}
             rows={saved.nodes.map((node) => ({
               key: node.id,
               cells: [
                 { value: node.datacenterName },
-                { value: node.host },
-                // A port is a name for a door, not a quantity: it is never grouped.
-                { value: node.port, content: String(node.port) },
+                { value: node.serverName ?? null },
+                { value: addressesText(node.addresses) },
                 // A node without a role has no value: a dash in the cell, and the last place in a sort.
                 { value: (node.nodeRole && nodeRoleText(saved.engine, node.nodeRole)) || null }
               ]

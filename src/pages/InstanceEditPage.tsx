@@ -62,6 +62,9 @@ export const InstanceEditPage = () => {
         <InstanceForm
           initial={instanceToFormInput(saved)}
           current={saved.nodes.map((node) => ({ id: node.idDatacenter, label: node.datacenterName }))}
+          currentServers={saved.nodes.flatMap(({ idDatacenter, idServer, serverName }) =>
+            idServer && serverName ? [{ idDatacenter, id: idServer, label: serverName }] : []
+          )}
           databases={saved.appDatabases.map((database) => database.name)}
           engineLocked
           submitLabel="Save instance"

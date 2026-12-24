@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { environmentOf } from '@/domains/environment'
-import { datacentersText, environmentsText, nodesText } from '@/instances/labels'
+import { addressesText, addressText, datacentersText, environmentsText, nodesText } from '@/instances/labels'
 
 describe('environmentsText', () => {
   it('names the one environment of an instance', () => {
@@ -60,5 +60,25 @@ describe('environmentOf', () => {
 
   it.each(['', 'production', 'QA'])('reads %j as "all"', (value) => {
     expect(environmentOf(value)).toBe('')
+  })
+})
+
+describe('addressText', () => {
+  it.each([
+    ['db1.example.test', 5432, 'db1.example.test:5432'],
+    ['10.0.0.1', 6379, '10.0.0.1:6379'],
+    ['2001:db8::1', 27_017, '[2001:db8::1]:27017']
+  ])('writes %s on port %i as %j', (host, port, text) => {
+    expect(addressText({ host, port })).toBe(text)
+  })
+
+  it('joins every address of a node, in order, and is empty for none', () => {
+    expect(
+      addressesText([
+        { host: 'b', port: 2 },
+        { host: 'a', port: 1 }
+      ])
+    ).toBe('b:2, a:1')
+    expect(addressesText([])).toBe('')
   })
 })

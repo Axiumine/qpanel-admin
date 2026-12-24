@@ -36,6 +36,7 @@ import { EngineStatsDocument } from '@/api/operations/adminResource/engineStats'
 import { GlobalStatsDocument } from '@/api/operations/adminResource/globalStats'
 import { InstanceDatabasesDocument } from '@/api/operations/adminResource/instanceDatabases'
 import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
+import { NodeServersDocument } from '@/api/operations/adminResource/nodeServers'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
 import { SessionDocument } from '@/api/operations/adminResource/session'
 import { SetSshAddressesDocument } from '@/api/operations/adminResource/setSshAddresses'
@@ -142,6 +143,7 @@ describe('the operations the SPA sends', () => {
       CreateDbInstance: CreateDbInstanceDocument,
       UpdateDbInstance: UpdateDbInstanceDocument,
       DeleteDbInstance: DeleteDbInstanceDocument,
+      NodeServers: NodeServersDocument,
       CreateDbAccount: CreateDbAccountDocument,
       UpdateDbAccount: UpdateDbAccountDocument,
       DeleteDbAccount: DeleteDbAccountDocument,

@@ -5,6 +5,7 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
 import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
+import type { SavedServer } from '@/components/instances/NodeServerFields'
 import { ParamFields } from '@/components/instances/ParamFields'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -38,6 +39,8 @@ export interface InstanceFormProps {
   initial: InstanceFormInput
   /** The datacenters a saved instance's nodes name, so that they are offered even when the picker's page lacks them. */
   current?: readonly Option[] | undefined
+  /** The servers a saved instance's nodes name, so that they are offered even when a picker's page lacks them. */
+  currentServers?: readonly SavedServer[] | undefined
   /** The names of the application databases a saved instance has: a Redis Cluster takes database `0` only. */
   databases?: readonly string[] | undefined
   /** An instance keeps its engine: the edit form shows it and does not offer it. */
@@ -64,6 +67,7 @@ const Fields = ({
   initial,
   datacenters,
   saved,
+  currentServers = [],
   databases = [],
   engineLocked,
   submitLabel,
@@ -192,7 +196,11 @@ const Fields = ({
             ) : null}
             <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
           </div>
-          <NodeFields datacenters={withSaved(datacenters, saved)} datacentersHint={moreThanListed(datacenters)} />
+          <NodeFields
+            datacenters={withSaved(datacenters, saved)}
+            datacentersHint={moreThanListed(datacenters)}
+            servers={currentServers}
+          />
           <ParamFields />
         </div>
         <SaveButton label={submitLabel} disabled={isSubmitting} />

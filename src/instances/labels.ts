@@ -21,3 +21,11 @@ export const datacentersText = (nodes: readonly NodeDatacenter[]): string =>
 
 /** How many nodes an instance has, for a table cell. */
 export const nodesText = (count: number): string => countOf(count, 'node')
+
+/** A host and a port as one text, an IPv6 address in brackets. */
+export const addressText = ({ host, port }: { readonly host: string; readonly port: number }): string =>
+  `${host.includes(':') ? `[${host}]` : host}:${String(port)}`
+
+/** Every address a node listens on, the one connections use first. */
+export const addressesText = (addresses: readonly { readonly host: string; readonly port: number }[]): string =>
+  addresses.map(addressText).join(', ')

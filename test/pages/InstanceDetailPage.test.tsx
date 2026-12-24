@@ -119,7 +119,7 @@ describe('the instance page', () => {
     expect(detail('Topology')).toBe(label)
   })
 
-  it('lists the nodes in their order, with the datacenter, host, port and role', async () => {
+  it('lists the nodes in their order, with the datacenter, server, addresses and role', async () => {
     await open({ nodes: [node(1, { nodeRole: 'witness', port: 27_017 }), node(2, { nodeRole: null })] })
 
     const rows = within(screen.getByRole('table', { name: 'Instance nodes' })).getAllByRole('row')
@@ -129,7 +129,23 @@ describe('the instance page', () => {
           .queryAllByRole('cell')
           .map((cell) => cell.textContent)
       )
-    ).toEqual([[], ['Datacenter 1', 'db1.example.test', '27017', 'Witness'], ['Datacenter 2', 'db2.example.test', '5432', '—']])
+    ).toEqual([
+      [],
+      ['Datacenter 1', 'server-1', 'db1.example.test:27017', 'Witness'],
+      ['Datacenter 2', 'server-2', 'db2.example.test:5432', '—']
+    ])
+  })
+
+  it('lists every address of a node, and a dash for a node that names no server', async () => {
+    const addresses = [
+      { host: '10.0.0.1', port: 5432 },
+      { host: '2001:db8::1', port: 6000 }
+    ]
+    await open({ nodes: [node(1, { idServer: null, serverName: null, addresses })] })
+
+    const cells = within(screen.getByRole('table', { name: 'Instance nodes' })).getAllByRole('cell')
+
+    expect(cells.map((cell) => cell.textContent)).toEqual(['Datacenter 1', '—', '10.0.0.1:5432, [2001:db8::1]:6000', '—'])
   })
 
   describe('sorting the nodes', () => {
@@ -143,20 +159,20 @@ describe('the instance page', () => {
       within(nodesTable())
         .getAllByRole('row')
         .slice(1)
-        .map((row) => within(row).getAllByRole('cell')[1]?.textContent?.split('.')[0])
+        .map((row) => within(row).getAllByRole('cell')[2]?.textContent?.split('.')[0])
 
     it('is in the saved order until a header is pressed, with every column sortable', async () => {
       await open({ engine: 'MONGODB', nodes: NODES })
 
       expect(hosts()).toEqual(['db10', 'db2', 'db9'])
-      expect(sortableColumns(nodesTable())).toEqual(['Datacenter', 'Host', 'Port', 'Role'])
+      expect(sortableColumns(nodesTable())).toEqual(['Datacenter', 'Server', 'Addresses', 'Role'])
       expect(sortedColumns(nodesTable())).toEqual([])
     })
 
     it.each([
       ['Datacenter', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
-      ['Host', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
-      ['Port', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
+      ['Server', ['db10', 'db2', 'db9'], ['db9', 'db2', 'db10']],
+      ['Addresses', ['db2', 'db9', 'db10'], ['db10', 'db9', 'db2']],
       // The role is ordered as it reads ("Arbiter", "Hidden member"), and the node without one comes last both ways.
       ['Role', ['db9', 'db2', 'db10'], ['db2', 'db9', 'db10']]
     ])('orders the nodes by %s, both ways, and gives the saved order back', async (words, ascending, descending) => {
@@ -179,7 +195,7 @@ describe('the instance page', () => {
         { engine: 'MONGODB', nodes: NODES, accounts: [account(1)] },
         { DbAccountConnection: accountConnectionReply({}, { engine: 'MONGODB', topology: 'REPLICA_SET', nodes: saved }) }
       )
-      pressHeader(nodesTable(), 'Host')
+      pressHeader(nodesTable(), 'Addresses')
       expect(hosts()).toEqual(['db2', 'db9', 'db10'])
 
       fireEvent.click(screen.getByRole('button', { name: 'Show connection of user1' }))
@@ -191,7 +207,7 @@ describe('the instance page', () => {
     it('asks the service for nothing', async () => {
       const { stub } = await open({ engine: 'MONGODB', nodes: NODES })
 
-      pressHeader(nodesTable(), 'Host')
+      pressHeader(nodesTable(), 'Addresses')
 
       expect(stub.calls).toHaveLength(1)
     })

@@ -7,6 +7,7 @@ import type { GraphQLReplies } from '../helpers/graphql'
 import { stubGraphQL } from '../helpers/graphql'
 import { instanceDetail } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
+import { serversPage } from '../helpers/servers'
 
 const DATACENTERS = datacenterOptionsPage([{ id: 'dc-1', name: 'Hetzner FSN1' }])
 
@@ -24,7 +25,7 @@ const addParam = () => {
 }
 
 const openNew = async (replies: GraphQLReplies = {}) => {
-  const stub = stubGraphQL({ DatacenterOptions: DATACENTERS, ...replies })
+  const stub = stubGraphQL({ DatacenterOptions: DATACENTERS, NodeServers: serversPage([]), ...replies })
   await renderRoute('/instances/new')
   await screen.findByLabelText('Name')
 
@@ -32,7 +33,12 @@ const openNew = async (replies: GraphQLReplies = {}) => {
 }
 
 const openEdit = async (overrides: Record<string, unknown>, replies: GraphQLReplies = {}) => {
-  const stub = stubGraphQL({ DbInstance: instanceDetail(1, overrides), DatacenterOptions: DATACENTERS, ...replies })
+  const stub = stubGraphQL({
+    DbInstance: instanceDetail(1, overrides),
+    DatacenterOptions: DATACENTERS,
+    NodeServers: serversPage([]),
+    ...replies
+  })
   await renderRoute('/instances/ins-1/edit')
   await screen.findByLabelText('Name')
 

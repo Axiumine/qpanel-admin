@@ -1,10 +1,11 @@
 import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
+import type { SavedServer } from '@/components/instances/NodeServerFields'
+import { NodeServerFields } from '@/components/instances/NodeServerFields'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
-import { TextField } from '@/components/ui/TextField'
 import type { Option } from '@/domains/options'
 import { EMPTY_NODE } from '@/instances/form'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
@@ -15,6 +16,8 @@ interface NodeFieldsProps {
   datacenters: readonly Option[]
   /** The sentence under each picker when it lists only the first of many, or `undefined`. */
   datacentersHint: string | undefined
+  /** The servers the saved nodes name. */
+  servers: readonly SavedServer[]
 }
 
 /**
@@ -22,10 +25,11 @@ interface NodeFieldsProps {
  * reorder; an instance has 1 to 50, so the last node cannot be removed and no more than 50 can be added. Each field is named with its
  * node's number (`Node 2 host`), so that a screen reader and a test can tell the rows apart.
  */
-export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) => {
+export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFieldsProps) => {
   const {
     register,
     control,
+    setValue,
     formState: { errors }
   } = useFormContext<InstanceFormInput, unknown, InstanceFormValues>()
   const nodes = useFieldArray({ control, name: 'nodes' })
@@ -49,7 +53,12 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
               label={`Node ${number} datacenter`}
               hint={datacentersHint}
               error={problems?.idDatacenter?.message}
-              {...register(`nodes.${index}.idDatacenter`)}
+              {...register(`nodes.${index}.idDatacenter`, {
+                // A server is in one datacenter: the one chosen before is not in the new one.
+                onChange: () => {
+                  setValue(`nodes.${index}.idServer`, '')
+                }
+              })}
             >
               <option value="">Choose a datacenter</option>
               {datacenters.map((option) => (
@@ -58,20 +67,7 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
                 </option>
               ))}
             </SelectField>
-            <TextField
-              label={`Node ${number} host`}
-              autoComplete="off"
-              hint="A host name or an IP address, with no port."
-              error={problems?.host?.message}
-              {...register(`nodes.${index}.host`)}
-            />
-            <TextField
-              label={`Node ${number} port`}
-              autoComplete="off"
-              inputMode="numeric"
-              error={problems?.port?.message}
-              {...register(`nodes.${index}.port`)}
-            />
+            <NodeServerFields index={index} saved={servers} />
             <NodeRoleField index={index} initial={field.nodeRole} />
             <div className="flex gap-2 self-center">
               <IconButton
@@ -114,8 +110,8 @@ export const NodeFields = ({ datacenters, datacentersHint }: NodeFieldsProps) =>
           label="Add node"
           disabled={nodes.fields.length >= NODES_MAX}
           onClick={() => {
-            // The row starts with its datacenter's list, which would take the focus.
-            nodes.append(EMPTY_NODE, { focusName: `nodes.${nodes.fields.length}.host` })
+            // The new row starts with its datacenter's list, which is what is chosen first.
+            nodes.append(EMPTY_NODE, { focusName: `nodes.${nodes.fields.length}.idDatacenter` })
           }}
         >
           <IconPlus />

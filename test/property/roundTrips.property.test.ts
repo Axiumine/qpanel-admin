@@ -120,7 +120,17 @@ describe('a saved row put back in its form and saved again', () => {
       fc.oneof(fc.string({ maxLength: 20 }), fc.double({ noNaN: true, noDefaultInfinity: true }), fc.boolean()),
       { maxKeys: 5, noNullPrototype: true }
     )
-    const node = fc.record({ idDatacenter: fc.constant('dc-1'), host: hostName, port, nodeRole: orNull(trimmed(100)) }, plain)
+    const address = fc.record({ customHost: orNull(hostName), customPort: orNull(port) }, plain)
+    const node = fc.record(
+      {
+        idDatacenter: fc.constant('dc-1'),
+        idServer: fc.constant('srv-1'),
+        // The service keeps no address written twice.
+        addresses: fc.uniqueArray(address, { maxLength: 3, selector: (entry) => JSON.stringify(entry) }),
+        nodeRole: orNull(trimmed(100))
+      },
+      plain
+    )
     const instance = fc.constantFrom(...ENGINES).chain((engine) =>
       fc.constantFrom(...ENGINE_TOPOLOGIES[engine]).chain((topology) =>
         fc.record({
@@ -145,7 +155,14 @@ describe('a saved row put back in its form and saved again', () => {
 
         // A negative zero is written `0`, which JSON does not tell apart either.
         expect(JSON.stringify(read.params)).toBe(JSON.stringify(saved.params))
-        expect({ ...read, params: {} }).toStrictEqual({ ...saved, params: {} })
+        // The datacenter is the server's: the form does not send it.
+        const nodes = saved.nodes.map(({ idServer, addresses, nodeRole }) => ({
+          idServer,
+          addresses: addresses.map(({ customHost, customPort }) => ({ host: customHost, port: customPort })),
+          nodeRole
+        }))
+
+        expect({ ...read, params: {} }).toStrictEqual({ ...saved, nodes, params: {} })
       })
     )
   })
