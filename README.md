@@ -332,8 +332,8 @@ search, sort or filter starts again from the first page.
   a number field (0 to 3650) and "Any time". The service includes the domains that have already expired. With no sort chosen the page names none:
   the service orders by name, or soonest expiry first while the filter is on. A sort the admin chose is kept.
 - **Columns**: the name (as a person reads it, `unicodeName`; the A-label is the link's tooltip when the two differ), registrar, client (a link), the
-  day it expires, the time left in a badge (red once expired, amber from 30 days out, "Expires today" counts as amber) and the price in euro with how
-  often it is invoiced.
+  day it expires, the time left (a green bar of the share of a year left, full from 365 days and empty once expired, before a badge: red once expired,
+  amber from 30 days out, "Expires today" counts as amber) and the price in euro with how often it is invoiced, or "Free" for a price of 0.
 - **The form** takes the name as a U-label or an A-label (`müller.de` or `xn--mller-kva.de`) and sends the A-label, normalised as the service does
   (`src/domains/dns.ts`: trim, lower case, `URL.parse` for the IDNA conversion, at least two labels, 63 per label, 253 in all, a TLD that is not all
   digits). The price is typed in euro the locale's way (§Numbers, money and dates) and sent as `priceCents` with integer arithmetic

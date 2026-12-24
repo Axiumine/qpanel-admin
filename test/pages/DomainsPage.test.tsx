@@ -157,7 +157,16 @@ describe('the domains page', () => {
 
       expect(price('domain-1.example.test')).toBe('€10.00 monthly')
       expect(price('domain-2.example.test')).toBe('€1,234.56 every six months')
-      expect(price('domain-3.example.test')).toBe('€0.00 one-off')
+      expect(price('domain-3.example.test')).toBe('Free')
+    })
+
+    it('shows the share of a year left as a bar before the badge', async () => {
+      await open({ Domains: domainsPage([domainRow(1, { daysToExpiry: 73 })]) })
+
+      const cell = within(rowOf('domain-1.example.test')).getAllByRole('cell')[4]
+
+      expect(cell?.firstElementChild?.firstElementChild).toBe(within(rowOf('domain-1.example.test')).getByRole('meter'))
+      expect(within(rowOf('domain-1.example.test')).getByRole('meter')).toHaveAttribute('aria-valuenow', '20')
     })
 
     it('says the time left in a badge: red once it has expired, amber from 30 days out, plain before that', async () => {
@@ -170,7 +179,7 @@ describe('the domains page', () => {
         ])
       })
 
-      const badge = (name: string) => within(rowOf(name)).getAllByRole('cell')[4]?.firstElementChild
+      const badge = (name: string) => within(rowOf(name)).getAllByRole('cell')[4]?.firstElementChild?.lastElementChild
 
       expect(badge('domain-1.example.test')).toHaveTextContent('Expired 5 days ago')
       expect(badge('domain-1.example.test')).toHaveClass('bg-danger')

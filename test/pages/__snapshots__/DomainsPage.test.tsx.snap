@@ -667,9 +667,27 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     data-label="Time left"
                   >
                     <span
-                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
+                      class="inline-flex items-center gap-2"
                     >
-                      107 days
+                      <span
+                        aria-label="Share of a year left"
+                        aria-valuemax="100"
+                        aria-valuemin="0"
+                        aria-valuenow="29"
+                        class="block h-2 w-16 shrink-0 overflow-hidden rounded-full bg-line"
+                        role="meter"
+                        title="29% of a year left"
+                      >
+                        <span
+                          class="block h-full bg-success"
+                          style="width: 29%;"
+                        />
+                      </span>
+                      <span
+                        class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
+                      >
+                        107 days
+                      </span>
                     </span>
                   </td>
                   <td
@@ -721,9 +739,27 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     data-label="Time left"
                   >
                     <span
-                      class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
+                      class="inline-flex items-center gap-2"
                     >
-                      107 days
+                      <span
+                        aria-label="Share of a year left"
+                        aria-valuemax="100"
+                        aria-valuemin="0"
+                        aria-valuenow="29"
+                        class="block h-2 w-16 shrink-0 overflow-hidden rounded-full bg-line"
+                        role="meter"
+                        title="29% of a year left"
+                      >
+                        <span
+                          class="block h-full bg-success"
+                          style="width: 29%;"
+                        />
+                      </span>
+                      <span
+                        class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap @max-3xl:rounded-box @max-3xl:whitespace-normal border border-line text-ink-muted"
+                      >
+                        107 days
+                      </span>
                     </span>
                   </td>
                   <td
