@@ -1302,6 +1302,16 @@ describe('the edit instance page', () => {
     expect(screen.getByLabelText('Node 1 host')).toHaveValue('srv-7')
   })
 
+  it.each([
+    ['loading', { pending: true }],
+    ['refused', refusedWithCode('INTERNAL_SERVER_ERROR', 'down')]
+  ])('shows the saved server of a node while the list of servers is %s', async (_state, NodeServers) => {
+    await openEdit({ NodeServers })
+
+    expect(optionsOf('Node 1 host')).toEqual(['Choose a server', 'server-1'])
+    expect(screen.getByLabelText('Node 1 host')).toHaveValue('srv-1')
+  })
+
   it('starts on no server, with the address written for it, a node saved before a node named one', async () => {
     await openEdit({
       DbInstance: saved({
