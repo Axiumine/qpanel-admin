@@ -7,6 +7,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DomainExportDocument } from '@/api/operations/adminResource/domainExport'
 import { DomainsDocument } from '@/api/operations/adminResource/domains'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
+import { ExpiryBar } from '@/components/domains/ExpiryBar'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
@@ -87,10 +88,18 @@ const columns = column.columns([
     )
   }),
   column.accessor('expiresOn', { header: 'Expires', cell: (info) => dayOf(info.getValue()) }),
-  column.accessor('daysToExpiry', { header: 'Time left', cell: (info) => <ExpiryBadge daysToExpiry={info.getValue()} /> }),
+  column.accessor('daysToExpiry', {
+    header: 'Time left',
+    cell: (info) => (
+      <span className="inline-flex items-center gap-2">
+        <ExpiryBar daysToExpiry={info.getValue()} />
+        <ExpiryBadge daysToExpiry={info.getValue()} />
+      </span>
+    )
+  }),
   column.accessor('priceCents', {
     header: 'Price',
-    cell: (info) => priceText(info.getValue(), info.row.original.invoiceFrequency)
+    cell: (info) => (info.getValue() === 0 ? 'Free' : priceText(info.getValue(), info.row.original.invoiceFrequency))
   })
 ])
 
