@@ -1,3 +1,4 @@
+import type { SavedServer } from '@/components/instances/NodeServerFields'
 import type { EnvironmentName } from '@/domains/environment'
 import type { EngineName, TopologyName } from '@/instances/engines'
 import type { AddressFormInput, InstanceFormInput, NodeFormInput, ParamFormInput } from '@/instances/schemas'
@@ -81,3 +82,11 @@ export const instanceToFormInput = (instance: {
     nodeRole: node.nodeRole ?? ''
   }))
 })
+
+/** The servers a saved instance's nodes name, with the datacenter each was saved under: a node with no server adds none. */
+export const instanceSavedServers = (
+  nodes: readonly { readonly idDatacenter: string; readonly idServer?: string | null; readonly serverName?: string | null }[]
+): SavedServer[] =>
+  nodes.flatMap(({ idDatacenter, idServer, serverName }) =>
+    idServer && serverName ? [{ idDatacenter, id: idServer, label: serverName }] : []
+  )

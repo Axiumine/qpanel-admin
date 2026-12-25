@@ -7,6 +7,7 @@ import {
   EMPTY_INSTANCE,
   EMPTY_NODE,
   EMPTY_PARAM,
+  instanceSavedServers,
   instanceToFormInput,
   paramsToRows
 } from '@/instances/form'
@@ -591,5 +592,21 @@ describe('the instance form values', () => {
       notes: 'note',
       nodes: [{ idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: 27_017 }], nodeRole: 'primary' }]
     })
+  })
+})
+
+describe('the saved servers of an instance', () => {
+  it('are the ones its nodes name, each under its datacenter', () => {
+    expect(instanceSavedServers([{ idDatacenter: 'dc-1', idServer: 'srv-1', serverName: 'web-1' }])).toEqual([
+      { idDatacenter: 'dc-1', id: 'srv-1', label: 'web-1' }
+    ])
+  })
+
+  it.each([
+    ['no server at all', { idServer: null, serverName: null }],
+    ['a server with no name', { idServer: 'srv-1', serverName: null }],
+    ['a name with no server', { idServer: null, serverName: 'web-1' }]
+  ])('leave out a node with %s', (_case, node) => {
+    expect(instanceSavedServers([{ idDatacenter: 'dc-1', ...node }])).toEqual([])
   })
 })

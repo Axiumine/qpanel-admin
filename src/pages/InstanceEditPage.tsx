@@ -8,7 +8,7 @@ import { InstanceForm } from '@/components/instances/InstanceForm'
 import { FormError } from '@/components/ui/FormError'
 import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
-import { instanceToFormInput } from '@/instances/form'
+import { instanceSavedServers, instanceToFormInput } from '@/instances/form'
 import { instanceLoadFailure, instanceSaveFailure } from '@/instances/messages'
 import type { InstanceFormValues } from '@/instances/schemas'
 
@@ -62,9 +62,7 @@ export const InstanceEditPage = () => {
         <InstanceForm
           initial={instanceToFormInput(saved)}
           current={saved.nodes.map((node) => ({ id: node.idDatacenter, label: node.datacenterName }))}
-          currentServers={saved.nodes.flatMap(({ idDatacenter, idServer, serverName }) =>
-            idServer && serverName ? [{ idDatacenter, id: idServer, label: serverName }] : []
-          )}
+          currentServers={instanceSavedServers(saved.nodes)}
           databases={saved.appDatabases.map((database) => database.name)}
           engineLocked
           submitLabel="Save instance"
