@@ -701,20 +701,20 @@ Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one dir
 The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `core.hooksPath`) do the light work; the tests run in
 `.github/workflows/gates.yml`, on the owner's self-hosted runners (owner, 2026-12-22):
 
-- `pre-commit`: secret guard, lint and format.
-- `pre-push`: Semgrep, trivy, lint, type-check.
-- A pull request and `main`: the same, plus the tests with coverage (100 on all four metrics).
+- `pre-commit`: secret guard, lint and format of the staged files.
+- `pre-push`: lint and format of the whole tree, type-check.
+- A pull request and `main`: lint and type-check again, plus Semgrep, trivy and the tests with coverage (100 on all four metrics).
 - A `v*` tag: all of that, plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate).
 
-No hook runs a test, so run `yarn test:cov` yourself before a push.
+No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. A Dependabot pull request runs its jobs on the CI runners outside the LAN (label `dependabot-ci`).
 
 **In CI the mutation run is split.** The job `checks` runs every other gate; then one `mutation` job for each part of `src/`
 (`scripts/mutation-shards.mjs`: `pages`, `records`, `machines`, `core`) mutates that part against the whole test suite, each asking the same score
 of 100. The job `gates`, the one a pull request requires, passes only if all of them did. `yarn test` and CI fail when a source file is in
 no part or in two.
 
-A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the types and the tests: `pre-push` and CI run
-Semgrep, trivy and lint only (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate of its row above.
+A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the types and the tests: `pre-push` runs lint
+alone, CI Semgrep, trivy and lint (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate of its row above.
 
 Never lower a threshold, never exclude a file from Stryker or coverage (`coverage-exempt.txt` takes exact paths with a reason), never skip
 a gate. The traps of this repo are in [`docs/traps.md`](./docs/traps.md); what every change must know is in [`CLAUDE.md`](./CLAUDE.md).
