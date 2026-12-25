@@ -156,6 +156,19 @@ describe('the domains page', () => {
       expect(asked[0]).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
     })
 
+    it('asks for the icons again each time the page is opened, so that a new icon shows', async () => {
+      const { stub } = await open({ RegistrarIcons: registrarIcons([null, null]) })
+
+      fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+      await screen.findByRole('heading', { level: 1, name: 'Settings' })
+      fireEvent.click(screen.getByRole('link', { name: 'Domains' }))
+      await screen.findByRole('table')
+
+      await waitFor(() => {
+        expect(stub.calls.filter((call) => call.operationName === 'RegistrarIcons')).toHaveLength(2)
+      })
+    })
+
     it('lists the domains all the same when the icons cannot be read', async () => {
       await open({ RegistrarIcons: refusedWithCode('INTERNAL', 'a message of the service') })
 
