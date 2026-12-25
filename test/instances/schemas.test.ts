@@ -9,7 +9,8 @@ import {
   EMPTY_PARAM,
   instanceSavedServers,
   instanceToFormInput,
-  paramsToRows
+  paramsToRows,
+  savedServerOf
 } from '@/instances/form'
 import {
   ADDRESSES_MAX,
@@ -455,6 +456,13 @@ describe('the issues the rules raise', () => {
   ])('are custom issues for %s', (_label, overrides) => {
     expect(codesOf(instance(overrides))).toEqual(['custom'])
   })
+
+  it('are custom issues for an address listed twice', () => {
+    const address = { host: 'db1.example.test', port: '27017' }
+    const nodes = [{ idDatacenter: 'dc-1', idServer: 'srv-1', addresses: [address, address], nodeRole: '' }]
+
+    expect(codesOf(instance({ nodes }))).toEqual(['custom'])
+  })
 })
 
 describe('the instance form values', () => {
@@ -608,5 +616,19 @@ describe('the saved servers of an instance', () => {
     ['a name with no server', { idServer: null, serverName: 'web-1' }]
   ])('leave out a node with %s', (_case, node) => {
     expect(instanceSavedServers([{ idDatacenter: 'dc-1', ...node }])).toEqual([])
+  })
+})
+
+describe('the saved server of a node', () => {
+  const server = (idDatacenter: string, id: string) => ({ idDatacenter, id, label: `${id} of ${idDatacenter}` })
+  const saved = [server('dc-2', 'srv-1'), server('dc-1', 'srv-2'), server('dc-1', 'srv-1')]
+
+  it('is the one with its id in its datacenter', () => {
+    expect(savedServerOf(saved, 'dc-1', 'srv-1')).toEqual(server('dc-1', 'srv-1'))
+  })
+
+  it('is none for a server the saved nodes do not name there, or when nothing was saved', () => {
+    expect(savedServerOf(saved, 'dc-2', 'srv-2')).toBeUndefined()
+    expect(savedServerOf(undefined, 'dc-1', 'srv-1')).toBeUndefined()
   })
 })

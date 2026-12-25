@@ -90,3 +90,10 @@ export const instanceSavedServers = (
   nodes.flatMap(({ idDatacenter, idServer, serverName }) =>
     idServer && serverName ? [{ idDatacenter, id: idServer, label: serverName }] : []
   )
+
+/** The saved server a node's picker stands on: the one with its id in its datacenter, if the saved nodes name it. */
+export const savedServerOf = (
+  saved: readonly SavedServer[] | undefined,
+  idDatacenter: string,
+  idServer: string
+): SavedServer | undefined => saved?.find((server) => server.id === idServer && server.idDatacenter === idDatacenter)

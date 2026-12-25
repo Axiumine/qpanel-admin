@@ -17,7 +17,7 @@ interface NodeFieldsProps {
   /** The sentence under each picker when it lists only the first of many, or `undefined`. */
   datacentersHint: string | undefined
   /** The servers the saved nodes name. */
-  servers: readonly SavedServer[]
+  servers?: readonly SavedServer[] | undefined
 }
 
 /**
@@ -110,8 +110,8 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
           label="Add node"
           disabled={nodes.fields.length >= NODES_MAX}
           onClick={() => {
-            // The new row starts with its datacenter's list, which is what is chosen first.
-            nodes.append(EMPTY_NODE, { focusName: `nodes.${nodes.fields.length}.idDatacenter` })
+            // The focus goes to the new row's first field, its datacenter: what is chosen first.
+            nodes.append(EMPTY_NODE)
           }}
         >
           <IconPlus />

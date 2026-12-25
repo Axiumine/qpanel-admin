@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -779,6 +779,7 @@ describe('the new instance page', () => {
       choose('Node 1 datacenter', 'dc-1')
       await chooseServer(1)
       expect(address()).toHaveAttribute('placeholder', '10.0.0.1')
+      expect(screen.getByLabelText('Node 1 host')).not.toHaveAccessibleDescription()
 
       choose('Engine', 'REDIS')
       expect(port()).toHaveAttribute('placeholder', '6379')
@@ -1310,6 +1311,22 @@ describe('the edit instance page', () => {
 
     expect(optionsOf('Node 1 host')).toEqual(['Choose a server', 'server-1'])
     expect(screen.getByLabelText('Node 1 host')).toHaveValue('srv-1')
+  })
+
+  it('asks for the servers of a datacenter again each time the page is opened, so that a new server is offered', async () => {
+    const { stub, router } = await openEdit()
+    const asked = () => stub.calls.filter((call) => call.operationName === 'NodeServers')
+    await waitFor(() => {
+      expect(optionsOf('Node 1 host')).toContain('web-2')
+    })
+    const before = asked().length
+
+    await act(() => router.navigate({ to: '/settings' }))
+    await act(() => router.navigate({ to: '/instances/$id/edit', params: { id: 'ins-1' } }))
+
+    await waitFor(() => {
+      expect(asked()).toHaveLength(before * 2)
+    })
   })
 
   it('starts on no server, with the address written for it, a node saved before a node named one', async () => {
