@@ -67,7 +67,7 @@ const Fields = ({
   initial,
   datacenters,
   saved,
-  currentServers = [],
+  currentServers,
   databases = [],
   engineLocked,
   submitLabel,

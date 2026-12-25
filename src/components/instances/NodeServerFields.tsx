@@ -10,6 +10,7 @@ import type { Option } from '@/domains/options'
 import { moreThanListed, withCurrent } from '@/domains/options'
 import { ENGINE_KEY } from '@/instances/engines'
 import { EMPTY_ADDRESS } from '@/instances/form'
+import { savedServerOf } from '@/instances/form'
 import { useNodeServers } from '@/instances/options'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
 import { ADDRESSES_MAX } from '@/instances/schemas'
@@ -105,7 +106,7 @@ interface NodeServerFieldsProps {
   /** The place of the node in the list. */
   index: number
   /** The servers the saved nodes name. */
-  saved: readonly SavedServer[]
+  saved?: readonly SavedServer[] | undefined
 }
 
 /**
@@ -123,7 +124,7 @@ const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idD
   const { servers, failed } = useNodeServers(idDatacenter)
 
   const listed = servers?.items.map((item) => ({ id: item.id, label: item.name })) ?? []
-  const current = saved.find((server) => server.id === idServer && server.idDatacenter === idDatacenter)
+  const current = savedServerOf(saved, idDatacenter, idServer)
   // The saved server is offered while the list loads and when it cannot: the picker shows what the form holds.
   const options = withCurrent({ options: listed, total: listed.length }, current)
   const chosen = servers?.items.find((item) => item.id === idServer)
@@ -145,7 +146,7 @@ const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idD
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-48">
           <SelectField
-            key={servers === undefined ? 'waiting' : 'listed'}
+            key={servers?.total}
             label={`Node ${String(index + 1)} host`}
             hint={hint()}
             error={errors.nodes?.[index]?.idServer?.message}

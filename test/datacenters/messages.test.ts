@@ -7,6 +7,7 @@ import {
   DATACENTER_GONE,
   DATACENTER_IN_USE,
   DATACENTER_LOAD_UNAVAILABLE,
+  DATACENTER_MAP_UNAVAILABLE,
   DATACENTER_NAME_TAKEN,
   DATACENTER_OPTIONS_UNAVAILABLE,
   DATACENTER_REFUSED,
@@ -14,7 +15,8 @@ import {
   datacenterDeleteFailure,
   datacenterLoadFailure,
   DATACENTERS_LOAD_UNAVAILABLE,
-  datacenterSaveFailure
+  datacenterSaveFailure,
+  MAP_VIEW_SAVE_UNAVAILABLE
 } from '@/datacenters/messages'
 
 const coded = (code: string) =>
@@ -32,6 +34,8 @@ describe('the datacenter sentences', () => {
     expect(DATACENTER_IN_USE).toBe('This datacenter still hosts instance nodes or servers.')
     expect(DATACENTER_DELETE_UNAVAILABLE).toBe('Could not delete the datacenter. Try again in a moment.')
     expect(DATACENTER_OPTIONS_UNAVAILABLE).toBe('Could not load the datacenters to choose from. Try again in a moment.')
+    expect(DATACENTER_MAP_UNAVAILABLE).toBe('Could not load the datacenter map. Try again in a moment.')
+    expect(MAP_VIEW_SAVE_UNAVAILABLE).toBe('Could not save the map view.')
   })
 })
 
