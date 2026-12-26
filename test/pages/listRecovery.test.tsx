@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { auditActions, auditEvents, auditPage } from '../helpers/audit'
 import { callsOf } from '../helpers/calls'
 import { clientRows, clientsPage } from '../helpers/clients'
-import { datacenterDetail, datacenterMap, datacenterRows, datacentersPage } from '../helpers/datacenters'
+import {
+  datacenterDetail,
+  datacenterMap,
+  datacenterProviderDetail,
+  datacenterRows,
+  datacentersPage
+} from '../helpers/datacenters'
 import { domainRows, domainsPage, PICKERS } from '../helpers/domains'
 import { press } from '../helpers/forms'
 import type { GraphQLReplies, GraphQLReply } from '../helpers/graphql'
@@ -57,7 +63,7 @@ const LISTS: readonly (readonly [string, List])[] = [
       path: '/datacenters/dc-1',
       operation: 'Servers',
       rows: serversPage(serverRows(25), 26),
-      others: { Datacenter: datacenterDetail(1) },
+      others: { Datacenter: datacenterDetail(1), DbInstances: { pending: true } },
       heading: 'Servers'
     }
   ],
@@ -115,11 +121,78 @@ describe.each(LISTS)('the list of %s', (_name, { path, operation, rows, others, 
     press('Try again')
 
     expect(await screen.findByText('26–50 of 26')).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The toast goes with the line, a moment after the rows are drawn.
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
     expect(callsOf(stub.calls, operation).map((call) => call.variables.offset)).toEqual([0, 25, 25])
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByRole('heading', { name: heading }))
     })
+  })
+})
+
+type Asked = Pick<List, 'path' | 'operation' | 'others'>
+
+/** Every list and the map, which all say a failed read with a way to ask again. */
+const ASKED_AGAIN: readonly (readonly [string, Asked])[] = [
+  ...LISTS.map(([name, list]) => [`list of ${name}`, list] as const),
+  ['list of GPU models', { path: '/settings/gpus', operation: 'Gpus', others: {} }],
+  ['list of ISO images', { path: '/settings', operation: 'IsoImages', others: {} }],
+  ['list of datacenter providers', { path: '/settings/datacenter-providers', operation: 'DatacenterProviders', others: {} }],
+  [
+    'list of servers of a provider',
+    {
+      path: '/datacenter-providers/prov-1/servers',
+      operation: 'ProviderServers',
+      others: { DatacenterProvider: datacenterProviderDetail(1) }
+    }
+  ],
+  [
+    'list of instances of a datacenter',
+    {
+      path: '/datacenters/dc-1',
+      operation: 'DbInstances',
+      others: { Datacenter: datacenterDetail(1), Servers: serversPage([]) }
+    }
+  ],
+  ['map of the datacenters', { path: '/datacenters', operation: 'DatacenterMap', others: { Datacenters: datacentersPage([]) } }]
+]
+
+describe.each(ASKED_AGAIN)('a %s that cannot be read', (_name, { path, operation, others }) => {
+  it('says it is asking again, then says a second failure anew', async () => {
+    let answer = () => {}
+    const gate = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    const failed = refusedWithCode('INTERNAL', 'x')
+    const stub = stubGraphQL({ ...others, [operation]: [failed, { ...failed, gate }] })
+    await renderRoute(path)
+    const again = await screen.findByRole('button', { name: 'Try again' })
+    const first = await screen.findByRole('alert')
+    act(() => {
+      again.focus()
+    })
+
+    press('Try again')
+
+    expect(await screen.findByText('Trying again…')).toHaveAttribute('role', 'status')
+    expect(again).toHaveAttribute('aria-disabled', 'true')
+    press('Try again')
+
+    await act(async () => {
+      answer()
+    })
+
+    // A new toast, which a screen reader reads out: the same words in the one already there would be silence.
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).not.toBe(first)
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(first.textContent)
+    expect(screen.queryByText('Trying again…')).not.toBeInTheDocument()
+    expect(again).not.toHaveAttribute('aria-disabled')
+    expect(again).toHaveFocus()
+    expect(callsOf(stub.calls, operation)).toHaveLength(2)
   })
 })
 
@@ -169,7 +242,7 @@ const DELETING: readonly (readonly [string, Deleting])[] = [
       path: '/datacenters/dc-1',
       operation: 'Servers',
       mutation: 'DeleteServer',
-      others: { Datacenter: datacenterDetail(1) },
+      others: { Datacenter: datacenterDetail(1), DbInstances: { pending: true } },
       heading: 'Servers',
       page: (count, total) => serversPage(serverRows(count), total),
       bin: 'Delete server server-1',

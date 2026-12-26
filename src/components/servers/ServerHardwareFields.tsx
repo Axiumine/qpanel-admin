@@ -5,13 +5,16 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { IsoImageOptionsDocument } from '@/api/operations/adminResource/isoImageOptions'
 import { ServerDiskRows } from '@/components/servers/ServerDiskRows'
+import { ServerGpuFields } from '@/components/servers/ServerGpuFields'
 import { Button } from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
 import {
+  CURRENCIES,
   RAID_KIND_LABEL,
   RAID_KINDS,
   RAID_LEVEL_LABEL,
@@ -29,10 +32,12 @@ interface ServerHardwareFieldsProps {
   errors: FieldErrors<ServerFormInput>
   /** The ISO image the server has: offered before the list is read, and when the list does not reach it. */
   current: { readonly id: string; readonly name: string } | null
+  /** The GPUs the server has, for the same reason (`ServerGpuFields`). */
+  currentGpus: readonly { readonly idGpu: string; readonly name: string }[]
 }
 
-/** The part of the server form about the machine and its cost: CPUs, RAM, disks, RAID groups, price, renewal and ISO image. */
-export const ServerHardwareFields = ({ control, register, errors, current }: ServerHardwareFieldsProps) => {
+/** The part of the server form about the machine and its cost: CPUs, RAM, disks, RAID groups, GPUs, price, renewal and ISO image. */
+export const ServerHardwareFields = ({ control, register, errors, current, currentGpus }: ServerHardwareFieldsProps) => {
   const disks = useWatch({ control, name: 'disks' })
   const groups = useFieldArray({ control, name: 'raidGroups' })
   // The disks of all the groups count against one limit, whichever group takes the next one.
@@ -142,14 +147,22 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
           </Button>
         </div>
       ) : null}
+      <ServerGpuFields control={control} register={register} errors={errors} current={currentGpus} />
 
       <TextField
-        label="Monthly price (EUR)"
+        label="Monthly price"
         inputMode="decimal"
         autoComplete="off"
         error={errors.monthlyPrice?.message}
         {...register('monthlyPrice')}
       />
+      <SelectField label="Price currency" {...register('monthlyPriceCurrency')}>
+        {CURRENCIES.map((currency) => (
+          <option key={currency} value={currency}>
+            {currency}
+          </option>
+        ))}
+      </SelectField>
       <SelectField label="Renewed" {...register('renewalMonths')}>
         <option value="">Not set</option>
         {RENEWAL_MONTHS.map((months) => (
@@ -166,10 +179,10 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
         {...register('renewalDate')}
       />
 
+      {error === undefined ? null : <ErrorToast message={ISO_IMAGE_OPTIONS_UNAVAILABLE} cause={error} />}
       <SelectField
         label="ISO image"
-        hint="The list is kept in Settings."
-        error={error === undefined ? undefined : ISO_IMAGE_OPTIONS_UNAVAILABLE}
+        hint={error === undefined ? 'The list is kept in Settings.' : ISO_IMAGE_OPTIONS_UNAVAILABLE}
         {...register('idIsoImage')}
       >
         <option value="">None</option>

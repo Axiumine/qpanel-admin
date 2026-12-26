@@ -44,6 +44,7 @@ import {
 import { appDatabase, appUser, FAKE_PASSWORD, instanceDetail, usingSubdomain } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
+import { findErrorToast } from '../helpers/toasts'
 
 const open = async (overrides: Record<string, unknown> = {}, replies: GraphQLReplies = {}, after?: Record<string, unknown>) => {
   const stub = stubGraphQL({
@@ -175,7 +176,7 @@ describe('the application databases of an instance', () => {
 
       expect(columnsOf(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password', 'Actions'])
       expect(sortableColumns(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password'])
-      expect(usersOf('shop1').querySelector('input, textarea, select')).toBeNull()
+      expect(usersOf('shop1').querySelector('tbody :is(input, textarea, select)')).toBeNull()
       expect(cellsOf(userRow('app1'))).toEqual(['app1', '—', MASK, ''])
       expect(buttonsOf(userRow('app1'))).toEqual([
         'Show password of app1',
@@ -270,7 +271,7 @@ describe('the application databases of an instance', () => {
 
       fireEvent.click(within(userRow('app1')).getByRole('button', { name: 'Show password of app1' }))
 
-      expect(await within(userRow('app1')).findByRole('alert')).toHaveTextContent(REVEAL_RATE_LIMITED)
+      expect(await screen.findByRole('alert')).toHaveTextContent(REVEAL_RATE_LIMITED)
     })
 
     it('has a Connection button for each user, which opens the panel of that user', async () => {
@@ -416,7 +417,8 @@ describe('the application databases of an instance', () => {
 
       press('Save new database')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Database name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Database name')).toHaveValue('orders')
     })
@@ -506,7 +508,8 @@ describe('the application databases of an instance', () => {
 
       press('Save database')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Database name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.getByLabelText('Database name')).toHaveValue('other')
     })
   })
@@ -549,14 +552,13 @@ describe('the application databases of an instance', () => {
     it.each([
       ['a database that is gone', 'NOT_FOUND', DATABASE_GONE],
       ['any other refusal', 'INTERNAL', DATABASE_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that database only', async (_label, code, sentence) => {
+    ])('says its own sentence for %s', async (_label, code, sentence) => {
       await openDelete({ DeleteAppDatabase: refusedWithCode(code, 'a message of the service') })
 
       fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Delete database shop1' }))
       await confirm('Delete this database?')
 
-      expect(await within(databaseCard('shop1')).findByRole('alert')).toHaveTextContent(sentence)
-      expect(within(databaseCard('shop2')).queryByRole('alert')).not.toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.getByRole('heading', { level: 3, name: 'shop1' })).toBeInTheDocument()
     })
 
@@ -723,7 +725,8 @@ describe('the application databases of an instance', () => {
 
       press('Save new user')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Username')).toHaveValue('app')
       expect(screen.getByLabelText('Password')).toHaveValue('')
@@ -815,7 +818,8 @@ describe('the application databases of an instance', () => {
 
       press('Save user')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.getByLabelText('Username')).toHaveValue('app1')
     })
   })
@@ -856,16 +860,13 @@ describe('the application databases of an instance', () => {
     it.each([
       ['a user that is gone', 'NOT_FOUND', USER_GONE],
       ['any other refusal', 'INTERNAL', USER_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that user only', async (_label, code, sentence) => {
+    ])('says its own sentence for %s', async (_label, code, sentence) => {
       await openDelete({ DeleteAppDatabaseUser: refusedWithCode(code, 'a message of the service') })
 
       fireEvent.click(within(userRow('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent(sentence)
-      expect(screen.getAllByRole('alert')).toHaveLength(1)
-      expect(alert.closest('tr')?.previousElementSibling).toBe(userRow('app1'))
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     })
 
     it('drops the sentence when the admin opens the editor of that user', async () => {

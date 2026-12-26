@@ -4,7 +4,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { codeOf, ERROR_CODE } from '@/api/errors'
 import { ServerHardwareDocument } from '@/api/operations/adminResource/serverHardware'
 import { ServerForm } from '@/components/servers/ServerForm'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
@@ -41,7 +41,7 @@ export const ServerEditForm = ({ server, onSave, onCancel }: ServerEditFormProps
         {error === undefined ? (
           <Loading label="Loading the server…" />
         ) : (
-          <FormError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVERS_LOAD_UNAVAILABLE} />
+          <ContentError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVERS_LOAD_UNAVAILABLE} cause={error} />
         )}
       </div>
     )
@@ -51,6 +51,7 @@ export const ServerEditForm = ({ server, onSave, onCancel }: ServerEditFormProps
     <ServerForm
       initial={serverToFormInput({ ...server, ...hardware })}
       isoImage={hardware.isoImage ?? null}
+      gpus={hardware.gpus}
       submitLabel="Save server"
       onSave={onSave}
       onCancel={onCancel}

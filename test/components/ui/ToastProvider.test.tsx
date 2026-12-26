@@ -172,23 +172,62 @@ describe('ToastProvider', () => {
     })
   })
 
-  it('gives an error longer than a notice', () => {
-    expect(TOAST_MS).toStrictEqual({ notice: 6_000, error: 15_000 })
+  it('gives a notice a time and an error none', () => {
+    expect(TOAST_MS).toStrictEqual({ notice: 6_000, error: Number.POSITIVE_INFINITY })
   })
 
-  it.each([
-    ['a notice', 'notice', 6_000],
-    ['an error', 'error', 15_000]
-  ] as const)('takes %s away by itself after its time, and not before', (_label, tone, ms) => {
+  it('takes a notice away by itself after its time, and not before', () => {
     vi.useFakeTimers()
     const { result } = mount()
-    show(result.current, { message: 'For a while.', tone })
+    show(result.current, { message: 'For a while.' })
 
-    wait(ms - 1)
+    wait(5_999)
     expect(messages()).toEqual(['For a while.'])
 
     wait(1)
     expect(toastItems()).toEqual([])
+  })
+
+  it('leaves an error up until it is closed', () => {
+    vi.useFakeTimers()
+    const { result } = mount()
+    show(result.current, { message: 'Not done.', tone: 'error' })
+
+    wait(3_600_000)
+
+    expect(messages()).toEqual(['Not done.'])
+  })
+
+  it('makes an error an alert, and a notice none', () => {
+    const { result } = mount()
+
+    show(result.current, { message: 'Done.' })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    show(result.current, { message: 'Not done.', tone: 'error' })
+    expect(screen.getByRole('alert')).toHaveTextContent('Not done.')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Done.Not done.')
+  })
+
+  it("leaves an error's words out of Radix's announcement: the alert says them, once", async () => {
+    const { result } = mount()
+
+    show(result.current, { message: 'Not done.', tone: 'error' })
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Notification')
+    })
+    expect(screen.getByRole('status')).not.toHaveTextContent('Not done.')
+  })
+
+  it('has a repeated error once, as the newest, and a repeated notice twice', () => {
+    const { result } = mount()
+
+    const [first] = show(result.current, { message: 'Not done.', tone: 'error' }, { message: 'Done.' })
+    const [again] = show(result.current, { message: 'Not done.', tone: 'error' }, { message: 'Done.' })
+
+    expect(again).not.toBe(first)
+    expect(messages()).toEqual(['Done.', 'Not done.', 'Done.'])
   })
 })
 

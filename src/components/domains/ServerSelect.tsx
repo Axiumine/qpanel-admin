@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import type { SelectFieldProps } from '@/components/ui/SelectField'
 import { SelectField } from '@/components/ui/SelectField'
@@ -25,13 +25,17 @@ export const ServerSelect = ({ saved, ...select }: ServerSelectProps) => {
   const { page, failed } = useServerOptions()
 
   const instead = (content: ReactNode) => (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" data-invalid={select.error === undefined ? undefined : ''}>
       {content}
-      {select.error === undefined ? null : <FormError message={select.error} />}
+      {select.error === undefined ? null : (
+        <p role="alert" className="text-xs text-danger">
+          {select.error}
+        </p>
+      )}
     </div>
   )
 
-  if (failed) return instead(<FormError message={SERVER_OPTIONS_UNAVAILABLE} />)
+  if (failed) return instead(<ContentError message={SERVER_OPTIONS_UNAVAILABLE} />)
   if (page === undefined) return instead(<Loading label="Loading the servers…" />)
 
   const options = withCurrent(page, saved)

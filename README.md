@@ -16,13 +16,14 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
-| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
+| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*, *GPUs*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
 | `/settings/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/settings/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
 | `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password, logo, map color (only the name is required) | the same guard as `/` |
 | `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
+| `/settings/gpus` | GPU models: a table by name (sort and filter), add, rename and delete in place | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
@@ -34,9 +35,9 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row; under it, the map | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider (one of the list in Settings, or none), region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
-| `/datacenters/$id` | One datacenter: its fields, its map, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
+| `/datacenters/$id` | One datacenter: its fields, its map, edit, its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) and its database instances | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
-| `/datacenter-providers/$id/servers` | The servers of every datacenter of one provider, read only (sort, paging); opened from the provider's name in the list of datacenters | the same guard as `/` |
+| `/datacenter-providers/$id/servers` | The servers of every datacenter of one provider, read only (sort, filter, paging); opened from the provider's name in the list of datacenters | the same guard as `/` |
 | `/servers/$id` | One server: its public (an IPv6 one with or without a prefix length, `/64`), private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
 | `/ssh-identities` | SSH identities shared by several users: the list (search, paging) with how many users have each, add, edit, delete in place | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
@@ -75,9 +76,9 @@ session.
   hidden at first and have a toggle that shows the text (§Password fields). The token proves that
   whoever sets the instance up controls the server: the public authorization service prints it in its log at each start while there is
   no admin (parent ADR-008). The service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
-  form shows. A wrong token is "The setup token is not valid." and nothing more. Setup also logs in: the token goes to the store and the
+  form shows. A wrong token is "The setup token is not valid. Copy it again from the log of the public authorization service." and nothing more. Setup also logs in: the token goes to the store and the
   admin to the dashboard.
-- **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password.", which never
+- **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password. Check both and try again.", which never
   says which half was wrong and is the SPA's own text, not the service's. A 429 says to try later. After `?redirect=` is checked to be a
   path of this origin (`safeRedirect`) the admin goes back to where the guard turned them away.
 - **Sign out.** "Log out of this session" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
@@ -90,12 +91,14 @@ session.
   (`src/pages/SettingsPage.tsx`) is what follows. *ISO images* (`src/components/isoImages/`): the images a server can be installed
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
   form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), RAID groups (hardware or software, RAID 0, 1, 5,
-  6, 10, 50 or 60, each with its own disks), monthly price, renewal period and renewal date, all optional; the server's page
-  shows them under *Server info*. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
+  6, 10, 50 or 60, each with its own disks), GPUs, monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's
+  page shows them under *Server info*. *GPUs* (`src/pages/GpusPage.tsx`, `/settings/gpus`) is a tab of its own: the models a server can have,
+  each a name, in a table sorted and filtered by it, added, renamed and deleted in place; one a server still has is not deleted. A server's form takes a row per model with how many of
+  it (1 to 64, 16 models at most, none twice), and *Server info* writes the model alone for one and `model × N` for more. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
     to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once
-    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy." A toast says how many other
+    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy. Choose a stronger one." A toast says how many other
     sessions ended ("Password changed. Your other 2 sessions have ended."); when `signedOut` is true the service ended this one too and the
     admin leaves as for any sign-out, with a full page load to `/login`.
   - *Change email address* (`requestEmailChange(newEmail, currentPassword)`): a notice goes to the current address and a link to the new one.
@@ -215,12 +218,31 @@ with no sort are those of buttons (actions, details), whose headers are for a sc
 - **Lists** (the five `DataTable`s and the audit log, `useSortedPaging`) send `sort: [{ field, direction }]` in order, an empty list for the
   default. The service sorts, breaks ties and puts missing values last. Another sort goes back to page 1; a page turn, a search or a filter keeps
   the sort. A domain's "Time left" sorts by the expiry day, as "Expires" does: both headers show it, and "Expires" carries `aria-sort`.
-- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable` and `ServiceTable`;
+- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable`, `ServiceTable` and `GpuTable`;
   `useSortedRows`) are sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
   (`9.6` before `17.2`); text without regard to case; a value there is none of (a dash, "Unknown") comes last in both directions; a total stays at
   the bottom; a column of the databases grid goes by databases, then users; the password column of accounts and users by whether one is stored,
   those without first. The sort lasts while the page is open. Sorting the nodes changes nothing
   else: the connection panels keep the saved order.
+
+## Filtering tables
+
+Every column of data in every table can be filtered too: a row of fields under the headers (`FilterRow`, `src/components/ui/FilterRow.tsx`), each
+named "Filter <column>". All that is typed applies together, and with the list's search and other filters.
+
+| Column | Field | Keeps the rows where |
+|---|---|---|
+| text | a text | the value contains it, whatever the case |
+| one of a few values, yes or no | a choice | the value is the one chosen |
+| date | from, to (days, UTC, both included) | the day is inside the range |
+| number, price in euros | min, max | the number is inside the range |
+
+- **Lists** (`toFilterInput`, `src/lists/filters.ts`) send `filter` to the service once the typing pauses (250 ms, `useSortedPaging`), from page 1.
+  A date half typed or a text that is no number is left out. A client status filter on "Archived" asks for the archived clients whatever "Show
+  archived" says. The export reads the list as filtered.
+- **Tables that have all their rows** (`useFilteredRows`) filter in the browser, as typed. A choice offers the values the rows hold. A line with an
+  open form, or with something open under it, stays whatever is typed. A total is not filtered. The databases grid counts the databases.
+- Of a password only whether there is one is ever filtered.
 
 ## Narrow windows
 
@@ -233,7 +255,7 @@ No page scrolls sideways at 500 px or at 390 px.
   `@3xl:`) the cells are closer and the text smaller. A long email address, website, action, subject or IP address is cut with an ellipsis and is whole
   in its tooltip (a line's details in the audit log write the subject and the IP address whole), and a domain's time left may take a second line.
   Under 36rem a table is **stacked** (`table.stacked`, `src/styles.css`): one row under the other, each value whole under the name of its column
-  (the cell's `data-label`), the headers kept as a row of the buttons that sort. Tables of accounts and users have a rule of their own ("One line
+  (the cell's `data-label`), the headers kept as a row of the buttons that sort and the filters wrapped under it, each under its name. Tables of accounts and users have a rule of their own ("One line
   stays one line").
 
 ## CSV export
@@ -265,24 +287,35 @@ The words of the app are English. Numbers, money, dates and times are written th
   refused; so is a comma where it groups thousands (`12,50` in English). The service is sent `priceCents`, made with integer arithmetic.
 - **Tests** run in `en-GB` (`vitest.setup.ts`) and set another locale with `stubLocale` (`test/helpers/locale.ts`).
 
-## Notices: toasts
+## Notices and errors: toasts
 
-What was done, or could not be, is said in a toast: a copy ("Copied.", "Password copied.", "Nothing was copied." with why), a password changed, an
-email change requested, a registrar or a datacenter deleted, a user made and not linked. `ToastProvider` (`src/components/ui/ToastProvider.tsx`,
-Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed in or not, and a toast stays while the admin moves between pages.
-A component calls `useToasts().show({ message, tone, channel })` (`src/lib/toasts.ts`).
+What was done, or could not be, is said in a toast: a copy ("Copied.", "Password copied.", "Nothing was copied." with why), a password changed, a
+registrar deleted, and **every refusal and failure**: a refused save, delete, reveal, sign-in or other action, and a failed read. No page draws a
+banner. `ToastProvider` (`src/components/ui/ToastProvider.tsx`, Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed
+in or not, and a toast stays while the admin moves between pages. A component calls `useToasts().show({ message, tone, channel })`
+(`src/lib/toasts.ts`), or one of these:
 
-- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button, a cross at its top right
-  corner; Escape closes the newest one, or the one the keyboard is on (F8 takes the keyboard to them), and the clock stops while the pointer or the keyboard rests on them. A screen reader
-  is told of each.
-- There is one toast about the clipboard at a time (`channel`): the last copy asked for.
-- A message is one of the app's own sentences, with names at most: never a password, a token or the service's text. Toasts live in memory only, so a
-  full page load drops them.
+| For | Use | The toast goes |
+|---|---|---|
+| a refused action | `useErrorToast` (`useSaveFailure` for a form, `useOneEditor().report` for a section) | when this place shows another, a new try starts or one works |
+| a read with nothing left to show | `ContentError` (also `LoadFailure`, which adds "Try again"): a toast and one line in place of the content | with the line |
+| a read the page can do without | `ErrorToast`: a picker's options, a filter | with the component |
 
-What stays on the page instead, because the admin has to act on it or it has to outlive a page load: the refusal of a form or of an action (`FormError`,
-next to what was refused), the message under a field, "Loading…" lines, the login page's `?signout=unconfirmed` sentence, the confirm-email page's
-answer with its link to the login page, "The password will be removed when you save." and "The icon will be removed when you save.", and the
-connection panel's notes about the mask.
+- A notice goes after 6 seconds. **An error stays until it is closed**, is drawn in the danger colour and is an `alert`. Each toast has a close button,
+  a cross at its top right corner; Escape closes the newest one, or the one the keyboard is on (F8 takes the keyboard to them). While an error is up
+  the page has room below, so that nothing stays hidden under it (`src/styles.css`).
+- There is one toast about the clipboard at a time (`channel`), and one per error sentence: a repeated refusal replaces its toast, and is read out again.
+- A message is one of the app's own sentences, with names at most, and says what is wrong and what to do: never a password, a token or the service's
+  text. Toasts live in memory only, so a full page load drops them.
+
+**A refused field** has a red border and a light yellow ground, from one rule of `src/styles.css`: a control says it with `aria-invalid`, the box of
+a group of controls (environments, parameters, the ways to log in, the nodes) with `data-invalid`. Its sentence stays under it. When the service's
+answer names a field (a name or a label that is taken, a wrong current password or setup token) the field says it too, beside the toast
+(`takenField`); an answer that could be about several fields marks none.
+
+What stays on the page besides: the message under a field, "Loading…" lines, the button that archives a client which cannot be deleted, the link to
+the login page when the admin already exists, the confirm-email page's answer with its link to the login page, "The password will be removed when
+you save." and "The icon will be removed when you save.", and the connection panel's notes about the mask.
 
 ## Registrars
 
@@ -296,7 +329,7 @@ A tab of Settings (`/settings/registrars`), not a section of the sidebar. The pa
 - **Always the service.** The list and the edit form ask with `requestPolicy: 'network-only'`: a list drawn from urql's cache after a registrar
   was created, edited or deleted elsewhere shows the old rows, and an edit form that started from a cached copy would save the old values over
   the new ones. `deleteRegistrar` answers `true`, which names no type the cache could drop a list on, so the page asks again itself.
-- **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
+- **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains. Move or delete them first."
 - **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG or WebP,
   never SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
   input is emptied. The service checks again, from the bytes. The button of the file input is drawn as a button (`TextField`).
@@ -335,7 +368,7 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
 - **Archive** keeps the client, its domains and its notes, and leaves it out of the list. **Delete** asks first; a client that holds domains answers
   `CONFLICT`, and the page says "This client holds domains: archive it instead." with an "Archive client instead" button right there (not for a client that is archived).
 - **Notes** (newest first, as the service answers them; in italic, as every note shown anywhere, `NoteText`): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
-  A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
+  A refusal is said in a toast. `updateClient`, the archive calls and every note call are followed by a new read of the client.
 - **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
 
 ## Domains, subdomains and services
@@ -368,7 +401,7 @@ search, sort or filter starts again from the first page.
   service has none, a rule between the lines, sorted by any column in the browser. **Databases** lists the database users the subdomain uses, each
   with its connection strings under its line (the password masked until revealed). Add, edit and delete
   work in place and are each followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed
-  in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
+  in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said in a toast.
 - **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
   checked at 253 characters (`subdomainSchema(domain.name)`). **`@` is the domain itself**: its name is the domain's, and the tree marks it
   "@ (the domain itself)". An empty environment is sent as `null`.
@@ -464,6 +497,7 @@ Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: 
 | `VITE_SENTRY_DSN` | bundle | optional: turns error reporting on ("Error reports") |
 | `VITE_MAP_TILE_URL` | bundle | the tiles of the datacenter map (`{z}`, `{x}`, `{y}`), OpenStreetMap's when empty; another server needs its origin in nginx's `img-src` |
 | `VITE_SENTRY_ENVIRONMENT` | bundle | the environment a report is filed under, `development` when empty |
+| `VITE_APP_VERSION` | bundle | the installed release tag (`v1.2.3`), shown beside the app's name in the menu and on the sign-in pages; set by a deploy (parent `ops/deploy/`), nothing is shown when it is empty or not a release tag |
 
 Every `VITE_` value is compiled into the public bundle: never put a secret in one (Semgrep refuses the obvious names).
 
@@ -488,7 +522,7 @@ The tests need no setting: whatever a `VITE_` variable holds is public.
 
 The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` modules. The two lists work as the domains' does (`DataTable`,
 `SearchBox`, `Pagination`, `network-only`; search, sort and every filter start again from the first page). Deleting a datacenter that still hosts nodes
-or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers." Deleting an instance asks first and says its nodes and its accounts,
+or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers. Move or delete them first." Deleting an instance asks first and says its nodes and its accounts,
 passwords included, go with it; an application database that still uses it is `CONFLICT`.
 
 - **Provider.** A select of the datacenter providers of Settings (`/settings/datacenter-providers`), or none: there is no free text.
@@ -508,16 +542,19 @@ passwords included, go with it; an application database that still uses it is `C
   the pointer is on it; its centre and zoom level are saved per datacenter, and forgotten when the datacenter's coordinates change. The GEO
   Region follows the flag of its country, told from the coordinates in the browser (`countryFlags.ts`: nothing is asked of a server). The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
   goes back to it.
+- **The instances of a datacenter** (`DatacenterInstances`, on its page under the servers): every instance with a node there, asked with
+  `dbInstances(idDatacenter)`, with the columns, sort and column filters of the instance list, read only. A link to another datacenter of an
+  instance opens that page with nothing carried over.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
-  A table (name, with the picture of its ISO image before it and its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
+  A table (the picture of its ISO image, then its name with its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted, filtered and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that
   another server is reached through, cannot be deleted. The name and the key button of a row open the server's page
   ([SSH access](#ssh-access-of-a-server)). That page edits the server too: a pen beside its name opens the same form. Sentences:
   `src/servers/messages.ts`.
 
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
-  with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
-  twice. A long list wraps inside its column.
+  with commas between them (`datacentersOf`, `src/instances/labels.ts`), each a link to the datacenter's page. They are told apart by id, so two
+  datacenters that share a name are named twice. A long list wraps inside its column.
 - **MySQL partial revokes** is a box above the parameters of a MySQL instance. Ticked, the parameters hold `partialRevokes` as the boolean "Yes",
   which is what the connection strings read; unticked they do not hold it.
 - **A Redis instance that moves to "Redis Cluster"** while it has databases under an index other than `0` gets a warning that names them: a cluster
@@ -540,6 +577,11 @@ passwords included, go with it; an application database that still uses it is `C
   has to be chosen ("Choose at least one environment."). They are sent in the order of the form. The list and the instance page name every environment of
   an instance, and the list's environment filter keeps each instance that serves the one chosen. In the statistics, "Shared" counts the databases and users
   of the instances that serve more than one environment.
+- **A node's IP** left blank is the server's address. When the server has none, the form does not send the node: each blank IP says "This server has no
+  IP address: write one.", the service's own rule (it answers `BAD_USER_INPUT`). The form knows the addresses of the servers its pickers have listed
+  (the first 100 of a datacenter); for any other, and while a list is loading, the service still judges.
+- **A standalone instance has one node**, whatever the engine: the form offers no second one. Several already there (the topology was switched, or
+  the instance was saved so before) stay, with a field error over the nodes, and are not sent until one is left.
 - **A node's role** is a choice, "No role" or one of those of the engine and topology (`src/instances/nodeRoles.ts`). The service keeps free text, so the
   list is the web app's. Where failover is automatic, which node is primary changes by itself, so no such role is offered there.
 
@@ -730,8 +772,10 @@ The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `
 
 - `pre-commit`: secret guard, lint and format of the staged files.
 - `pre-push`: lint and format of the whole tree, type-check.
-- A pull request and `main`: lint and type-check again, plus Semgrep, trivy and the tests with coverage (100 on all four metrics).
-- A `v*` tag: all of that, plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate).
+- A pull request, `main` and a `v*` tag: lint and type-check again, plus Semgrep and trivy.
+- A pull request alone: the tests with coverage (100 on all four metrics). They do not run again on `main` or on a tag (parent ADR-096).
+- A `v*` tag: plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate), which reads the coverage report of the
+  pull request run that tested the tagged tree.
 
 No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. A Dependabot pull request runs its jobs on the CI runners outside the LAN (label `dependabot-ci`).
 

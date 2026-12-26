@@ -12,6 +12,7 @@ import { expectPasswordToggle, expectSaveButton, expectSaveOff } from '../helper
 import { renderRoute } from '../helpers/render'
 import { describeStatusUnreadable } from '../helpers/setupStatus'
 import { expectSignedIn } from '../helpers/signedIn'
+import { findToast } from '../helpers/toasts'
 
 const SIGNED_OUT = { token: null, session: null } as const
 
@@ -291,7 +292,7 @@ describe('the setup page', () => {
   })
 
   describe('when the service refuses', () => {
-    it('passes on the sentence of a password it refuses, and empties the secrets but not the email', async () => {
+    it('says its own sentence for a password it refuses, and empties the secrets but not the email', async () => {
       const { router, onSessionLost, container } = await openSetup({
         SetupAdmin: refusedBy(400, 'Bad Request', 'The password must not contain the name part of your email address.')
       })
@@ -300,8 +301,9 @@ describe('the setup page', () => {
       press('Save the admin account')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'The password must not contain the name part of your email address.'
+        'The account was not created: the email address or the password breaks a rule. Check both and try again.'
       )
+      expect(document.body.textContent).not.toContain('name part')
       expect(router.state.location.pathname).toBe('/setup')
       expect(getAccessToken()).toBeNull()
       expect(getSession()).toBeNull()
@@ -319,7 +321,7 @@ describe('the setup page', () => {
       const { stub } = await openSetup({ SetupAdmin: refusedBy(403, 'Forbidden') })
       fillIn()
       press('Save the admin account')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
 
       press('Save the admin account')
 
@@ -335,19 +337,24 @@ describe('the setup page', () => {
       fillIn()
       press('Save the admin account')
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent('The setup token is not valid.')
-      expect(alert).not.toHaveTextContent(/whatever/i)
+      const sentence = 'The setup token is not valid. Copy it again from the log of the public authorization service.'
+      await findToast(sentence, 'error')
+      // The one refusal that names its field: it says it too.
+      expect(screen.getByLabelText('Setup token')).toBeInvalid()
+      expect(screen.getByLabelText('Setup token')).toHaveAccessibleDescription(sentence)
+      expect(document.body.textContent).not.toMatch(/whatever/i)
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
     })
 
     it('says the account exists, and points at the login page', async () => {
-      const { container } = await openSetup({ SetupAdmin: refusedBy(409, 'Conflict', 'The admin account already exists.') })
+      const { container } = await openSetup({
+        SetupAdmin: refusedBy(409, 'Conflict', 'The admin account already exists. Log in instead.')
+      })
 
       fillIn()
       press('Save the admin account')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent('The admin account already exists.')
+      expect(await screen.findByRole('alert')).toHaveTextContent('The admin account already exists. Log in instead.')
       expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
       expect(container).toMatchSnapshot()
     })
@@ -369,6 +376,8 @@ describe('the setup page', () => {
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent(message)
       expect(alert).not.toHaveTextContent(/dev team|offline/i)
+      // None of these names a field: the token is not marked.
+      expect(screen.getByLabelText('Setup token')).toBeValid()
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
     })
 
@@ -408,7 +417,7 @@ describe('the setup page', () => {
 
       fillIn({ 'Setup token': 'the wrong one' })
       press('Save the admin account')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
 
       fill('Password', PASSWORD)
       fill('Repeat the password', PASSWORD)

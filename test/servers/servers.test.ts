@@ -30,12 +30,12 @@ const issuesOf = (result: ReturnType<typeof serverSchema.safeParse>) =>
 describe('the server sentences', () => {
   it('are fixed text', () => {
     expect(SERVERS_LOAD_UNAVAILABLE).toBe('Could not load the servers. Try again in a moment.')
-    expect(SERVER_GONE).toBe('This server no longer exists.')
-    expect(SERVER_REFUSED).toBe('The server was refused: check the fields.')
-    expect(SERVER_NAME_TAKEN).toBe('This datacenter already has a server of that name.')
+    expect(SERVER_GONE).toBe('This server no longer exists. Reload the page.')
+    expect(SERVER_REFUSED).toBe('The server was not saved: a value was refused. Check the fields and save again.')
+    expect(SERVER_NAME_TAKEN).toBe('This datacenter already has a server of that name. Choose another name.')
     expect(SERVER_SAVE_UNAVAILABLE).toBe('Could not save the server. Try again in a moment.')
     expect(SERVER_IN_USE).toBe(
-      'A service or a database node still runs on this server, or another server is reached through it.'
+      'A service or a database node still runs on this server, or another server is reached through it. Move or delete those first.'
     )
     expect(SERVER_DELETE_UNAVAILABLE).toBe('Could not delete the server. Try again in a moment.')
     expect(SERVER_OPTIONS_UNAVAILABLE).toBe('Could not load the servers to choose from. Try again in a moment.')
@@ -80,13 +80,15 @@ const NO_HARDWARE = {
   ramGb: null,
   disks: [],
   raidGroups: [],
+  gpus: [],
   monthlyPriceCents: null,
+  monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
   renewalDate: null,
   idIsoImage: null
 }
-const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '' }
-const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [] }
+const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '', reverseDns: {} }
+const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [], publicReverseDns: [] }
 
 /** What the schema says of a server whose only filled fields are these. */
 const parsed = (fields: Record<string, string>) =>
@@ -212,6 +214,8 @@ describe('the server form', () => {
         ...NO_ADDRESS,
         disks: [],
         raidGroups: [],
+        monthlyPriceCurrency: 'EUR',
+        gpus: [],
         publicIpv4: ['203.0.113.5', '203.0.113.4'],
         publicIpv6: ['2001:db8::5', '2001:db8::4'],
         privateIpv4: ['10.0.0.5', '10.0.0.4'],
@@ -226,9 +230,10 @@ describe('the server form', () => {
       privateIpv4: '10.0.0.5\n10.0.0.4',
       privateIpv6: 'fd00::1\nfd00::2',
       floatingIps: '203.0.113.9\n2001:db8::9',
+      reverseDns: {},
       ...EMPTY_HARDWARE
     })
-    const saved = { name: 'web-1', ...NO_ADDRESS, disks: [], raidGroups: [] }
+    const saved = { name: 'web-1', ...NO_ADDRESS, disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' as const }
     const blank = { name: 'web-1', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE }
 
     expect(serverToFormInput({ ...saved, notes: null })).toEqual(blank)

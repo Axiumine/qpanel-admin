@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
+import { AppVersion } from '@/components/layout/AppVersion'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconMenu, IconX } from '@/components/ui/icons'
 
@@ -37,7 +38,10 @@ interface MenuContentProps {
 
 const MenuContent = ({ pathname, onNavigate }: MenuContentProps) => (
   <>
-    <p className="mb-6 text-lg font-bold tracking-tight text-white">qPanel</p>
+    <p className="mb-6 text-lg font-bold tracking-tight text-white">
+      qPanel
+      <AppVersion />
+    </p>
 
     <ul className="flex flex-col gap-1">
       {SECTIONS.map((section) => (

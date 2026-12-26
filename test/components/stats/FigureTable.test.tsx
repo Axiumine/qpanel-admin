@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { FigureRow } from '@/components/stats/FigureTable'
@@ -103,6 +103,29 @@ describe('FigureTable', () => {
   it('names each cell of the body for its header', () => {
     open()
 
-    expect(screen.getAllByRole('cell')).toHaveLength(8)
+    expect(screen.getAllByRole('cell').filter((cell) => cell.closest('tbody') !== null)).toHaveLength(8)
+  })
+
+  const type = (name: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(`Filter ${name}`), { target: { value } })
+  }
+
+  it('filters a column by a text it contains unless told otherwise, and keeps the total', () => {
+    open([TOTAL])
+
+    type('Name', 'ta')
+
+    expect(lines()).toEqual(['beta €900', 'delta €900', 'Total 1'])
+  })
+
+  it('filters a column the way it is told: a range of money, or one of the values the rows hold', () => {
+    render(<FigureTable label="Money" headers={['Name', 'Amount']} kinds={{ Name: 'choice', Amount: 'money' }} rows={ROWS} />)
+
+    type('Amount min', '9.50')
+    expect(lines()).toEqual(['Alpha €1,000'])
+    type('Amount min', '')
+    type('Name', 'beta')
+
+    expect(lines()).toEqual(['beta €900'])
   })
 })

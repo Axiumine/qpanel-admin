@@ -5,7 +5,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterProviderDocument } from '@/api/operations/adminResource/datacenterProvider'
 import { UpdateDatacenterProviderDocument } from '@/api/operations/adminResource/updateDatacenterProvider'
 import { DatacenterProviderForm, type DatacenterProviderSaveValues } from '@/components/datacenters/DatacenterProviderForm'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import { providerLoadFailure, providerSaveFailure } from '@/datacenters/providerMessages'
 
@@ -45,7 +45,7 @@ export const DatacenterProviderEditPage = () => {
         error === undefined ? (
           <Loading label="Loading the datacenter provider…" />
         ) : (
-          <FormError message={providerLoadFailure(error)} />
+          <ContentError message={providerLoadFailure(error)} cause={error} />
         )
       ) : (
         <DatacenterProviderForm

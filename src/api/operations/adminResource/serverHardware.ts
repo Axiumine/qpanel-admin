@@ -1,10 +1,17 @@
 import { graphql } from '@gql/adminResource'
 
-/** The hardware an edit form starts with. The list does not carry it: it is asked for one server, when that one is edited. */
+/**
+ * The hardware and the reverse DNS names an edit form starts with. The list does not carry them: they are asked for one server,
+ * when that one is edited.
+ */
 export const ServerHardwareDocument = graphql(`
   query ServerHardware($id: ID!) {
     server(id: $id) {
       id
+      publicReverseDns {
+        address
+        name
+      }
       cpuCount
       ramGb
       disks {
@@ -19,7 +26,13 @@ export const ServerHardwareDocument = graphql(`
           technology
         }
       }
+      gpus {
+        idGpu
+        name
+        quantity
+      }
       monthlyPriceCents
+      monthlyPriceCurrency
       renewalMonths
       renewalDate
       isoImage {

@@ -245,6 +245,12 @@ exports[`the edit registrar page > reads the registrar named in the address and 
             >
               Datacenter providers
             </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings/gpus"
+            >
+              GPUs
+            </a>
           </nav>
           <div
             class="flex flex-col gap-6"
@@ -304,7 +310,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                   <input
                     aria-invalid="false"
                     autocomplete="off"
-                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-0:"
                     name="name"
                   />
@@ -322,7 +328,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                     aria-describedby=":id-1:-message"
                     aria-invalid="false"
                     autocomplete="off"
-                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-1:"
                     name="websiteUrl"
                     type="url"
@@ -393,7 +399,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                       accept="image/png,image/jpeg,image/webp"
                       aria-describedby=":id-2:-message"
                       aria-invalid="false"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
+                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
                       id=":id-2:"
                       type="file"
                     />
@@ -692,6 +698,12 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
             >
               Datacenter providers
             </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings/gpus"
+            >
+              GPUs
+            </a>
           </nav>
           <div
             class="flex flex-col gap-6"
@@ -751,7 +763,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                   <input
                     aria-invalid="false"
                     autocomplete="off"
-                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-0:"
                     name="name"
                   />
@@ -769,7 +781,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                     aria-describedby=":id-1:-message"
                     aria-invalid="false"
                     autocomplete="off"
-                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-1:"
                     name="websiteUrl"
                     type="url"
@@ -797,7 +809,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                       accept="image/png,image/jpeg,image/webp"
                       aria-describedby=":id-2:-message"
                       aria-invalid="false"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
+                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
                       id=":id-2:"
                       type="file"
                     />

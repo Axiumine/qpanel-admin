@@ -3,7 +3,6 @@ import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { KnockServerDocument } from '@/api/operations/adminResource/knockServer'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLock, IconLockOpen } from '@/components/ui/icons'
 import { useToasts } from '@/lib/toasts'
@@ -34,19 +33,19 @@ export const KnockButtons = ({ knocking, idServer, serverName, endpoint }: Knock
   const client = useClient()
   const toasts = useToasts()
   const [sending, setSending] = knocking
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
 
   if (endpoint.jumps.length > 0 || endpoint.knockSequence.length === 0) return null
 
   const send = async (sequence: KnockSequenceKind) => {
     setSending(true)
-    setFailure(null)
+    report(null)
     const result = await client.mutation(KnockServerDocument, { idServer, sequence }, CTX_ADMIN_RESOURCE).toPromise()
 
     setSending(false)
 
     if (result.data?.knockServer !== true) {
-      setFailure(knockFailure(result.error))
+      report(knockFailure(result.error))
       return
     }
 
@@ -76,7 +75,6 @@ export const KnockButtons = ({ knocking, idServer, serverName, endpoint }: Knock
         )}
         <span className="text-xs text-ink-muted">{`qPanel sends the knock to ${endpoint.host}.`}</span>
       </div>
-      {failure === null ? null : <FormError message={failure} />}
     </div>
   )
 }

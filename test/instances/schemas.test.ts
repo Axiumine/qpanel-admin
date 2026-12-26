@@ -1,3 +1,4 @@
+import type { ServerAddresses } from '@axiumine/qpanel-common/connection/defaults'
 import { describe, expect, it } from 'vitest'
 
 import { PORT_MAX } from '@/domains/schemas'
@@ -16,17 +17,22 @@ import {
   ADDRESSES_MAX,
   INSTANCE_NAME_MAX,
   INSTANCE_VERSION_MAX,
-  instanceSchema,
+  instanceSchemaFor,
   NODE_ROLE_MAX,
   NODES_MAX,
   PARAMS_MAX_BYTES,
-  REPLICA_SET_NAME_MAX
+  REPLICA_SET_NAME_MAX,
+  SERVER_HAS_NO_ADDRESS,
+  STANDALONE_ONE_NODE
 } from '@/instances/schemas'
 
 const NODE = { idDatacenter: 'dc-1', idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: '5432' }], nodeRole: '' }
 
 /** `NODE` as the service takes it: no datacenter, which the server says. */
 const WRITTEN = { idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: 5432 }], nodeRole: null }
+
+/** The schema of a form whose pickers have listed no server. */
+const instanceSchema = instanceSchemaFor(new Map())
 
 const VALID = { ...EMPTY_INSTANCE, name: 'Main database', environments: ['PRODUCTION'], nodes: [NODE] }
 
@@ -39,6 +45,69 @@ const node = ({ host = 'db1.example.test', port = '5432', ...overrides }: Record
 /** Each issue as `[path, message]`, the path joined with dots. */
 const issuesOf = (result: { error?: { issues: readonly { path: readonly PropertyKey[]; message: string }[] } }) =>
   result.error?.issues.map((issue) => [issue.path.map(String).join('.'), issue.message])
+
+describe('a standalone instance', () => {
+  it.each(['MONGODB', 'POSTGRES', 'MYSQL', 'REDIS'])('has one node, for %s too', (engine) => {
+    expect(instance({ engine }).success).toBe(true)
+    expect(issuesOf(instance({ engine, nodes: [NODE, NODE] }))).toEqual([['nodes', STANDALONE_ONE_NODE]])
+    expect(instance({ engine, topology: 'REPLICA_SET', nodes: [NODE, NODE] }).success).toBe(true)
+  })
+
+  it('is told what to do about the nodes past the first', () => {
+    expect(STANDALONE_ONE_NODE).toBe('A standalone instance has one node: remove the extra ones, or choose another topology.')
+  })
+})
+
+describe('a node on a server with no IP address', () => {
+  const NONE: ServerAddresses = { privateIpv4: [], privateIpv6: [], publicIpv4: [], publicIpv6: [], floatingIps: [] }
+  const SENTENCE = 'This server has no IP address: write one.'
+  const written = (host: string, port = '') => ({ host, port })
+
+  /** A form of one node on `srv-1`, whose picker has listed it with `lists`. */
+  const onServer = (addresses: readonly { host: string; port: string }[], lists: Partial<ServerAddresses> = {}) =>
+    instanceSchemaFor(new Map([['srv-1', { ...NONE, ...lists }]])).safeParse({ ...VALID, nodes: [{ ...NODE, addresses }] })
+
+  it('refuses a blank IP, whatever the port, on the IP of that row', () => {
+    expect(SERVER_HAS_NO_ADDRESS).toBe(SENTENCE)
+    expect(issuesOf(onServer([written(' ', '5432')]))).toEqual([['nodes.0.addresses.0.host', SENTENCE]])
+  })
+
+  it('refuses each blank IP and no written one, before it says an address is listed twice', () => {
+    expect(issuesOf(onServer([written(''), written('db1.example.test'), written('')]))).toEqual([
+      ['nodes.0.addresses.0.host', SENTENCE],
+      ['nodes.0.addresses.2.host', SENTENCE],
+      ['nodes.0.addresses.2.host', 'This address is listed twice.']
+    ])
+  })
+
+  it('takes the node when every IP is written', () => {
+    expect(onServer([written('db1.example.test'), written('10.0.0.9')]).success).toBe(true)
+  })
+
+  it('takes a blank IP when the server has an address', () => {
+    expect(onServer([written('')], { floatingIps: ['192.0.2.7'] }).success).toBe(true)
+  })
+
+  it('refuses a blank IP when all the server has is a network, which nothing connects to', () => {
+    expect(issuesOf(onServer([written('')], { publicIpv6: ['2001:db8::/64'] }))).toEqual([
+      ['nodes.0.addresses.0.host', SENTENCE]
+    ])
+  })
+
+  it('leaves to the service a server no picker has listed', () => {
+    expect(instance({ nodes: [{ ...NODE, addresses: [written('')] }] }).success).toBe(true)
+  })
+
+  it('reads the servers at each check, not when the schema is made', () => {
+    const servers = new Map<string, ServerAddresses>()
+    const schema = instanceSchemaFor(servers)
+    const form = { ...VALID, nodes: [{ ...NODE, addresses: [written('')] }] }
+
+    expect(schema.safeParse(form).success).toBe(true)
+    servers.set('srv-1', NONE)
+    expect(schema.safeParse(form).success).toBe(false)
+  })
+})
 
 describe('instanceSchema', () => {
   it('turns a form into what createDbInstance takes', () => {
@@ -344,8 +413,8 @@ describe('instanceSchema', () => {
     })
 
     it('are at most 50', () => {
-      expect(instance({ nodes: Array.from({ length: NODES_MAX }, () => NODE) }).success).toBe(true)
-      expect(issuesOf(instance({ nodes: Array.from({ length: NODES_MAX + 1 }, () => NODE) }))).toEqual([
+      expect(instance({ topology: 'REPLICA_SET', nodes: Array.from({ length: NODES_MAX }, () => NODE) }).success).toBe(true)
+      expect(issuesOf(instance({ topology: 'REPLICA_SET', nodes: Array.from({ length: NODES_MAX + 1 }, () => NODE) }))).toEqual([
         ['nodes', 'An instance has at most 50 nodes.']
       ])
     })
@@ -418,7 +487,7 @@ describe('instanceSchema', () => {
     it('name the row that is wrong', () => {
       const wrong = { ...NODE, addresses: [{ host: '', port: '0' }] }
 
-      expect(issuesOf(instance({ nodes: [NODE, wrong, NODE] }))).toEqual([
+      expect(issuesOf(instance({ topology: 'REPLICA_SET', nodes: [NODE, wrong, NODE] }))).toEqual([
         ['nodes.1.addresses.0.port', 'Enter a port from 1 to 65535.']
       ])
     })

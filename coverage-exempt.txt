@@ -28,12 +28,11 @@ src/gql/publicAuthorization/gql.ts
 src/gql/publicAuthorization/graphql.ts
 src/gql/publicAuthorization/index.ts
 
-# `createRoot(...).render(...)`. Runs only against a real document, and the one thing it could get wrong (mounting the
-# wrong tree) is what every other test already covers. Everything it wires is covered on its own.
-src/main.tsx
-
 # An ambient declaration file. It emits no JavaScript, so there is nothing for v8 to instrument.
 src/vite-env.d.ts
+
+# The types of scripts/mutation-shards.mjs, a declaration file: it emits no JavaScript.
+scripts/mutation-shards.d.mts
 
 # The app's stylesheet: under `src/`, and matched by no `coverage.include` glob (the globs name `.ts` and `.tsx`, and a
 # stylesheet is neither). Nothing in it executes, so there is no branch to cover and no mutant to kill; what it can get

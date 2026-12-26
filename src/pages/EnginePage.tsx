@@ -7,7 +7,7 @@ import { AppDatabaseGrid } from '@/components/stats/AppDatabaseGrid'
 import { FigureTable } from '@/components/stats/FigureTable'
 import { Panel } from '@/components/stats/Panel'
 import { StatCard, StatCards } from '@/components/stats/StatCards'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import { ENGINE_LABEL, engineBySlug, type EngineName } from '@/instances/engines'
 import { NO_SUCH_ENGINE, STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
@@ -30,7 +30,7 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{ENGINE_LABEL[engine]}</h1>
 
-      {error === undefined ? null : <FormError message={STATS_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : <ContentError message={STATS_LOAD_UNAVAILABLE} cause={error} />}
 
       {stats === undefined && error === undefined ? <Loading label="Loading the statistics…" /> : null}
 
@@ -52,6 +52,7 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
                 <FigureTable
                   label="Instances by version"
                   headers={['Version', 'Instances']}
+                  kinds={{ Instances: 'number' }}
                   // Keyed by place: a version is free text, and one typed as `Unknown` would share a key with the unknown ones.
                   rows={stats.versions.map((row, index) => ({
                     key: String(index),
@@ -84,7 +85,7 @@ export const EnginePage = () => {
     return (
       <div className="flex flex-col items-start gap-4">
         <h1 className="text-2xl font-semibold">Engine</h1>
-        <FormError message={NO_SUCH_ENGINE} />
+        <ContentError message={NO_SUCH_ENGINE} />
         <Link to="/" className="text-brand underline">
           Back to the dashboard
         </Link>

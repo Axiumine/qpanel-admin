@@ -31,11 +31,11 @@ const unreachable = new CombinedError({ networkError: new Error('offline') })
 
 describe('the sentences of the settings forms', () => {
   it('says them in the words of this file', () => {
-    expect(CURRENT_PASSWORD_WRONG).toBe('The current password is not correct.')
-    expect(PASSWORD_POLICY_REFUSED).toBe('The new password does not meet the password policy.')
+    expect(CURRENT_PASSWORD_WRONG).toBe('The current password is not correct. Type it again.')
+    expect(PASSWORD_POLICY_REFUSED).toBe('The new password does not meet the password policy. Choose a stronger one.')
     expect(PASSWORD_CHANGE_UNAVAILABLE).toBe('Could not change the password. Try again in a moment.')
     expect(NEW_EMAIL_REFUSED).toBe('Enter a valid email address that is not your current one.')
-    expect(MAIL_NOT_CONFIGURED).toBe('Email is not configured on this server.')
+    expect(MAIL_NOT_CONFIGURED).toBe('Email is not configured on this server. Ask whoever runs it to set it up.')
     expect(MAIL_NOT_SENT).toBe('The confirmation email could not be sent. Try again later.')
     expect(EMAIL_CHANGE_UNAVAILABLE).toBe('Could not start the email change. Try again in a moment.')
   })
@@ -43,7 +43,7 @@ describe('the sentences of the settings forms', () => {
 
 describe('confirmPasswordFailure', () => {
   it('has fixed sentences', () => {
-    expect(PASSWORD_CONFIRM_WRONG).toBe('That is not your password.')
+    expect(PASSWORD_CONFIRM_WRONG).toBe('That is not your password. Type it again.')
     expect(PASSWORD_CONFIRM_UNAVAILABLE).toBe('Could not check the password. Try again in a moment.')
   })
 

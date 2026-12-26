@@ -9,11 +9,11 @@ import { SetSshEndpointDocument } from '@/api/operations/adminResource/setSshEnd
 import { SshEndpointForm } from '@/components/ssh/SshEndpointForm'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { DetailList } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus, IconX } from '@/components/ui/icons'
 import { EMPTY_CELL } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
+import { useErrorToast } from '@/lib/useErrorToast'
 import { describeHop, describeKnock } from '@/ssh/describe'
 import { endpointToFormInput } from '@/ssh/form'
 import { endpointDeleteFailure, endpointSaveFailure } from '@/ssh/messages'
@@ -75,7 +75,7 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
   const client = useClient()
   const toasts = useToasts()
   const [editing, setEditing] = useState(false)
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const report = useErrorToast()
 
   const save = async (input: EndpointFormValues): Promise<string | null> => {
     const result = await client.mutation(SetSshEndpointDocument, { idServer, input }, CTX_ADMIN_RESOURCE).toPromise()
@@ -91,11 +91,11 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
     const result = await client.mutation(DeleteSshEndpointDocument, { idServer }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshEndpoint !== true) {
-      setRefusal(endpointDeleteFailure(result.error))
+      report(endpointDeleteFailure(result.error))
       return
     }
 
-    setRefusal(null)
+    report(null)
     toasts.show({ message: 'Deleted the SSH address.' })
     onChanged()
   }
@@ -119,7 +119,7 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
             <IconButton
               label={endpoint === null ? 'Add SSH address' : 'Edit SSH address'}
               onClick={() => {
-                setRefusal(null)
+                report(null)
                 setEditing(true)
               }}
             >
@@ -136,7 +136,6 @@ export const SshEndpointCard = ({ idServer, endpoint, onChanged }: SshEndpointCa
           </div>
         )}
       </div>
-      {refusal === null ? null : <FormError message={refusal} />}
       {editing ? (
         <SshEndpointForm idServer={idServer} initial={endpointToFormInput(endpoint)} onSave={save} />
       ) : endpoint === null ? (

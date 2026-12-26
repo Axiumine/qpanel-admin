@@ -15,11 +15,13 @@ export interface DatacenterMapSectionProps {
   /** What the service answered, or `undefined` until it does. */
   map: { readonly view?: MapView | null; readonly locations: readonly MapLocation[] } | undefined
   error: CombinedError | undefined
+  /** The map is being asked. */
+  busy: boolean
   onRetry: () => void
 }
 
 /** The map under the datacenters' table: it keeps where the admin leaves it, and opens a datacenter from its marker. */
-export const DatacenterMapSection = ({ map, error, onRetry }: DatacenterMapSectionProps) => {
+export const DatacenterMapSection = ({ map, error, busy, onRetry }: DatacenterMapSectionProps) => {
   const client = useClient()
   const navigate = useNavigate()
   const toasts = useToasts()
@@ -35,7 +37,9 @@ export const DatacenterMapSection = ({ map, error, onRetry }: DatacenterMapSecti
   return (
     <section aria-label="Map" className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Map</h2>
-      {error === undefined ? null : <LoadFailure message={DATACENTER_MAP_UNAVAILABLE} onRetry={onRetry} />}
+      {error === undefined ? null : (
+        <LoadFailure message={DATACENTER_MAP_UNAVAILABLE} cause={error} busy={busy} onRetry={onRetry} />
+      )}
       {map === undefined ? (
         error === undefined ? (
           <Loading label="Loading the map…" />

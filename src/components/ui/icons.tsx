@@ -408,3 +408,14 @@ export const IconDisk = () => (
     <path d="M10 16h.01" />
   </svg>
 )
+
+/** A server's GPUs: a graphics card with its fan. */
+export const IconGpu = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M3 3v18" />
+    <path d="M3 6h17a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3" />
+    <circle cx="15" cy="11.5" r="3" />
+    <path d="M7 10v3" />
+    <path d="M7 17v3h6v-3" />
+  </svg>
+)

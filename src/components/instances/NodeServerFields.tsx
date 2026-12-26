@@ -1,7 +1,9 @@
+import type { ServerAddresses } from '@axiumine/qpanel-common/connection/defaults'
 import { defaultNodePort, defaultServerAddress } from '@axiumine/qpanel-common/connection/defaults'
+import { useEffect } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
-import { FormError } from '@/components/ui/FormError'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
@@ -13,12 +15,17 @@ import { EMPTY_ADDRESS } from '@/instances/form'
 import { savedServerOf } from '@/instances/form'
 import { useNodeServers } from '@/instances/options'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
-import { ADDRESSES_MAX } from '@/instances/schemas'
+import { ADDRESSES_MAX, SERVER_HAS_NO_ADDRESS } from '@/instances/schemas'
 import { SERVER_OPTIONS_UNAVAILABLE } from '@/servers/messages'
 
 /** A server a saved node names, offered even when the picker's page lacks it. */
 export interface SavedServer extends Option {
   readonly idDatacenter: string
+}
+
+/** A server a picker lists, with its addresses. */
+export interface ListedServer extends ServerAddresses {
+  readonly id: string
 }
 
 /** What is shown in a blank IP and port: what the node listens on when nothing is written. */
@@ -107,12 +114,14 @@ interface NodeServerFieldsProps {
   index: number
   /** The servers the saved nodes name. */
   saved?: readonly SavedServer[] | undefined
+  /** Told of each server the picker lists: the form's schema needs its addresses. */
+  onServerListed: (server: ListedServer) => void
 }
 
 /**
  * The fields of one datacenter's choice. The list is drawn anew when the servers arrive, so that a saved server is selected in it.
  */
-const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idDatacenter: string }) => {
+const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFieldsProps & { idDatacenter: string }) => {
   const {
     register,
     control,
@@ -130,11 +139,16 @@ const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idD
   const chosen = servers?.items.find((item) => item.id === idServer)
   const address = chosen === undefined ? null : defaultServerAddress(chosen)
 
+  // Every server listed, not the chosen one alone: the check that runs as one is chosen already knows it.
+  useEffect(() => {
+    servers?.items.forEach(onServerListed)
+  }, [servers, onServerListed])
+
   const hint = (): string | undefined => {
     if (idDatacenter === '') return 'Choose a datacenter first.'
-    if (servers === undefined) return failed ? undefined : 'Loading the servers…'
+    if (servers === undefined) return failed ? SERVER_OPTIONS_UNAVAILABLE : 'Loading the servers…'
     if (options.length === 0) return 'This datacenter has no server: add one on its page first.'
-    if (chosen !== undefined && address === null) return 'This server has no IP address: write one.'
+    if (chosen !== undefined && address === null) return SERVER_HAS_NO_ADDRESS
 
     return moreThanListed({ options: listed, total: servers.total })
   }
@@ -142,7 +156,7 @@ const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idD
   return (
     // A row of its own in the node's grid: the server, then the IP and port beside it.
     <div className="col-span-full flex flex-col gap-2">
-      {failed ? <FormError message={SERVER_OPTIONS_UNAVAILABLE} /> : null}
+      {failed ? <ErrorToast message={SERVER_OPTIONS_UNAVAILABLE} /> : null}
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-48">
           <SelectField
@@ -150,7 +164,8 @@ const ServerRow = ({ index, idDatacenter, saved }: NodeServerFieldsProps & { idD
             label={`Node ${String(index + 1)} host`}
             hint={hint()}
             error={errors.nodes?.[index]?.idServer?.message}
-            {...register(`nodes.${index}.idServer`)}
+            // Whether a blank IP will do depends on the server: the IPs are checked again with it.
+            {...register(`nodes.${index}.idServer`, { deps: `nodes.${index}.addresses` })}
           >
             <option value="">Choose a server</option>
             {options.map((option) => (

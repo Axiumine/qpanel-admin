@@ -49,6 +49,36 @@ exports[`FigureTable > shows the rows in the order they are given, each column s
           </button>
         </th>
       </tr>
+      <tr
+        class="filters"
+      >
+        <td
+          class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+          data-label="Filter Name"
+        >
+          <input
+            aria-label="Filter Name"
+            class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+            maxlength="200"
+            size="1"
+            type="text"
+            value=""
+          />
+        </td>
+        <td
+          class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+          data-label="Filter Amount"
+        >
+          <input
+            aria-label="Filter Amount"
+            class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+            maxlength="200"
+            size="1"
+            type="text"
+            value=""
+          />
+        </td>
+      </tr>
     </thead>
     <tbody>
       <tr

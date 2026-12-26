@@ -6,16 +6,17 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterProviderOptionsDocument } from '@/api/operations/adminResource/datacenterProviderOptions'
 import { GeoRegionField } from '@/components/datacenters/GeoRegionField'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { DATACENTER_NAME_TAKEN } from '@/datacenters/messages'
 import { PROVIDER_OPTIONS_UNAVAILABLE } from '@/datacenters/providerMessages'
 import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
 import { datacenterSchema } from '@/datacenters/schemas'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface DatacenterFormProps {
   /** What the form starts with: the datacenter being edited, or the empty form of a new one. */
@@ -25,13 +26,12 @@ export interface DatacenterFormProps {
   submitLabel: string
   /** The link that leaves the form, holding its icon: back to where the form was opened from. */
   cancel: ReactElement
-  /** Saves the datacenter and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the datacenter and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: DatacenterFormValues) => Promise<string | null>
 }
 
 /** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is (a region, a GEO Region or both), a note. */
 export const DatacenterForm = ({ initial, currentProvider, submitLabel, cancel, onSave }: DatacenterFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const [{ data, error }] = useQuery({
     query: DatacenterProviderOptionsDocument,
     context: CTX_ADMIN_RESOURCE,
@@ -46,14 +46,20 @@ export const DatacenterForm = ({ initial, currentProvider, submitLabel, cancel, 
     control,
     clearErrors,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<DatacenterFormInput, unknown, DatacenterFormValues>({
     resolver: zodResolver(datacenterSchema),
     defaultValues: initial
   })
+  const report = useSaveFailure(
+    takenField(DATACENTER_NAME_TAKEN, (error) => {
+      setError('name', error)
+    })
+  )
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
@@ -64,12 +70,11 @@ export const DatacenterForm = ({ initial, currentProvider, submitLabel, cancel, 
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
+        {error === undefined ? null : <ErrorToast message={PROVIDER_OPTIONS_UNAVAILABLE} cause={error} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <SelectField
           label="Provider"
-          hint="Optional. The list is kept in Settings."
-          error={error === undefined ? undefined : PROVIDER_OPTIONS_UNAVAILABLE}
+          hint={error === undefined ? 'Optional. The list is kept in Settings.' : PROVIDER_OPTIONS_UNAVAILABLE}
           {...register('idDatacenterProvider')}
         >
           <option value="">None</option>

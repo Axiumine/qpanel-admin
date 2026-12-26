@@ -12,7 +12,7 @@ import { focusFirstField } from '@/lib/focusFirstField'
 
 /**
  * `/instances/new`: the form of a new instance. An instance that is saved opens its own page, where its management accounts are added.
- * A name another instance has is `CONFLICT`, and the form says so.
+ * A name another instance has is `CONFLICT`: a toast says so, and the name field.
  */
 export const InstanceCreatePage = () => {
   const client = useClient()

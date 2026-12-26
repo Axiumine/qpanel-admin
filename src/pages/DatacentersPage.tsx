@@ -1,4 +1,4 @@
-import type { DatacenterSortField } from '@gql/adminResource/graphql'
+import type { DatacenterFilter, DatacenterSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
@@ -10,7 +10,6 @@ import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteD
 import { DatacenterMapSection } from '@/components/datacenters/DatacenterMapSection'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus, IconServer } from '@/components/ui/icons'
@@ -21,6 +20,8 @@ import { SearchBox } from '@/components/ui/SearchBox'
 import { datacenterDeleteFailure, DATACENTERS_LOAD_UNAVAILABLE } from '@/datacenters/messages'
 import { useProviderLogos } from '@/datacenters/useProviderLogos'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useRowDelete } from '@/lists/useRowDelete'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -46,6 +47,15 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = {
   createdAt: 'CREATED_AT'
 }
 
+/** How each column filters datacenters, by column id. */
+const FILTERS: ListFilters<DatacenterFilter> = {
+  name: { ...TEXT_FILTER, field: 'name' },
+  providerName: { ...TEXT_FILTER, field: 'providerName' },
+  region: { ...TEXT_FILTER, field: 'region' },
+  geoRegion: { ...TEXT_FILTER, field: 'geoRegion' },
+  createdAt: { ...DATE_FILTER, field: 'createdAt' }
+}
+
 /**
  * `/datacenters`: the datacenters, a page at a time. A provider's name opens the servers of all its datacenters. Search, sort and page are the service's work (the table registers none of the
  * features that would do them here), and any of the three starts again from the first page. Under the table, the map of the datacenters.
@@ -57,16 +67,22 @@ export const DatacentersPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
   const logoOf = useProviderLogos()
-  const { sort, onSort, page, setPage } = useSortedPaging<DatacenterSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DatacenterSortField>()
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DatacentersDocument,
-    variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: {
+      search: search === '' ? null : search,
+      filter: toFilterInput(FILTERS, applied),
+      sort: [...sort],
+      limit: PAGE_SIZE,
+      offset: offsetOf(page)
+    },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
 
   // The map shows every datacenter with a GEO Region, whatever the table is showing, and the view it was left at.
-  const [{ data: mapData, error: mapError }, reexecuteMap] = useQuery({
+  const [{ data: mapData, error: mapError, fetching: mapFetching }, reexecuteMap] = useQuery({
     query: DatacenterMapDocument,
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
@@ -77,8 +93,8 @@ export const DatacentersPage = () => {
   // A refused query answers `data: null`: no map, and not a map without locations.
   const map = mapData?.datacenterMap
 
-  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
-  const { refusal, remove } = useRowDelete<Row>(
+  /** A refused delete is said in a toast, and so is one that worked. */
+  const { remove } = useRowDelete<Row>(
     async (row) => {
       const result = await client.mutation(DeleteDatacenterDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
@@ -175,11 +191,11 @@ export const DatacentersPage = () => {
           setPage(1)
         }}
       />
-
-      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : (
         <LoadFailure
           message={DATACENTERS_LOAD_UNAVAILABLE}
+          cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
@@ -195,6 +211,9 @@ export const DatacentersPage = () => {
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No datacenters found."
@@ -213,6 +232,7 @@ export const DatacentersPage = () => {
               }
         }
         error={mapError}
+        busy={mapFetching}
         onRetry={reloadMap}
       />
     </div>

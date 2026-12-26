@@ -11,10 +11,13 @@ import { datacenterSchema } from '@/datacenters/schemas'
 import { normalizeServiceHost } from '@/domains/dns'
 import { domainSchema, serviceSchema, subdomainSchema } from '@/domains/schemas'
 import { ENGINES, hasSrvHost, hasTopology, nameFieldOf, TOPOLOGIES } from '@/instances/engines'
-import { instanceSchema, PARAMS_MAX_BYTES } from '@/instances/schemas'
+import { instanceSchemaFor, PARAMS_MAX_BYTES } from '@/instances/schemas'
 import { registrarSchema } from '@/registrars/schemas'
 import { serverSchema } from '@/servers/schemas'
 import { endpointSchema, secretVariables, sshKeySchema, sshUserSchema, sshWaySchema } from '@/ssh/schemas'
+
+/** The schema of a form whose pickers have listed no server. */
+const instanceSchema = instanceSchemaFor(new Map())
 
 /** A mark no fixed sentence holds: an error that quotes what was typed carries it. */
 const MARK = 'qzx9'
@@ -123,6 +126,7 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'cpuCount',
         'ramGb',
         'monthlyPrice',
+        'monthlyPriceCurrency',
         'renewalMonths',
         'renewalDate',
         'idIsoImage'
@@ -135,7 +139,9 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
             level: fc.constantFrom('RAID1', 'RAID5'),
             disks: rows(form(['sizeGb', 'technology']))
           })
-        )
+        ),
+        gpus: rows(form(['idGpu', 'quantity'])),
+        reverseDns: fc.dictionary(typed, typed)
       }
     )
   ],

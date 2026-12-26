@@ -1,4 +1,4 @@
-import type { DomainSortField } from '@gql/adminResource/graphql'
+import type { DomainFilter, DomainSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
@@ -28,6 +28,8 @@ import { priceText } from '@/domains/price'
 import { domainsCsv } from '@/export/domains'
 import { saveCsv, wholeAnswer } from '@/export/saveCsv'
 import { dayOf } from '@/lib/format'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, MONEY_FILTER, NUMBER_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 
@@ -65,6 +67,16 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DomainSortField>>> = {
   expiresOn: 'EXPIRES_ON',
   daysToExpiry: 'EXPIRES_ON',
   priceCents: 'PRICE_CENTS'
+}
+
+/** How each column filters domains, by column id. The time left is in days, negative for an expired domain; the price in euros. */
+const FILTERS: ListFilters<DomainFilter> = {
+  unicodeName: { ...TEXT_FILTER, field: 'name' },
+  registrarName: { ...TEXT_FILTER, field: 'registrarName' },
+  clientName: { ...TEXT_FILTER, field: 'clientName' },
+  expiresOn: { ...DATE_FILTER, field: 'expiresOn' },
+  daysToExpiry: { ...NUMBER_FILTER, field: 'daysToExpiry' },
+  priceCents: { ...MONEY_FILTER, field: 'priceCents' }
 }
 
 const columns = column.columns([
@@ -123,18 +135,19 @@ export const DomainsPage = () => {
   const [holder, setHolder] = useState(ALL_CLIENTS)
   const [registrar, setRegistrar] = useState(ALL_REGISTRARS)
   const [expiringWithin, setExpiringWithin] = useState<number | null>(null)
-  const { sort, onSort, page, setPage } = useSortedPaging<DomainSortField>()
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DomainSortField>()
   const client = useClient()
   // What the list is narrowed and ordered by: the export reads the same, every page of it.
   const filter = {
     search: search === '' ? null : search,
+    filter: toFilterInput(FILTERS, applied),
     sort: [...sort],
     idClient: holder.id === '' ? null : holder.id,
     idRegistrar: registrar.id === '' ? null : registrar.id,
     expiringWithinDays: expiringWithin
   }
 
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DomainsDocument,
     variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -222,6 +235,8 @@ export const DomainsPage = () => {
       {error === undefined ? null : (
         <LoadFailure
           message={DOMAINS_LOAD_UNAVAILABLE}
+          cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
@@ -237,6 +252,9 @@ export const DomainsPage = () => {
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No domains found."

@@ -14,8 +14,8 @@ const focusHeading = (around: readonly Element[]) => {
  * For a button that its own action takes off the page (the bin of a row that goes, the retry of a load that works): the focus would
  * fall to `<body>`, where a screen reader says nothing. It goes to the heading above what was there instead, which is read out.
  * `ref` goes on the button, and `arm` is called when the action is asked for: a button that goes for another reason moves nothing,
- * and neither does this one once the focus is somewhere else. `disarm` takes the asking back: a delete that was refused leaves its
- * button, and once the focus has left that, a row that goes later is not the delete's doing.
+ * and neither does this one once the focus is somewhere else. `disarm` goes on its `onBlur` and takes the asking back: a delete
+ * that was refused leaves its button, and once the focus has left that, a row that goes later is not the delete's doing.
  */
 export const useFocusHandover = () => {
   const ref = useRef<HTMLButtonElement>(null)
@@ -46,8 +46,9 @@ export const useFocusHandover = () => {
   const arm = () => {
     armed.current = true
   }
+  // Another window or tab blurs the button too, which stays the focused element of the page: that takes nothing back.
   const disarm = () => {
-    armed.current = false
+    if (document.activeElement !== ref.current) armed.current = false
   }
 
   return { ref, arm, disarm }

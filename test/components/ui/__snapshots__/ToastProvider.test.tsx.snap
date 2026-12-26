@@ -13,7 +13,8 @@ exports[`ToastProvider > draws a notice and an error in their own colours, in th
     tabindex="0"
   />
   <ol
-    class="fixed right-4 bottom-4 z-50 flex w-96 max-w-[calc(100%-2rem)] flex-col gap-2"
+    aria-live="off"
+    class="pointer-events-auto fixed right-4 bottom-4 z-50 flex w-96 max-w-[calc(100%-2rem)] flex-col gap-2"
     tabindex="-1"
   >
     <li
@@ -21,6 +22,7 @@ exports[`ToastProvider > draws a notice and an error in their own colours, in th
       data-radix-collection-item=""
       data-state="open"
       data-swipe-direction="right"
+      data-tone="notice"
       style="user-select: none; touch-action: none;"
       tabindex="0"
     >
@@ -61,11 +63,14 @@ exports[`ToastProvider > draws a notice and an error in their own colours, in th
       data-radix-collection-item=""
       data-state="open"
       data-swipe-direction="right"
+      data-tone="error"
       style="user-select: none; touch-action: none;"
       tabindex="0"
     >
       <div
         class="self-center"
+        data-radix-toast-announce-exclude=""
+        role="alert"
       >
         Not done.
       </div>

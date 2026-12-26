@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { columnHelper, DataTable } from '@/components/ui/DataTable'
+import type { ColumnFilter, FilterValues } from '@/lists/filters'
+import { DATE_FILTER, TEXT_FILTER } from '@/lists/filters'
 import type { SortOrder } from '@/lists/sorting'
 
 interface Thing {
@@ -24,7 +26,18 @@ const columns = column.columns([
 const A: Thing = { id: 'thing-a', name: 'Alpha', day: '1', left: '2' }
 const B: Thing = { id: 'thing-b', name: 'Beta', day: '3', left: '4' }
 
-const table = (rows: readonly Thing[], sort: SortOrder<Field> = [], onSort = vi.fn()) => (
+interface Filtering {
+  readonly filters?: Readonly<Partial<Record<string, ColumnFilter>>>
+  readonly values?: FilterValues
+  readonly onFilter?: (column: string, value: unknown) => void
+}
+
+const table = (
+  rows: readonly Thing[],
+  sort: SortOrder<Field> = [],
+  onSort = vi.fn(),
+  { filters = {}, values = {}, onFilter = vi.fn() }: Filtering = {}
+) => (
   <DataTable<Thing, Field>
     label="Things"
     columns={columns}
@@ -32,6 +45,9 @@ const table = (rows: readonly Thing[], sort: SortOrder<Field> = [], onSort = vi.
     sort={sort}
     sortFields={{ name: 'NAME', day: 'DAY', left: 'DAY' }}
     onSort={onSort}
+    filters={filters}
+    values={values}
+    onFilter={onFilter}
   />
 )
 
@@ -41,7 +57,7 @@ const headers = () => within(screen.getByRole('table', { name: 'Things' })).getA
 const bodyRows = () =>
   within(screen.getByRole('table', { name: 'Things' }))
     .getAllByRole('row')
-    .slice(1)
+    .slice(2)
 
 describe('DataTable', () => {
   // The rows are named by the id the service gave them: a row that moves is the same element in its new place, with its own
@@ -130,6 +146,9 @@ describe('DataTable', () => {
         sort={[]}
         sortFields={{}}
         onSort={vi.fn()}
+        filters={{}}
+        values={{}}
+        onFilter={vi.fn()}
       />
     )
     const { rerender } = render(fresh())
@@ -151,9 +170,27 @@ describe('DataTable', () => {
         sort={[]}
         sortFields={{}}
         onSort={vi.fn()}
+        filters={{}}
+        values={{}}
+        onFilter={vi.fn()}
       />
     )
 
     expect(bodyRows().map((row) => row.textContent)).toEqual(['Nothing to do'])
+  })
+
+  it('has a filter under the header of each column it is given one for, named after it', () => {
+    const onFilter = vi.fn()
+    render(table([A], [], vi.fn(), { filters: { name: TEXT_FILTER, day: DATE_FILTER }, values: { name: 'al' }, onFilter }))
+
+    expect(screen.getByLabelText('Filter Name')).toHaveValue('al')
+    expect(screen.getByLabelText('Filter Day from')).toHaveValue('')
+    expect(screen.queryByLabelText('Filter Time left')).not.toBeInTheDocument()
+    const filters = screen.getByRole('table', { name: 'Things' }).querySelectorAll('thead tr.filters > td')
+    expect([...filters].map((cell) => cell.getAttribute('data-label'))).toEqual(['Filter Name', 'Filter Day', null, null])
+
+    fireEvent.change(screen.getByLabelText('Filter Name'), { target: { value: 'be' } })
+
+    expect(onFilter).toHaveBeenCalledWith('name', 'be')
   })
 })

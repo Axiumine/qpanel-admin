@@ -141,7 +141,7 @@ describe('the form of a new subdomain', () => {
       expect(createButton()).toHaveAttribute('form', form().getByLabelText('Label').closest('form')?.id)
       expectSaveOn(createButton())
       expect(form().queryByText(NOTICE)).not.toBeInTheDocument()
-      expect(form().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('sends nothing, and closes, on Cancel', async () => {
@@ -274,7 +274,7 @@ describe('the form of a new subdomain', () => {
     it('lists a service with no server when the servers cannot be listed', async () => {
       await open({ ServerOptions: refusedWithCode('INTERNAL', 'x') })
       press('Add a service')
-      expect(await screen.findByText(SERVER_OPTIONS_UNAVAILABLE)).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(SERVER_OPTIONS_UNAVAILABLE)
 
       fill('Name', 'worker')
       press('Save this service')
@@ -456,7 +456,7 @@ describe('the form of a new subdomain', () => {
       press('Add a new database user')
       await chooseInstance('ins-1')
 
-      expect(await screen.findByText(DATABASES_LOAD_UNAVAILABLE)).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(DATABASES_LOAD_UNAVAILABLE)
       press('Cancel new database user')
 
       expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
@@ -784,7 +784,7 @@ describe('the form of a new subdomain', () => {
 
       fireEvent.click(createButton())
 
-      expect(await form().findByRole('alert')).toHaveTextContent(sentence)
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(form().getByLabelText('Label')).toHaveValue('staging')
       expect(entriesOf(servicesPart())).toEqual(['web'])

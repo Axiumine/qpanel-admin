@@ -59,6 +59,18 @@ describe('DatacenterMap', () => {
     expect(tile.referrerPolicy).toBe('origin')
   })
 
+  it('takes the focus in place on a press, so that a map partly out of view does not jump under the pointer', () => {
+    open({ locations: [mapLocation(1)] })
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+
+    fireEvent.mouseDown(markers()[0] as HTMLElement)
+
+    // Once, without scrolling: Leaflet's own focus, which would scroll, finds the map focused already.
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+    expect(focus.mock.contexts).toEqual([screen.getByRole('application')])
+    focus.mockRestore()
+  })
+
   it('opens at the whole world when no view was saved, and saves nothing by opening', () => {
     const { onViewChange, unmount } = open()
 
@@ -300,6 +312,27 @@ describe('DatacenterMap', () => {
 
     expect(markers()[0]?.title).toBe('Datacenter 1')
     expect(screen.queryByRole('link', { name: 'Datacenter 1' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the open popup through a redraw, such as the one the logos of the providers bring', () => {
+    const { rerender, element } = open({ locations: [mapLocation(1), mapLocation(2)] })
+    fireEvent.click(markers()[1] as HTMLElement)
+
+    rerender(element({ locations: [mapLocation(1), mapLocation(2, { providerLogoDataUrl: 'data:image/png;base64,AQID' })] }))
+    rest(500)
+
+    const popups = document.querySelectorAll('.leaflet-popup-content')
+    expect(popups).toHaveLength(1)
+    expect(popups[0]?.querySelector('a')?.textContent).toBe('Datacenter 2')
+    expect(popups[0]?.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AQID')
+  })
+
+  it('opens no popup on a redraw when none was open', () => {
+    const { rerender, element } = open({ locations: [mapLocation(1)] })
+
+    rerender(element({ locations: [mapLocation(1)] }))
+
+    expect(document.querySelector('.leaflet-popup-content')).toBeNull()
   })
 
   it('takes the name and the box it is given, and the tall framed one otherwise', () => {

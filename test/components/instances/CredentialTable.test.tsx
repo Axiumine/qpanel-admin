@@ -27,7 +27,7 @@ const row = (number: number, overrides: Partial<Row> = {}): Row => ({
 
 const ROWS = [row(1, { roles: ['a', 'c'], notes: 'First.' }), row(2, { roles: ['ab'], secretId: null }), row(3)]
 
-/** The table with a column of its own, an action on every line, the second line in an editor and a problem under the third. */
+/** The table with a column of its own, an action on every line and the second line in an editor. */
 const mount = (rows: readonly Row[] = ROWS, connectionsOpen?: boolean) =>
   render(
     <UrqlProvider value={clientWithSpy().client}>
@@ -39,7 +39,6 @@ const mount = (rows: readonly Row[] = ROWS, connectionsOpen?: boolean) =>
         columns={[{ header: 'Place', value: (credential) => credential.place, cell: (credential) => credential.place }]}
         actions={(credential) => <button type="button">{`Act on ${credential.username}`}</button>}
         editor={(credential) => (credential.id === 'usr-2' ? <p>The editor</p> : null)}
-        problem={{ id: 'usr-3', message: 'It was refused.' }}
         {...(connectionsOpen === undefined ? {} : { connectionsOpen })}
       />
     </UrqlProvider>,
@@ -47,7 +46,7 @@ const mount = (rows: readonly Row[] = ROWS, connectionsOpen?: boolean) =>
   )
 
 describe('CredentialTable', () => {
-  it('draws a line for each credential, an editor in the place of one and a sentence under one, each across the table', () => {
+  it('draws a line for each credential and an editor in the place of one, across the table', () => {
     const { container } = mount()
     const table = screen.getByRole('table', { name: 'Credentials' })
 
@@ -57,10 +56,6 @@ describe('CredentialTable', () => {
     expect(screen.getByRole('button', { name: 'Show connection of app1 there' })).toBeInTheDocument()
     expect(screen.queryByRole('rowheader', { name: 'app2' })).not.toBeInTheDocument()
     expect(screen.getByText('The editor').closest('td')).toHaveAttribute('colspan', '6')
-    const alert = screen.getByRole('alert')
-    expect(alert).toHaveTextContent('It was refused.')
-    expect(alert.closest('td')).toHaveAttribute('colspan', '6')
-    expect(alert.closest('tr')?.previousElementSibling).toBe(credentialRow('app3'))
     expect(container).toMatchSnapshot()
   })
 
@@ -150,7 +145,6 @@ describe('CredentialTable', () => {
           nameOf={(credential) => credential.username}
           columns={[{ header: 'Place', sizing: 'w-[30%]', value: () => null, cell: (credential) => credential.place }]}
           actions={() => null}
-          problem={null}
         />
       </UrqlProvider>,
       { wrapper: ToastProvider }
@@ -172,7 +166,7 @@ describe('CredentialTable', () => {
     expect(credentialRow('app1').firstElementChild).not.toHaveClass('sticky')
   })
 
-  it('keeps what stands across the table as wide as what is seen of it: an editor, a refusal and a connection panel', () => {
+  it('keeps what stands across the table as wide as what is seen of it: an editor and a connection panel', () => {
     mount()
     const seen = ['sticky', 'left-3', 'w-[calc(100cqw-1.5rem)]']
     const across = (element: HTMLElement) => {
@@ -183,7 +177,38 @@ describe('CredentialTable', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show connection of app1 there' }))
 
     across(screen.getByText('The editor'))
-    across(screen.getByRole('alert'))
     across(screen.getByRole('region', { name: 'Connection of app1 there' }))
+  })
+
+  const type = (name: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(`Filter ${name}`), { target: { value } })
+  }
+  const users = () => screen.queryAllByRole('rowheader').map((header) => header.textContent)
+
+  it.each([
+    ['User', 'APP3', ['app3']],
+    ['Roles', 'c', ['app1']],
+    ['Password', 'Set', ['app1', 'app3']],
+    ['Password', 'Not set', []],
+    ['Place', 'place 1', ['app1']],
+    ['Notes', 'first', ['app1']]
+  ])('keeps the lines that pass the filter %s "%s", and the one in the editor', (name, value, kept) => {
+    mount()
+
+    type(name, value)
+
+    expect(users()).toEqual(kept)
+    expect(screen.getByText('The editor')).toBeInTheDocument()
+  })
+
+  it('offers whether a password is stored and nothing of one, with no filter for the buttons', () => {
+    mount()
+
+    expect(
+      within(screen.getByLabelText('Filter Password'))
+        .getAllByRole('option')
+        .map((option) => option.getAttribute('label'))
+    ).toEqual(['All', 'Not set', 'Set'])
+    expect(screen.queryByLabelText('Filter Actions')).not.toBeInTheDocument()
   })
 })

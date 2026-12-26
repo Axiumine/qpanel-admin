@@ -12,7 +12,7 @@ import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
 import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconGlobe, IconPen, IconShield, IconSwap } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
@@ -59,7 +59,7 @@ export const ServerDetailPage = () => {
         {error === undefined ? (
           <Loading label="Loading the server…" />
         ) : (
-          <FormError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVER_LOAD_UNAVAILABLE} />
+          <ContentError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVER_LOAD_UNAVAILABLE} cause={error} />
         )}
       </div>
     )
@@ -72,6 +72,14 @@ export const ServerDetailPage = () => {
 
     done()
     return null
+  }
+
+  const reverseDns = new Map(server.publicReverseDns.map(({ address, name }) => [address, name]))
+  /** An address with its reverse DNS name after it, when it has one. */
+  const written = (address: string) => {
+    const name = reverseDns.get(address)
+
+    return name === undefined ? address : `${address} (${name})`
   }
 
   return (
@@ -114,7 +122,11 @@ export const ServerDetailPage = () => {
             key={title}
             title={title}
             keepsLines
-            lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None', GROUP_ICONS[title]])}
+            lines={lists.map(([list, label]) => [
+              label,
+              server[list].map(title === 'Public IPs' ? written : String).join('\n') || 'None',
+              GROUP_ICONS[title]
+            ])}
           />
         ))}
         <ServerHardwareCard server={server} />

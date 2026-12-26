@@ -1,4 +1,4 @@
-import type { DatacenterProviderSortField } from '@gql/adminResource/graphql'
+import type { DatacenterProviderFilter, DatacenterProviderSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
@@ -9,7 +9,6 @@ import { DeleteDatacenterProviderDocument } from '@/api/operations/adminResource
 import { StoredPassword } from '@/components/instances/StoredPassword'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus } from '@/components/ui/icons'
@@ -20,6 +19,8 @@ import { SearchBox } from '@/components/ui/SearchBox'
 import { WebLink } from '@/components/ui/WebLink'
 import { providerDeleteFailure, PROVIDERS_LOAD_UNAVAILABLE } from '@/datacenters/providerMessages'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useRowDelete } from '@/lists/useRowDelete'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -36,12 +37,29 @@ interface Row {
 
 const column = columnHelper<Row>()
 
-/** What each column sorts providers by, by column id. The password and the actions have no sort. */
+/** What each column sorts providers by, by column id. Of a password, only whether there is one. The actions have no sort. */
 const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterProviderSortField>>> = {
   name: 'NAME',
   websiteUrl: 'WEBSITE_URL',
   username: 'USERNAME',
+  password: 'HAS_PASSWORD',
   createdAt: 'CREATED_AT'
+}
+
+/** How each column filters providers, by column id. Of a password, only whether there is one: its value is never asked about. */
+const FILTERS: ListFilters<DatacenterProviderFilter> = {
+  name: { ...TEXT_FILTER, field: 'name' },
+  websiteUrl: { ...TEXT_FILTER, field: 'websiteUrl' },
+  username: { ...TEXT_FILTER, field: 'username' },
+  password: {
+    kind: 'choice',
+    field: 'hasPassword',
+    options: [
+      { value: 'set', label: 'Set', input: true },
+      { value: 'none', label: 'Not set', input: false }
+    ]
+  },
+  createdAt: { ...DATE_FILTER, field: 'createdAt' }
 }
 
 /**
@@ -54,16 +72,22 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterProviderSortField>>
 export const DatacenterProvidersPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
-  const { sort, onSort, page, setPage } = useSortedPaging<DatacenterProviderSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DatacenterProviderSortField>()
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DatacenterProvidersDocument,
-    variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: {
+      search: search === '' ? null : search,
+      filter: toFilterInput(FILTERS, applied),
+      sort: [...sort],
+      limit: PAGE_SIZE,
+      offset: offsetOf(page)
+    },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
 
-  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
-  const { refusal, remove } = useRowDelete<Row>(async (row) => {
+  /** A refused delete is said in a toast, and so is one that worked. */
+  const { remove } = useRowDelete<Row>(async (row) => {
     const result = await client.mutation(DeleteDatacenterProviderDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     return result.data?.deleteDatacenterProvider === true ? null : providerDeleteFailure(result.error)
@@ -136,11 +160,11 @@ export const DatacenterProvidersPage = () => {
           setPage(1)
         }}
       />
-
-      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : (
         <LoadFailure
           message={PROVIDERS_LOAD_UNAVAILABLE}
+          cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
@@ -156,6 +180,9 @@ export const DatacenterProvidersPage = () => {
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No datacenter providers found."

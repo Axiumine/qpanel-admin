@@ -1,9 +1,9 @@
 import { graphql } from '@gql/adminResource'
 
-/** One page of the servers of every datacenter of one provider, sorted by the service. */
+/** One page of the servers of every datacenter of one provider, sorted and filtered by the service. */
 export const ProviderServersDocument = graphql(`
-  query ProviderServers($idDatacenterProvider: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {
-    servers(idDatacenterProvider: $idDatacenterProvider, sort: $sort, limit: $limit, offset: $offset) {
+  query ProviderServers($idDatacenterProvider: ID!, $filter: ServerFilter, $sort: [ServerSort!], $limit: Int, $offset: Int) {
+    servers(idDatacenterProvider: $idDatacenterProvider, filter: $filter, sort: $sort, limit: $limit, offset: $offset) {
       items {
         id
         name

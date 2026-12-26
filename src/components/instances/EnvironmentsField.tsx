@@ -17,7 +17,7 @@ export const EnvironmentsField = ({ error, ...input }: EnvironmentsFieldProps) =
   const messageId = useId()
 
   return (
-    <fieldset aria-describedby={messageId} className="flex flex-col gap-2">
+    <fieldset aria-describedby={messageId} className="flex flex-col gap-2" data-invalid={error === undefined ? undefined : ''}>
       <legend className="mb-1 text-sm font-medium">Environments</legend>
       {ENVIRONMENTS.map((name) => (
         <CheckboxField key={name} {...input} label={ENVIRONMENT_LABEL[name]} value={name} aria-invalid={error !== undefined} />

@@ -5,6 +5,7 @@ exports[`EnvironmentsField > puts the error in the place of the hint, announced,
   <fieldset
     aria-describedby=":id-0:"
     class="flex flex-col gap-2"
+    data-invalid=""
   >
     <legend
       class="mb-1 text-sm font-medium"

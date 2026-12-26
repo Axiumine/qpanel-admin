@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { NOTE_BODY_MAX } from '@/clients/schemas'
-import { normalizeServiceHost } from '@/domains/dns'
+import { normalizeDomainName, normalizeServiceHost } from '@/domains/dns'
 import { optionalText } from '@/lib/optional'
 import { hardwareShape } from '@/servers/hardware'
 
@@ -36,13 +36,22 @@ const compared = (entry: string): string => {
   return `${new URL(`http://[${address}]`).hostname}/${length}`
 }
 
-/** An address list, typed one per line (spaces and commas part them as well), in lower case; `takes` says what it holds. */
+/** The entries of an address list as typed: one per line (spaces and commas part them as well), in lower case. */
+const entriesOf = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/[\s,]/u)
+    .filter((entry) => entry !== '')
+
+/** The public addresses typed so far that are ones, each once: what a reverse DNS name can be given to. */
+export const publicAddresses = (ipv4: string, ipv6: string): string[] => [
+  ...new Set([...entriesOf(ipv4).filter(isIpv4), ...entriesOf(ipv6).filter(isPublicIpv6)])
+]
+
+/** An address list, typed as `entriesOf` reads it; `takes` says what it holds. */
 const addressList = (takes: (address: string) => boolean, message: string) =>
   z.string().transform((text, context) => {
-    const addresses = text
-      .toLowerCase()
-      .split(/[\s,]/u)
-      .filter((entry) => entry !== '')
+    const addresses = entriesOf(text)
 
     const refuse = (problem: string) => {
       context.addIssue(problem)
@@ -59,6 +68,9 @@ const addressList = (takes: (address: string) => boolean, message: string) =>
 const ipv4List = addressList(isIpv4, 'Enter IPv4 addresses, such as 203.0.113.5.')
 const ipv6List = addressList(isIpv6, 'Enter IPv6 addresses, such as 2001:db8::1.')
 const publicIpv6List = addressList(isPublicIpv6, 'Enter IPv6 addresses, such as 2001:db8::1 or 2001:db8::/64.')
+
+/** What is said of a reverse DNS name that is not a host name. */
+export const reverseDnsRefused = (address: string): string => `Enter a host name, such as web1.example.com, for ${address}.`
 
 /**
  * The server form, rule for rule what the service reads (its `src/modules/server/input.mts`): the name trimmed, 1 to 100 characters; the
@@ -80,9 +92,32 @@ export const serverSchema = z
     privateIpv4: ipv4List,
     privateIpv6: ipv6List,
     floatingIps: addressList(isAddress, 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.'),
+    /** The reverse DNS name of a public address, by address as typed; blank for none. */
+    reverseDns: z.record(z.string(), z.string()),
     ...hardwareShape
   })
-  .transform(({ monthlyPrice, ...values }) => ({ ...values, monthlyPriceCents: monthlyPrice }))
+  .transform(({ monthlyPrice, reverseDns, ...values }, context) => {
+    const publicReverseDns: { address: string; name: string }[] = []
+
+    // Only for the addresses of the two public lists: a name typed for one that is gone since is not sent.
+    for (const address of [...values.publicIpv4, ...values.publicIpv6]) {
+      const text = (reverseDns[address] ?? '').trim()
+
+      if (text === '') continue
+
+      const name = normalizeDomainName(text)
+
+      if (name === null)
+        context.addIssue({
+          code: 'custom',
+          path: ['reverseDns'],
+          message: reverseDnsRefused(address)
+        })
+      else publicReverseDns.push({ address, name })
+    }
+
+    return { ...values, monthlyPriceCents: monthlyPrice, publicReverseDns }
+  })
 
 export type ServerFormInput = z.input<typeof serverSchema>
 export type ServerFormValues = z.output<typeof serverSchema>

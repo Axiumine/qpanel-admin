@@ -6,6 +6,7 @@ import {
   LOGIN_REFUSED,
   LOGIN_UNAVAILABLE,
   loginFailureMessage,
+  SETUP_REFUSED,
   SETUP_TOKEN_REFUSED,
   SETUP_UNAVAILABLE,
   setupFailure,
@@ -22,8 +23,10 @@ const unreachable = new CombinedError({ networkError: new Error('offline') })
 
 describe('loginFailureMessage', () => {
   it('says one sentence for a refused login', () => {
-    expect(loginFailureMessage(refused(401, 'Unauthorized', 'Invalid email or password.'))).toBe('Invalid email or password.')
-    expect(LOGIN_REFUSED).toBe('Invalid email or password.')
+    expect(loginFailureMessage(refused(401, 'Unauthorized', 'Invalid email or password. Check both and try again.'))).toBe(
+      'Invalid email or password. Check both and try again.'
+    )
+    expect(LOGIN_REFUSED).toBe('Invalid email or password. Check both and try again.')
   })
 
   // ⚠️ The sentence is this file's. A service that changes its own wording, or starts saying which field was wrong, does
@@ -68,38 +71,33 @@ describe('loginFailureMessage', () => {
 })
 
 describe('setupFailure', () => {
-  it('passes on the sentence of a refused password, which has no secret in it', () => {
-    expect(setupFailure(refused(400, 'Bad Request', 'The password must be at least 12 characters long.'))).toEqual({
-      message: 'The password must be at least 12 characters long.',
-      adminExists: false
-    })
-  })
-
-  it('passes on the sentence of a refused email', () => {
-    expect(setupFailure(refused(400, 'Bad Request', 'Enter a valid email address.'))).toEqual({
-      message: 'Enter a valid email address.',
-      adminExists: false
-    })
-  })
-
-  it('falls back to the title of a 400 that has no description', () => {
-    expect(setupFailure(refused(400, 'Bad Request'))).toEqual({ message: 'Bad Request', adminExists: false })
+  it.each([
+    ['a password', 'The password must be at least 12 characters long.'],
+    ['an email', 'Enter a valid email address.'],
+    ['nothing', undefined]
+  ])("says its own sentence for a 400 about %s, never the service's", (_label, description) => {
+    expect(setupFailure(refused(400, 'Bad Request', description))).toEqual({ message: SETUP_REFUSED, adminExists: false })
+    expect(SETUP_REFUSED).toBe(
+      'The account was not created: the email address or the password breaks a rule. Check both and try again.'
+    )
   })
 
   it('says the token is not valid, and nothing more about it', () => {
     expect(setupFailure(refused(403, 'Forbidden', 'Anything the service might add.'))).toEqual({
-      message: 'The setup token is not valid.',
+      message: 'The setup token is not valid. Copy it again from the log of the public authorization service.',
       adminExists: false
     })
-    expect(SETUP_TOKEN_REFUSED).toBe('The setup token is not valid.')
+    expect(SETUP_TOKEN_REFUSED).toBe(
+      'The setup token is not valid. Copy it again from the log of the public authorization service.'
+    )
   })
 
   it('says the account exists, and flags it so the form can point at the login page', () => {
-    expect(setupFailure(refused(409, 'Conflict', 'The admin account already exists.'))).toEqual({
-      message: 'The admin account already exists.',
+    expect(setupFailure(refused(409, 'Conflict', 'The admin account already exists. Log in instead.'))).toEqual({
+      message: 'The admin account already exists. Log in instead.',
       adminExists: true
     })
-    expect(ADMIN_EXISTS).toBe('The admin account already exists.')
+    expect(ADMIN_EXISTS).toBe('The admin account already exists. Log in instead.')
   })
 
   it('says to wait when the rate limit answers', () => {

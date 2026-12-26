@@ -13,6 +13,7 @@ import {
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -219,6 +220,23 @@ describe('the registrars page', () => {
     second: ['Created', 'CREATED_AT']
   })
 
+  describeListFiltering({
+    operation: 'Registrars',
+    open: async (total) => {
+      const stub = stubGraphQL({ Registrars: registrarsPage(registrarRows(1, 25), total) })
+      await renderRoute('/settings/registrars')
+      await screen.findByRole('table')
+
+      return stub
+    },
+    typed: [
+      ['Filter Name', 'acme'],
+      ['Filter Website', 'example'],
+      ['Filter Created to', '2026-12-31']
+    ],
+    filter: { name: 'acme', websiteUrl: 'example', createdAt: { from: null, to: '2026-12-31' } }
+  })
+
   describe('paging', () => {
     itWalksThePages({
       operation: 'Registrars',
@@ -278,7 +296,7 @@ describe('the registrars page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(REGISTRAR_HAS_DOMAINS)
-      expect(screen.getByRole('alert')).toHaveTextContent('This registrar still has domains.')
+      expect(screen.getByRole('alert')).toHaveTextContent('This registrar still has domains. Move or delete them first.')
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(listCalls(stub.calls)).toHaveLength(1)
     })
@@ -294,7 +312,7 @@ describe('the registrars page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(shownToasts()).toStrictEqual([])
+      expect(shownToasts()).toStrictEqual([[sentence, 'error']])
     })
 
     it('replaces an earlier failure with the success that follows it', async () => {

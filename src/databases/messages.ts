@@ -8,19 +8,19 @@ import { INSTANCE_GONE } from '@/instances/messages'
  * `src/accounts/messages.ts`): one fixed sentence per code, never the service's text and never a name or a value.
  * ⚠️ Nothing here may name a password, a secret id or a username.
  */
-export const DATABASE_GONE = 'This database no longer exists.'
-export const DATABASE_REFUSED = 'The database name was refused: check it.'
-export const DATABASE_NAME_TAKEN = 'A database with this name already exists on the instance.'
+export const DATABASE_GONE = 'This database no longer exists. Reload the page.'
+export const DATABASE_REFUSED = 'The database was not saved: its name was refused. Change it and save again.'
+export const DATABASE_NAME_TAKEN = 'A database with this name already exists on the instance. Choose another name.'
 export const DATABASE_SAVE_UNAVAILABLE = 'Could not save the database. Try again in a moment.'
 export const DATABASE_DELETE_UNAVAILABLE = 'Could not delete the database. Try again in a moment.'
 
-export const USER_GONE = 'This user no longer exists.'
-export const USER_REFUSED = 'The user was refused: check the fields.'
-export const USER_NAME_TAKEN = 'A user with this name already exists on the database.'
+export const USER_GONE = 'This user no longer exists. Reload the page.'
+export const USER_REFUSED = 'The user was not saved: a value was refused. Check the fields and save again.'
+export const USER_NAME_TAKEN = 'A user with this name already exists on the database. Choose another username.'
 export const USER_SAVE_UNAVAILABLE = 'Could not save the user. Try again in a moment.'
 export const USER_DELETE_UNAVAILABLE = 'Could not delete the user. Try again in a moment.'
 
-export const LINK_GONE = 'The subdomain or the user no longer exists.'
+export const LINK_GONE = 'The subdomain or the user no longer exists. Reload the page.'
 export const LINK_UNAVAILABLE = 'Could not link the user. Try again in a moment.'
 export const UNLINK_UNAVAILABLE = 'Could not unlink the user. Try again in a moment.'
 export const CREATED_NOT_LINKED = 'The user was created, but it could not be linked. Link it with "Link existing user".'

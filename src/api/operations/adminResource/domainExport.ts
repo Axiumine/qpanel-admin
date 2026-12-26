@@ -4,6 +4,7 @@ import { graphql } from '@gql/adminResource'
 export const DomainExportDocument = graphql(`
   query DomainExport(
     $search: String
+    $filter: DomainFilter
     $sort: [DomainSort!]
     $limit: Int
     $offset: Int
@@ -13,6 +14,7 @@ export const DomainExportDocument = graphql(`
   ) {
     domains(
       search: $search
+      filter: $filter
       sort: $sort
       limit: $limit
       offset: $offset

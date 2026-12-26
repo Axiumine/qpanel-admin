@@ -1,4 +1,4 @@
-import type { RegistrarSortField } from '@gql/adminResource/graphql'
+import type { RegistrarFilter, RegistrarSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
@@ -8,7 +8,6 @@ import { DeleteRegistrarDocument } from '@/api/operations/adminResource/deleteRe
 import { RegistrarsDocument } from '@/api/operations/adminResource/registrars'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus } from '@/components/ui/icons'
@@ -18,6 +17,8 @@ import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { WebLink } from '@/components/ui/WebLink'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useRowDelete } from '@/lists/useRowDelete'
 import { useSortedPaging } from '@/lists/useSortedPaging'
@@ -40,6 +41,13 @@ const SORT_FIELDS: Readonly<Partial<Record<string, RegistrarSortField>>> = {
   createdAt: 'CREATED_AT'
 }
 
+/** How each column filters registrars, by column id. */
+const FILTERS: ListFilters<RegistrarFilter> = {
+  name: { ...TEXT_FILTER, field: 'name' },
+  websiteUrl: { ...TEXT_FILTER, field: 'websiteUrl' },
+  createdAt: { ...DATE_FILTER, field: 'createdAt' }
+}
+
 /**
  * `/settings/registrars`: the registrars, a page at a time. Search, sort and page are the service's work (the table registers none of the
  * features that would do them here), and any of the three starts again from the first page.
@@ -50,16 +58,22 @@ const SORT_FIELDS: Readonly<Partial<Record<string, RegistrarSortField>>> = {
 export const RegistrarsPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
-  const { sort, onSort, page, setPage } = useSortedPaging<RegistrarSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<RegistrarSortField>()
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: RegistrarsDocument,
-    variables: { search: search === '' ? null : search, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: {
+      search: search === '' ? null : search,
+      filter: toFilterInput(FILTERS, applied),
+      sort: [...sort],
+      limit: PAGE_SIZE,
+      offset: offsetOf(page)
+    },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
 
-  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
-  const { refusal, remove } = useRowDelete<Row>(async (row) => {
+  /** A refused delete is said in a toast, and so is one that worked. */
+  const { remove } = useRowDelete<Row>(async (row) => {
     const result = await client.mutation(DeleteRegistrarDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     return result.data?.deleteRegistrar === true ? null : registrarDeleteFailure(result.error)
@@ -127,11 +141,11 @@ export const RegistrarsPage = () => {
           setPage(1)
         }}
       />
-
-      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : (
         <LoadFailure
           message={REGISTRARS_LOAD_UNAVAILABLE}
+          cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
@@ -147,6 +161,9 @@ export const RegistrarsPage = () => {
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No registrars found."

@@ -60,7 +60,7 @@ exports[`the shared identities of an SSH user > draws the list with the picker o
           aria-expanded="false"
           aria-invalid="false"
           autocomplete="off"
-          class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
           id=":id-0:"
           maxlength="200"
           placeholder="Type to search"

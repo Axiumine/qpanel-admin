@@ -35,11 +35,14 @@ export const serverHardware = (number = 1, overrides: Record<string, unknown> = 
   data: {
     server: {
       id: `srv-${String(number)}`,
+      publicReverseDns: [],
       cpuCount: null,
       ramGb: null,
       disks: [],
       raidGroups: [],
+      gpus: [],
       monthlyPriceCents: null,
+      monthlyPriceCurrency: 'EUR',
       renewalMonths: null,
       renewalDate: null,
       isoImage: null,
@@ -59,4 +62,16 @@ export const isoImage = (number: number, overrides: Record<string, unknown> = {}
 /** The answer of `isoImages`, for the settings and for a picker alike. */
 export const isoImagesPage = (items: readonly unknown[] = [isoImage(1), isoImage(2)], total = items.length) => ({
   data: { isoImages: { total, items } }
+})
+
+/** A GPU model as `gpus` answers it. */
+export const gpuModel = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `gpu-${String(number)}`,
+  name: `model-${String(number)}`,
+  ...overrides
+})
+
+/** The answer of `gpus`, for the settings and for a picker alike. */
+export const gpusPage = (items: readonly unknown[] = [gpuModel(1), gpuModel(2)], total = items.length) => ({
+  data: { gpus: { total, items } }
 })

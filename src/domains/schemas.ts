@@ -20,7 +20,7 @@ import { blankToNull, isBlankOr, optionalText } from '@/lib/optional'
  * 365 days, a port of 1 to 65535.
  *
  * ⚠️ A rule here is a courtesy: the service checks all of it again, and its answer is `BAD_USER_INPUT`. What this file adds is a sentence
- * beside the field instead of one sentence for the whole form.
+ * beside the field instead of one toast for the whole form.
  */
 
 /** The longest payment term, in days (`payment_terms_days BETWEEN 0 AND 365`). */

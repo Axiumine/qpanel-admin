@@ -10,38 +10,43 @@ import { DeleteSshHostKeyDocument } from '@/api/operations/adminResource/deleteS
 import { CopyBox } from '@/components/ssh/CopyBox'
 import { Badge } from '@/components/ui/Badge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { useToasts } from '@/lib/toasts'
-import { useSaveFailure } from '@/lib/useSaveFailure'
-import { hostKeyAddFailure, hostKeyDeleteFailure, SSH_KNOWN_HOSTS_UNAVAILABLE } from '@/ssh/messages'
+import { useErrorToast } from '@/lib/useErrorToast'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
+import { hostKeyAddFailure, hostKeyDeleteFailure, SSH_HOST_KEY_TAKEN, SSH_KNOWN_HOSTS_UNAVAILABLE } from '@/ssh/messages'
 import { knownHosts, type SshAddress, type SshHostKey } from '@/ssh/outputs'
 import { type HostKeyFormInput, type HostKeyFormValues, hostKeySchema } from '@/ssh/schemas'
 
 interface FormProps {
-  /** Adds the line and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Adds the line and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: HostKeyFormValues) => Promise<string | null>
 }
 
 const HostKeyForm = ({ onSave }: FormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<HostKeyFormInput, unknown, HostKeyFormValues>({ resolver: zodResolver(hostKeySchema) })
+  const report = useSaveFailure(
+    takenField(SSH_HOST_KEY_TAKEN, (error) => {
+      setError('publicKey', error)
+    })
+  )
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <p className="text-xs text-ink-muted">The public key the server answers with, from /etc/ssh/ssh_host_ed25519_key.pub.</p>
         <TextareaField label="Host key line" spellCheck={false} error={errors.publicKey?.message} {...register('publicKey')} />
       </div>
@@ -67,7 +72,7 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
   const client = useClient()
   const toasts = useToasts()
   const [adding, setAdding] = useState(false)
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const report = useErrorToast()
   const lines = knownHosts(hosts, keys)
 
   const add = async ({ publicKey }: HostKeyFormValues): Promise<string | null> => {
@@ -84,14 +89,14 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
     const result = await client.mutation(DeleteSshHostKeyDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshHostKey !== true) {
-      setRefusal(hostKeyDeleteFailure(result.error))
+      report(hostKeyDeleteFailure(result.error))
       // A key that is gone already must leave the list, and the known_hosts lines with it. No other refusal reads again: a read
       // that fails, with the service out of reach, would take the page off the screen.
       if (codeOf(result.error) === ERROR_CODE.notFound) onChanged()
       return
     }
 
-    setRefusal(null)
+    report(null)
     toasts.show({ message: 'Deleted the host key.' })
     onChanged()
   }
@@ -104,7 +109,7 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
           label={adding ? 'Cancel host key form' : 'Add host key'}
           tooltip={adding ? 'Cancel' : 'Add host key'}
           onClick={() => {
-            setRefusal(null)
+            report(null)
             setAdding((open) => !open)
           }}
         >
@@ -112,7 +117,6 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
         </IconButton>
       </div>
       {adding ? <HostKeyForm onSave={add} /> : null}
-      {refusal === null ? null : <FormError message={refusal} />}
       {keys.length === 0 ? <p className="text-sm text-ink-muted">No host key yet.</p> : null}
       {keys.map((key) => (
         <div
@@ -139,7 +143,7 @@ export const SshHostKeysCard = ({ idServer, keys, hosts, onChanged }: SshHostKey
           <CopyBox label="Public key" copyName={`public key ${key.fingerprint}`} text={key.publicKey} />
         </div>
       ))}
-      {lines === null ? <FormError message={SSH_KNOWN_HOSTS_UNAVAILABLE} /> : null}
+      {lines === null ? <ContentError message={SSH_KNOWN_HOSTS_UNAVAILABLE} /> : null}
       {lines === null || lines.length === 0 ? null : (
         <CopyBox label="known_hosts lines" copyName="known_hosts lines" text={lines.join('\n')} />
       )}

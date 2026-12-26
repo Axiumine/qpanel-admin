@@ -1,13 +1,14 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { lazy, type ReactNode, Suspense } from 'react'
+import { Fragment, lazy, type ReactNode, Suspense } from 'react'
 import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { DatacenterSiteMap } from '@/components/datacenters/DatacenterSiteMap'
+import { DatacenterInstances } from '@/components/instances/DatacenterInstances'
 import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen } from '@/components/ui/icons'
@@ -26,8 +27,8 @@ const route = getRouteApi('/app/datacenters/$id')
 
 /**
  * `/datacenters/$id`: one datacenter with every field (its GEO Region after the flag of the country, its point on a map at the side
- * of the card), the way to edit it, and its servers (`DatacenterServers`: added, edited and
- * deleted here). Always asked of the service (`network-only`). A row that is gone (`NOT_FOUND`) says so and shows nothing else.
+ * of the card), the way to edit it, its servers (`DatacenterServers`: added, edited and
+ * deleted here) and its database instances (`DatacenterInstances`). Always asked of the service (`network-only`). A row that is gone (`NOT_FOUND`) says so and shows nothing else.
  */
 export const DatacenterDetailPage = () => {
   const { id } = route.useParams()
@@ -51,7 +52,7 @@ export const DatacenterDetailPage = () => {
         {error === undefined ? (
           <Loading label="Loading the datacenter…" />
         ) : (
-          <FormError message={datacenterLoadFailure(error)} />
+          <ContentError message={datacenterLoadFailure(error)} cause={error} />
         )}
       </div>
     )
@@ -118,7 +119,12 @@ export const DatacenterDetailPage = () => {
         }
       />
 
-      <DatacenterServers idDatacenter={id} />
+      {/* An instance names the other datacenters it runs in, each a link to this same route: keyed, so that nothing typed or left open
+      on one datacenter is carried to the next. */}
+      <Fragment key={id}>
+        <DatacenterServers idDatacenter={id} />
+        <DatacenterInstances idDatacenter={id} />
+      </Fragment>
 
       <RecordDates createdAt={saved.createdAt} updatedAt={saved.updatedAt} />
     </div>

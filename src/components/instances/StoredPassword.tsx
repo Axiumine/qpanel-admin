@@ -5,7 +5,6 @@ import { useId } from 'react'
 import { NO_PASSWORD_STORED, PASSWORD_COPIED } from '@/accounts/messages'
 import { useCopySecret } from '@/accounts/useCopySecret'
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
 
@@ -45,7 +44,7 @@ const NoPassword = ({ owner }: { owner: string }) => (
 
 /** The line of a stored password: the mask, until the eye reveals it. The value and its 30-second timer are `useSecretReveal`'s. */
 const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
-  const { revealed, pending, problem, reveal, read, hide } = useSecretReveal(secretId)
+  const { revealed, pending, reveal, read, hide } = useSecretReveal(secretId)
   const copyPassword = useCopySecret({ revealed, read }, PASSWORD_COPIED)
   const hidden = revealed === null
   const hintId = useId()
@@ -92,11 +91,6 @@ const Stored = ({ secretId, owner }: { secretId: string; owner: string }) => {
         <p id={hintId} className="sr-only">
           {hint}
         </p>
-      )}
-      {problem === null ? null : (
-        <div className="max-w-64 whitespace-normal">
-          <FormError message={problem} />
-        </div>
       )}
     </div>
   )

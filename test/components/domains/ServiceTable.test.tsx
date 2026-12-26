@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { ListedService } from '@/components/domains/ServiceTable'
@@ -60,12 +60,10 @@ const SERVICES: readonly ListedService[] = [
 const mount = ({
   services = SERVICES,
   editing,
-  problem = null,
   shown
 }: {
   services?: readonly ListedService[]
   editing?: string
-  problem?: { id: string; message: string } | null
   shown?: string
 } = {}) =>
   render(
@@ -74,14 +72,13 @@ const mount = ({
       services={services}
       actions={(service) => <button type="button">Edit {service.name}</button>}
       editor={(service) => (service.id === editing ? <p>The form of {service.name}</p> : null)}
-      problem={problem}
       detail={(service) => (service.id === shown ? <p>The credentials of {service.name}</p> : null)}
     />
   )
 
 const table = () => screen.getByRole('table', { name: 'Services of the shop' })
-/** The lines under the headers. */
-const lines = () => within(table()).getAllByRole('row').slice(1)
+/** The lines under the headers and the filters. */
+const lines = () => within(table()).getAllByRole('row').slice(2)
 const names = () =>
   within(table())
     .getAllByRole('rowheader')
@@ -221,38 +218,57 @@ describe('ServiceTable', () => {
     expect(cell.closest('tr')?.children).toHaveLength(1)
   })
 
-  it('says why an action was refused under the line it was on, across the table', () => {
-    mount({ problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
+  it('draws what is shown of a service on a line of its own under it', () => {
+    mount({ shown: 'svc-4' })
 
-    const alert = screen.getByRole('alert')
-    expect(alert).toHaveTextContent('It cannot be deleted.')
-    expect(alert.closest('td')).toHaveAttribute('colspan', '12')
     expect(lines()).toHaveLength(5)
-    expect(alert.closest('tr')).toBe(lines()[2])
-    expect(lines()[1]).toBe(lineOf('delta'))
-  })
-
-  it('says it under the form of a line being edited, too', () => {
-    mount({ editing: 'svc-4', problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
-
-    expect(screen.getByText('The form of delta').closest('tr')).toBe(lines()[1])
-    expect(screen.getByRole('alert').closest('tr')).toBe(lines()[2])
-  })
-
-  it('says nothing of a refusal on a service it does not have', () => {
-    mount({ problem: { id: 'svc-9', message: 'It cannot be deleted.' } })
-
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(lines()).toHaveLength(4)
-  })
-
-  it('draws what is shown of a service on a line of its own under it, before what was refused', () => {
-    mount({ shown: 'svc-4', problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
-
-    expect(lines()).toHaveLength(6)
     const shown = screen.getByText('The credentials of delta')
     expect(shown.closest('tr')).toBe(lines()[2])
     expect(shown.closest('td')).toHaveAttribute('colspan', '12')
-    expect(screen.getByRole('alert').closest('tr')).toBe(lines()[3])
+  })
+
+  const type = (name: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(`Filter ${name}`), { target: { value } })
+  }
+
+  it.each([
+    ['Name', 'AR', ['charlie']],
+    ['Server', 'web-1', ['charlie', 'alpha']],
+    ['Host', '10.0.0.1', ['charlie']],
+    ['URL', 'bravo', ['bravo']],
+    ['Version', '10.', ['charlie']],
+    ['Repository', 'agency/alpha', ['alpha']],
+    ['Notes', 'charlie', ['charlie']],
+    ['Port min', '443', ['bravo', 'charlie']],
+    ['Price min', '5.50', ['bravo', 'charlie']],
+    ['Days to pay max', '15', ['bravo', 'alpha']],
+    ['Invoiced', 'Monthly', ['bravo']]
+  ])('keeps the services that pass the filter %s "%s"', (name, value, kept) => {
+    mount()
+
+    type(name, value)
+
+    expect(names()).toEqual(kept)
+  })
+
+  it('offers the frequencies the services have, and no filter for the buttons', () => {
+    mount()
+
+    expect(
+      within(screen.getByLabelText('Filter Invoiced'))
+        .getAllByRole('option')
+        .map((option) => option.getAttribute('label'))
+    ).toEqual(['All', 'Every six months', 'Monthly', 'One-off'])
+    expect(screen.queryByLabelText('Filter Actions')).not.toBeInTheDocument()
+  })
+
+  it('keeps a line that holds a form, and one with something open under it, whatever is typed', () => {
+    mount({ editing: 'svc-4', shown: 'svc-2' })
+
+    type('Name', 'no service has this')
+
+    expect(screen.getByText('The form of delta')).toBeInTheDocument()
+    expect(names()).toEqual(['bravo'])
+    expect(screen.getByText('The credentials of bravo')).toBeInTheDocument()
   })
 })

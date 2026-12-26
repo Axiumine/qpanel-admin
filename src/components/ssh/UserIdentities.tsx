@@ -4,11 +4,11 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { SetSshUserIdentitiesDocument } from '@/api/operations/adminResource/setSshUserIdentities'
 import { Badge } from '@/components/ui/Badge'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLink, IconUnlink, IconX } from '@/components/ui/icons'
 import { SearchPicker } from '@/components/ui/SearchPicker'
 import { useSshIdentityOptions } from '@/domains/options'
+import { useErrorToast } from '@/lib/useErrorToast'
 import { useSentSinceRead } from '@/lib/useSentSinceRead'
 import { sshLinkFailure } from '@/ssh/messages'
 import type { SshUser } from '@/ssh/outputs'
@@ -52,7 +52,7 @@ interface UserIdentitiesProps {
 export const UserIdentities = ({ user, onChanged }: UserIdentitiesProps) => {
   const client = useClient()
   const [picking, setPicking] = useState(false)
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const report = useErrorToast()
   const [saving, setSaving] = useState(false)
   const [sent, remember] = useSentSinceRead<SshUser['identities'], readonly string[]>(user.identities)
   // The whole list is sent each time: it starts from the last one sent, and no second change starts while one is being saved.
@@ -66,12 +66,12 @@ export const UserIdentities = ({ user, onChanged }: UserIdentitiesProps) => {
     setSaving(false)
 
     if (result.data?.setSshUserIdentities === undefined) {
-      setRefusal(sshLinkFailure(result.error))
+      report(sshLinkFailure(result.error))
       return
     }
 
     remember(idIdentities)
-    setRefusal(null)
+    report(null)
     setPicking(false)
     onChanged()
   }
@@ -85,7 +85,7 @@ export const UserIdentities = ({ user, onChanged }: UserIdentitiesProps) => {
           tooltip={picking ? 'Cancel' : 'Link identity'}
           disabled={full && !picking}
           onClick={() => {
-            setRefusal(null)
+            report(null)
             setPicking((open) => !open)
           }}
         >
@@ -99,7 +99,6 @@ export const UserIdentities = ({ user, onChanged }: UserIdentitiesProps) => {
       {full ? (
         <p className="text-xs text-ink-muted">{`A user has at most ${String(SSH_IDENTITIES_PER_USER_MAX)} shared identities.`}</p>
       ) : null}
-      {refusal === null ? null : <FormError message={refusal} />}
       {user.identities.length === 0 ? <p className="text-sm text-ink-muted">No shared identities.</p> : null}
       {user.identities.map((identity) => (
         <div

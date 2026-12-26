@@ -136,6 +136,16 @@ export const DatacenterMap = ({
       let pending: MapView | null = null
       let timer: number | undefined
 
+      // Leaflet focuses the map on a press and puts back the scroll of the window alone. Here it is `main` that scrolls, so a map
+      // partly out of view jumped under the pointer and the press on a marker opened nothing. Focused first, and in place,
+      // Leaflet leaves it as it is.
+      const container = map.getContainer()
+      const pressed = new AbortController()
+      container.addEventListener('mousedown', () => container.focus({ preventScroll: true }), {
+        capture: true,
+        signal: pressed.signal
+      })
+
       map.attributionControl.setPrefix(false)
       L.tileLayer(env.mapTileUrl, { attribution: ATTRIBUTION, maxZoom: MAP_ZOOM_MAX, referrerPolicy: 'origin' }).addTo(map)
 
@@ -160,6 +170,7 @@ export const DatacenterMap = ({
 
       return () => {
         flush()
+        pressed.abort()
         map.remove()
       }
     },
@@ -169,6 +180,10 @@ export const DatacenterMap = ({
 
   useEffect(() => {
     if (layer === null) return
+
+    // The page hands a new list on each of its renders, such as when the logos of the providers arrive, and the markers are
+    // drawn again: the popup the admin had open is opened on the new one.
+    const opened = (layer.getLayers() as L.Marker[]).find((marker) => marker.isPopupOpen())?.options.title
 
     layer.clearLayers()
 
@@ -188,6 +203,9 @@ export const DatacenterMap = ({
       const dot = marker.getElement() as HTMLElement
 
       dot.style.background = fillOf(spots.get(spotOf(location)) as MapLocation[])
+
+      // A datacenter's name is its own: no two have it.
+      if (location.name === opened) marker.openPopup()
     }
   }, [layer, locations, opens])
 

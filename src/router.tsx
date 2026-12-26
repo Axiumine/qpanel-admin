@@ -26,6 +26,7 @@ import { DomainDetailPage } from '@/pages/DomainDetailPage'
 import { DomainEditPage } from '@/pages/DomainEditPage'
 import { DomainsPage } from '@/pages/DomainsPage'
 import { EnginePage } from '@/pages/EnginePage'
+import { GpusPage } from '@/pages/GpusPage'
 import { HomePage } from '@/pages/HomePage'
 import { InstanceCreatePage } from '@/pages/InstanceCreatePage'
 import { InstanceDetailPage } from '@/pages/InstanceDetailPage'
@@ -170,6 +171,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     path: '/datacenter-providers/$id/edit',
     component: DatacenterProviderEditPage
   })
+  const gpusRoute = createRoute({ getParentRoute: () => settingsRoute, path: '/gpus', component: GpusPage })
 
   const clientsRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients', component: ClientsPage })
   const clientCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/new', component: ClientCreatePage })
@@ -248,7 +250,8 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
         registrarEditRoute,
         providersRoute,
         providerCreateRoute,
-        providerEditRoute
+        providerEditRoute,
+        gpusRoute
       ]),
       auditRoute,
       clientsRoute,

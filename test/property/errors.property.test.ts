@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   codeOf,
-  descriptionOf,
   ERROR_CODE,
   HTTP,
   isAuthExpired,
@@ -13,7 +12,6 @@ import {
   isRefreshRaceRetry,
   isServerFault,
   isSessionGone,
-  messageOf,
   statusOf
 } from '@/api/errors'
 
@@ -51,24 +49,10 @@ describe('reading a service error', () => {
       fc.property(errors, ({ error }) => {
         expect(['number', 'undefined']).toContain(typeof statusOf(error))
         expect(['string', 'undefined']).toContain(typeof codeOf(error))
-        expect(['string', 'undefined']).toContain(typeof descriptionOf(error))
-        expect(descriptionOf(error)).not.toBe('')
 
         for (const is of [isAuthExpired, isRateLimited, isRefreshRaceRetry, isServerFault, isSessionGone]) {
           expect(typeof is(error)).toBe('boolean')
         }
-      })
-    )
-  })
-
-  it('says a sentence of the first error, or the one generic line, and nothing of the rest of the payload', () => {
-    fc.assert(
-      fc.property(errors, ({ error, graphQLErrors }) => {
-        const first = graphQLErrors[0]
-        const said = messageOf(error)
-
-        expect(said).not.toBe('')
-        expect([first?.extensions.description, first?.message, 'Error while communicating with the server']).toContain(said)
       })
     )
   })

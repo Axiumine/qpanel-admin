@@ -97,7 +97,7 @@ describe('a reveal that has to ask for the password again', () => {
     show()
     await typeAndConfirm('wrong')
 
-    expect(await screen.findByText(PASSWORD_CONFIRM_WRONG)).toBeInTheDocument()
+    expect(await screen.findAllByText(PASSWORD_CONFIRM_WRONG)).not.toHaveLength(0)
     // The page behind the dialog is hidden from a screen reader, so the line is not asked for its role: nothing of it shows the password.
     expect(document.body.textContent).not.toContain(FAKE_PASSWORD)
     expect(operations(stub.calls)).toEqual(['RevealSecret', 'ConfirmPassword'])

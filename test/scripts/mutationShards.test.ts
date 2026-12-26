@@ -33,8 +33,9 @@ describe('the mutation shards', () => {
     const all = Object.keys(SHARDS).flatMap((name) => picked(mutatePatterns(name)))
 
     expect(all.toSorted()).toEqual(sourceFiles(ROOT))
-    expect(all.some((file) => file.startsWith('src/gql/') || file === 'src/main.tsx')).toBe(false)
+    expect(all.some((file) => file.startsWith('src/gql/') || file === 'src/vite-env.d.ts')).toBe(false)
     expect(all).toContain('src/router.tsx')
+    expect(all).toContain('src/main.tsx')
   })
 
   it('say which file is in no shard or in two, and which entry holds nothing', () => {

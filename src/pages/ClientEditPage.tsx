@@ -8,7 +8,7 @@ import { clientToFormInput } from '@/clients/form'
 import { clientLoadFailure, clientSaveFailure } from '@/clients/messages'
 import type { ClientFormValues } from '@/clients/schemas'
 import { ClientForm } from '@/components/clients/ClientForm'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 
@@ -53,7 +53,7 @@ export const ClientEditPage = () => {
         error === undefined ? (
           <Loading label="Loading the client…" />
         ) : (
-          <FormError message={clientLoadFailure(error)} />
+          <ContentError message={clientLoadFailure(error)} cause={error} />
         )
       ) : (
         <ClientForm

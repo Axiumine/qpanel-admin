@@ -10,11 +10,11 @@ import { codeOf, ERROR_CODE } from '@/api/errors'
  */
 export const REGISTRARS_LOAD_UNAVAILABLE = 'Could not load the registrars. Try again in a moment.'
 export const REGISTRAR_LOAD_UNAVAILABLE = 'Could not load the registrar. Try again in a moment.'
-export const REGISTRAR_GONE = 'This registrar no longer exists.'
-export const REGISTRAR_REFUSED = 'The registrar was refused: check the name, the website address and the icon.'
-export const REGISTRAR_NAME_TAKEN = 'A registrar with this name already exists.'
+export const REGISTRAR_GONE = 'This registrar no longer exists. Reload the page.'
+export const REGISTRAR_REFUSED = 'The registrar was not saved: check the name, the website address and the icon, and save again.'
+export const REGISTRAR_NAME_TAKEN = 'A registrar with this name already exists. Choose another name.'
 export const REGISTRAR_SAVE_UNAVAILABLE = 'Could not save the registrar. Try again in a moment.'
-export const REGISTRAR_HAS_DOMAINS = 'This registrar still has domains.'
+export const REGISTRAR_HAS_DOMAINS = 'This registrar still has domains. Move or delete them first.'
 export const REGISTRAR_DELETE_UNAVAILABLE = 'Could not delete the registrar. Try again in a moment.'
 
 /** Why `registrar(id)` found nothing: the row is gone (deleted from another tab), or the service could not be asked. */

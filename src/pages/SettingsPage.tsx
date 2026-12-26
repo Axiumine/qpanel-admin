@@ -8,7 +8,15 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { ChangePasswordDocument } from '@/api/operations/adminResource/changePassword'
 import { RequestEmailChangeDocument } from '@/api/operations/adminResource/requestEmailChange'
-import { changePasswordFailure, emailChangeFailure, emailChangeRequested, passwordChanged } from '@/auth/accountMessages'
+import {
+  changePasswordFailure,
+  CURRENT_PASSWORD_WRONG,
+  emailChangeFailure,
+  emailChangeRequested,
+  NEW_EMAIL_REFUSED,
+  PASSWORD_POLICY_REFUSED,
+  passwordChanged
+} from '@/auth/accountMessages'
 import { leaveSession } from '@/auth/leaveSession'
 import type {
   ChangeEmailFormInput,
@@ -21,7 +29,6 @@ import { useSession } from '@/auth/session'
 import { IsoImageList } from '@/components/isoImages/IsoImageList'
 import { Button } from '@/components/ui/Button'
 import { SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconMail } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
@@ -47,21 +54,25 @@ const EMPTY_EMAIL_CHANGE = { newEmail: '', currentPassword: '' }
 const ChangePasswordForm = () => {
   const client = useClient()
   const session = useSession()
-  /** Why the service refused the last try. A change that worked is said in a toast. */
-  const [refusal, setRefusal] = useSaveFailure()
   const toasts = useToasts()
 
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<ChangePasswordFormInput, unknown, ChangePasswordFormValues>({
     resolver: zodResolver(createChangePasswordSchema(session?.email ?? null))
   })
+  /** Says why the service refused the last try, on the field too where one is named. A change that worked has a toast of its own. */
+  const report = useSaveFailure((refusal) => {
+    if (refusal === CURRENT_PASSWORD_WRONG) setError('currentPassword', { message: refusal })
+    if (refusal === PASSWORD_POLICY_REFUSED) setError('newPassword', { message: refusal })
+  })
 
   const submit = handleSubmit(async ({ currentPassword, newPassword }) => {
-    setRefusal(null)
+    report(null)
 
     const result = await client
       .mutation(ChangePasswordDocument, { currentPassword, newPassword }, CTX_ADMIN_RESOURCE)
@@ -70,7 +81,7 @@ const ChangePasswordForm = () => {
     reset(EMPTY_PASSWORDS)
 
     if (change === undefined) {
-      setRefusal(changePasswordFailure(result.error))
+      report(changePasswordFailure(result.error))
       return
     }
 
@@ -84,7 +95,6 @@ const ChangePasswordForm = () => {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {refusal === null ? null : <FormError message={refusal} />}
       <PasswordField
         label="Current password"
         subject="current password"
@@ -119,8 +129,6 @@ const ChangePasswordForm = () => {
  */
 const ChangeEmailForm = () => {
   const client = useClient()
-  /** Why the service refused the last try. A request that worked is said in a toast. */
-  const [refusal, setRefusal] = useSaveFailure()
   const toasts = useToasts()
 
   const {
@@ -128,15 +136,21 @@ const ChangeEmailForm = () => {
     handleSubmit,
     reset,
     resetField,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<ChangeEmailFormInput, unknown, ChangeEmailFormValues>({
     resolver: zodResolver(changeEmailSchema),
     // ⚠️ `resetField` puts a field back to its default. With none it leaves `undefined`, which zod refuses in its own words.
     defaultValues: EMPTY_EMAIL_CHANGE
   })
+  /** Says why the service refused the last try, on the field too where one is named. A request that worked has a toast of its own. */
+  const report = useSaveFailure((refusal) => {
+    if (refusal === CURRENT_PASSWORD_WRONG) setError('currentPassword', { message: refusal })
+    if (refusal === NEW_EMAIL_REFUSED) setError('newEmail', { message: refusal })
+  })
 
   const submit = handleSubmit(async ({ newEmail, currentPassword }) => {
-    setRefusal(null)
+    report(null)
 
     const result = await client
       .mutation(RequestEmailChangeDocument, { newEmail, currentPassword }, CTX_ADMIN_RESOURCE)
@@ -144,7 +158,7 @@ const ChangeEmailForm = () => {
 
     if (result.data?.requestEmailChange !== true) {
       resetField('currentPassword')
-      setRefusal(emailChangeFailure(result.error))
+      report(emailChangeFailure(result.error))
       return
     }
 
@@ -154,7 +168,6 @@ const ChangeEmailForm = () => {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {refusal === null ? null : <FormError message={refusal} />}
       <TextField
         label="New email address"
         type="email"

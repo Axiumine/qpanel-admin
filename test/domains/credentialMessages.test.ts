@@ -10,10 +10,10 @@ const coded = (code: string) =>
 describe('the sentences of a credential', () => {
   it('are fixed text', () => {
     expect(Object.fromEntries(Object.entries(messages).filter(([, value]) => typeof value === 'string'))).toStrictEqual({
-      CREDENTIAL_REFUSED: 'The credential was refused: check the fields.',
-      CREDENTIAL_LABEL_TAKEN: 'This service already has a credential with that label.',
-      CREDENTIAL_GONE: 'This credential no longer exists.',
-      CREDENTIAL_SERVICE_GONE: 'This service no longer exists.',
+      CREDENTIAL_REFUSED: 'The credential was not saved: a value was refused. Check the fields and save again.',
+      CREDENTIAL_LABEL_TAKEN: 'This service already has a credential with that label. Choose another label.',
+      CREDENTIAL_GONE: 'This credential no longer exists. Reload the page.',
+      CREDENTIAL_SERVICE_GONE: 'This service no longer exists. Reload the page.',
       CREDENTIAL_SAVE_UNAVAILABLE: 'Could not save the credential. Try again in a moment.',
       CREDENTIAL_DELETE_UNAVAILABLE: 'Could not delete the credential. Try again in a moment.'
     })

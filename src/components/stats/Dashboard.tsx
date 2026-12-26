@@ -53,6 +53,7 @@ const OldPasswords = ({ old }: { old: Stats['staleCredentials'] }) => (
     <FigureTable
       label="Old passwords by owner"
       headers={['Belongs to', 'Passwords']}
+      kinds={{ 'Belongs to': 'choice', Passwords: 'number' }}
       rows={old.byPurpose.map((row) => ({
         key: row.purpose,
         cells: [{ value: PASSWORD_OWNER[row.purpose] }, { value: row.count }]
@@ -94,6 +95,7 @@ const Revenue = ({ revenue }: { revenue: Stats['revenue'] }) => (
       <FigureTable
         label="Top clients"
         headers={['Client', 'Yearly revenue', 'One-off revenue']}
+        kinds={{ 'Yearly revenue': 'money', 'One-off revenue': 'money' }}
         rows={revenue.topClients.map((client) => ({
           key: client.id,
           cells: [
@@ -135,6 +137,7 @@ export const Dashboard = ({ stats }: { stats: Stats }) => (
         <FigureTable
           label="Database instances by engine"
           headers={['Engine', 'Instances', 'Nodes']}
+          kinds={{ Engine: 'choice', Instances: 'number', Nodes: 'number' }}
           rows={stats.instances.map((row) => ({
             key: row.engine,
             cells: [

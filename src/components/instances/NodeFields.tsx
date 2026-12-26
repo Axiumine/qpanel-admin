@@ -1,7 +1,7 @@
-import { useFieldArray, useFormContext } from 'react-hook-form'
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
-import type { SavedServer } from '@/components/instances/NodeServerFields'
+import type { ListedServer, SavedServer } from '@/components/instances/NodeServerFields'
 import { NodeServerFields } from '@/components/instances/NodeServerFields'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
@@ -9,7 +9,7 @@ import { SelectField } from '@/components/ui/SelectField'
 import type { Option } from '@/domains/options'
 import { EMPTY_NODE } from '@/instances/form'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
-import { NODES_MAX } from '@/instances/schemas'
+import { NODES_MAX, STANDALONE_ONE_NODE } from '@/instances/schemas'
 
 interface NodeFieldsProps {
   /** The datacenters the picker of each node offers. */
@@ -18,6 +18,8 @@ interface NodeFieldsProps {
   datacentersHint: string | undefined
   /** The servers the saved nodes name. */
   servers?: readonly SavedServer[] | undefined
+  /** Told of each server a node's picker lists. */
+  onServerListed: (server: ListedServer) => void
 }
 
 /**
@@ -25,7 +27,7 @@ interface NodeFieldsProps {
  * reorder; an instance has 1 to 50, so the last node cannot be removed and no more than 50 can be added. Each field is named with its
  * node's number (`Node 2 host`), so that a screen reader and a test can tell the rows apart.
  */
-export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFieldsProps) => {
+export const NodeFields = ({ datacenters, datacentersHint, servers, onServerListed }: NodeFieldsProps) => {
   const {
     register,
     control,
@@ -34,10 +36,19 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
   } = useFormContext<InstanceFormInput, unknown, InstanceFormValues>()
   const nodes = useFieldArray({ control, name: 'nodes' })
   const last = nodes.fields.length - 1
+  // A standalone instance has one node: no second is offered, and several already there stay, said to be too many, until the
+  // admin removes them.
+  const standalone = useWatch({ control, name: 'topology' }) === 'STANDALONE'
+  const crowded = standalone && last > 0
 
   return (
-    <section aria-label="Nodes" className="flex flex-col gap-3">
+    <section aria-label="Nodes" className="flex flex-col gap-3" data-invalid={crowded ? '' : undefined}>
       <h2 className="text-lg font-semibold">Nodes</h2>
+      {crowded ? (
+        <p role="alert" className="text-xs text-danger">
+          {STANDALONE_ONE_NODE}
+        </p>
+      ) : null}
       {nodes.fields.map((field, index) => {
         const number = String(index + 1)
         const problems = errors.nodes?.[index]
@@ -57,7 +68,9 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
                 // A server is in one datacenter: the one chosen before is not in the new one.
                 onChange: () => {
                   setValue(`nodes.${index}.idServer`, '')
-                }
+                },
+                // With no server any more, what was said of the blank IPs no longer holds.
+                deps: `nodes.${index}.addresses`
               })}
             >
               <option value="">Choose a datacenter</option>
@@ -67,7 +80,7 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
                 </option>
               ))}
             </SelectField>
-            <NodeServerFields index={index} saved={servers} />
+            <NodeServerFields index={index} saved={servers} onServerListed={onServerListed} />
             <NodeRoleField index={index} initial={field.nodeRole} />
             <div className="flex gap-2 self-center">
               <IconButton
@@ -105,18 +118,20 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
           </div>
         )
       })}
-      <div>
-        <IconButton
-          label="Add node"
-          disabled={nodes.fields.length >= NODES_MAX}
-          onClick={() => {
-            // The focus goes to the new row's first field, its datacenter: what is chosen first.
-            nodes.append(EMPTY_NODE)
-          }}
-        >
-          <IconPlus />
-        </IconButton>
-      </div>
+      {standalone ? null : (
+        <div>
+          <IconButton
+            label="Add node"
+            disabled={nodes.fields.length >= NODES_MAX}
+            onClick={() => {
+              // The focus goes to the new row's first field, its datacenter: what is chosen first.
+              nodes.append(EMPTY_NODE)
+            }}
+          >
+            <IconPlus />
+          </IconButton>
+        </div>
+      )}
     </section>
   )
 }

@@ -6,16 +6,16 @@ import { useController, useForm } from 'react-hook-form'
 import { BillingFields } from '@/components/domains/BillingFields'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { SearchPicker } from '@/components/ui/SearchPicker'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { DOMAIN_EXISTS } from '@/domains/messages'
 import type { Option, OptionsQuery } from '@/domains/options'
 import { useClientOptions, useRegistrarOptions } from '@/domains/options'
 import type { DomainFormInput, DomainFormValues } from '@/domains/schemas'
 import { domainSchema } from '@/domains/schemas'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface DomainFormProps {
   /** What the form starts with: the domain being edited, or the defaults of a new one. */
@@ -25,7 +25,7 @@ export interface DomainFormProps {
   submitLabel: string
   /** The link that leaves the form, back to the list or to the domain: it is drawn as an icon button, so it holds the cancel icon. */
   cancel: ReactElement
-  /** Saves the domain and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the domain and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: DomainFormValues) => Promise<string | null>
 }
 
@@ -37,7 +37,6 @@ const useHolderSearch = (term: string, paused: boolean): OptionsQuery => useClie
  * (`SearchPicker`); a domain whose holder is archived keeps it, through `current`.
  */
 export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: DomainFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const [registrar, setRegistrar] = useState<Option | null>(current?.registrar ?? null)
   const [holder, setHolder] = useState<Option | null>(current?.client ?? null)
 
@@ -45,8 +44,14 @@ export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: Do
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<DomainFormInput, unknown, DomainFormValues>({ resolver: zodResolver(domainSchema), defaultValues: initial })
+  const report = useSaveFailure(
+    takenField(DOMAIN_EXISTS, (error) => {
+      setError('name', error)
+    })
+  )
   // Registered before the pickers: a refused send focuses the first refused field in the order of registration, and Name is first.
   const nameField = register('name')
   const {
@@ -57,7 +62,7 @@ export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: Do
   } = useController({ control, name: 'idClient' })
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
@@ -68,7 +73,6 @@ export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: Do
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField
           label="Name"
           autoComplete="off"

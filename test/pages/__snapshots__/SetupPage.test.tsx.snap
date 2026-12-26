@@ -52,7 +52,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
           aria-describedby=":id-0:-message"
           aria-invalid="true"
           autocomplete="username"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
           id=":id-0:"
           name="email"
           type="email"
@@ -83,7 +83,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-1:"
             name="password"
             spellcheck="false"
@@ -142,7 +142,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-2:"
             name="confirmPassword"
             spellcheck="false"
@@ -195,7 +195,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
             autocapitalize="none"
             autocomplete="off"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-3:"
             name="setupToken"
             spellcheck="false"
@@ -274,7 +274,7 @@ exports[`the setup page > when the fields are wrong > says what is wrong with ea
 </div>
 `;
 
-exports[`the setup page > when the service refuses > passes on the sentence of a password it refuses, and empties the secrets but not the email 1`] = `
+exports[`the setup page > when the service refuses > says its own sentence for a password it refuses, and empties the secrets but not the email 1`] = `
 <div>
   <main
     class="mx-auto flex min-h-full max-w-sm flex-col justify-center gap-6 p-6"
@@ -293,12 +293,6 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
       >
         Create the one admin account of this instance.
       </p>
-      <p
-        class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
-        role="alert"
-      >
-        The password must not contain the name part of your email address.
-      </p>
       <div
         class="flex flex-col gap-1"
       >
@@ -311,7 +305,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
         <input
           aria-invalid="false"
           autocomplete="username"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
           id=":id-0:"
           name="email"
           type="email"
@@ -335,7 +329,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-1:"
             name="password"
             spellcheck="false"
@@ -393,7 +387,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-2:"
             name="confirmPassword"
             spellcheck="false"
@@ -446,7 +440,7 @@ exports[`the setup page > when the service refuses > passes on the sentence of a
             autocapitalize="none"
             autocomplete="off"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-3:"
             name="setupToken"
             spellcheck="false"
@@ -543,12 +537,6 @@ exports[`the setup page > when the service refuses > says the account exists, an
       >
         Create the one admin account of this instance.
       </p>
-      <p
-        class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
-        role="alert"
-      >
-        The admin account already exists.
-      </p>
       <a
         class="text-sm text-brand underline"
         href="/login"
@@ -567,7 +555,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
         <input
           aria-invalid="false"
           autocomplete="username"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
           id=":id-0:"
           name="email"
           type="email"
@@ -591,7 +579,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-1:"
             name="password"
             spellcheck="false"
@@ -649,7 +637,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-2:"
             name="confirmPassword"
             spellcheck="false"
@@ -702,7 +690,7 @@ exports[`the setup page > when the service refuses > says the account exists, an
             autocapitalize="none"
             autocomplete="off"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-3:"
             name="setupToken"
             spellcheck="false"
@@ -811,7 +799,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
         <input
           aria-invalid="false"
           autocomplete="username"
-          class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
           id=":id-0:"
           name="email"
           type="email"
@@ -835,7 +823,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-1:"
             name="password"
             spellcheck="false"
@@ -893,7 +881,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
             autocapitalize="none"
             autocomplete="new-password"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-2:"
             name="confirmPassword"
             spellcheck="false"
@@ -946,7 +934,7 @@ exports[`the setup page > with no admin account yet > shows the form 1`] = `
             autocapitalize="none"
             autocomplete="off"
             autocorrect="off"
-            class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+            class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
             id=":id-3:"
             name="setupToken"
             spellcheck="false"

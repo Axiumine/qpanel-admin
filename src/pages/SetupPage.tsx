@@ -13,23 +13,25 @@ import { HOME_PATH } from '@/auth/safeRedirect'
 import type { SetupFormInput, SetupFormValues } from '@/auth/schemas'
 import { setupSchema } from '@/auth/schemas'
 import { setSession } from '@/auth/session'
-import type { SetupFailure } from '@/auth/signInMessages'
-import { setupFailure } from '@/auth/signInMessages'
+import { SETUP_TOKEN_REFUSED, setupFailure } from '@/auth/signInMessages'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 const SetupForm = () => {
   const client = useClient()
   const router = useRouter()
-  const [failure, setFailure] = useState<SetupFailure | null>(null)
+  const report = useErrorToast()
+  /** The service says the admin is there already: the page points to the login. */
+  const [adminExists, setAdminExists] = useState(false)
 
   const {
     register,
     handleSubmit,
     resetField,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<SetupFormInput, unknown, SetupFormValues>({
     resolver: zodResolver(setupSchema),
@@ -38,7 +40,8 @@ const SetupForm = () => {
   })
 
   const submit = handleSubmit(async ({ email, password, setupToken }) => {
-    setFailure(null)
+    report(null)
+    setAdminExists(false)
 
     // As on the login form: `toPromise()`, so the access token in the answer never sits in a hook's state.
     const result = await client
@@ -47,11 +50,15 @@ const SetupForm = () => {
     const accessToken = result.data?.setupAdmin.accessToken
 
     if (accessToken === undefined) {
-      setFailure(setupFailure(result.error))
+      const refused = setupFailure(result.error)
       // The password and the token are not kept for the next try: a refused token is spent as far as the form cares.
       resetField('password')
       resetField('confirmPassword')
       resetField('setupToken')
+      report(refused.message)
+      setAdminExists(refused.adminExists)
+      // The one refusal that names its field. After the reset, which would take the error away.
+      if (refused.message === SETUP_TOKEN_REFUSED) setError('setupToken', { message: refused.message })
       return
     }
 
@@ -64,8 +71,7 @@ const SetupForm = () => {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <p className="text-sm text-ink-muted">Create the one admin account of this instance.</p>
-      {failure === null ? null : <FormError message={failure.message} />}
-      {failure?.adminExists === true ? (
+      {adminExists ? (
         <Link to="/login" className="text-sm text-brand underline">
           Go to the login page
         </Link>

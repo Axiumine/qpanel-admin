@@ -14,7 +14,7 @@ export const CONFIRM_EMAIL_PATH = '/confirm-email'
  * reason the login form does (`signInMessages.ts`): a service string is something a release on the other side can
  * change, and this one is shown to a person holding a credential.
  */
-export const LINK_INVALID = 'This link is invalid or has expired.'
+export const LINK_INVALID = 'This link is invalid or has expired. Ask for a new one in Settings.'
 export const CONFIRM_UNAVAILABLE = 'Could not confirm the new email address. Try again in a moment.'
 export const EMAIL_CHANGED = 'Your email address has changed. Sign in with the new address.'
 

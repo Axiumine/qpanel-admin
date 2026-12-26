@@ -227,7 +227,7 @@ describe('the settings page', () => {
         press(passwordForm(), 'Save new password')
 
         await findToast(sentence)
-        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(assign).not.toHaveBeenCalled()
         expect(getAccessToken()).toBe('tok-1')
         expect(getSession()).toEqual({ email: 'admin@example.test' })
@@ -264,7 +264,7 @@ describe('the settings page', () => {
         expect(getSession()).toBeNull()
         expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
         expect(shownToasts()).toStrictEqual([])
-        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       })
     })
 
@@ -273,12 +273,12 @@ describe('the settings page', () => {
         [
           'the current password is wrong',
           refusedWithCode('INVALID_PASSWORD', 'Invalid password'),
-          'The current password is not correct.'
+          'The current password is not correct. Type it again.'
         ],
         [
           'the policy is broken',
           refusedWithCode('WEAK_PASSWORD', 'Password does not meet the policy'),
-          'The new password does not meet the password policy.'
+          'The new password does not meet the password policy. Choose a stronger one.'
         ],
         [
           'the rate limit answers with its code',
@@ -303,8 +303,10 @@ describe('the settings page', () => {
           fillPassword()
           press(passwordForm(), 'Save new password')
 
-          expect(await passwordForm().findByRole('alert')).toHaveTextContent(sentence)
-          expect(shownToasts()).toStrictEqual([])
+          await findToast(sentence, 'error')
+          const field = (label: string) => passwordForm().getByLabelText(label)
+          expect(field('Current password')).toHaveAttribute('aria-invalid', String(sentence.startsWith('The current password')))
+          expect(field('New password')).toHaveAttribute('aria-invalid', String(sentence.startsWith('The new password')))
           expectPasswordFieldsEmpty(passwordForm(), PASSWORD_LABELS)
           expect(assign).not.toHaveBeenCalled()
           expect(getAccessToken()).toBe('tok-1')
@@ -319,7 +321,10 @@ describe('the settings page', () => {
         fillPassword()
         press(passwordForm(), 'Save new password')
 
-        expect(await passwordForm().findByRole('alert')).not.toHaveTextContent('admin@example.test')
+        // The toast and the field both say it: neither quotes the service.
+        const alerts = await screen.findAllByRole('alert')
+        expect(alerts).toHaveLength(2)
+        for (const alert of alerts) expect(alert).not.toHaveTextContent('admin@example.test')
       })
 
       // The old sentence goes the moment the admin tries again, not when the new answer replaces it: a refusal that stays on screen
@@ -330,20 +335,20 @@ describe('the settings page', () => {
         await renderRoute('/settings')
         fillPassword()
         press(passwordForm(), 'Save new password')
-        await passwordForm().findByRole('alert')
+        await screen.findAllByRole('alert')
 
         fillPassword()
         press(passwordForm(), 'Save new password')
 
         await waitFor(() => {
-          expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+          expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         })
         expect(shownToasts()).toStrictEqual([])
 
         release()
 
         await findToast('Password changed. You had no other sessions.')
-        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       })
 
       it('does not touch the other form', async () => {
@@ -353,9 +358,8 @@ describe('the settings page', () => {
 
         fillPassword()
         press(passwordForm(), 'Save new password')
-        await passwordForm().findByRole('alert')
+        await screen.findAllByRole('alert')
 
-        expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
         expect(emailForm().getByLabelText('New email address')).toHaveValue('new@example.test')
         expect(emailForm().getByLabelText('Current password')).toHaveValue(OLD_PASSWORD)
       })
@@ -433,7 +437,7 @@ describe('the settings page', () => {
         await findToast(
           'Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.'
         )
-        expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         // The address changes when the link is opened, not before: this session, and the address in the header, stay.
         expect(assign).not.toHaveBeenCalled()
         expect(getAccessToken()).toBe('tok-1')
@@ -461,7 +465,7 @@ describe('the settings page', () => {
         [
           'the password is wrong',
           refusedWithCode('INVALID_PASSWORD', 'Invalid password'),
-          'The current password is not correct.'
+          'The current password is not correct. Type it again.'
         ],
         [
           'the address is not one, or is the current one',
@@ -471,7 +475,7 @@ describe('the settings page', () => {
         [
           'the server cannot send mail',
           refusedWithCode('MAIL_UNAVAILABLE', 'Email is not available'),
-          'Email is not configured on this server.'
+          'Email is not configured on this server. Ask whoever runs it to set it up.'
         ],
         [
           'the mail was refused',
@@ -500,8 +504,10 @@ describe('the settings page', () => {
           fillEmail()
           press(emailForm(), 'Send link')
 
-          expect(await emailForm().findByRole('alert')).toHaveTextContent(sentence)
-          expect(shownToasts()).toStrictEqual([])
+          await findToast(sentence, 'error')
+          const field = (label: string) => emailForm().getByLabelText(label)
+          expect(field('Current password')).toHaveAttribute('aria-invalid', String(sentence.startsWith('The current password')))
+          expect(field('New email address')).toHaveAttribute('aria-invalid', String(sentence.startsWith('Enter a valid email')))
           expect(emailForm().getByLabelText('Current password')).toHaveValue('')
           expect(emailForm().getByLabelText('New email address')).toHaveValue('new@example.test')
           expect(assign).not.toHaveBeenCalled()
@@ -515,7 +521,7 @@ describe('the settings page', () => {
         await renderRoute('/settings')
         fillEmail()
         press(emailForm(), 'Send link')
-        await emailForm().findByRole('alert')
+        await screen.findAllByRole('alert')
 
         press(emailForm(), 'Send link')
 
@@ -530,13 +536,13 @@ describe('the settings page', () => {
         await renderRoute('/settings')
         fillEmail()
         press(emailForm(), 'Send link')
-        await emailForm().findByRole('alert')
+        await screen.findAllByRole('alert')
 
         fillEmail()
         press(emailForm(), 'Send link')
 
         await waitFor(() => {
-          expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+          expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         })
         expect(shownToasts()).toStrictEqual([])
 
@@ -545,7 +551,7 @@ describe('the settings page', () => {
         await findToast(
           'Check new@example.test for a confirmation link. It expires in 24 hours. Your current address stays until you confirm.'
         )
-        expect(emailForm().queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       })
 
       it('does not touch the other form', async () => {
@@ -555,9 +561,8 @@ describe('the settings page', () => {
 
         fillEmail()
         press(emailForm(), 'Send link')
-        await emailForm().findByRole('alert')
+        await screen.findAllByRole('alert')
 
-        expect(passwordForm().queryByRole('alert')).not.toBeInTheDocument()
         expect(passwordForm().getByLabelText('New password')).toHaveValue(NEW_PASSWORD)
       })
     })
@@ -629,7 +634,8 @@ describe('the sections of the settings', () => {
     ).toEqual([
       ['General', '/settings'],
       ['Registrars', '/settings/registrars'],
-      ['Datacenter providers', '/settings/datacenter-providers']
+      ['Datacenter providers', '/settings/datacenter-providers'],
+      ['GPUs', '/settings/gpus']
     ])
     expect(tab('General')).toHaveAttribute('aria-current', 'page')
     expect(tab('Registrars')).not.toHaveAttribute('aria-current')

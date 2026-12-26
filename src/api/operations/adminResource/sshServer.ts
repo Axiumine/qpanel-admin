@@ -14,6 +14,10 @@ export const SshServerDocument = graphql(`
       notes
       publicIpv4
       publicIpv6
+      publicReverseDns {
+        address
+        name
+      }
       privateIpv4
       privateIpv6
       floatingIps
@@ -31,7 +35,13 @@ export const SshServerDocument = graphql(`
           technology
         }
       }
+      gpus {
+        idGpu
+        name
+        quantity
+      }
       monthlyPriceCents
+      monthlyPriceCurrency
       renewalMonths
       renewalDate
       nextRenewalOn

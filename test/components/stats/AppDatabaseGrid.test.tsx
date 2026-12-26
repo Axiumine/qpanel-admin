@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { AppDatabaseRow } from '@/components/stats/AppDatabaseGrid'
@@ -40,7 +40,11 @@ describe('AppDatabaseGrid', () => {
     expect(table().parentElement).toHaveClass('@container', 'overflow-x-auto')
     for (const header of within(table()).getAllByRole('columnheader')) expect(header).toHaveClass('px-2', 'font-semibold')
     for (const header of within(table()).getAllByRole('rowheader')) expect(header).toHaveClass('px-2', 'font-medium')
-    for (const cell of within(table()).getAllByRole('cell')) expect(cell).toHaveClass('px-2', 'whitespace-nowrap')
+    const figures = within(table())
+      .getAllByRole('cell')
+      .filter((cell) => cell.closest('tbody') !== null)
+    expect(figures).toHaveLength(20)
+    for (const cell of figures) expect(cell).toHaveClass('px-2', 'whitespace-nowrap')
   })
 
   it('sorts by the name of the engine', () => {
@@ -94,5 +98,30 @@ describe('AppDatabaseGrid', () => {
       ['Redis', '9 / 20', '—', '—', '—', '—'],
       ['MongoDB', '10 / 1', '—', '—', '—', '1 / 1']
     ])
+  })
+
+  const type = (name: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(`Filter ${name}`), { target: { value } })
+  }
+
+  it('keeps the engine that is chosen', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    type('Engine', 'Redis')
+
+    expect(engines()).toEqual(['Redis'])
+  })
+
+  it.each([
+    ['Development min', '10', ['MongoDB']],
+    ['Development max', '9', ['Redis', 'MySQL']],
+    ['Shared min', '2', ['PostgreSQL']],
+    ['Testing min', '0', []]
+  ])('counts the databases for the filter %s "%s", with an engine without a figure left out', (name, value, kept) => {
+    render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
+
+    type(name, value)
+
+    expect(engines()).toEqual(kept)
   })
 })

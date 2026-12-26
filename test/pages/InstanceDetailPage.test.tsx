@@ -131,6 +131,8 @@ describe('the instance page', () => {
       )
     ).toEqual([
       [],
+      // The filters.
+      ['', '', '', ''],
       ['Datacenter 1', 'server-1', 'db1.example.test:27017', 'Witness'],
       ['Datacenter 2', 'server-2', 'db2.example.test:5432', '—']
     ])
@@ -145,7 +147,13 @@ describe('the instance page', () => {
 
     const cells = within(screen.getByRole('table', { name: 'Instance nodes' })).getAllByRole('cell')
 
-    expect(cells.map((cell) => cell.textContent)).toEqual(['Datacenter 1', '—', '10.0.0.1:5432, [2001:db8::1]:6000', '—'])
+    // After the four filters.
+    expect(cells.slice(4).map((cell) => cell.textContent)).toEqual([
+      'Datacenter 1',
+      '—',
+      '10.0.0.1:5432, [2001:db8::1]:6000',
+      '—'
+    ])
   })
 
   describe('sorting the nodes', () => {
@@ -158,8 +166,21 @@ describe('the instance page', () => {
     const hosts = () =>
       within(nodesTable())
         .getAllByRole('row')
-        .slice(1)
+        .slice(2)
         .map((row) => within(row).getAllByRole('cell')[2]?.textContent?.split('.')[0])
+
+    it('filters the nodes by one of the roles they have', async () => {
+      await open({ engine: 'MONGODB', nodes: NODES })
+
+      const roles = within(screen.getByLabelText('Filter Role')).getAllByRole('option')
+      expect(roles.map((option) => option.getAttribute('label'))).toHaveLength(3)
+
+      fireEvent.change(screen.getByLabelText('Filter Role'), {
+        target: { value: roles[1]?.getAttribute('value') }
+      })
+
+      expect(hosts()).toHaveLength(1)
+    })
 
     it('is in the saved order until a header is pressed, with every column sortable', async () => {
       await open({ engine: 'MONGODB', nodes: NODES })
@@ -221,7 +242,7 @@ describe('the instance page', () => {
 
     const roles = within(screen.getByRole('table', { name: 'Instance nodes' }))
       .getAllByRole('row')
-      .slice(1)
+      .slice(2)
       .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent)
     expect(roles).toEqual(['Delayed member', 'primary', 'witness'])
   })
@@ -370,9 +391,9 @@ describe('the management accounts of an instance', () => {
     const table = accountsTable()
     expect(columnsOf(table)).toEqual(['User', 'Roles', 'Password', 'Authentication database', 'Notes', 'Actions'])
     expect(sortableColumns(table)).toEqual(['User', 'Roles', 'Password', 'Authentication database', 'Notes'])
-    expect(within(table).getAllByRole('row')).toHaveLength(3)
-    // No field of any kind: nothing here is edited in place.
-    expect(table.querySelector('input, textarea, select')).toBeNull()
+    expect(within(table).getAllByRole('row')).toHaveLength(4)
+    // No field of any kind in a line: nothing here is edited in place.
+    expect(table.querySelector('tbody :is(input, textarea, select)')).toBeNull()
 
     const first = credentialRow('user1')
     expect(cellsOf(first)).toEqual(['user1', 'readWritecustomNot in the catalogue', MASK, 'admin', 'for the app', ''])
@@ -1169,16 +1190,12 @@ describe('the management accounts of an instance', () => {
       ['any other refusal', refusedWithCode('INTERNAL', 'x'), ACCOUNT_DELETE_UNAVAILABLE],
       ['a service that cannot be reached', { networkError: 'offline' }, ACCOUNT_DELETE_UNAVAILABLE],
       ['an answer that is not true', { data: { deleteDbAccount: false } }, ACCOUNT_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that account only', async (_label, reply, sentence) => {
+    ])('says its own sentence for %s', async (_label, reply, sentence) => {
       await openDelete({ DeleteDbAccount: reply })
 
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete account' }))
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent(sentence)
-      expect(screen.getAllByRole('alert')).toHaveLength(1)
-      expect(alert.closest('tr')?.previousElementSibling).toBe(credentialRow('user1'))
-      expect(alert.closest('td')).toHaveAttribute('colspan', String(columnsOf(accountsTable()).length))
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     })
 

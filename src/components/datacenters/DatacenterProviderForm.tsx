@@ -8,15 +8,15 @@ import { passwordVariables } from '@/accounts/schemas'
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconField } from '@/components/ui/IconField'
 import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
+import { PROVIDER_NAME_TAKEN } from '@/datacenters/providerMessages'
 import type { DatacenterProviderFormInput, DatacenterProviderFormValues } from '@/datacenters/providerSchemas'
 import { datacenterProviderSchema, PROVIDER_COLOR_DEFAULT } from '@/datacenters/providerSchemas'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import { iconVariables } from '@/registrars/iconChange'
 import { useIconChoice } from '@/registrars/useIconChoice'
 
@@ -38,7 +38,7 @@ export interface DatacenterProviderFormProps {
   /** Whether the provider being edited has a password stored: only then is there one to remove. */
   hasPassword: boolean
   submitLabel: string
-  /** Saves the provider and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the provider and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: DatacenterProviderSaveValues) => Promise<string | null>
 }
 
@@ -50,13 +50,13 @@ export interface DatacenterProviderFormProps {
  * the stored one, and after each attempt the field is emptied.
  */
 export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSave }: DatacenterProviderFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const [removing, setRemoving] = useState(false)
   const { icon, error: logoError, preparing, choose, remove: removeLogo } = useIconChoice()
 
   const {
     register,
     handleSubmit,
+    setError,
     resetField,
     control,
     formState: { errors, isSubmitting }
@@ -71,6 +71,11 @@ export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSa
       color: initial.color ?? PROVIDER_COLOR_DEFAULT
     }
   })
+  const report = useSaveFailure(
+    takenField(PROVIDER_NAME_TAKEN, (error) => {
+      setError('name', error)
+    })
+  )
   const ownColor = useWatch({ control, name: 'ownColor' })
 
   const submit = handleSubmit(async ({ password, ...values }) => {
@@ -79,7 +84,7 @@ export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSa
     const refusal = await onSave({ ...values, ...passwordVariables(password, removing), logo })
 
     resetField('password')
-    setFailure(refusal)
+    report(refusal)
   })
 
   return (
@@ -92,7 +97,6 @@ export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSa
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <TextField
           label="Website"

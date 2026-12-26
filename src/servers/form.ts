@@ -1,4 +1,4 @@
-import type { ServerAddresses } from '@/servers/addresses'
+import type { ReverseDns, ServerAddresses } from '@/servers/addresses'
 import { EMPTY_HARDWARE, type Hardware, hardwareToFormInput } from '@/servers/hardware'
 import type { ServerFormInput } from '@/servers/schemas'
 
@@ -11,12 +11,14 @@ export const EMPTY_SERVER: ServerFormInput = {
   privateIpv4: '',
   privateIpv6: '',
   floatingIps: '',
+  reverseDns: {},
   ...EMPTY_HARDWARE
 }
 
 /** What a saved server puts in the form: a blank where it has no notes, and each address on a line of its own. */
 export const serverToFormInput = (
-  server: ServerAddresses & Hardware & { readonly name: string; readonly notes?: string | null }
+  server: ServerAddresses &
+    Hardware & { readonly name: string; readonly notes?: string | null; readonly publicReverseDns: readonly ReverseDns[] }
 ): ServerFormInput => ({
   name: server.name,
   notes: server.notes ?? '',
@@ -25,5 +27,6 @@ export const serverToFormInput = (
   privateIpv4: server.privateIpv4.join('\n'),
   privateIpv6: server.privateIpv6.join('\n'),
   floatingIps: server.floatingIps.join('\n'),
+  reverseDns: Object.fromEntries(server.publicReverseDns.map(({ address, name }) => [address, name])),
   ...hardwareToFormInput(server)
 })

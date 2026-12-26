@@ -2,14 +2,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { ServerHardwareFields } from '@/components/servers/ServerHardwareFields'
+import { ServerReverseDnsFields } from '@/components/servers/ServerReverseDnsFields'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import { SERVER_ADDRESS_GROUPS } from '@/servers/addresses'
+import { SERVER_NAME_TAKEN } from '@/servers/messages'
 import type { ServerFormInput, ServerFormValues } from '@/servers/schemas'
 import { serverSchema } from '@/servers/schemas'
 
@@ -18,25 +19,31 @@ interface ServerFormProps {
   initial: ServerFormInput
   /** The ISO image the server has, for the picker to offer at once. */
   isoImage?: { readonly id: string; readonly name: string } | null
+  /** The GPUs the server has, with their names, for the same reason. */
+  gpus?: readonly { readonly idGpu: string; readonly name: string }[]
   submitLabel: string
-  /** Saves the server and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the server and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: ServerFormValues) => Promise<string | null>
   onCancel: () => void
 }
 
-/** The form of a server, for a new one and for an existing one: a name, its address lists, a note, and what is known of the machine. Its datacenter is the page's. */
-export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCancel }: ServerFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
-
+/** The form of a server, for a new one and for an existing one: a name, its address lists, the reverse DNS of the public ones, a note, and what is known of the machine. Its datacenter is the page's. */
+export const ServerForm = ({ initial, isoImage = null, gpus = [], submitLabel, onSave, onCancel }: ServerFormProps) => {
   const {
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<ServerFormInput, unknown, ServerFormValues>({ resolver: zodResolver(serverSchema), defaultValues: initial })
+  const report = useSaveFailure(
+    takenField(SERVER_NAME_TAKEN, (error) => {
+      setError('name', error)
+    })
+  )
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
@@ -47,7 +54,6 @@ export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCa
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField label="Server name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         {SERVER_ADDRESS_GROUPS.map(({ title, lists }) => (
           <fieldset key={title} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
@@ -62,10 +68,11 @@ export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCa
                 {...register(list)}
               />
             ))}
+            {title === 'Public IPs' ? <ServerReverseDnsFields control={control} /> : null}
           </fieldset>
         ))}
         <TextareaField label="Server notes" error={errors.notes?.message} {...register('notes')} />
-        <ServerHardwareFields control={control} register={register} errors={errors} current={isoImage} />
+        <ServerHardwareFields control={control} register={register} errors={errors} current={isoImage} currentGpus={gpus} />
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>

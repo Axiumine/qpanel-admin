@@ -479,7 +479,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
             <input
               aria-invalid="false"
               autocomplete="off"
-              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
               id=":id-0:"
               name="addresses.0.label"
             />
@@ -496,7 +496,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
             <input
               aria-invalid="false"
               autocomplete="off"
-              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
               id=":id-1:"
               name="addresses.0.host"
             />
@@ -513,7 +513,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
             <input
               aria-invalid="false"
               autocomplete="off"
-              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
               id=":id-2:"
               inputmode="numeric"
               name="addresses.0.port"
@@ -639,7 +639,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
             <input
               aria-invalid="false"
               autocomplete="off"
-              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
               id=":id-3:"
               name="addresses.1.label"
             />
@@ -656,7 +656,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
             <input
               aria-invalid="false"
               autocomplete="off"
-              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
               id=":id-4:"
               name="addresses.1.host"
             />
@@ -673,7 +673,7 @@ exports[`the other addresses of a server > are edited as one list: moved, remove
             <input
               aria-invalid="false"
               autocomplete="off"
-              class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+              class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
               id=":id-5:"
               inputmode="numeric"
               name="addresses.1.port"

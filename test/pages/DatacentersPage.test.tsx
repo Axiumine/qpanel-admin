@@ -24,6 +24,7 @@ import { cancelDeletion } from '../helpers/dialogs'
 import { fill, press } from '../helpers/forms'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -275,6 +276,31 @@ describe('the datacenters page', () => {
     second: ['Region', 'REGION']
   })
 
+  describeListFiltering({
+    operation: 'Datacenters',
+    open: async (total) => {
+      const stub = stubPage({ Datacenters: datacentersPage(datacenterRows(1, 25), total) })
+      await renderRoute('/datacenters')
+      await screen.findByRole('table')
+
+      return stub
+    },
+    typed: [
+      ['Filter Name', 'dc'],
+      ['Filter Provider', 'acme'],
+      ['Filter Region', 'eu'],
+      ['Filter GEO Region', 'Lombardy'],
+      ['Filter Created from', '2026-01-01']
+    ],
+    filter: {
+      name: 'dc',
+      providerName: 'acme',
+      region: 'eu',
+      geoRegion: 'Lombardy',
+      createdAt: { from: '2026-01-01', to: null }
+    }
+  })
+
   describe('paging', () => {
     itWalksThePages({
       operation: 'Datacenters',
@@ -345,7 +371,9 @@ describe('the datacenters page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_IN_USE)
-      expect(screen.getByRole('alert')).toHaveTextContent('This datacenter still hosts instance nodes or servers.')
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'This datacenter still hosts instance nodes or servers. Move or delete them first.'
+      )
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(listCalls(stub.calls)).toHaveLength(1)
     })
@@ -361,7 +389,7 @@ describe('the datacenters page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(shownToasts()).toStrictEqual([])
+      expect(shownToasts()).toStrictEqual([[sentence, 'error']])
     })
 
     it('replaces an earlier failure with the success that follows it', async () => {

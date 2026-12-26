@@ -11,6 +11,7 @@ import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
 import { instance, instanceRows, instancesPage } from '../helpers/instances'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -117,7 +118,29 @@ describe('the instances page', () => {
   it('wraps a long list of datacenters inside its column', async () => {
     await open()
 
-    expect(within(rowOf('Instance 1')).getByText('Hetzner FSN1')).toHaveClass('block', 'min-w-24', 'wrap-anywhere')
+    expect(within(rowOf('Instance 1')).getByRole('link', { name: 'Hetzner FSN1' }).parentElement).toHaveClass(
+      'block',
+      'min-w-24',
+      'wrap-anywhere'
+    )
+  })
+
+  it('links each datacenter of an instance to its page', async () => {
+    const nodes = [
+      { id: 'a', idDatacenter: 'dc-2', datacenterName: 'Home rack' },
+      { id: 'b', idDatacenter: 'dc-1', datacenterName: 'Hetzner FSN1' }
+    ]
+    await open({ DbInstances: instancesPage([instance(1, { nodes })]) })
+
+    expect(
+      within(rowOf('Instance 1'))
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')])
+    ).toEqual([
+      ['Instance 1', '/instances/ins-1'],
+      ['Home rack', '/datacenters/dc-2'],
+      ['Hetzner FSN1', '/datacenters/dc-1']
+    ])
   })
 
   it('calls each topology by the name its engine gives it', async () => {
@@ -315,6 +338,17 @@ describe('the instances page', () => {
     })
   })
 
+  it.each([
+    ['Engine', ['All', 'MongoDB', 'Redis', 'PostgreSQL', 'MySQL']],
+    ['Topology', ['All', 'Standalone', 'Replicas', 'Sharded cluster', 'Cluster', 'Sentinel']],
+    ['Environments', ['All', 'Development', 'Testing', 'Staging', 'Production']]
+  ])('filters the column %s by one of these', async (column, labels) => {
+    await open()
+
+    const options = within(screen.getByLabelText(`Filter ${column}`)).getAllByRole('option')
+    expect(options.map((option) => option.getAttribute('label'))).toEqual(labels)
+  })
+
   describeListSorting({
     operation: 'DbInstances',
     table,
@@ -330,6 +364,29 @@ describe('the instances page', () => {
     ],
     first: ['Name', 'NAME'],
     second: ['Nodes', 'NODE_COUNT']
+  })
+
+  describeListFiltering({
+    operation: 'DbInstances',
+    open: async (total) => (await open({ DbInstances: instancesPage(instanceRows(1, 25), total) })).stub,
+    typed: [
+      ['Filter Name', 'main'],
+      ['Filter Engine', 'MONGODB'],
+      ['Filter Topology', 'SHARDED'],
+      ['Filter Datacenter', 'milan'],
+      ['Filter Environments', 'STAGING'],
+      ['Filter Nodes min', '2'],
+      ['Filter Created from', '2026-01-01']
+    ],
+    filter: {
+      name: 'main',
+      engine: 'MONGODB',
+      topology: 'SHARDED',
+      datacenter: 'milan',
+      environment: 'STAGING',
+      nodeCount: { min: 2, max: null },
+      createdAt: { from: '2026-01-01', to: null }
+    }
   })
 
   describe('paging', () => {

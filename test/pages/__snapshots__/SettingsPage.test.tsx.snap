@@ -245,6 +245,12 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
             >
               Datacenter providers
             </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings/gpus"
+            >
+              GPUs
+            </a>
           </nav>
           <div
             class="flex flex-col gap-6"
@@ -288,7 +294,7 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                         autocapitalize="none"
                         autocomplete="current-password"
                         autocorrect="off"
-                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
                         id=":id-1:"
                         name="currentPassword"
                         spellcheck="false"
@@ -341,7 +347,7 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                         autocapitalize="none"
                         autocomplete="new-password"
                         autocorrect="off"
-                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
                         id=":id-2:"
                         name="newPassword"
                         spellcheck="false"
@@ -399,7 +405,7 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                         autocapitalize="none"
                         autocomplete="new-password"
                         autocorrect="off"
-                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
                         id=":id-3:"
                         name="confirmPassword"
                         spellcheck="false"
@@ -494,7 +500,7 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                     <input
                       aria-invalid="false"
                       autocomplete="email"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                       id=":id-5:"
                       name="newEmail"
                       type="email"
@@ -517,7 +523,7 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                         autocapitalize="none"
                         autocomplete="current-password"
                         autocorrect="off"
-                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm pr-10"
                         id=":id-6:"
                         name="currentPassword"
                         spellcheck="false"
