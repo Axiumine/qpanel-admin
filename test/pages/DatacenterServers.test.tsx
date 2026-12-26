@@ -77,6 +77,7 @@ describe('the servers of a datacenter', () => {
         { sizeGb: 4000, technology: 'HDD' }
       ]
       await open({ Servers: serversPage([serverRow(1, { cpuCount: 8, ramGb: 2048, disks })]) })
+      await findTable()
 
       expect(cells()).toEqual([['server-1', '8', '2,048 GB', '512 GB NVMe4,512 GB total', '28/11/2026', '']])
     })
@@ -84,6 +85,7 @@ describe('the servers of a datacenter', () => {
     it('shows the picture of the ISO image before the name of a server that has one', async () => {
       const isoImage = { id: 'iso-1', name: 'Debian 13', imageDataUrl: 'data:image/png;base64,AA==' }
       await open({ Servers: serversPage([serverRow(1, { isoImage }), serverRow(2)]) })
+      await findTable()
 
       const picture = screen.getByRole('img', { name: 'Debian 13' })
       expect(picture).toHaveAttribute('src', 'data:image/png;base64,AA==')
