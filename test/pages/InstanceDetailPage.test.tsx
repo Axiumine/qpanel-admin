@@ -346,6 +346,22 @@ describe('the instance page', () => {
       })
     })
 
+    it('drops the sentence of a refusal when the next try works', async () => {
+      await openDelete({
+        DeleteDbInstance: [refusedWithCode('INTERNAL', 'x'), { data: { deleteDbInstance: true } }],
+        DbInstances: instancesPage([]),
+        DatacenterOptions: datacenterOptionsPage([])
+      })
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete instance' }))
+      await screen.findByRole('alert')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete instance' }))
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete instance' }))
+
+      await screen.findByRole('table', { name: 'Instances' })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
     it.each([
       ['an application database that still uses it', refusedWithCode('CONFLICT', 'a message of the service'), INSTANCE_IN_USE],
       ['an instance that is already gone', refusedWithCode('NOT_FOUND', 'x'), INSTANCE_GONE],

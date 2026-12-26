@@ -204,6 +204,7 @@ describe('the domain page', () => {
       await confirmDelete()
 
       await screen.findByRole('table', { name: 'Domains' })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 })
