@@ -33,6 +33,7 @@ const NOTHING = {
   disks: [],
   monthlyPriceCents: null,
   renewalMonths: null,
+  renewalDate: null,
   idIsoImage: null
 }
 
