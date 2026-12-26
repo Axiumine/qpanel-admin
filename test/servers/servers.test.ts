@@ -136,15 +136,46 @@ describe('serverSchema', () => {
     })
   })
 
+  it('reads in publicIpv6 an address with a prefix length', () => {
+    const typed = [
+      '2001:db8:c015:3025::/64',
+      '2001:db8::/1',
+      '2001:db8::/9',
+      '2001:db8::/10',
+      '2001:db8::/99',
+      '2001:db8::/100',
+      '2001:db8::/119',
+      '2001:db8::/128'
+    ]
+
+    expect(parsed({ publicIpv6: typed.join('\n').toUpperCase() }).data?.publicIpv6).toEqual(typed)
+    expect(parsed({ publicIpv6: '2001:db8:: 2001:db8::/64' }).success).toBe(true)
+  })
+
   const IPV4_MESSAGE = 'Enter IPv4 addresses, such as 203.0.113.5.'
   const IPV6_MESSAGE = 'Enter IPv6 addresses, such as 2001:db8::1.'
+  const PUBLIC_IPV6_MESSAGE = 'Enter IPv6 addresses, such as 2001:db8::1 or 2001:db8::/64.'
   const EITHER_MESSAGE = 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.'
 
   it.each([
     ['publicIpv4', '2001:db8::5', IPV4_MESSAGE],
     ['publicIpv4', 'localhost', IPV4_MESSAGE],
     ['publicIpv4', '10.0.0.1\n10.0.0.0/8', IPV4_MESSAGE],
-    ['publicIpv6', '10.0.0.1', IPV6_MESSAGE],
+    ['publicIpv6', '10.0.0.1', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '10.0.0.0/8', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/0', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/129', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/200', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/064', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/x64', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/64x', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::/64/64', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '/64', PUBLIC_IPV6_MESSAGE],
+    ['publicIpv6', '2001:db8::5 2001:DB8::5/128', 'Enter each address once.'],
+    ['publicIpv6', '2001:db8::/64 2001:DB8:0::/64', 'Enter each address once.'],
+    ['privateIpv6', '2001:db8::/64', IPV6_MESSAGE],
+    ['floatingIps', '2001:db8::/64', EITHER_MESSAGE],
     ['privateIpv4', 'fd00::1', IPV4_MESSAGE],
     ['privateIpv4', 'db1.example.test', IPV4_MESSAGE],
     ['privateIpv6', 'localhost', IPV6_MESSAGE],
