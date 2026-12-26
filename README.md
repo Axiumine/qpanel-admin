@@ -496,6 +496,7 @@ Copy `env.example` to `.env` (gitignored) and fill it in. Print key names only: 
 | `VITE_SENTRY_DSN` | bundle | optional: turns error reporting on ("Error reports") |
 | `VITE_MAP_TILE_URL` | bundle | the tiles of the datacenter map (`{z}`, `{x}`, `{y}`), OpenStreetMap's when empty; another server needs its origin in nginx's `img-src` |
 | `VITE_SENTRY_ENVIRONMENT` | bundle | the environment a report is filed under, `development` when empty |
+| `VITE_APP_VERSION` | bundle | the installed release tag (`v1.2.3`), shown beside the app's name in the menu and on the sign-in pages; set by a deploy (parent `ops/deploy/`), nothing is shown when it is empty or not a release tag |
 
 Every `VITE_` value is compiled into the public bundle: never put a secret in one (Semgrep refuses the obvious names).
 
