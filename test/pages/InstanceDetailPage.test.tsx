@@ -169,6 +169,19 @@ describe('the instance page', () => {
         .slice(2)
         .map((row) => within(row).getAllByRole('cell')[2]?.textContent?.split('.')[0])
 
+    it('filters the nodes by one of the roles they have', async () => {
+      await open({ engine: 'MONGODB', nodes: NODES })
+
+      const roles = within(screen.getByLabelText('Filter Role')).getAllByRole('option')
+      expect(roles.map((option) => option.getAttribute('label'))).toHaveLength(3)
+
+      fireEvent.change(screen.getByLabelText('Filter Role'), {
+        target: { value: roles[1]?.getAttribute('value') }
+      })
+
+      expect(hosts()).toHaveLength(1)
+    })
+
     it('is in the saved order until a header is pressed, with every column sortable', async () => {
       await open({ engine: 'MONGODB', nodes: NODES })
 

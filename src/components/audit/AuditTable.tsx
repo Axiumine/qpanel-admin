@@ -133,12 +133,10 @@ export const AuditTable = ({ events, sort, onSort, values, onFilter }: AuditTabl
           </th>
         </tr>
         <FilterRow
-          columns={[
-            ...COLUMNS.map(([label, field]) => ({ key: field, label, filter: AUDIT_COLUMN_FILTERS[field] })),
-            { key: 'details', label: 'Details', filter: undefined }
-          ]}
+          columns={COLUMNS.map(([label, field]) => ({ key: field, label, filter: AUDIT_COLUMN_FILTERS[field] }))}
           values={values}
           onFilter={onFilter}
+          end={CELL_CLASS}
         />
       </thead>
       <tbody>

@@ -57,7 +57,7 @@ const FilterField = ({ label, filter, value, onChange }: FilterFieldProps) => {
   const { from, to } = rangeOf(value)
   const [low, high] = filter.kind === 'date' ? ['from', 'to'] : ['min', 'max']
   // A price is typed the locale's way, which a number field does not take.
-  const money = filter.kind === 'number' && filter.money === true
+  const money = (filter as { readonly money?: boolean }).money === true
   const type = filter.kind === 'date' ? 'date' : money ? 'text' : 'number'
   const end = (words: string, text: string, change: (typed: string) => FilterValue) => (
     <input
@@ -88,8 +88,6 @@ export interface FilterColumn {
   readonly key: string
   readonly label: string
   readonly filter: ColumnFilter | undefined
-  /** The classes of the cell, where the table's own cells have others. */
-  readonly className?: string
 }
 
 interface FilterRowProps {
@@ -97,19 +95,21 @@ interface FilterRowProps {
   columns: readonly FilterColumn[]
   values: FilterValues
   onFilter: (column: string, value: FilterValue) => void
+  /** The classes of an empty cell after the columns: the one over the buttons of a table that lists only its columns of data. */
+  end?: string
 }
 
 /**
  * The row of filters under the headers of a table, in every table. In the stacked layout of a narrow one each filter says which it is
  * over its field (`data-label`, `styles.css`), as a cell does.
  */
-export const FilterRow = ({ columns, values, onFilter }: FilterRowProps) => (
+export const FilterRow = ({ columns, values, onFilter, end }: FilterRowProps) => (
   <tr className="filters">
-    {columns.map(({ key, label, filter, className = CELL_CLASS }) =>
+    {columns.map(({ key, label, filter }) =>
       filter === undefined ? (
-        <td key={key} className={className} />
+        <td key={key} className={CELL_CLASS} />
       ) : (
-        <td key={key} data-label={`Filter ${label}`} className={className}>
+        <td key={key} data-label={`Filter ${label}`} className={CELL_CLASS}>
           <FilterField
             label={label}
             filter={filter}
@@ -121,5 +121,6 @@ export const FilterRow = ({ columns, values, onFilter }: FilterRowProps) => (
         </td>
       )
     )}
+    {end === undefined ? null : <td className={end} />}
   </tr>
 )

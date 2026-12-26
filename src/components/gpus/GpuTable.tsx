@@ -27,7 +27,7 @@ interface GpuTableProps {
 /** The GPU models, a line each with its buttons, in the order the service gave them until a header is pressed. */
 export const GpuTable = ({ gpus, onRename, onDelete }: GpuTableProps) => {
   const { filters, values, onFilter, filtered } = useFilteredRows(gpus, ROW_FILTERS)
-  const { sort, setSort, sorted } = useSortedRows<GpuModel, 'name'>(filtered, (gpu) => gpu.name)
+  const { sort, setSort, sorted } = useSortedRows<GpuModel, 'name'>(filtered, (gpu, field) => gpu[field])
 
   const columns = column.columns([
     column.accessor('name', { header: 'Name', cell: (info) => <span className="break-words">{info.getValue()}</span> }),
