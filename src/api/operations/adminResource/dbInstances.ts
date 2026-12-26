@@ -12,6 +12,7 @@ import { graphql } from '@gql/adminResource'
 export const DbInstancesDocument = graphql(`
   query DbInstances(
     $search: String
+    $filter: DbInstanceFilter
     $sort: [DbInstanceSort!]
     $limit: Int
     $offset: Int
@@ -21,6 +22,7 @@ export const DbInstancesDocument = graphql(`
   ) {
     dbInstances(
       search: $search
+      filter: $filter
       sort: $sort
       limit: $limit
       offset: $offset

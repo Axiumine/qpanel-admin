@@ -12,6 +12,7 @@ import { graphql } from '@gql/adminResource'
 export const DomainsDocument = graphql(`
   query Domains(
     $search: String
+    $filter: DomainFilter
     $sort: [DomainSort!]
     $limit: Int
     $offset: Int
@@ -21,6 +22,7 @@ export const DomainsDocument = graphql(`
   ) {
     domains(
       search: $search
+      filter: $filter
       sort: $sort
       limit: $limit
       offset: $offset
