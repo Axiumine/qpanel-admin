@@ -187,7 +187,9 @@ describe('hardwareLines', () => {
   })
 
   it('writes the next renewal after the day it is counted from', () => {
-    expect(hardwareLines({ disks: [], renewalDate: '2026-01-31', nextRenewalOn: '2026-12-31' })).toEqual([
+    expect(
+      hardwareLines({ disks: [], monthlyPriceCurrency: 'EUR', renewalDate: '2026-01-31', nextRenewalOn: '2026-12-31' })
+    ).toEqual([
       ['Renewal date', dayOf('2026-01-31')],
       ['Next renewal', dayOf('2026-12-31')]
     ])
