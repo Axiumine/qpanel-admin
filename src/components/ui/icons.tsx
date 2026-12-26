@@ -332,3 +332,69 @@ export const IconMenu = () => (
     <path d="M4 18h16" />
   </svg>
 )
+
+/** CPUs: a chip and its pins. */
+export const IconCpu = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="5" y="5" width="14" height="14" rx="2" />
+    <rect x="9" y="9" width="6" height="6" />
+    <path d="M9 2v3" />
+    <path d="M15 2v3" />
+    <path d="M9 19v3" />
+    <path d="M15 19v3" />
+    <path d="M2 9h3" />
+    <path d="M2 15h3" />
+    <path d="M19 9h3" />
+    <path d="M19 15h3" />
+  </svg>
+)
+
+/** RAM: a memory module. */
+export const IconRam = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="2" y="6" width="20" height="10" rx="1" />
+    <path d="M6 10v2" />
+    <path d="M10 10v2" />
+    <path d="M14 10v2" />
+    <path d="M18 10v2" />
+    <path d="M5 16v3" />
+    <path d="M9 16v3" />
+    <path d="M15 16v3" />
+    <path d="M19 16v3" />
+  </svg>
+)
+
+/** A price: the euro sign. */
+export const IconEuro = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M4 10h12" />
+    <path d="M4 14h9" />
+    <path d="M19 6a8 8 0 1 0 0 12" />
+  </svg>
+)
+
+/** Public addresses: the world. */
+export const IconGlobe = () => (
+  <svg {...ICON_PROPS}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M2 12h20" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  </svg>
+)
+
+/** Private addresses: a shield. */
+export const IconShield = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+  </svg>
+)
+
+/** Floating addresses, which move between servers: two arrows. */
+export const IconSwap = () => (
+  <svg {...ICON_PROPS}>
+    <path d="m16 3 4 4-4 4" />
+    <path d="M20 7H4" />
+    <path d="m8 21-4-4 4-4" />
+    <path d="M4 17h16" />
+  </svg>
+)

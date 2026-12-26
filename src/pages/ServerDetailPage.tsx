@@ -11,6 +11,7 @@ import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
 import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
+import { IconGlobe, IconShield, IconSwap } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { SERVER_ADDRESS_GROUPS } from '@/servers/addresses'
@@ -19,6 +20,9 @@ import { SERVER_LOAD_UNAVAILABLE } from '@/ssh/messages'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/servers/$id')
+
+/** The icon before each address list, by the group it is in. */
+const GROUP_ICONS = { 'Public IPs': <IconGlobe />, 'Private IPs': <IconShield />, 'Floating IPs': <IconSwap /> }
 
 /**
  * `/servers/$id`: one server, its IP addresses and how it is reached over SSH: the SSH address, the knock and the route (`SshEndpointCard`), its other
@@ -77,7 +81,7 @@ export const ServerDetailPage = () => {
             key={title}
             title={title}
             keepsLines
-            lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None'])}
+            lines={lists.map(([list, label]) => [label, server[list].join('\n') || 'None', GROUP_ICONS[title]])}
           />
         ))}
         <ServerHardwareCard server={server} />

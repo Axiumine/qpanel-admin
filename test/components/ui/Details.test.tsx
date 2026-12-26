@@ -19,6 +19,26 @@ describe('DetailList', () => {
     expect(values().map((value) => value.textContent)).toEqual(['web-1', 'two\nlines'])
   })
 
+  it('puts an icon before the label and the value of a line that has one, and before no other', () => {
+    render(
+      <DetailList
+        lines={[
+          ['CPUs', '8', <svg data-testid="icon" />],
+          ['Disks', '512 GB']
+        ]}
+      />
+    )
+
+    const [cpus, disks] = screen.getAllByRole('term')
+    expect(screen.getByTestId('icon').parentElement).toHaveClass('absolute top-1/2 left-0 -translate-y-1/2 [&>svg]:size-5', {
+      exact: true
+    })
+    expect(cpus).toContainElement(screen.getByTestId('icon'))
+    expect(cpus?.parentElement).toHaveClass('relative pl-8', { exact: true })
+    expect(disks?.parentElement).not.toHaveAttribute('class')
+    expect(disks?.querySelector('span')).toBeNull()
+  })
+
   it('keeps line breaks only when asked', () => {
     const { rerender } = render(<DetailList lines={LINES} />)
     for (const value of values()) expect(value).toHaveClass('text-sm break-words', { exact: true })

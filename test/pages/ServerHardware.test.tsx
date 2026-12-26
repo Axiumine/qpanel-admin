@@ -269,6 +269,13 @@ describe('the server info of a server page', () => {
   const card = () => screen.getByRole('region', { name: 'Server info' })
   const lines = () => [...card().querySelectorAll('dt')].map((term) => [term.textContent, term.nextSibling?.textContent])
 
+  it('puts an icon before the CPUs, the RAM and the monthly price alone', async () => {
+    await page(SAVED)
+
+    const withIcon = [...card().querySelectorAll('dt')].filter((term) => term.querySelector('svg') !== null)
+    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Monthly price'])
+  })
+
   it('writes what is known, with the picture of the ISO image', async () => {
     await page({ ...SAVED, isoImage: { id: 'iso-2', name: 'Debian 13', imageDataUrl: 'data:image/png;base64,AA==' } })
 

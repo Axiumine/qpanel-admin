@@ -203,6 +203,60 @@ exports[`icons > draws IconCopy 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconCpu 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="14"
+      rx="2"
+      width="14"
+      x="5"
+      y="5"
+    />
+    <rect
+      height="6"
+      width="6"
+      x="9"
+      y="9"
+    />
+    <path
+      d="M9 2v3"
+    />
+    <path
+      d="M15 2v3"
+    />
+    <path
+      d="M9 19v3"
+    />
+    <path
+      d="M15 19v3"
+    />
+    <path
+      d="M2 9h3"
+    />
+    <path
+      d="M2 15h3"
+    />
+    <path
+      d="M19 9h3"
+    />
+    <path
+      d="M19 15h3"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconDownload 1`] = `
 <div>
   <svg
@@ -224,6 +278,32 @@ exports[`icons > draws IconDownload 1`] = `
     />
     <path
       d="M12 15V3"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconEuro 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M4 10h12"
+    />
+    <path
+      d="M4 14h9"
+    />
+    <path
+      d="M19 6a8 8 0 1 0 0 12"
     />
   </svg>
 </div>
@@ -320,6 +400,34 @@ exports[`icons > draws IconFilterOff 1`] = `
     />
     <path
       d="M3 3l18 18"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconGlobe 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+    />
+    <path
+      d="M2 12h20"
+    />
+    <path
+      d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
     />
   </svg>
 </div>
@@ -646,6 +754,54 @@ exports[`icons > draws IconPlus 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconRam 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <rect
+      height="10"
+      rx="1"
+      width="20"
+      x="2"
+      y="6"
+    />
+    <path
+      d="M6 10v2"
+    />
+    <path
+      d="M10 10v2"
+    />
+    <path
+      d="M14 10v2"
+    />
+    <path
+      d="M18 10v2"
+    />
+    <path
+      d="M5 16v3"
+    />
+    <path
+      d="M9 16v3"
+    />
+    <path
+      d="M15 16v3"
+    />
+    <path
+      d="M19 16v3"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconRetry 1`] = `
 <div>
   <svg
@@ -752,6 +908,55 @@ exports[`icons > draws IconServer 1`] = `
     />
     <path
       d="M6 17h.01"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconShield 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+    />
+  </svg>
+</div>
+`;
+
+exports[`icons > draws IconSwap 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="m16 3 4 4-4 4"
+    />
+    <path
+      d="M20 7H4"
+    />
+    <path
+      d="m8 21-4-4 4-4"
+    />
+    <path
+      d="M4 17h16"
     />
   </svg>
 </div>
