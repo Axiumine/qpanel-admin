@@ -13,6 +13,7 @@ export const DatacentersDocument = graphql(`
       items {
         id
         name
+        idDatacenterProvider
         providerName
         region
         geoRegion {

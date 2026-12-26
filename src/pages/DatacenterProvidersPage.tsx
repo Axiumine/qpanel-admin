@@ -11,6 +11,7 @@ import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
@@ -29,6 +30,7 @@ interface Row {
   readonly websiteUrl?: string | null
   readonly username?: string | null
   readonly secretId?: string | null
+  readonly logoDataUrl?: string | null
   readonly createdAt: string
 }
 
@@ -68,7 +70,10 @@ export const DatacenterProvidersPage = () => {
   }, reexecute)
 
   const columns = column.columns([
-    column.accessor('name', { header: 'Name', cell: (info) => info.getValue() }),
+    column.accessor('name', {
+      header: 'Name',
+      cell: (info) => <IconName name={info.getValue()} iconDataUrl={info.row.original.logoDataUrl} />
+    }),
     column.accessor('websiteUrl', {
       header: 'Website',
       cell: (info) => {

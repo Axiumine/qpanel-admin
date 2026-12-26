@@ -9,6 +9,8 @@ export const DatacenterProviderDocument = graphql(`
       websiteUrl
       username
       hasPassword
+      logoDataUrl
+      color
     }
   }
 `)

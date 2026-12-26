@@ -49,7 +49,13 @@ export const DatacenterProviderEditPage = () => {
         )
       ) : (
         <DatacenterProviderForm
-          initial={{ name: saved.name, websiteUrl: saved.websiteUrl ?? '', username: saved.username ?? '' }}
+          initial={{
+            name: saved.name,
+            websiteUrl: saved.websiteUrl ?? '',
+            username: saved.username ?? '',
+            logoDataUrl: saved.logoDataUrl ?? null,
+            color: saved.color ?? null
+          }}
           hasPassword={saved.hasPassword}
           submitLabel="Save datacenter provider"
           onSave={save}

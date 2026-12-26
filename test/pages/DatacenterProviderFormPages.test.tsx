@@ -1,5 +1,5 @@
-import { screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
 import {
@@ -11,9 +11,11 @@ import {
 } from '@/datacenters/providerMessages'
 
 import { datacenterProviderDetail, datacenterProvidersPage } from '../helpers/datacenters'
-import { fill, press } from '../helpers/forms'
+import { stubImage } from '../helpers/files'
+import { fill, press, tick } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectSaveButton } from '../helpers/icons'
+import { ICON_DATA_URL } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 
 const LIST = '/settings/datacenter-providers'
@@ -82,7 +84,7 @@ describe('the new datacenter provider page', () => {
     await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
     expect(router.state.location.pathname).toBe(LIST)
     expect(stub.calls[0]).toMatchObject({ operationName: 'CreateDatacenterProvider', url: ENDPOINT.adminResource })
-    expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'OVH', websiteUrl: null, username: null } })
+    expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'OVH', websiteUrl: null, username: null, color: null } })
   })
 
   it('sends the website and the username trimmed, and the password as typed', async () => {
@@ -97,7 +99,7 @@ describe('the new datacenter provider page', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
     expect(stub.calls[0]?.variables).toStrictEqual({
-      input: { name: 'OVH', websiteUrl: 'https://ovh.example', username: 'ada', password: ` ${FAKE} ` }
+      input: { name: 'OVH', websiteUrl: 'https://ovh.example', username: 'ada', password: ` ${FAKE} `, color: null }
     })
   })
 
@@ -163,7 +165,7 @@ describe('the edit datacenter provider page', () => {
     const [update] = stub.calls.filter((call) => call.operationName === 'UpdateDatacenterProvider')
     expect(update?.variables).toStrictEqual({
       id: 'prov-1',
-      input: { name: 'Provider 1', websiteUrl: 'https://provider-1.example', username: null }
+      input: { name: 'Provider 1', websiteUrl: 'https://provider-1.example', username: null, color: null }
     })
   })
 
@@ -216,5 +218,78 @@ describe('the edit datacenter provider page', () => {
     save()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDER_NAME_TAKEN)
+  })
+})
+
+describe('the logo and the color of a datacenter provider', () => {
+  /** Three bytes, `AQID` in base64: what the service is sent for a file of `[1, 2, 3]`. */
+  const logoFile = () => new File([new Uint8Array([1, 2, 3])], 'logo.png', { type: 'image/png' })
+  const choose = (file: File) => {
+    fireEvent.change(screen.getByLabelText('Logo'), { target: { files: [file] } })
+  }
+  const sent = (calls: readonly { operationName: string; variables: Record<string, unknown> }[], operation: string) =>
+    calls.filter((call) => call.operationName === operation).map((call) => call.variables['input'])
+
+  // jsdom decodes no image: the file chosen here is a square one.
+  beforeEach(() => {
+    stubImage(8, 8)
+  })
+
+  it('sends the chosen logo and color', async () => {
+    const stub = stubGraphQL({ CreateDatacenterProvider: created, ...list })
+    await renderRoute(NEW)
+
+    expect(screen.queryByLabelText('Map color')).not.toBeInTheDocument()
+    fill('Name', 'OVH')
+    choose(logoFile())
+    await screen.findByRole('img', { name: 'Logo preview' })
+    tick('Own color on the map')
+    expect(screen.getByLabelText('Map color')).toHaveValue('#2563eb')
+    fill('Map color', '#ff8800')
+    saveNew()
+
+    await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
+    expect(sent(stub.calls, 'CreateDatacenterProvider')).toEqual([
+      { name: 'OVH', websiteUrl: null, username: null, color: '#ff8800', logo: { mime: 'image/png', base64: 'AQID' } }
+    ])
+  })
+
+  it('says a file that is not a picture is no logo', async () => {
+    stubGraphQL({})
+    await renderRoute(NEW)
+
+    choose(new File(['x'], 'logo.svg', { type: 'image/svg+xml' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The logo must be a PNG, JPEG or WebP image.')
+  })
+
+  it('shows the saved logo and color, and removes each when asked', async () => {
+    const stub = stubGraphQL({
+      DatacenterProvider: datacenterProviderDetail(1, { logoDataUrl: ICON_DATA_URL, color: '#ff8800' }),
+      UpdateDatacenterProvider: updated,
+      ...list
+    })
+    await renderRoute(EDIT)
+
+    expect(await screen.findByRole('img', { name: 'Logo preview' })).toHaveAttribute('src', ICON_DATA_URL)
+    expect(screen.getByLabelText('Own color on the map')).toBeChecked()
+    expect(screen.getByLabelText('Map color')).toHaveValue('#ff8800')
+
+    press('Remove logo')
+    expect(screen.getByRole('status')).toHaveTextContent('The logo will be removed when you save.')
+    tick('Own color on the map')
+    save()
+
+    await waitFor(() => {
+      expect(sent(stub.calls, 'UpdateDatacenterProvider')).toEqual([
+        {
+          name: 'Provider 1',
+          websiteUrl: 'https://provider-1.example',
+          username: 'user-1',
+          color: null,
+          logo: null
+        }
+      ])
+    })
   })
 })

@@ -1,28 +1,40 @@
+import type { IconInput } from '@gql/adminResource/graphql'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 
 import { passwordVariables } from '@/accounts/schemas'
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
+import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconField } from '@/components/ui/IconField'
 import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import type { DatacenterProviderFormInput, DatacenterProviderFormValues } from '@/datacenters/providerSchemas'
-import { datacenterProviderSchema } from '@/datacenters/providerSchemas'
+import { datacenterProviderSchema, PROVIDER_COLOR_DEFAULT } from '@/datacenters/providerSchemas'
 import { useSaveFailure } from '@/lib/useSaveFailure'
+import { iconVariables } from '@/registrars/iconChange'
+import { useIconChoice } from '@/registrars/useIconChoice'
 
-/** What the form hands over to save: the provider's fields, and a `password` only when it is to change. */
+/** What the form hands over to save: the provider's fields, and a `password` and a `logo` only when they are to change. */
 export type DatacenterProviderSaveValues = Omit<DatacenterProviderFormValues, 'password'> & {
   readonly password?: string | null
+  readonly logo?: IconInput | null
 }
 
 export interface DatacenterProviderFormProps {
   /** What the form starts with: the provider being edited, or the empty form of a new one. Never a password. */
-  initial: Omit<DatacenterProviderFormInput, 'password'>
+  initial: {
+    readonly name: string
+    readonly websiteUrl: string
+    readonly username: string
+    readonly logoDataUrl: string | null
+    readonly color: string | null
+  }
   /** Whether the provider being edited has a password stored: only then is there one to remove. */
   hasPassword: boolean
   submitLabel: string
@@ -31,8 +43,8 @@ export interface DatacenterProviderFormProps {
 }
 
 /**
- * The datacenter provider form, for a new provider and for an existing one: a name, and optionally a website, a username and a
- * password.
+ * The datacenter provider form, for a new provider and for an existing one: a name, and optionally a website, a username, a
+ * password, a logo (as a registrar's icon) and a color for the map.
  *
  * ⚠️ **The password is write-only**, as an account's is: the field starts empty, empty means "no change", "Remove password" removes
  * the stored one, and after each attempt the field is emptied.
@@ -40,19 +52,35 @@ export interface DatacenterProviderFormProps {
 export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSave }: DatacenterProviderFormProps) => {
   const [failure, setFailure] = useSaveFailure()
   const [removing, setRemoving] = useState(false)
+  const { icon, error: logoError, preparing, choose, remove: removeLogo } = useIconChoice()
 
   const {
     register,
     handleSubmit,
     resetField,
+    control,
     formState: { errors, isSubmitting }
   } = useForm<DatacenterProviderFormInput, unknown, DatacenterProviderFormValues>({
     resolver: zodResolver(datacenterProviderSchema),
-    defaultValues: { ...initial, password: '' }
+    defaultValues: {
+      name: initial.name,
+      websiteUrl: initial.websiteUrl,
+      username: initial.username,
+      password: '',
+      ownColor: initial.color !== null,
+      color: initial.color ?? PROVIDER_COLOR_DEFAULT
+    }
   })
+  const ownColor = useWatch({ control, name: 'ownColor' })
 
   const submit = handleSubmit(async ({ password, ...values }) => {
-    const refusal = await onSave({ ...values, ...passwordVariables(password, removing) })
+    const { icon: logo } = iconVariables(icon)
+    const refusal = await onSave({
+      ...values,
+      ...passwordVariables(password, removing),
+      // Absent leaves the saved logo alone, `null` removes it.
+      ...(logo === undefined ? {} : { logo })
+    })
 
     resetField('password')
     setFailure(refusal)
@@ -102,8 +130,25 @@ export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSa
             />
           )}
         </RemovableSecret>
+        <IconField
+          noun="Logo"
+          icon={icon}
+          saved={initial.logoDataUrl}
+          error={logoError}
+          onChoose={choose}
+          onRemove={removeLogo}
+        />
+        <div className="flex flex-col gap-2">
+          <CheckboxField label="Own color on the map" {...register('ownColor')} />
+          {ownColor ? (
+            <label className="flex items-center gap-2 text-sm">
+              Map color
+              <input type="color" className="h-9 w-16 rounded-box border border-line bg-surface p-1" {...register('color')} />
+            </label>
+          ) : null}
+        </div>
       </div>
-      <SaveButton label={submitLabel} disabled={isSubmitting} />
+      <SaveButton label={submitLabel} disabled={isSubmitting || preparing} />
     </form>
   )
 }

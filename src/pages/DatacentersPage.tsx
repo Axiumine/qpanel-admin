@@ -12,12 +12,14 @@ import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus, IconServer } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { datacenterDeleteFailure, DATACENTERS_LOAD_UNAVAILABLE } from '@/datacenters/messages'
+import { useProviderLogos } from '@/datacenters/useProviderLogos'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useRowDelete } from '@/lists/useRowDelete'
@@ -26,6 +28,7 @@ import { useSortedPaging } from '@/lists/useSortedPaging'
 interface Row {
   readonly id: string
   readonly name: string
+  readonly idDatacenterProvider?: string | null
   readonly providerName?: string | null
   readonly region?: string | null
   readonly geoRegion?: { readonly name: string } | null
@@ -53,6 +56,7 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = {
 export const DatacentersPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
+  const logoOf = useProviderLogos()
   const { sort, onSort, page, setPage } = useSortedPaging<DatacenterSortField>()
   const [{ data, error }, reexecute] = useQuery({
     query: DatacentersDocument,
@@ -93,7 +97,14 @@ export const DatacentersPage = () => {
         </Link>
       )
     }),
-    column.accessor('providerName', { header: 'Provider', cell: (info) => info.getValue() ?? EMPTY_CELL }),
+    column.accessor('providerName', {
+      header: 'Provider',
+      cell: (info) => {
+        const name = info.getValue()
+
+        return name == null ? EMPTY_CELL : <IconName name={name} iconDataUrl={logoOf(info.row.original.idDatacenterProvider)} />
+      }
+    }),
     column.accessor('region', { header: 'Region', cell: (info) => info.getValue() ?? EMPTY_CELL }),
     column.accessor('geoRegion', { header: 'GEO Region', cell: (info) => info.getValue()?.name ?? EMPTY_CELL }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
@@ -174,7 +185,21 @@ export const DatacentersPage = () => {
         empty="No datacenters found."
       />
 
-      <DatacenterMapSection map={mapData?.datacenterMap} error={mapError} onRetry={reloadMap} />
+      <DatacenterMapSection
+        map={
+          mapData === undefined
+            ? undefined
+            : {
+                view: mapData.datacenterMap.view ?? null,
+                locations: mapData.datacenterMap.locations.map((location) => ({
+                  ...location,
+                  providerLogoDataUrl: logoOf(location.idDatacenterProvider)
+                }))
+              }
+        }
+        error={mapError}
+        onRetry={reloadMap}
+      />
     </div>
   )
 }

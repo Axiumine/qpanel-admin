@@ -6,11 +6,11 @@ import { useClient, useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DeleteRegistrarDocument } from '@/api/operations/adminResource/deleteRegistrar'
 import { RegistrarsDocument } from '@/api/operations/adminResource/registrars'
-import { RegistrarName } from '@/components/registrars/RegistrarName'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
@@ -68,7 +68,7 @@ export const RegistrarsPage = () => {
   const columns = column.columns([
     column.accessor('name', {
       header: 'Name',
-      cell: (info) => <RegistrarName name={info.getValue()} iconDataUrl={info.row.original.iconDataUrl} />
+      cell: (info) => <IconName name={info.getValue()} iconDataUrl={info.row.original.iconDataUrl} />
     }),
     column.accessor('websiteUrl', {
       header: 'Website',

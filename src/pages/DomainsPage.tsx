@@ -10,10 +10,10 @@ import { RegistrarIconsDocument } from '@/api/operations/adminResource/registrar
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryBar } from '@/components/domains/ExpiryBar'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
-import { RegistrarName } from '@/components/registrars/RegistrarName'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconName } from '@/components/ui/IconName'
 import { IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
@@ -83,7 +83,7 @@ const columns = column.columns([
   }),
   column.accessor('registrarName', {
     header: 'Registrar',
-    cell: (info) => <RegistrarName name={info.getValue()} iconDataUrl={info.row.original.registrarIconDataUrl} />
+    cell: (info) => <IconName name={info.getValue()} iconDataUrl={info.row.original.registrarIconDataUrl} />
   }),
   column.accessor('clientName', {
     header: 'Client',

@@ -3,8 +3,8 @@ interface Props {
   readonly iconDataUrl: string | null | undefined
 }
 
-/** A registrar's name in a table, its icon before it. */
-export const RegistrarName = ({ name, iconDataUrl }: Props) => (
+/** A name with its icon before it: a registrar's in a table, a datacenter provider's wherever it is named. */
+export const IconName = ({ name, iconDataUrl }: Props) => (
   <span className="flex items-center gap-2">
     {/* The room of an icon is kept where there is none, so that the names stand in one line. */}
     <span className="flex size-8 shrink-0">

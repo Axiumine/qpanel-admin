@@ -8,11 +8,13 @@ import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconName } from '@/components/ui/IconName'
 import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { RecordDates } from '@/components/ui/RecordDates'
 import { datacenterLoadFailure } from '@/datacenters/messages'
+import { useProviderLogos } from '@/datacenters/useProviderLogos'
 import { coordinatesOf, EMPTY_CELL } from '@/lib/format'
 
 /** The route of this page, for its params. */
@@ -35,6 +37,7 @@ export const DatacenterDetailPage = () => {
     requestPolicy: 'network-only'
   })
   const saved = data?.datacenter
+  const logoOf = useProviderLogos()
 
   if (saved === undefined) {
     return (
@@ -50,7 +53,14 @@ export const DatacenterDetailPage = () => {
   }
 
   const lines: readonly (readonly [string, ReactNode])[] = [
-    ['Provider', saved.providerName ?? EMPTY_CELL],
+    [
+      'Provider',
+      saved.providerName == null ? (
+        EMPTY_CELL
+      ) : (
+        <IconName key="provider" name={saved.providerName} iconDataUrl={logoOf(saved.idDatacenterProvider)} />
+      )
+    ],
     ['Region', saved.region ?? EMPTY_CELL],
     ['GEO Region', saved.geoRegion ? `${saved.geoRegion.name} (${coordinatesOf(saved.geoRegion)})` : EMPTY_CELL],
     // A blank note is no note: a dash, which is not written in italic.

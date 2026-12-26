@@ -11,7 +11,14 @@ import {
 } from '@/datacenters/messages'
 
 import { columnsOf } from '../helpers/credentials'
-import { datacenter, datacenterDetail, datacenterMap, datacenterRows, datacentersPage } from '../helpers/datacenters'
+import {
+  datacenter,
+  datacenterDetail,
+  datacenterMap,
+  datacenterRows,
+  datacentersPage,
+  providerLogosPage
+} from '../helpers/datacenters'
 import { cancelDeletion } from '../helpers/dialogs'
 import { fill, press } from '../helpers/forms'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
@@ -78,6 +85,23 @@ describe('the datacenters page', () => {
         .slice(1, 4)
         .map((cell) => cell.textContent)
     ).toEqual(['—', '—', '—'])
+  })
+
+  it('shows the logo of a provider beside its name', async () => {
+    stubPage({
+      Datacenters: datacentersPage([datacenter(1)]),
+      DatacenterProviderLogos: providerLogosPage([{ id: 'prov-1', logoDataUrl: 'data:image/png;base64,AQID' }])
+    })
+    await renderRoute('/datacenters')
+    await screen.findByRole('table')
+
+    await waitFor(() => {
+      expect(
+        within(rowOf('Datacenter 1') as HTMLElement)
+          .getByText('Provider 1')
+          .querySelector('img')
+      ).toHaveAttribute('src', 'data:image/png;base64,AQID')
+    })
   })
 
   it('says it is loading until the first answer', async () => {

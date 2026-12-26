@@ -13,33 +13,37 @@ interface IconFieldProps {
   error: string | undefined
   onChoose: (event: ChangeEvent<HTMLInputElement>) => Promise<void>
   onRemove: () => void
+  /** What the picture is called: an icon, or a datacenter provider's logo. */
+  noun?: 'Icon' | 'Logo'
 }
 
 /** The icon of a form: its preview with the button that removes it, and the file chooser. */
-export const IconField = ({ icon, saved, error, onChoose, onRemove }: IconFieldProps) => {
+export const IconField = ({ icon, saved, error, onChoose, onRemove, noun = 'Icon' }: IconFieldProps) => {
   const shown = shownIcon(icon, saved)
+  const called = noun.toLowerCase()
 
   return (
     <div className="flex flex-col gap-2">
       {shown === null ? null : (
         <div className="flex items-center gap-3">
-          <img src={shown} alt="Icon preview" className="size-12 rounded-box border border-line object-contain" />
-          <IconButton variant="danger" label="Remove icon" onClick={onRemove}>
+          <img src={shown} alt={`${noun} preview`} className="size-12 rounded-box border border-line object-contain" />
+          <IconButton variant="danger" label={`Remove ${called}`} onClick={onRemove}>
             <IconTrash />
           </IconButton>
         </div>
       )}
       {icon.kind === 'remove' ? (
         <p role="status" className="text-sm">
-          The icon will be removed when you save.
+          {`The ${called} will be removed when you save.`}
         </p>
       ) : null}
       <TextField
-        label="Icon"
+        label={noun}
         type="file"
         accept="image/png,image/jpeg,image/webp"
         hint="Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre."
-        error={error}
+        // The reasons a file is refused are written for an icon.
+        error={error?.replace('The icon', `The ${called}`)}
         onChange={(event) => void onChoose(event)}
       />
     </div>

@@ -12,7 +12,9 @@ export const DatacenterMapDocument = graphql(`
       locations {
         id
         name
+        idDatacenterProvider
         providerName
+        providerColor
         geoRegion {
           name
           latitude
