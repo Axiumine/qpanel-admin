@@ -142,7 +142,7 @@ const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFie
   // Every server listed, not the chosen one alone: the check that runs as one is chosen already knows it.
   useEffect(() => {
     servers?.items.forEach(onServerListed)
-  })
+  }, [servers, onServerListed])
 
   const hint = (): string | undefined => {
     if (idDatacenter === '') return 'Choose a datacenter first.'
