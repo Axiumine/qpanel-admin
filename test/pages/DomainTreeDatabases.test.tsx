@@ -122,8 +122,8 @@ describe('the database users of a subdomain', () => {
 
       expect(columnsOf(table())).toEqual(['User', 'Roles', 'Password', 'Database', 'Instance', 'Actions'])
       expect(sortableColumns(table())).toEqual(['User', 'Roles', 'Password', 'Database', 'Instance'])
-      // The header, then each user's line with its connection panel under it.
-      expect(within(table()).getAllByRole('row')).toHaveLength(5)
+      // The header and the filters, then each user's line with its connection panel under it.
+      expect(within(table()).getAllByRole('row')).toHaveLength(6)
       expect(cellsOf(userRow('app1'))).toEqual(['app1', '—', MASK, 'shop', 'Main PostgreSQLPostgreSQL', ''])
       expect(cellsOf(userRow('sessions'))).toEqual(['sessions', '—', MASK, '3', 'CacheRedis', ''])
       // A name longer than its room is cut, and whole in its tooltip.
@@ -159,6 +159,21 @@ describe('the database users of a subdomain', () => {
     })
 
     it.each([
+      ['by its name', 'main', ['app1']],
+      ['by its engine', 'redis', ['sessions']]
+    ])('filters the users by their instance, %s', async (_label, typed, users) => {
+      await open(withUsers(linkedUser(1), linkedUser(2, { instanceName: 'Cache', engine: 'REDIS', username: 'sessions' })))
+
+      fill('Filter Instance', typed)
+
+      expect(
+        within(table())
+          .getAllByRole('rowheader')
+          .map((cell) => cell.textContent)
+      ).toEqual(users)
+    })
+
+    it.each([
       ['User', ['alpha', 'beta', 'gamma']],
       ['Database', ['gamma', 'beta', 'alpha']],
       ['Instance', ['beta', 'gamma', 'alpha']],
@@ -186,7 +201,7 @@ describe('the database users of a subdomain', () => {
     it('shows the password of each user as text on its line: masked, or saying there is none', async () => {
       await open(withUsers(linkedUser(1), linkedUser(2, { databaseName: 'orders', secretId: null })))
 
-      expect(table().querySelector('input, textarea, select')).toBeNull()
+      expect(table().querySelector('tbody :is(input, textarea, select)')).toBeNull()
       expect(passwordText('app1 of shop', databases())).toBe(MASK)
       const stored = within(userRow('app1'))
       expectIconButton(stored.getByRole('button', { name: 'Show password of app1 of shop' }), 'Show password', IconEye, 'bare')

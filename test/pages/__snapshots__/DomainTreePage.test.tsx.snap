@@ -814,6 +814,205 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                             </span>
                           </th>
                         </tr>
+                        <tr
+                          class="filters"
+                        >
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Name"
+                          >
+                            <input
+                              aria-label="Filter Name"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Server"
+                          >
+                            <input
+                              aria-label="Filter Server"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Host"
+                          >
+                            <input
+                              aria-label="Filter Host"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Port"
+                          >
+                            <div
+                              class="flex min-w-16 flex-col gap-1"
+                            >
+                              <input
+                                aria-label="Filter Port min"
+                                class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                                placeholder="min"
+                                size="1"
+                                title="Filter Port min"
+                                type="number"
+                                value=""
+                              />
+                              <input
+                                aria-label="Filter Port max"
+                                class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                                placeholder="max"
+                                size="1"
+                                title="Filter Port max"
+                                type="number"
+                                value=""
+                              />
+                            </div>
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter URL"
+                          >
+                            <input
+                              aria-label="Filter URL"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Version"
+                          >
+                            <input
+                              aria-label="Filter Version"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Repository"
+                          >
+                            <input
+                              aria-label="Filter Repository"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Price"
+                          >
+                            <div
+                              class="flex min-w-16 flex-col gap-1"
+                            >
+                              <input
+                                aria-label="Filter Price min"
+                                class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                                inputmode="decimal"
+                                placeholder="min"
+                                size="1"
+                                title="Filter Price min"
+                                type="text"
+                                value=""
+                              />
+                              <input
+                                aria-label="Filter Price max"
+                                class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                                inputmode="decimal"
+                                placeholder="max"
+                                size="1"
+                                title="Filter Price max"
+                                type="text"
+                                value=""
+                              />
+                            </div>
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Invoiced"
+                          >
+                            <select
+                              aria-label="Filter Invoiced"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                            >
+                              <option
+                                label="All"
+                                value=""
+                              />
+                              <option
+                                label="Monthly"
+                                value="Monthly"
+                              />
+                            </select>
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Days to pay"
+                          >
+                            <div
+                              class="flex min-w-16 flex-col gap-1"
+                            >
+                              <input
+                                aria-label="Filter Days to pay min"
+                                class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                                placeholder="min"
+                                size="1"
+                                title="Filter Days to pay min"
+                                type="number"
+                                value=""
+                              />
+                              <input
+                                aria-label="Filter Days to pay max"
+                                class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                                placeholder="max"
+                                size="1"
+                                title="Filter Days to pay max"
+                                type="number"
+                                value=""
+                              />
+                            </div>
+                          </td>
+                          <td
+                            class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                            data-label="Filter Notes"
+                          >
+                            <input
+                              aria-label="Filter Notes"
+                              class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                              maxlength="200"
+                              size="1"
+                              type="text"
+                              value=""
+                            />
+                          </td>
+                          <td
+                            class="sticky right-0 w-px border-b border-l border-line bg-surface"
+                          />
+                        </tr>
                       </thead>
                       <tbody>
                         <tr

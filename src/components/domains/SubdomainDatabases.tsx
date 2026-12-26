@@ -52,6 +52,8 @@ const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
     // Room for the engine and the start of the name.
     sizing: 'w-[23%] max-w-0',
     value: (user) => user.instanceName,
+    // The cell names the engine too.
+    filterValue: (user) => `${user.instanceName} ${ENGINE_LABEL[user.engine]}`,
     cell: (user) => (
       // The cell is the measure of what stands in it: the engine shows beside the name only where the name keeps its room.
       <span className="@container flex items-center gap-2">

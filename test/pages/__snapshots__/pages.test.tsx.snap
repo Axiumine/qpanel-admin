@@ -305,6 +305,59 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   </button>
                 </th>
               </tr>
+              <tr
+                class="filters"
+              >
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Belongs to"
+                >
+                  <select
+                    aria-label="Filter Belongs to"
+                    class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                  >
+                    <option
+                      label="All"
+                      value=""
+                    />
+                    <option
+                      label="Application database users"
+                      value="Application database users"
+                    />
+                    <option
+                      label="Management accounts"
+                      value="Management accounts"
+                    />
+                  </select>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Passwords"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Passwords min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Passwords min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Passwords max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Passwords max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
+              </tr>
             </thead>
             <tbody>
               <tr
@@ -566,6 +619,81 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   </button>
                 </th>
               </tr>
+              <tr
+                class="filters"
+              >
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Client"
+                >
+                  <input
+                    aria-label="Filter Client"
+                    class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                    maxlength="200"
+                    size="1"
+                    type="text"
+                    value=""
+                  />
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Yearly revenue"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Yearly revenue min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      inputmode="decimal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Yearly revenue min"
+                      type="text"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Yearly revenue max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      inputmode="decimal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Yearly revenue max"
+                      type="text"
+                      value=""
+                    />
+                  </div>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter One-off revenue"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter One-off revenue min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      inputmode="decimal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter One-off revenue min"
+                      type="text"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter One-off revenue max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      inputmode="decimal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter One-off revenue max"
+                      type="text"
+                      value=""
+                    />
+                  </div>
+                </td>
+              </tr>
             </thead>
             <tbody>
               <tr
@@ -700,6 +828,94 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                     </span>
                   </button>
                 </th>
+              </tr>
+              <tr
+                class="filters"
+              >
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Engine"
+                >
+                  <select
+                    aria-label="Filter Engine"
+                    class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                  >
+                    <option
+                      label="All"
+                      value=""
+                    />
+                    <option
+                      label="MongoDB"
+                      value="MongoDB"
+                    />
+                    <option
+                      label="MySQL"
+                      value="MySQL"
+                    />
+                    <option
+                      label="PostgreSQL"
+                      value="PostgreSQL"
+                    />
+                    <option
+                      label="Redis"
+                      value="Redis"
+                    />
+                  </select>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Instances"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Instances min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Instances min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Instances max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Instances max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Nodes"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Nodes min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Nodes min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Nodes max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Nodes max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
               </tr>
             </thead>
             <tbody>
@@ -948,6 +1164,175 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                     </span>
                   </button>
                 </th>
+              </tr>
+              <tr
+                class="filters"
+              >
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Engine"
+                >
+                  <select
+                    aria-label="Filter Engine"
+                    class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                  >
+                    <option
+                      label="All"
+                      value=""
+                    />
+                    <option
+                      label="MongoDB"
+                      value="MongoDB"
+                    />
+                    <option
+                      label="MySQL"
+                      value="MySQL"
+                    />
+                    <option
+                      label="PostgreSQL"
+                      value="PostgreSQL"
+                    />
+                    <option
+                      label="Redis"
+                      value="Redis"
+                    />
+                  </select>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Development"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Development min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Development min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Development max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Development max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Testing"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Testing min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Testing min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Testing max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Testing max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Staging"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Staging min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Staging min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Staging max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Staging max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Production"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Production min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Production min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Production max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Production max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
+                <td
+                  class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                  data-label="Filter Shared"
+                >
+                  <div
+                    class="flex min-w-16 flex-col gap-1"
+                  >
+                    <input
+                      aria-label="Filter Shared min"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="min"
+                      size="1"
+                      title="Filter Shared min"
+                      type="number"
+                      value=""
+                    />
+                    <input
+                      aria-label="Filter Shared max"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      placeholder="max"
+                      size="1"
+                      title="Filter Shared max"
+                      type="number"
+                      value=""
+                    />
+                  </div>
+                </td>
               </tr>
             </thead>
             <tbody>
