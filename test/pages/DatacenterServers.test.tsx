@@ -31,6 +31,7 @@ const NOTHING = {
   cpuCount: null,
   ramGb: null,
   disks: [],
+  raidGroups: [],
   monthlyPriceCents: null,
   renewalMonths: null,
   renewalDate: null,
@@ -81,6 +82,15 @@ describe('the servers of a datacenter', () => {
       await findTable()
 
       expect(cells()).toEqual([['server-1', '8', '2,048 GB', '512 GB NVMe4,512 GB total', '28/11/2026', '']])
+    })
+
+    it('counts the disks of the RAID groups with the others', async () => {
+      const nvme = { sizeGb: 512, technology: 'NVME' }
+      const raidGroups = [{ kind: 'SOFTWARE', level: 'RAID1', disks: [nvme, nvme] }]
+      await open({ Servers: serversPage([serverRow(1, { raidGroups })]) })
+      await findTable()
+
+      expect(cells()).toEqual([['server-1', '—', '—', '512 GB NVMe1,024 GB total', '28/11/2026', '']])
     })
 
     it('shows the picture of the ISO image before the name of a server that has one', async () => {

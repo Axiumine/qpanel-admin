@@ -11,6 +11,7 @@ export const serverRow = (number: number, overrides: Record<string, unknown> = {
   cpuCount: null,
   ramGb: null,
   disks: [],
+  raidGroups: [],
   isoImage: null,
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
@@ -37,6 +38,7 @@ export const serverHardware = (number = 1, overrides: Record<string, unknown> = 
       cpuCount: null,
       ramGb: null,
       disks: [],
+      raidGroups: [],
       monthlyPriceCents: null,
       renewalMonths: null,
       renewalDate: null,

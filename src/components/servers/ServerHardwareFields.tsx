@@ -1,16 +1,26 @@
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
-import { useFieldArray } from 'react-hook-form'
+import { useFieldArray, useWatch } from 'react-hook-form'
 import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { IsoImageOptionsDocument } from '@/api/operations/adminResource/isoImageOptions'
+import { ServerDiskRows } from '@/components/servers/ServerDiskRows'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
-import { DISK_TECHNOLOGIES, DISK_TECHNOLOGY_LABEL, RENEWAL_MONTHS, renewalText, SERVER_DISKS_MAX } from '@/servers/hardware'
+import {
+  RAID_KIND_LABEL,
+  RAID_KINDS,
+  RAID_LEVEL_LABEL,
+  RAID_LEVELS,
+  RENEWAL_MONTHS,
+  renewalText,
+  SERVER_DISKS_MAX,
+  SERVER_RAID_GROUPS_MAX
+} from '@/servers/hardware'
 import type { ServerFormInput, ServerFormValues } from '@/servers/schemas'
 
 interface ServerHardwareFieldsProps {
@@ -21,9 +31,12 @@ interface ServerHardwareFieldsProps {
   current: { readonly id: string; readonly name: string } | null
 }
 
-/** The part of the server form about the machine and its cost: CPUs, RAM, disks, price, renewal and ISO image. */
+/** The part of the server form about the machine and its cost: CPUs, RAM, disks, RAID groups, price, renewal and ISO image. */
 export const ServerHardwareFields = ({ control, register, errors, current }: ServerHardwareFieldsProps) => {
-  const disks = useFieldArray({ control, name: 'disks' })
+  const disks = useWatch({ control, name: 'disks' })
+  const groups = useFieldArray({ control, name: 'raidGroups' })
+  // The disks of all the groups count against one limit, whichever group takes the next one.
+  const grouped = useWatch({ control, name: 'raidGroups' }).reduce((sum, group) => sum + group.disks.length, 0)
   const [{ data, error }] = useQuery({
     query: IsoImageOptionsDocument,
     context: CTX_ADMIN_RESOURCE,
@@ -44,50 +57,91 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
       <TextField label="RAM (GB)" inputMode="numeric" autoComplete="off" error={errors.ramGb?.message} {...register('ramGb')} />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">Disks</legend>
-        {disks.fields.map((disk, index) => (
-          <div key={disk.id} className="flex items-start gap-2">
-            <TextField
-              label={`Disk ${String(index + 1)} size (GB)`}
-              inputMode="numeric"
-              autoComplete="off"
-              error={errors.disks?.[index]?.sizeGb?.message}
-              {...register(`disks.${index}.sizeGb`)}
-            />
-            <SelectField label={`Disk ${String(index + 1)} technology`} {...register(`disks.${index}.technology`)}>
-              {DISK_TECHNOLOGIES.map((technology) => (
-                <option key={technology} value={technology}>
-                  {DISK_TECHNOLOGY_LABEL[technology]}
-                </option>
-              ))}
-            </SelectField>
-            <div className="pt-6">
-              <IconButton
-                variant="danger"
-                label={`Remove disk ${String(index + 1)}`}
-                onClick={() => {
-                  disks.remove(index)
-                }}
-              >
-                <IconTrash />
-              </IconButton>
-            </div>
-          </div>
-        ))}
-        {disks.fields.length >= SERVER_DISKS_MAX ? null : (
-          <div>
-            <Button
-              type="button"
-              onClick={() => {
-                disks.append({ sizeGb: '', technology: 'NVME' })
-              }}
-            >
-              <IconPlus />
-              Add disk
-            </Button>
-          </div>
-        )}
+        <legend className="mb-1 text-sm font-medium">Disks in no RAID group</legend>
+        <ServerDiskRows
+          control={control}
+          register={register}
+          errors={errors.disks}
+          name="disks"
+          diskName={(number) => `Disk ${String(number)}`}
+          removeName={(number) => `Remove disk ${String(number)}`}
+          addText="Add disk"
+          canAdd={disks.length < SERVER_DISKS_MAX}
+        />
       </fieldset>
+
+      {groups.fields.map((group, index) => {
+        const number = String(index + 1)
+
+        return (
+          // The place is part of the key: a group that moves up reads its own list of disks again.
+          <fieldset key={`${group.id}-${number}`} className="flex flex-col gap-2 rounded-box border border-line p-3">
+            <legend className="px-1 text-sm font-medium">RAID group {number}</legend>
+            <div className="flex items-start gap-2">
+              <SelectField label={`Group ${number} type`} {...register(`raidGroups.${index}.kind`)}>
+                {RAID_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {RAID_KIND_LABEL[kind]}
+                  </option>
+                ))}
+              </SelectField>
+              <SelectField
+                label={`Group ${number} level`}
+                error={errors.raidGroups?.[index]?.level?.message}
+                {...register(`raidGroups.${index}.level`)}
+              >
+                {RAID_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {RAID_LEVEL_LABEL[level]}
+                  </option>
+                ))}
+              </SelectField>
+              <div className="pt-6">
+                <IconButton
+                  variant="danger"
+                  label={`Remove RAID group ${number}`}
+                  onClick={() => {
+                    groups.remove(index)
+                  }}
+                >
+                  <IconTrash />
+                </IconButton>
+              </div>
+            </div>
+            <ServerDiskRows
+              control={control}
+              register={register}
+              errors={errors.raidGroups?.[index]?.disks}
+              name={`raidGroups.${index}.disks`}
+              diskName={(disk) => `Group ${number} disk ${String(disk)}`}
+              removeName={(disk) => `Remove disk ${String(disk)} of group ${number}`}
+              addText={`Add disk to group ${number}`}
+              canAdd={grouped < SERVER_DISKS_MAX}
+            />
+          </fieldset>
+        )
+      })}
+      {groups.fields.length < SERVER_RAID_GROUPS_MAX && grouped + 2 <= SERVER_DISKS_MAX ? (
+        <div>
+          <Button
+            type="button"
+            onClick={() => {
+              // A mirror of two disks: the smallest group there is.
+              groups.append({
+                kind: 'HARDWARE',
+                level: 'RAID1',
+                disks: [
+                  { sizeGb: '', technology: 'NVME' },
+                  { sizeGb: '', technology: 'NVME' }
+                ]
+              })
+            }}
+          >
+            <IconPlus />
+            Add RAID group
+          </Button>
+        </div>
+      ) : null}
 
       <TextField
         label="Monthly price (EUR)"

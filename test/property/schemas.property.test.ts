@@ -127,7 +127,16 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'renewalDate',
         'idIsoImage'
       ],
-      { disks: rows(form(['sizeGb', 'technology'])) }
+      {
+        disks: rows(form(['sizeGb', 'technology'])),
+        raidGroups: rows(
+          fc.record({
+            kind: fc.constantFrom('HARDWARE', 'SOFTWARE'),
+            level: fc.constantFrom('RAID1', 'RAID5'),
+            disks: rows(form(['sizeGb', 'technology']))
+          })
+        )
+      }
     )
   ],
   ['registrar', registrarSchema, form(['name', 'websiteUrl'])],
