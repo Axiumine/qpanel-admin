@@ -113,6 +113,10 @@ describe('the map under the datacenters', () => {
   it('opens a datacenter from its marker', async () => {
     const { router } = await open({ Datacenter: datacenterDetail(1), Servers: serversPage([]) })
     await screen.findByRole('application', { name: 'Datacenter map' })
+    // The box of the map is there one render before its markers.
+    await waitFor(() => {
+      expect(marker()).not.toBeNull()
+    })
 
     fireEvent.click(marker())
     fireEvent.click(within(screen.getByRole('application')).getByRole('link', { name: 'Datacenter 1' }))
