@@ -26,10 +26,12 @@ export const SHARDS = {
     'src/components/clients/',
     'src/components/databases/',
     'src/components/domains/',
+    'src/components/gpus/',
     'src/components/isoImages/',
     'src/components/registrars/',
     'src/databases/',
     'src/domains/',
+    'src/gpus/',
     'src/isoImages/',
     'src/registrars/'
   ],

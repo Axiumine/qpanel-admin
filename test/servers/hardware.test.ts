@@ -150,10 +150,13 @@ describe('the GPUs of the server form', () => {
   })
 
   it('refuses a model listed twice, on each row after the first', () => {
-    expect(issuesOf({ gpus: [gpu, { ...gpu, idGpu: 'gpu-2' }, gpu, gpu] })).toEqual([
+    const listed = [gpu, { ...gpu, idGpu: 'gpu-2' }, gpu, gpu]
+
+    expect(issuesOf({ gpus: listed })).toEqual([
       ['gpus.2.idGpu', TWICE],
       ['gpus.3.idGpu', TWICE]
     ])
+    expect(parse({ gpus: listed }).error?.issues.map((issue) => issue.code)).toEqual(['custom', 'custom'])
   })
 })
 
