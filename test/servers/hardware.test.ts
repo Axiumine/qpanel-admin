@@ -215,10 +215,11 @@ describe('the currency of the price', () => {
     expect(CURRENCIES).toEqual(['EUR', 'USD', 'GBP', 'CHF'])
     expect(parse({ monthlyPriceCurrency: 'CHF' }).data).toMatchObject({ monthlyPriceCurrency: 'CHF' })
     expect(parse({ monthlyPriceCurrency: 'JPY' }).success).toBe(false)
-    expect(hardwareToFormInput({ disks: [], gpus: [], monthlyPriceCurrency: 'GBP' }).monthlyPriceCurrency).toBe('GBP')
-    expect(hardwareLines({ disks: [], gpus: [], monthlyPriceCents: 1250, monthlyPriceCurrency: 'GBP' })).toEqual([
-      ['Monthly price', '£12.50']
-    ])
+    const bare = { disks: [], raidGroups: [], gpus: [] }
+    expect(hardwareToFormInput({ ...bare, monthlyPriceCurrency: 'GBP' }).monthlyPriceCurrency).toBe('GBP')
+    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 1250, monthlyPriceCurrency: 'GBP' })).toEqual(
+      [['Monthly price', '£12.50']]
+    )
   })
 })
 
