@@ -336,6 +336,18 @@ describe('the GPUs in the form of a server', () => {
     })
   })
 
+  it('offers no model but the choice to make until the list is read, and asks for it each time a form is opened', async () => {
+    const stub = await open({ Gpus: [{ pending: true }, gpusPage()] })
+    press('Add server')
+    press('Add GPU')
+    expect(options('GPU 1 model')).toEqual(['Choose a model'])
+
+    press('Cancel server form')
+    press('Add server')
+
+    await waitForCalls(stub.calls, 'Gpus', 2)
+  })
+
   it('keeps the models of the server when the list does not reach them', async () => {
     await open({ Gpus: gpusPage([gpuModel(1)]) })
     await edit()

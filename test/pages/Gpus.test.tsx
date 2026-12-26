@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -27,9 +27,9 @@ const open = async (replies: GraphQLReplies = {}) => {
     DeleteGpu: { data: { deleteGpu: true } },
     ...replies
   })
-  await renderRoute('/settings/gpus')
+  const { router } = await renderRoute('/settings/gpus')
 
-  return stub
+  return { ...stub, router }
 }
 
 const findList = () => screen.findByRole('list', { name: 'GPU models' })
@@ -46,6 +46,19 @@ describe('the GPU models of the settings', () => {
     expect(tabs.getByRole('link', { name: 'GPUs' })).toHaveAttribute('aria-current', 'page')
     const rows = within(await findList()).getAllByRole('listitem')
     expect(rows.map((row) => row.textContent)).toEqual(['model-1', 'model-2'])
+    expect(screen.queryByText('Loading the GPU models…')).not.toBeInTheDocument()
+    expect(screen.queryByText('No GPU models yet.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('asks the service again each time it is opened', async () => {
+    const { calls, router } = await open()
+    await findList()
+
+    await act(() => router.navigate({ to: '/settings' }))
+    await act(() => router.navigate({ to: '/settings/gpus' }))
+
+    await waitForCalls(calls, 'Gpus', 2)
   })
 
   it('says it is loading them', async () => {
@@ -63,32 +76,34 @@ describe('the GPU models of the settings', () => {
   })
 
   it('says they could not be read, and reads them again on request', async () => {
-    const stub = await open({ Gpus: [refusedWithCode('INTERNAL', 'x'), gpusPage([gpuModel(1)])] })
+    const { calls } = await open({ Gpus: [refusedWithCode('INTERNAL', 'x'), gpusPage([gpuModel(1)])] })
     expect(await screen.findByRole('alert')).toHaveTextContent(GPUS_LOAD_UNAVAILABLE)
     expect(screen.queryByText('Loading the GPU models…')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /again|retry/iu }))
 
     await findList()
-    expect(callsOf(stub.calls, 'Gpus')).toHaveLength(2)
+    expect(callsOf(calls, 'Gpus')).toHaveLength(2)
   })
 
   it('adds one, and reads them again', async () => {
-    const stub = await open()
+    const { calls } = await open()
     await findList()
 
     press('Add GPU model')
+    expect(screen.getByRole('group', { name: 'New GPU model' })).toBeInTheDocument()
     expect(screen.getByLabelText('GPU model name')).toHaveFocus()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     fill('GPU model name', ' RTX 4090 ')
     press('Save new GPU model')
 
-    await waitForCalls(stub.calls, 'Gpus', 2)
-    expect(callsOf(stub.calls, 'CreateGpu')[0]?.variables).toStrictEqual({ input: { name: 'RTX 4090' } })
+    await waitForCalls(calls, 'Gpus', 2)
+    expect(callsOf(calls, 'CreateGpu')[0]?.variables).toStrictEqual({ input: { name: 'RTX 4090' } })
     expect(screen.queryByLabelText('GPU model name')).not.toBeInTheDocument()
   })
 
   it('wants a name, 100 characters at most', async () => {
-    const stub = await open()
+    const { calls } = await open()
     await findList()
     press('Add GPU model')
 
@@ -98,11 +113,11 @@ describe('the GPU models of the settings', () => {
     press('Save new GPU model')
 
     expect(await screen.findByText('The name is at most 100 characters.')).toBeInTheDocument()
-    expect(callsOf(stub.calls, 'CreateGpu')).toHaveLength(0)
+    expect(callsOf(calls, 'CreateGpu')).toHaveLength(0)
   })
 
   it('renames one', async () => {
-    const stub = await open()
+    const { calls } = await open()
     await findList()
 
     press('Rename GPU model model-1')
@@ -111,9 +126,45 @@ describe('the GPU models of the settings', () => {
     fill('GPU model name', 'A100')
     press('Save GPU model')
 
-    await waitForCalls(stub.calls, 'Gpus', 2)
-    expect(callsOf(stub.calls, 'UpdateGpu')[0]?.variables).toStrictEqual({ id: 'gpu-1', input: { name: 'A100' } })
+    await waitForCalls(calls, 'Gpus', 2)
+    expect(callsOf(calls, 'UpdateGpu')[0]?.variables).toStrictEqual({ id: 'gpu-1', input: { name: 'A100' } })
     expect(screen.queryByLabelText('GPU model name')).not.toBeInTheDocument()
+  })
+
+  it('starts the form again on the next model asked to be renamed', async () => {
+    await open()
+    await findList()
+
+    press('Rename GPU model model-1')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    press('Rename GPU model model-2')
+
+    expect(screen.getByLabelText('GPU model name')).toHaveValue('model-2')
+  })
+
+  it('names the model it asks to delete, and says that it cannot be undone', async () => {
+    await open()
+    await findList()
+
+    press('Delete GPU model model-2')
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('model-2 will be deleted. This cannot be undone.')
+  })
+
+  it('drops the sentence of a refused delete when the next one works', async () => {
+    const { calls } = await open({
+      DeleteGpu: [refusedWithCode('CONFLICT', 'a message of the service'), { data: { deleteGpu: true } }]
+    })
+    await findList()
+    press('Delete GPU model model-2')
+    await confirmDelete()
+    expect(await screen.findByRole('alert')).toHaveTextContent(GPU_IN_USE)
+
+    press('Delete GPU model model-1')
+    await confirmDelete()
+
+    await waitForCalls(calls, 'Gpus', 2)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('leaves a form with its cross', async () => {
@@ -163,15 +214,15 @@ describe('the GPU models of the settings', () => {
   })
 
   it('deletes one after it is confirmed, and reads them again', async () => {
-    const stub = await open()
+    const { calls } = await open()
     await findList()
 
     press('Delete GPU model model-1')
     await confirmDelete()
 
     expect(await findToast('Deleted model-1.')).toBeInTheDocument()
-    expect(callsOf(stub.calls, 'DeleteGpu')[0]?.variables).toStrictEqual({ id: 'gpu-1' })
-    await waitForCalls(stub.calls, 'Gpus', 2)
+    expect(callsOf(calls, 'DeleteGpu')[0]?.variables).toStrictEqual({ id: 'gpu-1' })
+    await waitForCalls(calls, 'Gpus', 2)
   })
 
   it.each([
