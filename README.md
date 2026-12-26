@@ -52,6 +52,15 @@ The shell's header shows the signed-in email (when it is known) and two buttons:
 first (an alert dialog: "Sign out everywhere?", "Every session of this account ends, this one included.", "Cancel sign-out" focused) and only the
 confirm button calls `logoutAll`.
 
+## Page notes
+
+Every signed-in page has a **Note** button in the header, with a dot after the word when the page has a note. It opens a popup
+that floats over the page: dragged by its head, resized by its corner, written on squared paper. The disk saves and closes, the
+cross closes without saving, and a note saved blank is deleted. A note belongs to the page's path (`/clients/<id>`) and is kept
+by the service (`savePageNote`), not in the browser. An open popup follows the admin to another page until something is typed in
+it; it then stays with its page until saved or closed. The login, setup and email-confirmation pages have no note: they have no
+session.
+
 ## Sign-in flows
 
 - **Session restore.** The access token lives in memory, so a page load starts with none. The guard of every authenticated page waits for

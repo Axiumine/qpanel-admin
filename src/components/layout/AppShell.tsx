@@ -5,6 +5,7 @@ import { useIdentity } from '@/auth/useIdentity'
 import { useSignOut } from '@/auth/useSignOut'
 import { Header } from '@/components/layout/Header'
 import { MenuDrawer, SideMenu } from '@/components/layout/SideMenu'
+import { PageNote } from '@/components/notes/PageNote'
 
 /**
  * The frame every authenticated page renders inside. Rendered by the pathless `app` route, so the setup and login
@@ -22,6 +23,7 @@ export const AppShell = () => {
         <div className="flex min-w-0 flex-1 flex-col">
           <Header
             menu={<MenuDrawer pathname={pathname} />}
+            note={<PageNote page={pathname} />}
             onLogout={signOut}
             onLogoutAll={signOutEverywhere}
             pending={pending}
