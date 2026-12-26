@@ -411,6 +411,66 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
                       </span>
                     </th>
                   </tr>
+                  <tr
+                    class="filters"
+                  >
+                    <td
+                      class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                      data-label="Filter Name"
+                    >
+                      <input
+                        aria-label="Filter Name"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        maxlength="200"
+                        size="1"
+                        type="text"
+                        value=""
+                      />
+                    </td>
+                    <td
+                      class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                      data-label="Filter Website"
+                    >
+                      <input
+                        aria-label="Filter Website"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        maxlength="200"
+                        size="1"
+                        type="text"
+                        value=""
+                      />
+                    </td>
+                    <td
+                      class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                      data-label="Filter Created"
+                    >
+                      <div
+                        class="flex min-w-16 flex-col gap-1"
+                      >
+                        <input
+                          aria-label="Filter Created from"
+                          class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                          placeholder="from"
+                          size="1"
+                          title="Filter Created from"
+                          type="date"
+                          value=""
+                        />
+                        <input
+                          aria-label="Filter Created to"
+                          class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                          placeholder="to"
+                          size="1"
+                          title="Filter Created to"
+                          type="date"
+                          value=""
+                        />
+                      </div>
+                    </td>
+                    <td
+                      class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    />
+                  </tr>
                 </thead>
                 <tbody>
                   <tr

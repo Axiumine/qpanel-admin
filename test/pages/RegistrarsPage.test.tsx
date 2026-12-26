@@ -13,6 +13,7 @@ import {
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton } from '../helpers/icons'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -217,6 +218,23 @@ describe('the registrars page', () => {
     ],
     first: ['Name', 'NAME'],
     second: ['Created', 'CREATED_AT']
+  })
+
+  describeListFiltering({
+    operation: 'Registrars',
+    open: async (total) => {
+      const stub = stubGraphQL({ Registrars: registrarsPage(registrarRows(1, 25), total) })
+      await renderRoute('/settings/registrars')
+      await screen.findByRole('table')
+
+      return stub
+    },
+    typed: [
+      ['Filter Name', 'acme'],
+      ['Filter Website', 'example'],
+      ['Filter Created to', '2026-12-31']
+    ],
+    filter: { name: 'acme', websiteUrl: 'example', createdAt: { from: null, to: '2026-12-31' } }
   })
 
   describe('paging', () => {

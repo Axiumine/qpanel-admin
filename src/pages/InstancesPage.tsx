@@ -1,4 +1,4 @@
-import type { DbInstanceSortField } from '@gql/adminResource/graphql'
+import type { DbInstanceFilter, DbInstanceSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useQuery } from 'urql'
@@ -18,10 +18,12 @@ import { useDatacenterOptions } from '@/datacenters/options'
 import type { EnvironmentName } from '@/domains/environment'
 import { ENVIRONMENT_LABEL, environmentOf, ENVIRONMENTS } from '@/domains/environment'
 import type { EngineName, TopologyName } from '@/instances/engines'
-import { ENGINE_LABEL, engineOf, ENGINES, topologyLabel } from '@/instances/engines'
+import { ENGINE_LABEL, engineOf, ENGINES, TOPOLOGIES, TOPOLOGY_FILTER_LABEL, topologyLabel } from '@/instances/engines'
 import { datacentersText, environmentsText, nodesText } from '@/instances/labels'
 import { DATACENTERS_FILTER_UNAVAILABLE, INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
 import { dayOf } from '@/lib/format'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, NUMBER_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 
@@ -47,6 +49,25 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DbInstanceSortField>>> = {
   environments: 'ENVIRONMENTS',
   nodes: 'NODE_COUNT',
   createdAt: 'CREATED_AT'
+}
+
+/** How each column filters instances, by column id. `datacenter` is any node's, `environments` any instance that serves it. */
+const FILTERS: ListFilters<DbInstanceFilter> = {
+  name: { ...TEXT_FILTER, field: 'name' },
+  engine: { kind: 'choice', field: 'engine', options: ENGINES.map((name) => ({ value: name, label: ENGINE_LABEL[name] })) },
+  topology: {
+    kind: 'choice',
+    field: 'topology',
+    options: TOPOLOGIES.map((name) => ({ value: name, label: TOPOLOGY_FILTER_LABEL[name] }))
+  },
+  datacenter: { ...TEXT_FILTER, field: 'datacenter' },
+  environments: {
+    kind: 'choice',
+    field: 'environment',
+    options: ENVIRONMENTS.map((name) => ({ value: name, label: ENVIRONMENT_LABEL[name] }))
+  },
+  nodes: { ...NUMBER_FILTER, field: 'nodeCount' },
+  createdAt: { ...DATE_FILTER, field: 'createdAt' }
 }
 
 const columns = column.columns([
@@ -87,13 +108,14 @@ export const InstancesPage = () => {
   const [engine, setEngine] = useState<EngineName | ''>('')
   const [environment, setEnvironment] = useState<EnvironmentName | ''>('')
   const [idDatacenter, setIdDatacenter] = useState('')
-  const { sort, onSort, page, setPage } = useSortedPaging<DbInstanceSortField>()
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DbInstanceSortField>()
   const datacenters = useDatacenterOptions()
 
   const [{ data, error }, reexecute] = useQuery({
     query: DbInstancesDocument,
     variables: {
       search: search === '' ? null : search,
+      filter: toFilterInput(FILTERS, applied),
       sort: [...sort],
       limit: PAGE_SIZE,
       offset: offsetOf(page),
@@ -194,6 +216,9 @@ export const InstancesPage = () => {
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No instances found."

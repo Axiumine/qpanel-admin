@@ -17,7 +17,8 @@ export const listTable = (tableName: string, operation: string) => {
     names: () =>
       within(table())
         .getAllByRole('row')
-        .slice(1)
+        // The headers and the filters.
+        .slice(2)
         .map((row) => within(row).getAllByRole('cell')[0]?.textContent),
     /** Waits until the list has been asked for `count` times. */
     waitForCalls: async (calls: readonly GraphQLCall[], count: number) => {
