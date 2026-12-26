@@ -28,10 +28,6 @@ src/gql/publicAuthorization/gql.ts
 src/gql/publicAuthorization/graphql.ts
 src/gql/publicAuthorization/index.ts
 
-# `createRoot(...).render(...)`. Runs only against a real document, and the one thing it could get wrong (mounting the
-# wrong tree) is what every other test already covers. Everything it wires is covered on its own.
-src/main.tsx
-
 # An ambient declaration file. It emits no JavaScript, so there is nothing for v8 to instrument.
 src/vite-env.d.ts
 

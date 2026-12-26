@@ -15,9 +15,9 @@ import { createAppRouter } from '@/router'
 
 /**
  * The composition root, and the only file that wires the independent pieces together: the urql client, the router, the
- * session restorer (which has a client of its own, see `createRefreshClient`), the link to the other tabs, and React. Everything that decides something lives in a module that is covered and mutated; this file
- * only connects them (and is named, file by file, in `coverage-exempt.txt`, `vitest.config.ts` and
- * `stryker.config.mjs`).
+ * session restorer (which has a client of its own, see `createRefreshClient`), the link to the other tabs, and React. Everything
+ * that decides something lives in a module of its own; this file only connects them, and `test/main.test.tsx` asserts who is
+ * handed what.
  *
  * `onSessionLost` lives here because it is the one place that legitimately knows about both layers: the API client
  * raises it when a refresh cannot mint a token, and the answer is a trip back to the login page. The client itself
