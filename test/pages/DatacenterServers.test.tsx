@@ -100,6 +100,7 @@ describe('the servers of a datacenter', () => {
     it('says the name of an ISO image that has no picture', async () => {
       const isoImage = { id: 'iso-1', name: 'Debian 13', imageDataUrl: null }
       await open({ Servers: serversPage([serverRow(1, { isoImage })]) })
+      await findTable()
 
       expect(cells()[0]?.[0]).toBe('Debian 13')
       expect(within(table()).queryByRole('img')).not.toBeInTheDocument()
