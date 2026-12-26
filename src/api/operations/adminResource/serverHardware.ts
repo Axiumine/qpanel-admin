@@ -11,6 +11,14 @@ export const ServerHardwareDocument = graphql(`
         sizeGb
         technology
       }
+      raidGroups {
+        kind
+        level
+        disks {
+          sizeGb
+          technology
+        }
+      }
       monthlyPriceCents
       renewalMonths
       renewalDate

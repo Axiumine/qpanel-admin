@@ -21,6 +21,7 @@ const SAVED = {
     { sizeGb: 512, technology: 'NVME' },
     { sizeGb: 4000, technology: 'HDD' }
   ],
+  raidGroups: [],
   monthlyPriceCents: 4950,
   renewalMonths: 12,
   renewalDate: '2026-01-31',
@@ -117,6 +118,7 @@ describe('the hardware in the form of a server', () => {
         cpuCount: 4,
         ramGb: 16,
         disks: [{ sizeGb: 200, technology: 'SATA' }],
+        raidGroups: [],
         monthlyPriceCents: 1250,
         renewalMonths: 6,
         renewalDate: '2027-01-31',
@@ -272,6 +274,92 @@ describe('the hardware in the form of a server', () => {
   })
 })
 
+describe('the RAID groups in the form of a server', () => {
+  const nvme = { sizeGb: 512, technology: 'NVME' }
+  const hdd = { sizeGb: 4000, technology: 'HDD' }
+  const groups = [
+    { kind: 'SOFTWARE', level: 'RAID1', disks: [nvme, nvme] },
+    { kind: 'HARDWARE', level: 'RAID5', disks: [hdd, hdd, hdd] }
+  ]
+
+  it('adds a mirror of two disks, and sends several groups as typed', async () => {
+    const stub = await open()
+    press('Add server')
+    fill('Server name', 'db-1')
+
+    press('Add RAID group')
+
+    expect(options('Group 1 type')).toEqual(['Hardware', 'Software'])
+    expect(screen.getByLabelText('Group 1 level')).toHaveValue('RAID1')
+    expect(options('Group 1 level')).toEqual(['RAID 0', 'RAID 1', 'RAID 5', 'RAID 6', 'RAID 10', 'RAID 50', 'RAID 60'])
+
+    fill('Group 1 type', 'SOFTWARE')
+    fill('Group 1 disk 1 size (GB)', '512')
+    fill('Group 1 disk 2 size (GB)', '512')
+    press('Add RAID group')
+    fill('Group 2 level', 'RAID5')
+    press('Add disk to group 2')
+    for (const number of [1, 2, 3]) {
+      fill(`Group 2 disk ${String(number)} size (GB)`, '4000')
+      fill(`Group 2 disk ${String(number)} technology`, 'HDD')
+    }
+    press('Save new server')
+
+    await waitForCalls(stub.calls, 'CreateServer', 1)
+    expect(callsOf(stub.calls, 'CreateServer')[0]?.variables).toMatchObject({ input: { disks: [], raidGroups: groups } })
+  })
+
+  it('keeps the disks of the group that is left when one before it is removed', async () => {
+    const stub = await open({ ServerHardware: serverHardware(1, { raidGroups: groups }) })
+    await edit()
+
+    expect(screen.getByLabelText('Group 1 disk 2 size (GB)')).toHaveValue('512')
+    press('Remove RAID group 1')
+
+    expect(screen.getByLabelText('Group 1 level')).toHaveValue('RAID5')
+    expect(screen.getByLabelText('Group 1 disk 3 size (GB)')).toHaveValue('4000')
+    press('Save server')
+
+    await waitForCalls(stub.calls, 'UpdateServer', 1)
+    expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toMatchObject({ input: { raidGroups: [groups[1]] } })
+  })
+
+  it('says on the level that the group has too few disks, and sends nothing', async () => {
+    const stub = await open({ ServerHardware: serverHardware(1, { raidGroups: groups }) })
+    await edit()
+
+    press('Remove disk 3 of group 2')
+    press('Save server')
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Group 2 level')).toHaveAccessibleDescription('RAID 5 takes at least 3 disks.')
+    })
+    expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(0)
+  })
+
+  it('takes no more than 64 disks among the groups', async () => {
+    const disks = Array.from({ length: 63 }, () => ({ sizeGb: 1, technology: 'HDD' }))
+    await open({ ServerHardware: serverHardware(1, { raidGroups: [{ kind: 'HARDWARE', level: 'RAID0', disks }] }) })
+    await edit()
+
+    // One more disk fits, a group of two does not.
+    expect(screen.queryByRole('button', { name: 'Add RAID group' })).not.toBeInTheDocument()
+    press('Add disk to group 1')
+
+    expect(screen.queryByRole('button', { name: 'Add disk to group 1' })).not.toBeInTheDocument()
+  })
+
+  it('takes no more than 16 groups', async () => {
+    const raidGroups = Array.from({ length: 15 }, () => ({ kind: 'SOFTWARE', level: 'RAID1', disks: [nvme, nvme] }))
+    await open({ ServerHardware: serverHardware(1, { raidGroups }) })
+    await edit()
+
+    press('Add RAID group')
+
+    expect(screen.queryByRole('button', { name: 'Add RAID group' })).not.toBeInTheDocument()
+  })
+})
+
 describe('the server info of a server page', () => {
   const page = async (overrides: Record<string, unknown>) => {
     stubGraphQL({ SshServer: sshServer(overrides), SshJumpUsers: sshJumpUsers() })
@@ -303,6 +391,13 @@ describe('the server info of a server page', () => {
       ['ISO image', 'Debian 13']
     ])
     expect(card().querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AA==')
+  })
+
+  it('writes a line for each RAID group', async () => {
+    const nvme = { sizeGb: 512, technology: 'NVME' }
+    await page({ raidGroups: [{ kind: 'HARDWARE', level: 'RAID10', disks: [nvme, nvme, nvme, nvme] }] })
+
+    expect(lines()).toEqual([['RAID group 1', 'Hardware RAID 10: 512 GB NVMe, 512 GB NVMe, 512 GB NVMe, 512 GB NVMe']])
   })
 
   it('writes an ISO image with no picture, alone', async () => {

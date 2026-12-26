@@ -23,6 +23,14 @@ export const SshServerDocument = graphql(`
         sizeGb
         technology
       }
+      raidGroups {
+        kind
+        level
+        disks {
+          sizeGb
+          technology
+        }
+      }
       monthlyPriceCents
       renewalMonths
       renewalDate

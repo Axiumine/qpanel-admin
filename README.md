@@ -89,7 +89,8 @@ session.
   `SECTIONS` table and its routes as children of `settingsRoute` (`src/router.tsx`). The sidebar keeps Settings lit on all of them. *General*
   (`src/pages/SettingsPage.tsx`) is what follows. *ISO images* (`src/components/isoImages/`): the images a server can be installed
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
-  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), monthly price, renewal period and renewal date, all optional; the server's page
+  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), RAID groups (hardware or software, RAID 0, 1, 5,
+  6, 10, 50 or 60, each with its own disks), monthly price, renewal period and renewal date, all optional; the server's page
   shows them under *Server info*. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held

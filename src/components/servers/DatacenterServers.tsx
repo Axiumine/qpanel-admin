@@ -27,7 +27,7 @@ import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import type { ServerAddresses } from '@/servers/addresses'
 import { EMPTY_SERVER } from '@/servers/form'
-import { diskText, type Hardware } from '@/servers/hardware'
+import { allDisks, diskText, type Hardware } from '@/servers/hardware'
 import { serverCreateFailure, serverDeleteFailure, SERVERS_LOAD_UNAVAILABLE, serverUpdateFailure } from '@/servers/messages'
 import type { ServerFormValues } from '@/servers/schemas'
 
@@ -38,13 +38,14 @@ interface Row extends ServerAddresses {
   readonly cpuCount?: number | null
   readonly ramGb?: number | null
   readonly disks: Hardware['disks']
+  readonly raidGroups: Hardware['raidGroups']
   readonly isoImage?: { readonly name: string; readonly imageDataUrl?: string | null } | null
   readonly createdAt: string
 }
 
 const column = columnHelper<Row>()
 
-/** The first disk of a server, and under it what all of its disks hold together. */
+/** The first disk of a server, and under it what all of its disks hold together, those in RAID groups with them. */
 const DisksCell = ({ disks }: { disks: Row['disks'] }) => {
   const [first] = disks
 
@@ -160,7 +161,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
         return ram == null ? EMPTY_CELL : `${formatNumber(ram)} GB`
       }
     }),
-    column.accessor('disks', { header: 'Disks', cell: (info) => <DisksCell disks={info.getValue()} /> }),
+    column.accessor('disks', { header: 'Disks', cell: (info) => <DisksCell disks={allDisks(info.row.original)} /> }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
     column.display({
       id: 'actions',
