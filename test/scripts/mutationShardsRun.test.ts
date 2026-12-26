@@ -11,7 +11,10 @@ import { SHARDS } from '../../scripts/mutation-shards.mjs'
  */
 const tree = vi.hoisted(() => ({ files: [] as string[] }))
 
-vi.mock('node:fs', () => ({ globSync: () => tree.files }))
+vi.mock('node:fs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('node:fs')>()),
+  globSync: () => tree.files
+}))
 
 const SCRIPT = join(import.meta.dirname, '..', '..', 'scripts', 'mutation-shards.mjs')
 
