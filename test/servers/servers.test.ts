@@ -79,6 +79,7 @@ const NO_HARDWARE = {
   cpuCount: null,
   ramGb: null,
   disks: [],
+  raidGroups: [],
   gpus: [],
   monthlyPriceCents: null,
   monthlyPriceCurrency: 'EUR',
@@ -212,6 +213,7 @@ describe('the server form', () => {
         notes: 'Rack 3.',
         ...NO_ADDRESS,
         disks: [],
+        raidGroups: [],
         monthlyPriceCurrency: 'EUR',
         gpus: [],
         publicIpv4: ['203.0.113.5', '203.0.113.4'],
@@ -231,7 +233,7 @@ describe('the server form', () => {
       reverseDns: {},
       ...EMPTY_HARDWARE
     })
-    const saved = { name: 'web-1', ...NO_ADDRESS, disks: [], gpus: [], monthlyPriceCurrency: 'EUR' as const }
+    const saved = { name: 'web-1', ...NO_ADDRESS, disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' as const }
     const blank = { name: 'web-1', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE }
 
     expect(serverToFormInput({ ...saved, notes: null })).toEqual(blank)

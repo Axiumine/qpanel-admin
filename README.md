@@ -90,7 +90,8 @@ session.
   `SECTIONS` table and its routes as children of `settingsRoute` (`src/router.tsx`). The sidebar keeps Settings lit on all of them. *General*
   (`src/pages/SettingsPage.tsx`) is what follows. *ISO images* (`src/components/isoImages/`): the images a server can be installed
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
-  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), GPUs, monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's
+  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), RAID groups (hardware or software, RAID 0, 1, 5,
+  6, 10, 50 or 60, each with its own disks), GPUs, monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's
   page shows them under *Server info*. *GPUs* (`src/pages/GpusPage.tsx`, `/settings/gpus`) is a tab of its own: the models a server can have,
   each a name, in a table sorted and filtered by it, added, renamed and deleted in place; one a server still has is not deleted. A server's form takes a row per model with how many of
   it (1 to 64, 16 models at most, none twice), and *Server info* writes the model alone for one and `model × N` for more. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its

@@ -133,6 +133,13 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
       ],
       {
         disks: rows(form(['sizeGb', 'technology'])),
+        raidGroups: rows(
+          fc.record({
+            kind: fc.constantFrom('HARDWARE', 'SOFTWARE'),
+            level: fc.constantFrom('RAID1', 'RAID5'),
+            disks: rows(form(['sizeGb', 'technology']))
+          })
+        ),
         gpus: rows(form(['idGpu', 'quantity'])),
         reverseDns: fc.dictionary(typed, typed)
       }

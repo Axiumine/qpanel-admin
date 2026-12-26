@@ -19,6 +19,14 @@ export const ServersDocument = graphql(`
           sizeGb
           technology
         }
+        raidGroups {
+          kind
+          level
+          disks {
+            sizeGb
+            technology
+          }
+        }
         isoImage {
           id
           name

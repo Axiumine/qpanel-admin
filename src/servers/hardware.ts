@@ -1,4 +1,4 @@
-import type { Currency, DiskTechnology } from '@gql/adminResource/graphql'
+import type { Currency, DiskTechnology, RaidKind, RaidLevel } from '@gql/adminResource/graphql'
 import { z } from 'zod'
 
 import { centsToEuros, eurosToCents, formatMoney } from '@/domains/money'
@@ -18,8 +18,51 @@ export const RENEWAL_MONTHS = ['1', '2', '4', '6', '12', '24', '36', '48'] as co
 
 export const renewalText = (months: number): string => (months === 1 ? 'Every month' : `Every ${String(months)} months`)
 
-/** The most disks of one server, as the service holds it (its `SERVER_DISKS_MAX`). */
+/**
+ * The most disks of one server that are in no RAID group, and the most its groups hold between them, as the service holds it
+ * (its `SERVER_DISKS_MAX`).
+ */
 export const SERVER_DISKS_MAX = 64
+
+/** The most RAID groups of one server, as the service holds it (its `SERVER_RAID_GROUPS_MAX`). */
+export const SERVER_RAID_GROUPS_MAX = 16
+
+/** Who runs a RAID group, in the order a picker offers them, and their words. */
+export const RAID_KINDS = ['HARDWARE', 'SOFTWARE'] as const satisfies readonly RaidKind[]
+
+export const RAID_KIND_LABEL: Readonly<Record<RaidKind, string>> = { HARDWARE: 'Hardware', SOFTWARE: 'Software' }
+
+/** The RAID levels, in the order a picker offers them, and their words. */
+export const RAID_LEVELS = [
+  'RAID0',
+  'RAID1',
+  'RAID5',
+  'RAID6',
+  'RAID10',
+  'RAID50',
+  'RAID60'
+] as const satisfies readonly RaidLevel[]
+
+export const RAID_LEVEL_LABEL: Readonly<Record<RaidLevel, string>> = {
+  RAID0: 'RAID 0',
+  RAID1: 'RAID 1',
+  RAID5: 'RAID 5',
+  RAID6: 'RAID 6',
+  RAID10: 'RAID 10',
+  RAID50: 'RAID 50',
+  RAID60: 'RAID 60'
+}
+
+/** The fewest disks a group of each level is made of, as the service holds it (its `RAID_MIN_DISKS`). */
+export const RAID_MIN_DISKS: Readonly<Record<RaidLevel, number>> = {
+  RAID0: 2,
+  RAID1: 2,
+  RAID5: 3,
+  RAID6: 4,
+  RAID10: 4,
+  RAID50: 6,
+  RAID60: 8
+}
 
 /** The most GPU models of one server, and the most GPUs of one model, as the service holds them. */
 export const SERVER_GPU_MODELS_MAX = 16
@@ -104,11 +147,29 @@ const renewalDateField = z.string().transform((date, context) => {
   return date
 })
 
+/** A list of disks as typed; a disk that is listed is filled in. */
+const diskList = z.array(z.object({ sizeGb: z.string().trim().transform(amountOf), technology: z.enum(DISK_TECHNOLOGIES) }))
+
+/** A RAID group as typed. Too few disks for its level is said on the level. */
+const raidGroup = z
+  .object({ kind: z.enum(RAID_KINDS), level: z.enum(RAID_LEVELS), disks: diskList })
+  .superRefine(({ level, disks }, context) => {
+    const least = RAID_MIN_DISKS[level]
+
+    if (disks.length < least)
+      context.addIssue({
+        code: 'custom',
+        path: ['level'],
+        message: `${RAID_LEVEL_LABEL[level]} takes at least ${String(least)} disks.`
+      })
+  })
+
 /** The fields of the server form about the machine and its cost, every one optional; a disk or a GPU that is listed is filled in. */
 export const hardwareShape = {
   cpuCount: optionalAmount,
   ramGb: optionalAmount,
-  disks: z.array(z.object({ sizeGb: z.string().trim().transform(amountOf), technology: z.enum(DISK_TECHNOLOGIES) })),
+  disks: diskList,
+  raidGroups: z.array(raidGroup),
   gpus: gpusField,
   monthlyPrice: monthlyPriceField,
   monthlyPriceCurrency: z.enum(CURRENCIES),
@@ -117,10 +178,16 @@ export const hardwareShape = {
   idIsoImage: z.string().transform((id) => (id === '' ? null : id))
 }
 
+export interface DiskFormInput {
+  sizeGb: string
+  technology: DiskTechnology
+}
+
 export interface HardwareFormInput {
   cpuCount: string
   ramGb: string
-  disks: { sizeGb: string; technology: DiskTechnology }[]
+  disks: DiskFormInput[]
+  raidGroups: { kind: RaidKind; level: RaidLevel; disks: DiskFormInput[] }[]
   gpus: { idGpu: string; quantity: string }[]
   monthlyPrice: string
   monthlyPriceCurrency: Currency
@@ -133,6 +200,7 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
   cpuCount: '',
   ramGb: '',
   disks: [],
+  raidGroups: [],
   gpus: [],
   monthlyPrice: '',
   monthlyPriceCurrency: 'EUR',
@@ -141,11 +209,18 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
   idIsoImage: ''
 }
 
+/** A disk as the service answers it. */
+interface Disk {
+  readonly sizeGb: number
+  readonly technology: DiskTechnology
+}
+
 /** The hardware of a server as the service answers it. */
 export interface Hardware {
   readonly cpuCount?: number | null
   readonly ramGb?: number | null
-  readonly disks: readonly { readonly sizeGb: number; readonly technology: DiskTechnology }[]
+  readonly disks: readonly Disk[]
+  readonly raidGroups: readonly { readonly kind: RaidKind; readonly level: RaidLevel; readonly disks: readonly Disk[] }[]
   readonly gpus: readonly { readonly idGpu: string; readonly name: string; readonly quantity: number }[]
   readonly monthlyPriceCents?: number | null
   readonly monthlyPriceCurrency: Currency
@@ -158,11 +233,15 @@ export interface Hardware {
 
 const textOf = (amount: number | null | undefined): string => (amount == null ? '' : String(amount))
 
+const diskInputs = (disks: readonly Disk[]): DiskFormInput[] =>
+  disks.map(({ sizeGb, technology }) => ({ sizeGb: String(sizeGb), technology }))
+
 /** What a saved server puts in the form. */
 export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   cpuCount: textOf(server.cpuCount),
   ramGb: textOf(server.ramGb),
-  disks: server.disks.map(({ sizeGb, technology }) => ({ sizeGb: String(sizeGb), technology })),
+  disks: diskInputs(server.disks),
+  raidGroups: server.raidGroups.map(({ kind, level, disks }) => ({ kind, level, disks: diskInputs(disks) })),
   gpus: server.gpus.map(({ idGpu, quantity }) => ({ idGpu, quantity: String(quantity) })),
   monthlyPrice: server.monthlyPriceCents == null ? '' : centsToEuros(server.monthlyPriceCents),
   monthlyPriceCurrency: server.monthlyPriceCurrency,
@@ -176,13 +255,24 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
 export const diskText = ({ sizeGb, technology }: Hardware['disks'][number]): string =>
   `${formatNumber(sizeGb)} GB ${DISK_TECHNOLOGY_LABEL[technology]}`
 
+/** Every disk of a server: those in no RAID group, then those of each group. */
+export const allDisks = ({ disks, raidGroups }: Pick<Hardware, 'disks' | 'raidGroups'>): Hardware['disks'] => [
+  ...disks,
+  ...raidGroups.flatMap((group) => group.disks)
+]
+
+/** The disks of a list on one line. */
+const disksText = (disks: Hardware['disks']): string => disks.map(diskText).join(', ')
+
 /** The hardware as a person reads it, a line for each item that is known. */
 export const hardwareLines = (server: Hardware): [string, string][] => {
   const lines: [string, string][] = []
 
   if (server.cpuCount != null) lines.push(['CPUs', formatNumber(server.cpuCount)])
   if (server.ramGb != null) lines.push(['RAM', `${formatNumber(server.ramGb)} GB`])
-  if (server.disks.length > 0) lines.push(['Disks', server.disks.map(diskText).join(', ')])
+  if (server.disks.length > 0) lines.push(['Disks', disksText(server.disks)])
+  for (const [index, { kind, level, disks }] of server.raidGroups.entries())
+    lines.push([`RAID group ${String(index + 1)}`, `${RAID_KIND_LABEL[kind]} ${RAID_LEVEL_LABEL[level]}: ${disksText(disks)}`])
   if (server.gpus.length > 0)
     lines.push([
       'GPUs',
