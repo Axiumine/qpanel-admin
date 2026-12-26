@@ -54,9 +54,6 @@ export default {
   // - `src/gql/**`, graphql-codegen output: `graphql()` document maps and generated types. Mutating a generated file tests the
   //   generator, and the mutants are unkillable by design: the document strings are compared by identity, so flipping a character
   //   in one produces a document no test can send.
-  // - `src/main.tsx`, `createRoot(document.getElementById('root')!).render(...)`. Excluded from coverage for the same reason (see
-  //   vitest.config.ts): it runs only against a real document, and the one thing it could get wrong (mounting the wrong tree) is
-  //   what every other test already covers.
   // - `src/vite-env.d.ts`, ambient type declarations. No runtime, nothing to mutate.
   mutate: shard ? mutatePatterns(shard) : ['src/**/*.{ts,tsx}', ...EXCLUDED.map((pattern) => `!${pattern}`)]
 }

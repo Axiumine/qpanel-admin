@@ -15,7 +15,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 /** What Stryker never mutates: the reasons are beside `mutate` in stryker.config.mjs. */
-export const EXCLUDED = ['src/gql/**', 'src/main.tsx', 'src/vite-env.d.ts']
+export const EXCLUDED = ['src/gql/**', 'src/vite-env.d.ts']
 
 /** Each part: directories of src/ (ending in `/`) and single files. */
 export const SHARDS = {
@@ -64,6 +64,7 @@ export const SHARDS = {
     'src/reporting/',
     'src/stats/',
     'src/env.ts',
+    'src/main.tsx',
     'src/router.tsx'
   ]
 }

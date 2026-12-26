@@ -23,7 +23,7 @@ The reference project is the blueprint's `marketplace-admin`; when `CLAUDE.md` i
 
 ```
 public/                  served as it is: the favicon, the logo of the parent repo (docs/images/logo.svg); redraw both files if it changes
-src/main.tsx             mounting only (router, client, providers): exempt from coverage and mutation
+src/main.tsx             mounting only (router, client, providers); test/main.test.tsx runs it with what it connects mocked
 src/router.tsx           the route tree, built in a factory (createAppRouteTree) so a mutant re-executes it
 src/env.ts               the VITE_ endpoint paths, read once
 src/api/                 client (exchanges), tokenStore, tabLink, refreshBreaker, errors, endpoints, operations/<service>/
