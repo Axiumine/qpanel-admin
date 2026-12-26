@@ -4,6 +4,7 @@ import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { IsoImageOptionsDocument } from '@/api/operations/adminResource/isoImageOptions'
+import { ServerGpuFields } from '@/components/servers/ServerGpuFields'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
@@ -26,10 +27,12 @@ interface ServerHardwareFieldsProps {
   errors: FieldErrors<ServerFormInput>
   /** The ISO image the server has: offered before the list is read, and when the list does not reach it. */
   current: { readonly id: string; readonly name: string } | null
+  /** The GPUs the server has, for the same reason (`ServerGpuFields`). */
+  currentGpus: readonly { readonly idGpu: string; readonly name: string }[]
 }
 
-/** The part of the server form about the machine and its cost: CPUs, RAM, disks, price, renewal and ISO image. */
-export const ServerHardwareFields = ({ control, register, errors, current }: ServerHardwareFieldsProps) => {
+/** The part of the server form about the machine and its cost: CPUs, RAM, disks, GPUs, price, renewal and ISO image. */
+export const ServerHardwareFields = ({ control, register, errors, current, currentGpus }: ServerHardwareFieldsProps) => {
   const disks = useFieldArray({ control, name: 'disks' })
   const [{ data, error }] = useQuery({
     query: IsoImageOptionsDocument,
@@ -95,6 +98,8 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
           </div>
         )}
       </fieldset>
+
+      <ServerGpuFields control={control} register={register} errors={errors} current={currentGpus} />
 
       <TextField
         label="Monthly price"

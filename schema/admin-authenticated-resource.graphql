@@ -8,7 +8,7 @@
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
 # deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
 # `datacenterProvider` (datacenterProviders, datacenterProvider and its three mutations; the password is written, never read),
-# `datacenter` (datacenters, datacenter, datacenterMap, geoRegionSearch, createDatacenter, updateDatacenter, deleteDatacenter, saveDatacenterMapView), `server` (servers, server, createServer,
+# `datacenter` (datacenters, datacenter, datacenterMap, geoRegionSearch, createDatacenter, updateDatacenter, deleteDatacenter, saveDatacenterMapView), `gpu` (gpus, createGpu, updateGpu, deleteGpu), `server` (servers, server, createServer,
 # updateServer, deleteServer; Service.server), `ssh` (Server.sshEndpoint, sshAddresses, sshHostKeys and sshUsers, sshJumpUsers, the shared
 # identities, and their mutations, ADR-039 and ADR-043; knockServer), `serviceCredential` (Service.credentials and its three mutations), `dbInstance` (dbInstances, dbInstance, the three
 # mutations; nodes are part of the instance), `dbAccount` (DbInstance.accounts, createDbAccount, updateDbAccount, deleteDbAccount; the password is
@@ -147,6 +147,12 @@ type Query {
   One ISO image. Errors: NOT_FOUND.
   """
   isoImage(id: ID!): IsoImage!
+
+  """
+  A page of GPU models. search matches the name anywhere in it, ignoring case (% and _ match themselves); sort defaults to
+  NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
+  """
+  gpus(search: String, sort: [GpuSort!], limit: Int = 25, offset: Int = 0): GpuPage!
 
   """
   The users the server can be reached through: those of the other servers that have an SSH endpoint and whose own route does
@@ -397,6 +403,21 @@ type Mutation {
   Answers true. Errors: NOT_FOUND, CONFLICT (a server still names this image).
   """
   deleteIsoImage(id: ID!): Boolean!
+
+  """
+  Errors: BAD_USER_INPUT (the name is refused), CONFLICT (the name is taken).
+  """
+  createGpu(input: GpuInput!): Gpu!
+
+  """
+  Renames the model, on every server that has it. Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the name is taken).
+  """
+  updateGpu(id: ID!, input: GpuInput!): Gpu!
+
+  """
+  Answers true. Errors: NOT_FOUND, CONFLICT (a server still has this model).
+  """
+  deleteGpu(id: ID!): Boolean!
 
   """
   Writes the server's SSH endpoint, new or in place of the one it has. Errors: NOT_FOUND (no such server), BAD_USER_INPUT (a
@@ -1875,6 +1896,11 @@ type Server {
   floatingIps: [String!]!
 
   """
+  One entry per model, in the order they were given. Empty for none.
+  """
+  gpus: [ServerGpu!]!
+
+  """
   At least 1, or null when not known, like ramGb.
   """
   cpuCount: Int
@@ -1958,6 +1984,20 @@ input ServerDiskInput {
 }
 
 """
+The GPUs of one model in a server: the model, its name and how many of it.
+"""
+type ServerGpu {
+  idGpu: ID!
+  name: String!
+  quantity: Int!
+}
+
+input ServerGpuInput {
+  idGpu: ID!
+  quantity: Int!
+}
+
+"""
 One page of servers and how many match in all.
 """
 type ServerPage {
@@ -1987,8 +2027,9 @@ privateIpv6 each take up to 32 addresses of their family, none twice in one list
 BAD_USER_INPUT), but for an entry of publicIpv6, which may carry a prefix length (2001:db8::/64); floatingIps takes the
 same, of either family; left out or null for none.
 cpuCount and ramGb are at least 1, monthlyPriceCents at least 0 and in hundredths of monthlyPriceCurrency (EUR when left
-out or null), renewalMonths 1, 2, 4, 6, 12, 24, 36 or 48; disks takes up to 64, each of at least 1 GB; renewalDate is a
-YYYY-MM-DD date that exists; idIsoImage names an ISO image (else BAD_USER_INPUT). Each is left out or null for none.
+out or null), renewalMonths 1, 2, 4, 6, 12, 24, 36 or 48; disks takes up to 64, each of at least 1 GB; gpus takes up to 16
+models, none twice, each with a quantity of 1 to 64 and an idGpu that names a GPU model (else BAD_USER_INPUT); renewalDate
+is a YYYY-MM-DD date that exists; idIsoImage names an ISO image (else BAD_USER_INPUT). Each is left out or null for none.
 """
 input ServerInput {
   idDatacenter: ID!
@@ -2002,6 +2043,7 @@ input ServerInput {
   cpuCount: Int
   ramGb: Int
   disks: [ServerDiskInput!]
+  gpus: [ServerGpuInput!]
   monthlyPriceCents: Int
   monthlyPriceCurrency: Currency
   renewalMonths: Int
@@ -2011,8 +2053,8 @@ input ServerInput {
 
 """
 A patch: a field left out is unchanged; notes takes null (or a blank text), which clears it, and so does null for a field of
-the hardware, the price or the ISO image; null puts monthlyPriceCurrency back to EUR. An address list or disks, when given, replaces the whole list; null or [] empties
-it. A server does not move to another datacenter.
+the hardware, the price or the ISO image; null puts monthlyPriceCurrency back to EUR. An address list, disks or gpus, when
+given, replaces the whole list; null or [] empties it. A server does not move to another datacenter.
 """
 input ServerUpdateInput {
   name: String
@@ -2025,6 +2067,7 @@ input ServerUpdateInput {
   cpuCount: Int
   ramGb: Int
   disks: [ServerDiskInput!]
+  gpus: [ServerGpuInput!]
   monthlyPriceCents: Int
   monthlyPriceCurrency: Currency
   renewalMonths: Int
@@ -2095,6 +2138,57 @@ What updateIsoImage changes. A field that is absent stays as it is; image accept
 input IsoImageUpdateInput {
   name: String
   image: IconInput
+}
+
+"""
+A GPU model a server can have. The list is kept in the settings.
+"""
+type Gpu {
+  id: ID!
+
+  """
+  1 to 100 characters, unique ignoring case.
+  """
+  name: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+One page of GPU models and how many match in all.
+"""
+type GpuPage {
+  items: [Gpu!]!
+  total: Int!
+}
+
+"""
+What GPU models can be sorted by. Text is compared case-insensitively.
+"""
+enum GpuSortField {
+  NAME
+  CREATED_AT
+  UPDATED_AT
+}
+
+input GpuSort {
+  field: GpuSortField!
+  direction: SortDirection! = ASC
+}
+
+"""
+name is 1 to 100 characters, unique ignoring case.
+"""
+input GpuInput {
+  name: String!
 }
 
 """

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { DetailList } from '@/components/ui/Details'
-import { IconCpu, IconDisk, IconEuro, IconRam } from '@/components/ui/icons'
+import { IconCpu, IconDisk, IconEuro, IconGpu, IconRam } from '@/components/ui/icons'
 import type { Hardware } from '@/servers/hardware'
 import { hardwareLines } from '@/servers/hardware'
 
@@ -10,6 +10,7 @@ const ICONS: Partial<Record<string, ReactNode>> = {
   CPUs: <IconCpu />,
   RAM: <IconRam />,
   Disks: <IconDisk />,
+  GPUs: <IconGpu />,
   'Monthly price': <IconEuro />
 }
 

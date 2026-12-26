@@ -128,7 +128,7 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'renewalDate',
         'idIsoImage'
       ],
-      { disks: rows(form(['sizeGb', 'technology'])) }
+      { disks: rows(form(['sizeGb', 'technology'])), gpus: rows(form(['idGpu', 'quantity'])) }
     )
   ],
   ['registrar', registrarSchema, form(['name', 'websiteUrl'])],

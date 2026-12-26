@@ -52,6 +52,7 @@ const NEVER = new Promise<Response>(() => {
 
 const EMPTY_UNLESS_CONFIGURED: Readonly<Partial<Record<string, unknown>>> = {
   IsoImages: { isoImages: { total: 0, items: [] } },
+  Gpus: { gpus: { total: 0, items: [] } },
   DatacenterProviderOptions: { datacenterProviders: { total: 0, items: [] } },
   DatacenterProviderLogos: { datacenterProviders: { items: [] } },
   RegistrarIcons: { registrars: { items: [] } },
@@ -90,7 +91,7 @@ export const stubGraphQL = (replies: GraphQLReplies): GraphQLStub => {
     const body = JSON.parse(String(init?.body ?? '{}')) as { operationName?: string; variables?: Record<string, unknown> }
     const operationName = body.operationName ?? '(anonymous)'
 
-    // The settings page reads the ISO images as it opens, the domains list the registrars' icons, and the datacenter pages the
+    // The settings page reads the ISO images as it opens, a server's form the GPU models, the domains list the registrars' icons, and the datacenter pages the
     // providers and their logos; many tests only pass
     // through them: unless a test says what the service answers, the list is empty and the request is not counted among the calls.
     const empty = EMPTY_UNLESS_CONFIGURED[operationName]
