@@ -125,6 +125,7 @@ describe('the hardware in the form of a server', () => {
         privateIpv4: [],
         privateIpv6: [],
         floatingIps: [],
+        publicReverseDns: [],
         cpuCount: 4,
         ramGb: 16,
         disks: [{ sizeGb: 200, technology: 'SATA' }],

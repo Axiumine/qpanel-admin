@@ -74,6 +74,7 @@ export const sshServer = (overrides: Record<string, unknown> = {}) => ({
       notes: null,
       publicIpv4: [],
       publicIpv6: [],
+      publicReverseDns: [],
       privateIpv4: [],
       privateIpv6: [],
       floatingIps: [],

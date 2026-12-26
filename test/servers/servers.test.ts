@@ -86,8 +86,8 @@ const NO_HARDWARE = {
   renewalDate: null,
   idIsoImage: null
 }
-const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '' }
-const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [] }
+const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '', reverseDns: {} }
+const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [], publicReverseDns: [] }
 
 /** What the schema says of a server whose only filled fields are these. */
 const parsed = (fields: Record<string, string>) =>
@@ -228,6 +228,7 @@ describe('the server form', () => {
       privateIpv4: '10.0.0.5\n10.0.0.4',
       privateIpv6: 'fd00::1\nfd00::2',
       floatingIps: '203.0.113.9\n2001:db8::9',
+      reverseDns: {},
       ...EMPTY_HARDWARE
     })
     const saved = { name: 'web-1', ...NO_ADDRESS, disks: [], gpus: [], monthlyPriceCurrency: 'EUR' as const }

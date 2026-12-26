@@ -14,6 +14,10 @@ export const SshServerDocument = graphql(`
       notes
       publicIpv4
       publicIpv6
+      publicReverseDns {
+        address
+        name
+      }
       privateIpv4
       privateIpv6
       floatingIps

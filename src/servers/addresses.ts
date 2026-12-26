@@ -24,3 +24,9 @@ export type ServerAddressList = (typeof SERVER_ADDRESS_GROUPS)[number]['lists'][
 
 /** A server's address lists, as the service answers them. */
 export type ServerAddresses = Readonly<Record<ServerAddressList, readonly string[]>>
+
+/** The reverse DNS name of one public address, as the service answers it. */
+export interface ReverseDns {
+  readonly address: string
+  readonly name: string
+}
