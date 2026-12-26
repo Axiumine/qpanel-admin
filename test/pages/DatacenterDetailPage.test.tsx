@@ -43,7 +43,8 @@ describe('the page of a datacenter', () => {
     expect(screen.getByText('Created 28/11/2026. Last changed 29/11/2026.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Datacenters' })).toHaveClass('font-semibold')
     expect(screen.queryByText('Loading the datacenter…')).not.toBeInTheDocument()
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    // No form is open: the only fields are the filters of the servers.
+    expect(document.querySelector('form')).toBeNull()
     expect(stub.calls[0]).toMatchObject({
       operationName: 'Datacenter',
       url: ENDPOINT.adminResource,

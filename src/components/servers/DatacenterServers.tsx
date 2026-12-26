@@ -1,4 +1,4 @@
-import type { ServerSortField } from '@gql/adminResource/graphql'
+import type { ServerFilter, ServerSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useClient, useQuery } from 'urql'
 
@@ -13,7 +13,6 @@ import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconName } from '@/components/ui/IconName'
 import { IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
@@ -23,6 +22,8 @@ import { focusFirstField } from '@/lib/focusFirstField'
 import { dayOf, EMPTY_CELL, formatNumber } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, NUMBER_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import type { ServerAddresses } from '@/servers/addresses'
@@ -62,27 +63,47 @@ const DisksCell = ({ disks }: { disks: Row['disks'] }) => {
 
 /** What each column sorts servers by, by column id. The actions have no sort. */
 const SORT_FIELDS: Readonly<Partial<Record<string, ServerSortField>>> = {
+  isoImage: 'ISO_IMAGE',
   name: 'NAME',
+  cpuCount: 'CPU_COUNT',
+  ramGb: 'RAM_GB',
+  disks: 'DISK_GB',
   createdAt: 'CREATED_AT'
+}
+
+/** How each column filters servers, by column id. The disks by what they hold together, in GB. */
+const FILTERS: ListFilters<ServerFilter> = {
+  isoImage: { ...TEXT_FILTER, field: 'isoImage' },
+  name: { ...TEXT_FILTER, field: 'name' },
+  cpuCount: { ...NUMBER_FILTER, field: 'cpuCount' },
+  ramGb: { ...NUMBER_FILTER, field: 'ramGb' },
+  disks: { ...NUMBER_FILTER, field: 'diskGb' },
+  createdAt: { ...DATE_FILTER, field: 'createdAt' }
 }
 
 /** The one form that is open: a new server's, or that of the server being edited. */
 type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly server: Row }
 
 /**
- * The servers of one datacenter: the machines a service can run on. A table, a page at a time, sorted by the service; a server is added,
+ * The servers of one datacenter: the machines a service can run on. A table, a page at a time, sorted and filtered by the service; a server is added,
  * edited or deleted in place, with one form open at a time. A server that still runs a service, or that another server is reached
  * through, cannot be deleted. A server's name, and its key button, open its page (`/servers/$id`: SSH access). Every change is followed
  * by a new read, which always asks the service (`network-only`).
  */
 export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) => {
   const client = useClient()
-  const { sort, onSort, page, setPage } = useSortedPaging<ServerSortField>()
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<ServerSortField>()
   const toasts = useToasts()
 
   const [{ data, error }, reexecute] = useQuery({
     query: ServersDocument,
-    variables: { idDatacenter, sort: [...sort], limit: PAGE_SIZE, offset: offsetOf(page) },
+    variables: {
+      idDatacenter,
+      filter: toFilterInput(FILTERS, applied),
+      sort: [...sort],
+      limit: PAGE_SIZE,
+      offset: offsetOf(page)
+    },
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
@@ -123,24 +144,33 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
   }
 
   const columns = column.columns([
+    column.accessor('isoImage', {
+      header: 'ISO image',
+      // The picture says which image it is; an image with no picture, by its name.
+      cell: (info) => {
+        const image = info.getValue()
+
+        if (!image) return EMPTY_CELL
+
+        return image.imageDataUrl ? (
+          <img src={image.imageDataUrl} alt={image.name} title={image.name} className="size-8 object-contain" />
+        ) : (
+          image.name
+        )
+      }
+    }),
     column.accessor('name', {
       header: 'Name',
       cell: (info) => {
-        const { id, notes, isoImage } = info.row.original
+        const { id, notes } = info.row.original
 
         return (
-          <IconName
-            iconDataUrl={isoImage?.imageDataUrl}
-            iconLabel={isoImage?.name}
-            name={
-              <div className="flex flex-col">
-                <Link to="/servers/$id" params={{ id }} className="text-brand underline">
-                  {info.getValue()}
-                </Link>
-                {notes ? <NoteText>{notes}</NoteText> : null}
-              </div>
-            }
-          />
+          <div className="flex flex-col">
+            <Link to="/servers/$id" params={{ id }} className="text-brand underline">
+              {info.getValue()}
+            </Link>
+            {notes ? <NoteText>{notes}</NoteText> : null}
+          </div>
         )
       }
     }),
@@ -254,6 +284,9 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No servers yet."
