@@ -47,12 +47,17 @@ describe('the new datacenter provider page', () => {
   })
 
   it.each([
-    ['Name', 'x'.repeat(101), 'The name is at most 100 characters.'],
-    ['Website', 'ftp://provider.example', 'Enter an address that starts with http:// or https://.'],
-    ['Website', `https://${'x'.repeat(2048)}`, 'The address is at most 2048 characters.'],
-    ['Username', 'x'.repeat(129), 'Use at most 128 characters.'],
-    ['Password', 'x'.repeat(65_537), 'The password is at most 64 KB.']
-  ])('refuses a %s of %s before anything is sent', async (label, value, sentence) => {
+    ['a name that is too long', 'Name', 'x'.repeat(101), 'The name is at most 100 characters.'],
+    [
+      'a website that is not http',
+      'Website',
+      'ftp://provider.example',
+      'Enter an address that starts with http:// or https://.'
+    ],
+    ['a website that is too long', 'Website', `https://${'x'.repeat(2048)}`, 'The address is at most 2048 characters.'],
+    ['a username that is too long', 'Username', 'x'.repeat(129), 'Use at most 128 characters.'],
+    ['a password that is too long', 'Password', 'x'.repeat(65_537), 'The password is at most 64 KB.']
+  ])('refuses %s before anything is sent', async (_what, label, value, sentence) => {
     const stub = stubGraphQL({})
     await renderRoute(NEW)
 
