@@ -47,7 +47,7 @@ const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = {
 }
 
 /**
- * `/datacenters`: the datacenters, a page at a time. Search, sort and page are the service's work (the table registers none of the
+ * `/datacenters`: the datacenters, a page at a time. A provider's name opens the servers of all its datacenters. Search, sort and page are the service's work (the table registers none of the
  * features that would do them here), and any of the three starts again from the first page. Under the table, the map of the datacenters.
  *
  * The query always asks the service (`network-only`): a list drawn from the cache after a datacenter was created, edited or deleted
@@ -104,7 +104,20 @@ export const DatacentersPage = () => {
       cell: (info) => {
         const name = info.getValue()
 
-        return name == null ? EMPTY_CELL : <IconName name={name} iconDataUrl={logoOf(info.row.original.idDatacenterProvider)} />
+        const { idDatacenterProvider } = info.row.original
+
+        // A provider's name comes with its id.
+        return name == null ? (
+          EMPTY_CELL
+        ) : (
+          <Link
+            to="/datacenter-providers/$id/servers"
+            params={{ id: idDatacenterProvider as string }}
+            className="text-brand underline"
+          >
+            <IconName name={name} iconDataUrl={logoOf(idDatacenterProvider)} />
+          </Link>
+        )
       }
     }),
     column.accessor('region', { header: 'Region', cell: (info) => info.getValue() ?? EMPTY_CELL }),
