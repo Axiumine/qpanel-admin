@@ -751,8 +751,10 @@ The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `
 
 - `pre-commit`: secret guard, lint and format of the staged files.
 - `pre-push`: lint and format of the whole tree, type-check.
-- A pull request and `main`: lint and type-check again, plus Semgrep, trivy and the tests with coverage (100 on all four metrics).
-- A `v*` tag: all of that, plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate).
+- A pull request, `main` and a `v*` tag: lint and type-check again, plus Semgrep and trivy.
+- A pull request alone: the tests with coverage (100 on all four metrics). They do not run again on `main` or on a tag (parent ADR-096).
+- A `v*` tag: plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate), which reads the coverage report of the
+  pull request run that tested the tagged tree.
 
 No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. A Dependabot pull request runs its jobs on the CI runners outside the LAN (label `dependabot-ci`).
 
