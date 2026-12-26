@@ -1,11 +1,14 @@
 import type { AuditEventSortField, AuditEventsQuery } from '@gql/adminResource/graphql'
 import { useState } from 'react'
 
+import { AUDIT_COLUMN_FILTERS } from '@/audit/filter'
+import { FilterRow } from '@/components/ui/FilterRow'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronDown, IconChevronUp } from '@/components/ui/icons'
 import { OneLine } from '@/components/ui/OneLine'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { EMPTY_CELL, momentOf } from '@/lib/format'
+import type { FilterValue, FilterValues } from '@/lists/filters'
 import type { SortOrder } from '@/lists/sorting'
 
 type AuditEvent = AuditEventsQuery['auditEvents']['items'][number]
@@ -105,13 +108,16 @@ interface AuditTableProps {
   /** The sort the page asks the service for. */
   sort: SortOrder<AuditEventSortField>
   onSort: (sort: SortOrder<AuditEventSortField>) => void
+  /** What is typed in the columns' filters, by the field each column sorts by. */
+  values: FilterValues
+  onFilter: (column: string, value: FilterValue) => void
 }
 
 /**
  * A page of the audit log, in the order the service gave it. Not the `DataTable` of the other lists, because its rows open to show their
- * details; its headers are theirs (`SortableHeader`).
+ * details; its headers and filters are theirs (`SortableHeader`, `FilterRow`).
  */
-export const AuditTable = ({ events, sort, onSort }: AuditTableProps) => (
+export const AuditTable = ({ events, sort, onSort, values, onFilter }: AuditTableProps) => (
   // `relative`: the hidden header text stays in the table's own scrolling area.
   <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
     <table aria-label="Audit log events" className="stacked w-full text-left text-xs @3xl:text-sm">
@@ -126,6 +132,14 @@ export const AuditTable = ({ events, sort, onSort }: AuditTableProps) => (
             <span className="sr-only">Details</span>
           </th>
         </tr>
+        <FilterRow
+          columns={[
+            ...COLUMNS.map(([label, field]) => ({ key: field, label, filter: AUDIT_COLUMN_FILTERS[field] })),
+            { key: 'details', label: 'Details', filter: undefined }
+          ]}
+          values={values}
+          onFilter={onFilter}
+        />
       </thead>
       <tbody>
         {events.map((event) => (

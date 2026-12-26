@@ -1,6 +1,8 @@
 import type { AuditEventFilter } from '@gql/adminResource/graphql'
 
 import { blankToNull } from '@/lib/optional'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, TEXT_FILTER } from '@/lists/filters'
 
 /** The most an entity type and an entity id are, as the service holds them. */
 export const AUDIT_ENTITY_TYPE_MAX = 64
@@ -32,3 +34,11 @@ export const toAuditFilter = ({ actions, entityType, entityId, from, to }: Audit
   from: blankToNull(from),
   to: blankToNull(to)
 })
+
+/** How each column of the log's table filters it, by the field the column sorts by. These apply with the form's filter. */
+export const AUDIT_COLUMN_FILTERS: ListFilters<AuditEventFilter> = {
+  OCCURRED_AT: { ...DATE_FILTER, field: 'occurredAt' },
+  ACTION: { ...TEXT_FILTER, field: 'action' },
+  ENTITY: { ...TEXT_FILTER, field: 'about' },
+  IP: { ...TEXT_FILTER, field: 'ip' }
+}
