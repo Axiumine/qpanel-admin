@@ -14,6 +14,9 @@ const ICONS: Partial<Record<string, ReactNode>> = {
   'Monthly price': <IconEuro />
 }
 
+/** A RAID group is disks too, whatever its number. */
+const iconOf = (label: string) => (label.startsWith('RAID group ') ? <IconDisk /> : ICONS[label])
+
 /** What is known of a server's machine and of what it costs. Nothing at all when nothing is. */
 export const ServerHardwareCard = ({ server }: { server: Hardware }) => {
   const image = server.isoImage
@@ -26,7 +29,7 @@ export const ServerHardwareCard = ({ server }: { server: Hardware }) => {
       <h2 className="mb-4 text-lg font-semibold">Server info</h2>
       <DetailList
         lines={[
-          ...lines.map(([label, value]) => [label, value, ICONS[label]] as const),
+          ...lines.map(([label, value]) => [label, value, iconOf(label)] as const),
           ...(image == null
             ? []
             : [
