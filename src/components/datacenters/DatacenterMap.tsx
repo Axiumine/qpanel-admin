@@ -160,7 +160,9 @@ export const DatacenterMap = ({ initialView, locations, onViewChange, onOpen }: 
 
     layer.clearLayers()
 
-    const spots = Map.groupBy(locations, spotOf)
+    const spots = new Map<string, MapLocation[]>()
+
+    for (const location of locations) spots.set(spotOf(location), [...(spots.get(spotOf(location)) ?? []), location])
 
     for (const location of locations) {
       const marker = L.marker([location.geoRegion.latitude, location.geoRegion.longitude], {
