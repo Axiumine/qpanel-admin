@@ -1,7 +1,7 @@
 import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
-import type { SavedServer } from '@/components/instances/NodeServerFields'
+import type { ListedServer, SavedServer } from '@/components/instances/NodeServerFields'
 import { NodeServerFields } from '@/components/instances/NodeServerFields'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
@@ -18,6 +18,8 @@ interface NodeFieldsProps {
   datacentersHint: string | undefined
   /** The servers the saved nodes name. */
   servers?: readonly SavedServer[] | undefined
+  /** Told of each server a node's picker lists. */
+  onServerListed: (server: ListedServer) => void
 }
 
 /**
@@ -25,7 +27,7 @@ interface NodeFieldsProps {
  * reorder; an instance has 1 to 50, so the last node cannot be removed and no more than 50 can be added. Each field is named with its
  * node's number (`Node 2 host`), so that a screen reader and a test can tell the rows apart.
  */
-export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFieldsProps) => {
+export const NodeFields = ({ datacenters, datacentersHint, servers, onServerListed }: NodeFieldsProps) => {
   const {
     register,
     control,
@@ -57,7 +59,9 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
                 // A server is in one datacenter: the one chosen before is not in the new one.
                 onChange: () => {
                   setValue(`nodes.${index}.idServer`, '')
-                }
+                },
+                // With no server any more, what was said of the blank IPs no longer holds.
+                deps: `nodes.${index}.addresses`
               })}
             >
               <option value="">Choose a datacenter</option>
@@ -67,7 +71,7 @@ export const NodeFields = ({ datacenters, datacentersHint, servers }: NodeFields
                 </option>
               ))}
             </SelectField>
-            <NodeServerFields index={index} saved={servers} />
+            <NodeServerFields index={index} saved={servers} onServerListed={onServerListed} />
             <NodeRoleField index={index} initial={field.nodeRole} />
             <div className="flex gap-2 self-center">
               <IconButton

@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement, Ref } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
 import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
-import type { SavedServer } from '@/components/instances/NodeServerFields'
+import type { ListedServer, SavedServer } from '@/components/instances/NodeServerFields'
 import { ParamFields } from '@/components/instances/ParamFields'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -31,7 +31,7 @@ import {
 import type { NodeRoleOption } from '@/instances/nodeRoles'
 import { nodeRolesOf } from '@/instances/nodeRoles'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
-import { instanceSchema } from '@/instances/schemas'
+import { instanceSchemaFor } from '@/instances/schemas'
 import { useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface InstanceFormProps {
@@ -76,9 +76,16 @@ const Fields = ({
   ref
 }: FieldsProps) => {
   const [failure, setFailure] = useSaveFailure()
+  // The servers the nodes' pickers have listed: the schema judges a blank IP against them. Never drawn from, so not a state.
+  const [listed] = useState(() => new Map<string, ListedServer>())
+  const [schema] = useState(() => instanceSchemaFor(listed))
+
+  const listServer = (server: ListedServer) => {
+    listed.set(server.id, server)
+  }
 
   const form = useForm<InstanceFormInput, unknown, InstanceFormValues>({
-    resolver: zodResolver(instanceSchema),
+    resolver: zodResolver(schema),
     defaultValues: initial
   })
   const {
@@ -200,6 +207,7 @@ const Fields = ({
             datacenters={withSaved(datacenters, saved)}
             datacentersHint={moreThanListed(datacenters)}
             servers={currentServers}
+            onServerListed={listServer}
           />
           <ParamFields />
         </div>
