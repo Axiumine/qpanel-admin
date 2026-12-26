@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { dayOf } from '@/lib/format'
 import {
+  CURRENCIES,
   DISK_TECHNOLOGIES,
   DISK_TECHNOLOGY_LABEL,
   EMPTY_HARDWARE,
@@ -32,6 +33,7 @@ const SAVED = {
     { sizeGb: 960, technology: 'SATA' }
   ],
   monthlyPriceCents: 4950,
+  monthlyPriceCurrency: 'EUR',
   renewalMonths: 12,
   renewalDate: '2026-01-31',
   isoImage: { id: 'iso-1', name: 'Debian 13' }
@@ -58,6 +60,7 @@ describe('the hardware of the server form', () => {
       ramGb: null,
       disks: [],
       monthlyPriceCents: null,
+      monthlyPriceCurrency: 'EUR',
       renewalMonths: null,
       renewalDate: null,
       idIsoImage: null
@@ -80,6 +83,7 @@ describe('the hardware of the server form', () => {
       ramGb: 1,
       disks: [{ sizeGb: 512, technology: 'NVME' }],
       monthlyPriceCents: 4950,
+      monthlyPriceCurrency: 'EUR',
       renewalMonths: 48,
       renewalDate: '2028-02-29',
       idIsoImage: 'iso-1'
@@ -104,7 +108,7 @@ describe('the hardware of the server form', () => {
   })
 
   it('says why a price is refused', () => {
-    expect(issuesOf({ monthlyPrice: 'free' })).toEqual([['monthlyPrice', 'Enter the price in euro, such as 12.50.']])
+    expect(issuesOf({ monthlyPrice: 'free' })).toEqual([['monthlyPrice', 'Enter the price as a number, such as 12.50.']])
   })
 })
 
@@ -119,6 +123,7 @@ describe('hardwareToFormInput', () => {
         { sizeGb: '960', technology: 'SATA' }
       ],
       monthlyPrice: '49.50',
+      monthlyPriceCurrency: 'EUR',
       renewalMonths: '12',
       renewalDate: '2026-01-31',
       idIsoImage: 'iso-1'
@@ -126,18 +131,31 @@ describe('hardwareToFormInput', () => {
   })
 
   it('leaves blank what is not known', () => {
-    expect(hardwareToFormInput({ disks: [] })).toEqual(EMPTY_HARDWARE)
+    expect(hardwareToFormInput({ disks: [], monthlyPriceCurrency: 'EUR' })).toEqual(EMPTY_HARDWARE)
     expect(
       hardwareToFormInput({
         cpuCount: null,
         ramGb: null,
         disks: [],
         monthlyPriceCents: null,
+        monthlyPriceCurrency: 'EUR',
         renewalMonths: null,
         renewalDate: null,
         isoImage: null
       })
     ).toEqual(EMPTY_HARDWARE)
+  })
+})
+
+describe('the currency of the price', () => {
+  it('offers euro first, keeps what is chosen or saved, and writes the price in it', () => {
+    expect(CURRENCIES).toEqual(['EUR', 'USD', 'GBP', 'CHF'])
+    expect(parse({ monthlyPriceCurrency: 'CHF' }).data).toMatchObject({ monthlyPriceCurrency: 'CHF' })
+    expect(parse({ monthlyPriceCurrency: 'JPY' }).success).toBe(false)
+    expect(hardwareToFormInput({ disks: [], monthlyPriceCurrency: 'GBP' }).monthlyPriceCurrency).toBe('GBP')
+    expect(hardwareLines({ disks: [], monthlyPriceCents: 1250, monthlyPriceCurrency: 'GBP' })).toEqual([
+      ['Monthly price', '£12.50']
+    ])
   })
 })
 
@@ -154,9 +172,18 @@ describe('hardwareLines', () => {
   })
 
   it('writes a price of nothing, and nothing when nothing is known', () => {
-    expect(hardwareLines({ disks: [], monthlyPriceCents: 0 })).toEqual([['Monthly price', '€0.00']])
-    expect(hardwareLines({ disks: [] })).toEqual([])
-    expect(hardwareLines({ cpuCount: null, ramGb: null, disks: [], monthlyPriceCents: null, renewalMonths: null })).toEqual([])
+    expect(hardwareLines({ disks: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' })).toEqual([['Monthly price', '€0.00']])
+    expect(hardwareLines({ disks: [], monthlyPriceCurrency: 'EUR' })).toEqual([])
+    expect(
+      hardwareLines({
+        cpuCount: null,
+        ramGb: null,
+        disks: [],
+        monthlyPriceCents: null,
+        monthlyPriceCurrency: 'EUR',
+        renewalMonths: null
+      })
+    ).toEqual([])
   })
 
   it('writes the next renewal after the day it is counted from', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { centsToEuros, eurosToCents, formatEur, PRICE_CENTS_MAX } from '@/domains/money'
+import { centsToEuros, eurosToCents, formatEur, formatMoney, PRICE_CENTS_MAX } from '@/domains/money'
 
 import { stubLocale } from '../helpers/locale'
 
@@ -166,5 +166,14 @@ describe('formatEur', () => {
     stubLocale(locale)
 
     expect(formatEur(1_234_560)).toBe(expected)
+  })
+})
+
+describe('formatMoney', () => {
+  it('writes an amount in the currency it is given', () => {
+    stubLocale('en-US')
+
+    expect(formatMoney(1250, 'GBP')).toBe('£12.50')
+    expect(formatMoney(1250, 'USD')).toBe('$12.50')
   })
 })

@@ -12,6 +12,7 @@ export const ServerHardwareDocument = graphql(`
         technology
       }
       monthlyPriceCents
+      monthlyPriceCurrency
       renewalMonths
       renewalDate
       isoImage {

@@ -24,6 +24,7 @@ export const SshServerDocument = graphql(`
         technology
       }
       monthlyPriceCents
+      monthlyPriceCurrency
       renewalMonths
       renewalDate
       nextRenewalOn

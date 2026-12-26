@@ -80,6 +80,9 @@ export const eurosToCents = (text: string): number | null => {
   return cents <= PRICE_CENTS_MAX ? cents : null
 }
 
-/** A price for a person to read, in euro with its symbol, the locale's way (`€1,234.50`, `1.234,50 €`). */
-export const formatEur = (cents: number): string =>
-  new Intl.NumberFormat(locales(), { style: 'currency', currency: 'EUR' }).format(cents / 100)
+/** A price for a person to read, in its currency with its symbol, the locale's way (`€1,234.50`, `1.234,50 €`, `US$12.00`). */
+export const formatMoney = (cents: number, currency: string): string =>
+  new Intl.NumberFormat(locales(), { style: 'currency', currency }).format(cents / 100)
+
+/** A price in euro, the currency of every amount but a server's. */
+export const formatEur = (cents: number): string => formatMoney(cents, 'EUR')
