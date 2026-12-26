@@ -38,7 +38,7 @@ export const PageNote = ({ page }: { page: string }) => {
 
   return (
     <>
-      <Button variant="ghost" aria-label={noted ? 'Note, this page has one' : 'Note'} onClick={show}>
+      <Button variant="ghost" aria-label={noted ? 'Page note, this page has one' : 'Page note'} onClick={show}>
         Note
         {noted ? <span aria-hidden="true" data-testid="note-dot" className="size-2 rounded-full bg-brand" /> : null}
       </Button>

@@ -71,7 +71,7 @@ const show = () => {
   return { go: (page: string) => view.rerender(at(page)) }
 }
 
-const noteButton = () => screen.getByRole('button', { name: /^Note/ })
+const noteButton = () => screen.getByRole('button', { name: /^Page note/ })
 const popup = () => screen.getByRole('dialog', { name: 'Page note' })
 const field = () => screen.getByRole('textbox', { name: 'Note text' })
 const saveButton = () => screen.getByRole('button', { name: 'Save note' })
@@ -85,7 +85,7 @@ describe('the note of a page', () => {
     notesService()
     show()
 
-    await waitFor(() => expect(noteButton()).toHaveAccessibleName('Note'))
+    await waitFor(() => expect(noteButton()).toHaveAccessibleName('Page note'))
     expect(screen.queryByTestId('note-dot')).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -96,7 +96,7 @@ describe('the note of a page', () => {
 
     const dot = await screen.findByTestId('note-dot')
 
-    expect(noteButton()).toHaveAccessibleName('Note, this page has one')
+    expect(noteButton()).toHaveAccessibleName('Page note, this page has one')
     expect(noteButton()).toHaveTextContent('Note')
     expect(noteButton().lastElementChild).toBe(dot)
     expect(dot).toHaveClass('rounded-full')
