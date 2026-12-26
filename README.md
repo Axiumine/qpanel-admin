@@ -716,8 +716,9 @@ No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. A 
 of 100. The job `gates`, the one a pull request requires, passes only if all of them did. `yarn test` and CI fail when a source file is in
 no part or in two.
 
-A documentation-only change (a root `*.md` or a `docs/**/*.md`, added or edited) skips the types and the tests: `pre-push` runs lint
-alone, CI Semgrep, trivy and lint (workspace ADR-032, `.githooks/docs-only.sh`). Anything else runs every gate of its row above.
+A change that only adds or edits Markdown runs no gate and no CodeQL analysis in CI, and lint alone in `pre-push` (workspace
+ADR-085, `.githooks/docs-only.sh`). A `*.md` under `src/`, `test/`, `migrations/`, `sql/` or `redis/`, a new root `README*` or
+`LICENSE*`, and anything in doubt runs every gate.
 
 Never lower a threshold, never exclude a file from Stryker or coverage (`coverage-exempt.txt` takes exact paths with a reason), never skip
 a gate. The traps of this repo are in [`docs/traps.md`](./docs/traps.md); what every change must know is in [`CLAUDE.md`](./CLAUDE.md).
