@@ -85,12 +85,10 @@ const MAP_COLOR = 'var(--color-brand)'
 const spotOf = ({ geoRegion }: MapLocation): string => `${String(geoRegion.latitude)},${String(geoRegion.longitude)}`
 
 /**
- * What a marker is filled with, given every datacenter on its spot, so that the one drawn on top still tells all of them: nothing
- * (the map's own color) when none has a color, that color when they agree, and an equal slice of each color otherwise.
+ * What a marker is filled with, given every datacenter on its spot, so that the one drawn on top still tells all of them: the one
+ * color they agree on (the map's own for those that have none), and an equal slice of each color otherwise.
  */
 const fillOf = (spot: readonly MapLocation[]): string => {
-  if (spot.every((location) => !location.providerColor)) return ''
-
   const colors = [...new Set(spot.map((location) => location.providerColor || MAP_COLOR))]
 
   if (colors.length === 1) return colors[0] as string

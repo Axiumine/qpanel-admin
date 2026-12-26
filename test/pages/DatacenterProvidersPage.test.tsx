@@ -9,6 +9,7 @@ import {
   PROVIDERS_LOAD_UNAVAILABLE
 } from '@/datacenters/providerMessages'
 
+import { columnsOf } from '../helpers/credentials'
 import { datacenterProvider, datacenterProvidersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
@@ -38,6 +39,10 @@ describe('the datacenter providers page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Datacenter providers' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Datacenter providers' })).toHaveAttribute('aria-current', 'page')
     expect(names()).toEqual(['Provider 1', 'Provider 2'])
+    expect(columnsOf(table())).toEqual(['Name', 'Website', 'Username', 'Password', 'Created', 'Actions'])
+    expect(within(rowOf('Provider 1')).getByText('28/11/2026')).toBeInTheDocument()
+    // Read: nothing is loading any more.
+    expect(screen.queryByText('Loading the datacenter providers…')).not.toBeInTheDocument()
     expect(stub.calls).toHaveLength(1)
     expect(stub.calls[0]).toMatchObject({
       operationName: 'DatacenterProviders',
@@ -118,6 +123,8 @@ describe('the datacenter providers page', () => {
     await renderRoute(PATH)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDERS_LOAD_UNAVAILABLE)
+    // Refused is an answer: the page does not say it is still loading beside it.
+    expect(screen.queryByText('Loading the datacenter providers…')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     await screen.findByRole('table')
@@ -140,6 +147,22 @@ describe('the datacenter providers page', () => {
     press('Search datacenter providers now')
     await waitFor(() => {
       expect(listCalls(stub.calls).at(-1)?.variables).toMatchObject({ search: null })
+    })
+  })
+
+  it('starts a search again from the first page', async () => {
+    const rows = Array.from({ length: 25 }, (_, index) => datacenterProvider(index + 1))
+    const { stub } = await open({ DatacenterProviders: datacenterProvidersPage(rows, 60) })
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await waitFor(() => {
+      expect(listCalls(stub.calls).at(-1)?.variables).toMatchObject({ offset: 25 })
+    })
+
+    fill('Search datacenter providers', 'ovh')
+    press('Search datacenter providers now')
+
+    await waitFor(() => {
+      expect(listCalls(stub.calls).at(-1)?.variables).toMatchObject({ search: 'ovh', offset: 0 })
     })
   })
 

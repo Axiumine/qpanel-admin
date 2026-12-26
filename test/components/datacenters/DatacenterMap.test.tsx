@@ -167,15 +167,24 @@ describe('DatacenterMap', () => {
     const logo = screen.getByText('Provider 1').querySelector('img')
     expect(logo).toHaveAttribute('src', 'data:image/png;base64,AQID')
     expect(logo).toHaveAttribute('alt', '')
+    expect(logo).toHaveClass('mr-1', 'inline', 'size-4', 'object-contain', 'align-text-bottom')
+  })
+
+  it('puts no picture before the name of a provider with no logo', () => {
+    open({ locations: [mapLocation(1)] })
+
+    fireEvent.click(markers()[0] as HTMLElement)
+
+    expect(screen.getByText('Provider 1').querySelector('img')).toBeNull()
   })
 
   const spot = { name: 'Town', latitude: 45, longitude: 9 }
   const fills = () => markers().map((marker) => marker.style.background)
 
-  it('leaves a marker the color of the map where the provider has none, and paints it with the one it has', () => {
+  it('paints a marker in the color of the map where the provider has none, and with the one it has', () => {
     open({ locations: [mapLocation(1), mapLocation(2, { providerColor: '#ff0000' })] })
 
-    expect(fills()).toEqual(['', 'rgb(255, 0, 0)'])
+    expect(fills()).toEqual(['var(--color-brand)', 'rgb(255, 0, 0)'])
   })
 
   it('paints the markers of one spot in that one color where all agree', () => {
@@ -197,10 +206,10 @@ describe('DatacenterMap', () => {
     expect(first).toBe('conic-gradient(#ff0000 0% 50%, var(--color-brand) 50% 100%)')
   })
 
-  it('leaves the markers of one spot alone when none has a color', () => {
+  it('paints the markers of one spot in the color of the map when none has a color', () => {
     open({ locations: [mapLocation(1, { geoRegion: spot }), mapLocation(2, { geoRegion: spot })] })
 
-    expect(fills()).toEqual(['', ''])
+    expect(fills()).toEqual(['var(--color-brand)', 'var(--color-brand)'])
   })
 
   it('waits for the map to rest again after each further move, before it reports', () => {

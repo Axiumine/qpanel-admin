@@ -143,11 +143,12 @@ describe('the dashboard', () => {
       'SSH_IDENTITY_PRIVATE_KEY',
       'SSH_IDENTITY_PASSPHRASE',
       'SSH_IDENTITY_PIN',
-      'SERVICE_CREDENTIAL_SECRET'
+      'SERVICE_CREDENTIAL_SECRET',
+      'DATACENTER_PROVIDER_PASSWORD'
     ]
     await open({
       GlobalStats: globalStats({
-        staleCredentials: { total: 11, byPurpose: purposes.map((purpose) => ({ purpose, count: 1 })) }
+        staleCredentials: { total: 12, byPurpose: purposes.map((purpose) => ({ purpose, count: 1 })) }
       })
     })
 
@@ -166,7 +167,8 @@ describe('the dashboard', () => {
       'Shared identity private keys',
       'Shared identity passphrases',
       'Shared identity PINs',
-      'Service credentials'
+      'Service credentials',
+      'Datacenter provider passwords'
     ])
   })
 
