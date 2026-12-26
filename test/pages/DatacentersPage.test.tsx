@@ -15,6 +15,7 @@ import {
   datacenter,
   datacenterDetail,
   datacenterMap,
+  datacenterProviderDetail,
   datacenterRows,
   datacentersPage,
   providerLogosPage
@@ -102,6 +103,21 @@ describe('the datacenters page', () => {
           .querySelector('img')
       ).toHaveAttribute('src', 'data:image/png;base64,AQID')
     })
+  })
+
+  it('opens the servers of all the datacenters of a provider from its name', async () => {
+    stubPage({
+      Datacenters: datacentersPage([datacenter(7)]),
+      DatacenterProvider: datacenterProviderDetail(7),
+      ProviderServers: serversPage([])
+    })
+    const { router } = await renderRoute('/datacenters')
+    await screen.findByRole('table')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Provider 7' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Servers of Provider 7' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/datacenter-providers/prov-7/servers')
   })
 
   it('says it is loading until the first answer', async () => {

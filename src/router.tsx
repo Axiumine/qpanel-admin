@@ -18,6 +18,7 @@ import { DatacenterDetailPage } from '@/pages/DatacenterDetailPage'
 import { DatacenterEditPage } from '@/pages/DatacenterEditPage'
 import { DatacenterProviderCreatePage } from '@/pages/DatacenterProviderCreatePage'
 import { DatacenterProviderEditPage } from '@/pages/DatacenterProviderEditPage'
+import { DatacenterProviderServersPage } from '@/pages/DatacenterProviderServersPage'
 import { DatacenterProvidersPage } from '@/pages/DatacenterProvidersPage'
 import { DatacentersPage } from '@/pages/DatacentersPage'
 import { DomainCreatePage } from '@/pages/DomainCreatePage'
@@ -203,6 +204,12 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     component: DatacenterEditPage
   })
 
+  const providerServersRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/datacenter-providers/$id/servers',
+    component: DatacenterProviderServersPage
+  })
+
   const serverDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/servers/$id', component: ServerDetailPage })
 
   const sshIdentitiesRoute = createRoute({
@@ -258,6 +265,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       datacenterCreateRoute,
       datacenterDetailRoute,
       datacenterEditRoute,
+      providerServersRoute,
       serverDetailRoute,
       sshIdentitiesRoute,
       instancesRoute,
