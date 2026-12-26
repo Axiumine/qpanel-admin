@@ -214,6 +214,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - ⚠️ **`register('name')` is called before the pickers' `useController`** (`DomainForm`): a refused send focuses the first refused field in the order
   of registration.
 
+- ⚠️ **A rule that needs what a picker read** (a blank node IP on a server with no address) stays in the zod schema, built by `instanceSchemaFor` over a
+  map the form fills as the lists arrive. A change of one field refreshes only that field's error, so the server and datacenter pickers carry
+  `deps` on the node's `addresses`: without it the sentence stays under an IP after another server is chosen.
+
 - ⚠️ **A test of a download** uses `stubDownloads` (`test/helpers/downloads.ts`): jsdom has no `URL.createObjectURL`.
 
 - ⚠️ **A form that calls `resetField` needs `defaultValues`** (login, setup, the email change): without them the field is left

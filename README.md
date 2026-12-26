@@ -561,6 +561,9 @@ passwords included, go with it; an application database that still uses it is `C
   has to be chosen ("Choose at least one environment."). They are sent in the order of the form. The list and the instance page name every environment of
   an instance, and the list's environment filter keeps each instance that serves the one chosen. In the statistics, "Shared" counts the databases and users
   of the instances that serve more than one environment.
+- **A node's IP** left blank is the server's address. When the server has none, the form does not send the node: each blank IP says "This server has no
+  IP address: write one.", the service's own rule (it answers `BAD_USER_INPUT`). The form knows the addresses of the servers its pickers have listed
+  (the first 100 of a datacenter); for any other, and while a list is loading, the service still judges.
 - **A node's role** is a choice, "No role" or one of those of the engine and topology (`src/instances/nodeRoles.ts`). The service keeps free text, so the
   list is the web app's. Where failover is automatic, which node is primary changes by itself, so no such role is offered there.
 

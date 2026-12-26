@@ -798,6 +798,84 @@ describe('the new instance page', () => {
       expect(screen.getByLabelText('Node 1 IP')).not.toHaveAttribute('placeholder')
     })
 
+    const NO_ADDRESS = 'This server has no IP address: write one.'
+    const ip = (place = '') => screen.getByLabelText(`Node 1 IP${place}`)
+
+    /** A valid new instance whose node is on `web-2`, which has no address, with its IPs left blank, sent once. */
+    const sendBlankOnBareServer = async () => {
+      const opened = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
+      fill('Name', 'Main database')
+      tick('Production')
+      choose('Node 1 datacenter', 'dc-1')
+      await chooseServer(1, 'srv-2')
+
+      press('Save new instance')
+
+      await waitFor(() => {
+        expect(ip()).toBeInvalid()
+      })
+
+      return opened
+    }
+
+    it('does not send a blank IP of a server with no address: it says so on the IP, until one is written', async () => {
+      const { stub } = await sendBlankOnBareServer()
+
+      expect(ip()).toHaveAccessibleDescription(NO_ADDRESS)
+      expect(screen.getByLabelText('Node 1 port')).toBeValid()
+      expect(asked(stub)).toEqual(['DatacenterOptions'])
+
+      fill('Node 1 IP', 'db1.example.test')
+      await waitFor(() => {
+        expect(ip()).toBeValid()
+      })
+      press('Save new instance')
+
+      await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
+      expect(sentInput(stub).nodes).toEqual([
+        { idServer: 'srv-2', addresses: [{ host: 'db1.example.test', port: null }], nodeRole: null }
+      ])
+    })
+
+    it('says it on each blank IP of the node, and on no written one', async () => {
+      const { stub } = await openNew()
+      await fillValid()
+      choose('Node 1 host', 'srv-2')
+      fireEvent.click(screen.getByRole('button', { name: 'Add address to node 1' }))
+
+      press('Save new instance')
+
+      await waitFor(() => {
+        expect(ip(' 2')).toHaveAccessibleDescription(NO_ADDRESS)
+      })
+      expect(ip()).toBeValid()
+      expect(asked(stub)).toEqual(['DatacenterOptions'])
+    })
+
+    it('takes it back when another server is chosen, and says it again when the bare one is', async () => {
+      await sendBlankOnBareServer()
+
+      choose('Node 1 host', 'srv-1')
+      await waitFor(() => {
+        expect(ip()).toBeValid()
+      })
+
+      choose('Node 1 host', 'srv-2')
+      await waitFor(() => {
+        expect(ip()).toHaveAccessibleDescription(NO_ADDRESS)
+      })
+    })
+
+    it('takes it back when the datacenter changes, which leaves no server', async () => {
+      await sendBlankOnBareServer()
+
+      choose('Node 1 datacenter', 'dc-2')
+
+      await waitFor(() => {
+        expect(ip()).toBeValid()
+      })
+    })
+
     it('says so when the datacenter has no server', async () => {
       await openNew({ NodeServers: serversPage([]) })
 
