@@ -1,6 +1,12 @@
+import type { ReactNode } from 'react'
+
 import { DetailList } from '@/components/ui/Details'
+import { IconCpu, IconEuro, IconRam } from '@/components/ui/icons'
 import type { Hardware } from '@/servers/hardware'
 import { hardwareLines } from '@/servers/hardware'
+
+/** The values that have an icon before them. */
+const ICONS: Partial<Record<string, ReactNode>> = { CPUs: <IconCpu />, RAM: <IconRam />, 'Monthly price': <IconEuro /> }
 
 /** What is known of a server's machine and of what it costs. Nothing at all when nothing is. */
 export const ServerHardwareCard = ({ server }: { server: Hardware }) => {
@@ -14,7 +20,7 @@ export const ServerHardwareCard = ({ server }: { server: Hardware }) => {
       <h2 className="mb-4 text-lg font-semibold">Server info</h2>
       <DetailList
         lines={[
-          ...lines,
+          ...lines.map(([label, value]) => [label, value, ICONS[label]] as const),
           ...(image == null
             ? []
             : [

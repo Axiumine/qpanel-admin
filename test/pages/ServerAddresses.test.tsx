@@ -34,6 +34,14 @@ describe('the addresses of the server page', () => {
     expect(linesOf('Floating IPs')).toEqual([['Floating IPv4 or IPv6', '2001:db8::9']])
   })
 
+  it('puts an icon before every address list', async () => {
+    await open({ publicIpv4: ['203.0.113.5'], privateIpv4: ['10.0.0.5'], floatingIps: ['203.0.113.9'] })
+
+    for (const name of ['Public IPs', 'Private IPs', 'Floating IPs'])
+      for (const term of within(screen.getByRole('region', { name })).getAllByRole('term'))
+        expect(term.querySelector('svg')).not.toBeNull()
+  })
+
   it('shows no group for a server with no address', async () => {
     await open()
 
