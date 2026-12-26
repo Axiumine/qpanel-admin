@@ -31,6 +31,9 @@ src/gql/publicAuthorization/index.ts
 # An ambient declaration file. It emits no JavaScript, so there is nothing for v8 to instrument.
 src/vite-env.d.ts
 
+# The types of scripts/mutation-shards.mjs, a declaration file: it emits no JavaScript.
+scripts/mutation-shards.d.mts
+
 # The app's stylesheet: under `src/`, and matched by no `coverage.include` glob (the globs name `.ts` and `.tsx`, and a
 # stylesheet is neither). Nothing in it executes, so there is no branch to cover and no mutant to kill; what it can get
 # wrong is visual, which is a browser's job.
