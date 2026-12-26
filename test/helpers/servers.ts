@@ -8,6 +8,7 @@ export const serverRow = (number: number, overrides: Record<string, unknown> = {
   privateIpv4: [],
   privateIpv6: [],
   floatingIps: [],
+  isoImage: null,
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
 })
