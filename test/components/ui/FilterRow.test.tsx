@@ -22,16 +22,15 @@ const COLUMNS: readonly FilterColumn[] = [
   { key: 'day', label: 'Created', filter: DATE_FILTER },
   { key: 'count', label: 'Nodes', filter: NUMBER_FILTER },
   { key: 'price', label: 'Price', filter: MONEY_FILTER },
-  { key: 'actions', label: 'Actions', filter: undefined },
-  { key: 'own', label: 'Own', filter: undefined, className: 'sticky' }
+  { key: 'actions', label: 'Actions', filter: undefined }
 ]
 
-const mount = (values: FilterValues = {}) => {
+const mount = (values: FilterValues = {}, end?: string) => {
   const onFilter = vi.fn()
   render(
     <table>
       <thead>
-        <FilterRow columns={COLUMNS} values={values} onFilter={onFilter} />
+        <FilterRow columns={COLUMNS} values={values} onFilter={onFilter} {...(end === undefined ? {} : { end })} />
       </thead>
     </table>
   )
@@ -53,14 +52,21 @@ describe('FilterRow', () => {
       'Filter Created',
       'Filter Nodes',
       'Filter Price',
-      null,
       null
     ])
     expect(screen.getByRole('row')).toHaveClass('filters')
     expect(cells[0]).toHaveClass('border-b', 'px-2')
     expect(cells[5]).toHaveClass('border-b', 'px-2')
     expect(cells[5]).toBeEmptyDOMElement()
+  })
+
+  it('ends with an empty cell of its own classes over the buttons of a table that asks for one', () => {
+    mount({}, 'sticky')
+
+    const cells = screen.getAllByRole('cell')
+    expect(cells).toHaveLength(7)
     expect(cells[6]).toHaveAttribute('class', 'sticky')
+    expect(cells[6]).toBeEmptyDOMElement()
   })
 
   it('takes a text of at most 200 characters', () => {

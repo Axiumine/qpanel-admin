@@ -218,12 +218,10 @@ export const CredentialTable = <Row extends ListedCredential>({
             </th>
           </tr>
           <FilterRow
-            columns={[
-              ...all.map(({ header }) => ({ key: header, label: header, filter: filters[header] })),
-              { key: 'actions', label: 'Actions', filter: undefined, className: `border-b ${ACTIONS_CLASS}` }
-            ]}
+            columns={all.map(({ header }) => ({ key: header, label: header, filter: filters[header] }))}
             values={values}
             onFilter={onFilter}
+            end={`border-b ${ACTIONS_CLASS}`}
           />
         </thead>
         <tbody>

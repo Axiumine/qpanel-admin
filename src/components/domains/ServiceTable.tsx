@@ -150,17 +150,10 @@ export const ServiceTable = <Service extends ListedService>({
             </th>
           </tr>
           <FilterRow
-            columns={[
-              ...columns.map(({ header }) => ({ key: header, label: header, filter: filters[header] })),
-              {
-                key: 'actions',
-                label: 'Actions',
-                filter: undefined,
-                className: 'sticky right-0 w-px border-b border-l border-line bg-surface'
-              }
-            ]}
+            columns={columns.map(({ header }) => ({ key: header, label: header, filter: filters[header] }))}
             values={values}
             onFilter={onFilter}
+            end="sticky right-0 w-px border-b border-l border-line bg-surface"
           />
         </thead>
         <tbody>

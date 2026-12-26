@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { ENDPOINT } from '@/api/endpoints'
 import { NO_SUCH_ENGINE, STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
 
+import { fill } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
@@ -137,6 +138,17 @@ describe('the engine page', () => {
     expect(versions()).toEqual(['17.10', '17.2', '9.6', 'Unknown'])
     pressHeader(table, 'Instances')
     expect(versions()).toEqual(['17.10', '9.6', 'Unknown', '17.2'])
+  })
+
+  it('filters the versions by their text and by how many instances run them', async () => {
+    await open()
+
+    fill('Filter Instances min', '2')
+    expect(rowsOf('Instances by version').slice(1)).toEqual([['17.2', '3']])
+    fill('Filter Instances min', '')
+    fill('Filter Version', 'unk')
+    // The unknown one has no version, so no text keeps it, whatever its cell says.
+    expect(rowsOf('Instances by version').slice(1)).toEqual([])
   })
 
   it('says there is no instance, in place of an empty table of versions', async () => {
