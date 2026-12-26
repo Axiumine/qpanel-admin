@@ -79,10 +79,10 @@ const Fields = ({
   // The servers the nodes' pickers have listed: the schema judges a blank IP against them. Never drawn from, so not a state.
   const [listed] = useState(() => new Map<string, ListedServer>())
   const [schema] = useState(() => instanceSchemaFor(listed))
-
-  const listServer = (server: ListedServer) => {
+  // Made once, so that the effect of a node's row runs when its list changes and not at every draw.
+  const [listServer] = useState(() => (server: ListedServer) => {
     listed.set(server.id, server)
-  }
+  })
 
   const form = useForm<InstanceFormInput, unknown, InstanceFormValues>({
     resolver: zodResolver(schema),
