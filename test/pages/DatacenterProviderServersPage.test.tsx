@@ -8,6 +8,7 @@ import { SERVERS_LOAD_UNAVAILABLE } from '@/servers/messages'
 import { columnsOf } from '../helpers/credentials'
 import { datacenterProviderDetail } from '../helpers/datacenters'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -121,6 +122,17 @@ describe('the servers of a datacenter provider', () => {
     ],
     first: ['Name', 'NAME'],
     second: ['Created', 'CREATED_AT']
+  })
+
+  describeListFiltering({
+    operation: 'ProviderServers',
+    open: (total = 25) => open({ ProviderServers: serversPage([inDatacenter(1)], total) }),
+    typed: [
+      ['Filter Name', 'web'],
+      ['Filter Datacenter', 'milan'],
+      ['Filter Created from', '2026-11-01']
+    ],
+    filter: { name: 'web', datacenterName: 'milan', createdAt: { from: '2026-11-01', to: null } }
   })
 
   itWalksThePages({
