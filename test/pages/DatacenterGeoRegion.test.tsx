@@ -96,6 +96,21 @@ describe('the GEO Region of the datacenter form', () => {
     await screen.findByRole('list', { name: 'Places found' })
   })
 
+  it('takes the toast of a failed search away when the next one is asked', async () => {
+    const answer = held()
+    stubGraphQL({ GeoRegionSearch: [refusedWithCode('INTERNAL', 'x'), { ...found(geoPlace(1)), gate: answer.gate }] })
+    await renderRoute('/datacenters/new')
+
+    fill('GEO Region', 'Town')
+    press('Search GEO Region')
+    await screen.findByRole('alert')
+    press('Search GEO Region')
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    answer.release()
+    await screen.findByRole('list', { name: 'Places found' })
+  })
+
   it('gives each place found a key of its own, so React has nothing to complain of', async () => {
     const complaints = vi.spyOn(console, 'error')
     stubGraphQL({ GeoRegionSearch: found(geoPlace(1), geoPlace(2)) })
@@ -162,10 +177,10 @@ describe('the GEO Region of the datacenter form', () => {
   })
 
   it.each([
-    ['nothing was found', found(), GEO_SEARCH_EMPTY],
-    ['it was asked too soon', refusedWithCode('RATE_LIMITED', 'x'), GEO_SEARCH_TOO_FAST],
-    ['OpenStreetMap did not answer', refusedWithCode('GEOCODER_UNAVAILABLE', 'x'), GEO_SEARCH_UNAVAILABLE]
-  ])('says its own sentence when %s, and drops the places of before', async (_label, reply, sentence) => {
+    ['nothing was found', found(), GEO_SEARCH_EMPTY, 'status'],
+    ['it was asked too soon', refusedWithCode('RATE_LIMITED', 'x'), GEO_SEARCH_TOO_FAST, 'alert'],
+    ['OpenStreetMap did not answer', refusedWithCode('GEOCODER_UNAVAILABLE', 'x'), GEO_SEARCH_UNAVAILABLE, 'alert']
+  ])('says its own sentence when %s, and drops the places of before', async (_label, reply, sentence, role) => {
     stubGraphQL({ GeoRegionSearch: [found(geoPlace(1)), reply] })
     await renderRoute('/datacenters/new')
 
@@ -174,7 +189,7 @@ describe('the GEO Region of the datacenter form', () => {
     await screen.findByRole('list', { name: 'Places found' })
     press('Search GEO Region')
 
-    expect(await screen.findByText(sentence)).toHaveAttribute('role', 'status')
+    expect(await screen.findByText(sentence)).toHaveAttribute('role', role)
     expect(screen.queryByRole('list', { name: 'Places found' })).not.toBeInTheDocument()
   })
 

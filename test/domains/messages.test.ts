@@ -46,32 +46,36 @@ describe('the domain, subdomain and service sentences', () => {
   it('are fixed text', () => {
     expect(DOMAINS_LOAD_UNAVAILABLE).toBe('Could not load the domains. Try again in a moment.')
     expect(DOMAIN_LOAD_UNAVAILABLE).toBe('Could not load the domain. Try again in a moment.')
-    expect(DOMAIN_GONE).toBe('This domain no longer exists.')
-    expect(DOMAIN_REFUSED).toBe('The domain was refused: check the fields.')
-    expect(DOMAIN_EXISTS).toBe('A domain with this name already exists.')
+    expect(DOMAIN_GONE).toBe('This domain no longer exists. Reload the page.')
+    expect(DOMAIN_REFUSED).toBe('The domain was not saved: a value was refused. Check the fields and save again.')
+    expect(DOMAIN_EXISTS).toBe('A domain with this name already exists. Choose another name.')
     expect(DOMAIN_SAVE_UNAVAILABLE).toBe('Could not save the domain. Try again in a moment.')
     expect(DOMAIN_DELETE_UNAVAILABLE).toBe('Could not delete the domain. Try again in a moment.')
-    expect(SUBDOMAIN_GONE).toBe('This subdomain no longer exists.')
-    expect(SUBDOMAIN_REFUSED).toBe('The subdomain was refused: check the label.')
-    expect(SUBDOMAIN_EXISTS).toBe('This domain already has a subdomain with that label.')
+    expect(SUBDOMAIN_GONE).toBe('This subdomain no longer exists. Reload the page.')
+    expect(SUBDOMAIN_REFUSED).toBe('The subdomain was not saved: check the label and save again.')
+    expect(SUBDOMAIN_EXISTS).toBe('This domain already has a subdomain with that label. Choose another label.')
     expect(SUBDOMAIN_SAVE_UNAVAILABLE).toBe('Could not save the subdomain. Try again in a moment.')
     expect(SUBDOMAIN_DELETE_UNAVAILABLE).toBe('Could not delete the subdomain. Try again in a moment.')
-    expect(SERVICE_GONE).toBe('This service no longer exists.')
-    expect(SERVICE_REFUSED).toBe('The service was refused: check the fields.')
+    expect(SERVICE_GONE).toBe('This service no longer exists. Reload the page.')
+    expect(SERVICE_REFUSED).toBe('The service was not saved: a value was refused. Check the fields and save again.')
     expect(SERVICE_TAKEN).toBe(
-      'Already taken: this subdomain has a service with that name, or a service on that server uses the same IP (or localhost) and port.'
+      'Already taken: this subdomain has a service with that name, or a service on that server uses the same IP (or localhost) and port. Change the name, the IP or the port.'
     )
-    expect(SUBDOMAIN_CONTENTS_REFUSED).toBe('The subdomain was refused: check the label, the services and the database users.')
+    expect(SUBDOMAIN_CONTENTS_REFUSED).toBe(
+      'The subdomain was not saved: check the label, the services and the database users, and save again.'
+    )
     expect(SUBDOMAIN_CONTENTS_TAKEN).toBe(
-      'Something is already taken: the label, a service name, an address and port on a server, a database name or a username.'
+      'Something is already taken: the label, a service name, an address and port on a server, a database name or a username. Change it and save again.'
     )
-    expect(SERVICE_DRAFT_TWICE).toBe('Another service here already has that name.')
-    expect(LINKED_DRAFT_TWICE).toBe('This user is already in the list.')
-    expect(ADDRESS_DRAFT_TWICE).toBe('Another service here already uses this address and port on that server.')
+    expect(SERVICE_DRAFT_TWICE).toBe('Another service here already has that name. Choose another name.')
+    expect(LINKED_DRAFT_TWICE).toBe('This user is already in the list. Choose another.')
+    expect(ADDRESS_DRAFT_TWICE).toBe(
+      'Another service here already uses this address and port on that server. Change the address or the port.'
+    )
     expect(DATABASE_DRAFT_TWICE).toBe(
       'Another new user here already makes a database with that name. Add a second user to it once the subdomain exists.'
     )
-    expect(USERNAME_DRAFT_TWICE).toBe('Another new user here already has that name on this database.')
+    expect(USERNAME_DRAFT_TWICE).toBe('Another new user here already has that name on this database. Choose another username.')
     expect(SERVICE_SAVE_UNAVAILABLE).toBe('Could not save the service. Try again in a moment.')
     expect(SERVICE_DELETE_UNAVAILABLE).toBe('Could not delete the service. Try again in a moment.')
   })

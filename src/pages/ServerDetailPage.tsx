@@ -12,7 +12,7 @@ import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
 import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconGlobe, IconPen, IconShield, IconSwap } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
@@ -59,7 +59,7 @@ export const ServerDetailPage = () => {
         {error === undefined ? (
           <Loading label="Loading the server…" />
         ) : (
-          <FormError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVER_LOAD_UNAVAILABLE} />
+          <ContentError message={codeOf(error) === ERROR_CODE.notFound ? SERVER_GONE : SERVER_LOAD_UNAVAILABLE} cause={error} />
         )}
       </div>
     )

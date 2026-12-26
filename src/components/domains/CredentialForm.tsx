@@ -2,13 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { CREDENTIAL_LABEL_TAKEN } from '@/domains/credentialMessages'
 import {
   CREDENTIAL_KIND_LABEL,
   CREDENTIAL_KINDS,
@@ -17,7 +17,7 @@ import {
   type CredentialFormValues,
   credentialSchema
 } from '@/domains/credentialSchema'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 interface CredentialFormProps {
   /** What the form starts with: the credential being edited, or an empty one. Never a secret. */
@@ -25,7 +25,7 @@ interface CredentialFormProps {
   /** A new credential, whose secret is asked for; a saved one keeps its own when the field is left empty. */
   creating: boolean
   submitLabel: string
-  /** Saves the credential and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the credential and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: CredentialFormValues) => Promise<string | null>
   onCancel: () => void
 }
@@ -36,8 +36,6 @@ interface CredentialFormProps {
  * ⚠️ **The secret is write-only.** The field starts empty and is never filled from the service, and it is emptied after each attempt.
  */
 export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCancel }: CredentialFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
-
   const {
     register,
     handleSubmit,
@@ -49,12 +47,17 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
     resolver: zodResolver(credentialSchema(creating)),
     defaultValues: initial
   })
+  const report = useSaveFailure(
+    takenField(CREDENTIAL_LABEL_TAKEN, (error) => {
+      setError('label', error)
+    })
+  )
 
   const submit = handleSubmit(async (values) => {
     const refusal = await onSave(values)
 
     resetField('secret')
-    setFailure(refusal)
+    report(refusal)
   })
 
   return (
@@ -65,7 +68,6 @@ export const CredentialForm = ({ initial, creating, submitLabel, onSave, onCance
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <SelectField label="Kind" {...register('kind')}>
           {CREDENTIAL_KINDS.map((kind) => (
             <option key={kind} value={kind}>

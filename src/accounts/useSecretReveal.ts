@@ -6,6 +6,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { codeOf, ERROR_CODE } from '@/api/errors'
 import { RevealSecretDocument } from '@/api/operations/adminResource/revealSecret'
 import { useAskPassword } from '@/auth/PasswordConfirm'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 /** How long a revealed password stays on the screen. */
 export const REVEAL_VISIBLE_MS = 30_000
@@ -18,8 +19,6 @@ export interface SecretReveal {
   readonly revealed: string | null
   /** A reveal is in flight. */
   readonly pending: boolean
-  /** The fixed sentence for why the last reveal failed, or `null`. */
-  readonly problem: string | null
   readonly reveal: () => Promise<void>
   /** The plaintext for one use that does not show it: the caller keeps it no longer than that use, and this hook not at all. */
   readonly read: () => Promise<SecretAnswer>
@@ -36,8 +35,8 @@ export interface SecretReveal {
  *   after 30 seconds, and it is never in a log, an error, a URL or an attribute;
  * - when the service answers that the password was not typed lately (`PASSWORD_REQUIRED`), the admin is asked for it once
  *   (`PasswordConfirm`) and the reveal is sent once more; giving up says why, in one sentence, and reveals nothing;
- * - a failure says one fixed sentence (`revealFailure`, or what `failureOf` answers for another kind of secret), never the
- *   service's text.
+ * - a failed reveal says one fixed sentence in a toast (`revealFailure`, or what `failureOf` answers for another kind of secret),
+ *   never the service's text.
  *
  * Every successful reveal is written to the audit trail by the service, and is rate-limited there.
  */
@@ -46,7 +45,7 @@ export const useSecretReveal = (secretId: string, failureOf: typeof revealFailur
   const askPassword = useAskPassword()
   const [revealed, setRevealed] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
+  const report = useErrorToast()
 
   // The hide timer belongs to the value it was started for: a cleanup clears it when the value goes, and on unmount.
   useEffect(() => {
@@ -75,14 +74,14 @@ export const useSecretReveal = (secretId: string, failureOf: typeof revealFailur
 
   const reveal = async () => {
     setPending(true)
-    setProblem(null)
+    report(null)
 
     const answer = await read()
 
     setPending(false)
 
     if ('problem' in answer) {
-      setProblem(answer.problem)
+      report(answer.problem)
       return
     }
 
@@ -93,5 +92,5 @@ export const useSecretReveal = (secretId: string, failureOf: typeof revealFailur
     setRevealed(null)
   }
 
-  return { revealed, pending, problem, reveal, read, hide }
+  return { revealed, pending, reveal, read, hide }
 }

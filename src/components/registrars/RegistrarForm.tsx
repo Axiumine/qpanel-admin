@@ -3,13 +3,13 @@ import { Link } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconField } from '@/components/ui/IconField'
 import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import type { IconChange } from '@/registrars/iconChange'
+import { REGISTRAR_NAME_TAKEN } from '@/registrars/messages'
 import type { RegistrarFormInput, RegistrarFormValues } from '@/registrars/schemas'
 import { registrarSchema } from '@/registrars/schemas'
 import { useIconChoice } from '@/registrars/useIconChoice'
@@ -18,7 +18,7 @@ export interface RegistrarFormProps {
   /** What the form starts with: the registrar being edited, or nothing for a new one. */
   initial: { readonly name: string; readonly websiteUrl: string; readonly iconDataUrl: string | null }
   submitLabel: string
-  /** Saves the registrar and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the registrar and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: RegistrarFormValues, icon: IconChange) => Promise<string | null>
 }
 
@@ -29,19 +29,24 @@ export interface RegistrarFormProps {
  */
 export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormProps) => {
   const { icon, error: iconError, preparing, choose, remove } = useIconChoice()
-  const [failure, setFailure] = useSaveFailure()
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<RegistrarFormInput, unknown, RegistrarFormValues>({
     resolver: zodResolver(registrarSchema),
     defaultValues: { name: initial.name, websiteUrl: initial.websiteUrl }
   })
+  const report = useSaveFailure(
+    takenField(REGISTRAR_NAME_TAKEN, (error) => {
+      setError('name', error)
+    })
+  )
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values, icon))
+    report(await onSave(values, icon))
   })
 
   return (
@@ -54,7 +59,6 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <TextField
           label="Website"

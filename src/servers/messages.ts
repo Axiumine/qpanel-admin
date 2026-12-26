@@ -8,11 +8,12 @@ import { DATACENTER_GONE } from '@/datacenters/messages'
  * `src/datacenters/messages.ts`): one fixed sentence per code, never the service's text and never a name or a value.
  */
 export const SERVERS_LOAD_UNAVAILABLE = 'Could not load the servers. Try again in a moment.'
-export const SERVER_GONE = 'This server no longer exists.'
-export const SERVER_REFUSED = 'The server was refused: check the fields.'
-export const SERVER_NAME_TAKEN = 'This datacenter already has a server of that name.'
+export const SERVER_GONE = 'This server no longer exists. Reload the page.'
+export const SERVER_REFUSED = 'The server was not saved: a value was refused. Check the fields and save again.'
+export const SERVER_NAME_TAKEN = 'This datacenter already has a server of that name. Choose another name.'
 export const SERVER_SAVE_UNAVAILABLE = 'Could not save the server. Try again in a moment.'
-export const SERVER_IN_USE = 'A service or a database node still runs on this server, or another server is reached through it.'
+export const SERVER_IN_USE =
+  'A service or a database node still runs on this server, or another server is reached through it. Move or delete those first.'
 export const SERVER_DELETE_UNAVAILABLE = 'Could not delete the server. Try again in a moment.'
 export const SERVER_OPTIONS_UNAVAILABLE = 'Could not load the servers to choose from. Try again in a moment.'
 

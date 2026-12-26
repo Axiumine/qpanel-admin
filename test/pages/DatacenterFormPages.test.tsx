@@ -17,6 +17,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serversPage } from '../helpers/servers'
+import { findErrorToast } from '../helpers/toasts'
 
 const created = { data: { createDatacenter: { id: 'dc-9' } } }
 /** What the page of the datacenter just created reads. */
@@ -149,7 +150,8 @@ describe('the new datacenter page', () => {
       fill('Region', 'fsn1')
       press('Save new datacenter')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/datacenters/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Home')
@@ -174,7 +176,7 @@ describe('the new datacenter page', () => {
       fill('Name', 'Home')
       fill('Region', 'fsn1')
       press('Save new datacenter')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new datacenter')
 
       await screen.findByRole('region', { name: 'Servers' })
@@ -289,7 +291,8 @@ describe('the edit datacenter page', () => {
 
     press('Save datacenter')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/datacenters/dc-1/edit')
   })

@@ -3,7 +3,6 @@ import { useId } from 'react'
 
 import { useCopySecret } from '@/accounts/useCopySecret'
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy, IconEye, IconEyeOff } from '@/components/ui/icons'
 import { sshRevealFailure } from '@/ssh/messages'
@@ -18,7 +17,7 @@ export interface StoredSecretProps {
 }
 
 const Stored = ({ secretId, noun, owner }: StoredSecretProps) => {
-  const { revealed, pending, problem, reveal, read, hide } = useSecretReveal(secretId, sshRevealFailure)
+  const { revealed, pending, reveal, read, hide } = useSecretReveal(secretId, sshRevealFailure)
   const hidden = revealed === null
   const hintId = useId()
   const title = `${noun.charAt(0).toUpperCase()}${noun.slice(1)}`
@@ -69,7 +68,6 @@ const Stored = ({ secretId, noun, owner }: StoredSecretProps) => {
           {hint}
         </p>
       )}
-      {problem === null ? null : <FormError message={problem} />}
     </div>
   )
 }

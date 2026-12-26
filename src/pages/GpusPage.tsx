@@ -8,7 +8,6 @@ import { UpdateGpuDocument } from '@/api/operations/adminResource/updateGpu'
 import { GpuForm } from '@/components/gpus/GpuForm'
 import type { GpuModel } from '@/components/gpus/GpuTable'
 import { GpuTable } from '@/components/gpus/GpuTable'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
@@ -34,7 +33,7 @@ export const GpusPage = () => {
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(reexecute)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(reexecute)
 
   const create = async (input: GpuFormValues): Promise<string | null> => {
     const result = await client.mutation(CreateGpuDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
@@ -58,11 +57,11 @@ export const GpusPage = () => {
     const result = await client.mutation(DeleteGpuDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteGpu !== true) {
-      setProblem({ id: row.id, message: gpuDeleteFailure(result.error) })
+      report(gpuDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted ${row.name}.` })
     reexecute()
   }
@@ -106,10 +105,10 @@ export const GpusPage = () => {
         </div>
       ) : null}
 
-      {problem === null ? null : <FormError message={problem.message} />}
       {error === undefined ? null : (
         <LoadFailure
           message={GPUS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

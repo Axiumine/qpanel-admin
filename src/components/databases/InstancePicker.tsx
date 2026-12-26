@@ -1,4 +1,4 @@
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { SelectField } from '@/components/ui/SelectField'
 import { moreThanListed } from '@/domains/options'
 import { INSTANCES_LOAD_UNAVAILABLE } from '@/instances/messages'
@@ -14,7 +14,7 @@ interface InstancePickerProps {
 export const InstancePicker = ({ value, onChange }: InstancePickerProps) => {
   const { page, failed } = useInstanceOptions()
 
-  if (failed) return <FormError message={INSTANCES_LOAD_UNAVAILABLE} />
+  if (failed) return <ContentError message={INSTANCES_LOAD_UNAVAILABLE} />
 
   return (
     <SelectField

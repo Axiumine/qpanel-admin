@@ -60,12 +60,10 @@ const SERVICES: readonly ListedService[] = [
 const mount = ({
   services = SERVICES,
   editing,
-  problem = null,
   shown
 }: {
   services?: readonly ListedService[]
   editing?: string
-  problem?: { id: string; message: string } | null
   shown?: string
 } = {}) =>
   render(
@@ -74,7 +72,6 @@ const mount = ({
       services={services}
       actions={(service) => <button type="button">Edit {service.name}</button>}
       editor={(service) => (service.id === editing ? <p>The form of {service.name}</p> : null)}
-      problem={problem}
       detail={(service) => (service.id === shown ? <p>The credentials of {service.name}</p> : null)}
     />
   )
@@ -221,39 +218,13 @@ describe('ServiceTable', () => {
     expect(cell.closest('tr')?.children).toHaveLength(1)
   })
 
-  it('says why an action was refused under the line it was on, across the table', () => {
-    mount({ problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
+  it('draws what is shown of a service on a line of its own under it', () => {
+    mount({ shown: 'svc-4' })
 
-    const alert = screen.getByRole('alert')
-    expect(alert).toHaveTextContent('It cannot be deleted.')
-    expect(alert.closest('td')).toHaveAttribute('colspan', '12')
     expect(lines()).toHaveLength(5)
-    expect(alert.closest('tr')).toBe(lines()[2])
-    expect(lines()[1]).toBe(lineOf('delta'))
-  })
-
-  it('says it under the form of a line being edited, too', () => {
-    mount({ editing: 'svc-4', problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
-
-    expect(screen.getByText('The form of delta').closest('tr')).toBe(lines()[1])
-    expect(screen.getByRole('alert').closest('tr')).toBe(lines()[2])
-  })
-
-  it('says nothing of a refusal on a service it does not have', () => {
-    mount({ problem: { id: 'svc-9', message: 'It cannot be deleted.' } })
-
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(lines()).toHaveLength(4)
-  })
-
-  it('draws what is shown of a service on a line of its own under it, before what was refused', () => {
-    mount({ shown: 'svc-4', problem: { id: 'svc-4', message: 'It cannot be deleted.' } })
-
-    expect(lines()).toHaveLength(6)
     const shown = screen.getByText('The credentials of delta')
     expect(shown.closest('tr')).toBe(lines()[2])
     expect(shown.closest('td')).toHaveAttribute('colspan', '12')
-    expect(screen.getByRole('alert').closest('tr')).toBe(lines()[3])
   })
 
   const type = (name: string, value: string) => {

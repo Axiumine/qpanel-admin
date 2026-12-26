@@ -5,14 +5,14 @@ import { useClient } from 'urql'
 import { CTX_PUBLIC_AUTHORIZATION } from '@/api/endpoints'
 import { ConfirmEmailChangeDocument } from '@/api/operations/publicAuthorization/confirmEmailChange'
 import { clearAccessToken } from '@/api/tokenStore'
-import type { ConfirmFailure } from '@/auth/confirmEmail'
 import { CONFIRM_EMAIL_PATH, confirmEmailFailure, EMAIL_CHANGED, LINK_INVALID } from '@/auth/confirmEmail'
 import { LOGIN_PATH } from '@/auth/leaveSession'
 import { clearSession } from '@/auth/session'
 import { AuthLayout } from '@/components/layout/AuthLayout'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCheck, IconLogIn } from '@/components/ui/icons'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 /**
  * A plain anchor, not the router's `Link`: this is the way out of the page, and it has to be a full page load. The
@@ -30,7 +30,7 @@ const LoginLink = () => (
 /** The link that cannot work: no token in the address, or one the service says confirms nothing. */
 const DeadLink = ({ message }: { message: string }) => (
   <>
-    <FormError message={message} />
+    <ContentError message={message} />
     <LoginLink />
   </>
 )
@@ -39,18 +39,22 @@ const ConfirmPrompt = ({ token }: { token: string }) => {
   const client = useClient()
   const [pending, setPending] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
-  const [failure, setFailure] = useState<ConfirmFailure | null>(null)
+  const report = useErrorToast()
+  /** Why the link cannot work, once the service has said it confirms nothing. */
+  const [dead, setDead] = useState<string | null>(null)
 
   const confirm = async () => {
     setPending(true)
-    setFailure(null)
+    report(null)
 
     // `toPromise()` and no `useMutation`, as on every form that sends a credential: the hook would keep the result, and
     // with it the operation and its variables, in component state.
     const result = await client.mutation(ConfirmEmailChangeDocument, { token }, CTX_PUBLIC_AUTHORIZATION).toPromise()
 
     if (result.data?.confirmEmailChange !== true) {
-      setFailure(confirmEmailFailure(result.error))
+      const refused = confirmEmailFailure(result.error)
+      if (refused.linkDead) setDead(refused.message)
+      else report(refused.message)
       setPending(false)
       return
     }
@@ -71,14 +75,13 @@ const ConfirmPrompt = ({ token }: { token: string }) => {
     )
   }
 
-  if (failure?.linkDead === true) return <DeadLink message={failure.message} />
+  if (dead !== null) return <DeadLink message={dead} />
 
   return (
     <>
       <p className="text-sm text-ink-muted">
         Confirming makes the address you asked for the address of this admin account, and signs the account out everywhere.
       </p>
-      {failure === null ? null : <FormError message={failure.message} />}
       <IconButton variant="primary" label="Confirm new email address" disabled={pending} onClick={() => void confirm()}>
         <IconCheck />
       </IconButton>

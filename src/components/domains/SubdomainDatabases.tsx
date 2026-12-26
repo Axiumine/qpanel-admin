@@ -85,8 +85,8 @@ const nameOf = (user: LinkedUser): string => `${user.username} of ${user.databas
  */
 export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDatabasesProps) => {
   const client = useClient()
-  /** `problem` says why the user with this id could not be unlinked. */
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  /** A refused unlink is said in a toast. */
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
   const toasts = useToasts()
 
   const link = async (idAppDatabaseUser: string): Promise<string | null> => {
@@ -112,11 +112,11 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
     const result = await client.mutation(UnlinkSubdomainDatabaseUserDocument, variables, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.unlinkSubdomainDatabaseUser === undefined) {
-      setProblem({ id: idAppDatabaseUser, message: unlinkFailure(result.error) })
+      report(unlinkFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     onChanged()
   }
 
@@ -162,7 +162,6 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
           rows={users}
           nameOf={nameOf}
           columns={linkedUserColumns()}
-          problem={problem}
           connectionsOpen
           actions={(user) => (
             <IconButton

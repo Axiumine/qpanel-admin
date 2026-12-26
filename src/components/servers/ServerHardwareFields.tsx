@@ -6,6 +6,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { IsoImageOptionsDocument } from '@/api/operations/adminResource/isoImageOptions'
 import { ServerGpuFields } from '@/components/servers/ServerGpuFields'
 import { Button } from '@/components/ui/Button'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
@@ -131,10 +132,10 @@ export const ServerHardwareFields = ({ control, register, errors, current, curre
         {...register('renewalDate')}
       />
 
+      {error === undefined ? null : <ErrorToast message={ISO_IMAGE_OPTIONS_UNAVAILABLE} cause={error} />}
       <SelectField
         label="ISO image"
-        hint="The list is kept in Settings."
-        error={error === undefined ? undefined : ISO_IMAGE_OPTIONS_UNAVAILABLE}
+        hint={error === undefined ? 'The list is kept in Settings.' : ISO_IMAGE_OPTIONS_UNAVAILABLE}
         {...register('idIsoImage')}
       >
         <option value="">None</option>

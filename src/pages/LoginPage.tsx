@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Navigate, useRouter, useRouterState } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useClient, useQuery } from 'urql'
 
@@ -16,10 +16,11 @@ import { loginFailureMessage, SIGN_OUT_UNCONFIRMED } from '@/auth/signInMessages
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
-import { FormError } from '@/components/ui/FormError'
 import { IconLogIn } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
+import { useToasts } from '@/lib/toasts'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 const LoginForm = () => {
   const client = useClient()
@@ -28,7 +29,13 @@ const LoginForm = () => {
   const redirect = useRouterState({ select: (state) => state.location.search.redirect })
   // And its `?signout=`, which is there when a sign-out that led here was not confirmed. Only its presence is read.
   const signOut = useRouterState({ select: (state) => state.location.search.signout })
-  const [failure, setFailure] = useState<string | null>(null)
+  const report = useErrorToast()
+  const toasts = useToasts()
+
+  // Said once and left up: it tells what to do after logging in, when this page is gone.
+  useEffect(() => {
+    if (signOut !== undefined) toasts.show({ message: SIGN_OUT_UNCONFIRMED, tone: 'error' })
+  }, [signOut, toasts])
 
   const {
     register,
@@ -42,7 +49,7 @@ const LoginForm = () => {
   })
 
   const submit = handleSubmit(async ({ email, password, rememberMe }) => {
-    setFailure(null)
+    report(null)
 
     // `toPromise()` and no `useMutation`: the hook keeps the last result in component state, and this result holds the
     // access token. Here it lives in this function's scope until the token store has it, and nowhere else.
@@ -52,7 +59,7 @@ const LoginForm = () => {
     const accessToken = result.data?.loginAdmin.accessToken
 
     if (accessToken === undefined) {
-      setFailure(loginFailureMessage(result.error))
+      report(loginFailureMessage(result.error))
       // A refused password is not worth keeping on screen, or in the field's state, for the next try.
       resetField('password')
       return
@@ -65,8 +72,6 @@ const LoginForm = () => {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {signOut === undefined ? null : <FormError message={SIGN_OUT_UNCONFIRMED} />}
-      {failure === null ? null : <FormError message={failure} />}
       <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
       <PasswordField
         label="Password"

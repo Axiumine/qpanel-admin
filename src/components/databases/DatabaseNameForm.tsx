@@ -2,13 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
+import { DATABASE_NAME_TAKEN } from '@/databases/messages'
 import type { DatabaseInstance, DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
 import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 interface DatabaseNameFormProps {
   /** The database's instance: its engine and topology decide what a name is (a PostgreSQL identifier, a Redis index...). */
@@ -19,7 +19,7 @@ interface DatabaseNameFormProps {
    */
   initial?: DatabaseNameFormInput
   submitLabel: string
-  /** Saves the name and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the name and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (name: string) => Promise<string | null>
   /** None where what holds the form has the cross that leaves it. */
   onCancel?: (() => void) | undefined
@@ -27,19 +27,23 @@ interface DatabaseNameFormProps {
 
 /** The form of an application database: its name, which is all it has, checked against its instance before the service is asked. */
 export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCancel }: DatabaseNameFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
-
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<DatabaseNameFormInput, unknown, DatabaseNameFormValues>({
     resolver: zodResolver(databaseNameSchema(instance)),
     defaultValues: initial ?? newDatabaseInput(instance)
   })
+  const report = useSaveFailure(
+    takenField(DATABASE_NAME_TAKEN, (error) => {
+      setError('name', error)
+    })
+  )
 
   const submit = handleSubmit(async ({ name }) => {
-    setFailure(await onSave(name))
+    report(await onSave(name))
   })
 
   return (
@@ -52,7 +56,6 @@ export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCan
         </FormCorner>
       )}
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField
           label="Database name"
           autoComplete="off"

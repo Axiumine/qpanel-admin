@@ -17,22 +17,22 @@ describe('the fixed sentences', () => {
   it('are the ones of the ISO images', () => {
     expect(isoImage.ISO_IMAGES_LOAD_UNAVAILABLE).toBe('Could not load the ISO images. Try again in a moment.')
     expect(isoImage.ISO_IMAGE_OPTIONS_UNAVAILABLE).toBe('Could not load the ISO images to choose from. Try again in a moment.')
-    expect(isoImage.ISO_IMAGE_GONE).toBe('This ISO image no longer exists.')
-    expect(isoImage.ISO_IMAGE_REFUSED).toBe('The ISO image was refused: check the name and the icon.')
-    expect(isoImage.ISO_IMAGE_NAME_TAKEN).toBe('There is already an ISO image of that name.')
+    expect(isoImage.ISO_IMAGE_GONE).toBe('This ISO image no longer exists. Reload the page.')
+    expect(isoImage.ISO_IMAGE_REFUSED).toBe('The ISO image was not saved: check the name and the icon, and save again.')
+    expect(isoImage.ISO_IMAGE_NAME_TAKEN).toBe('There is already an ISO image of that name. Choose another name.')
     expect(isoImage.ISO_IMAGE_SAVE_UNAVAILABLE).toBe('Could not save the ISO image. Try again in a moment.')
-    expect(isoImage.ISO_IMAGE_IN_USE).toBe('A server still has this ISO image.')
+    expect(isoImage.ISO_IMAGE_IN_USE).toBe('A server still has this ISO image. Give that server another one first.')
     expect(isoImage.ISO_IMAGE_DELETE_UNAVAILABLE).toBe('Could not delete the ISO image. Try again in a moment.')
   })
 
   it('are the ones of the GPU models', () => {
     expect(gpu.GPUS_LOAD_UNAVAILABLE).toBe('Could not load the GPU models. Try again in a moment.')
     expect(gpu.GPU_OPTIONS_UNAVAILABLE).toBe('Could not load the GPU models to choose from. Try again in a moment.')
-    expect(gpu.GPU_GONE).toBe('This GPU model no longer exists.')
-    expect(gpu.GPU_REFUSED).toBe('The GPU model was refused: check the name.')
-    expect(gpu.GPU_NAME_TAKEN).toBe('There is already a GPU model of that name.')
+    expect(gpu.GPU_GONE).toBe('This GPU model no longer exists. Reload the page.')
+    expect(gpu.GPU_REFUSED).toBe('The GPU model was not saved: its name was refused. Change it and save again.')
+    expect(gpu.GPU_NAME_TAKEN).toBe('There is already a GPU model of that name. Choose another name.')
     expect(gpu.GPU_SAVE_UNAVAILABLE).toBe('Could not save the GPU model. Try again in a moment.')
-    expect(gpu.GPU_IN_USE).toBe('A server still has this GPU model.')
+    expect(gpu.GPU_IN_USE).toBe('A server still has this GPU model. Remove it from that server first.')
     expect(gpu.GPU_DELETE_UNAVAILABLE).toBe('Could not delete the GPU model. Try again in a moment.')
   })
 
@@ -44,7 +44,7 @@ describe('the fixed sentences', () => {
 
   it('are the ones of the page notes', () => {
     expect(pageNote.PAGE_NOTE_READ_UNAVAILABLE).toBe('Could not read the note. Close it and open it again.')
-    expect(pageNote.PAGE_NOTE_REFUSED).toBe('The note was refused: it takes at most 10000 characters.')
+    expect(pageNote.PAGE_NOTE_REFUSED).toBe('The note was not saved: it takes at most 10000 characters.')
     expect(pageNote.PAGE_NOTE_SAVE_UNAVAILABLE).toBe('Could not save the note. Try again in a moment.')
   })
 

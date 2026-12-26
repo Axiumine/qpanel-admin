@@ -1,18 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-import { useToasts } from '@/lib/toasts'
+import { useErrorToast } from '@/lib/useErrorToast'
 
-/** In front of a refusal said in a toast: what it was about, a form or a deletion, is no longer there to show it. */
+/** In front of a refusal of a form that is no longer there: what it was about cannot be seen. */
 export const LEFT_BEHIND_PREFIX = 'Earlier action not done. '
 
 /**
- * Why a form's last save was refused, and the function that takes a save's answer. The sentence is said in the form. A form that was
- * closed before the service answered (another was opened meanwhile) says it in a toast, so that a refused save is not taken for a
- * done one.
+ * The `mark` of a form whose one refusal about a field is `sentence`, a taken name say: that field then says it too, and turns red.
  */
-export const useSaveFailure = () => {
-  const toasts = useToasts()
-  const [failure, setFailure] = useState<string | null>(null)
+export const takenField =
+  (sentence: string, mark: (error: { message: string }) => void) =>
+  (refusal: string): void => {
+    if (refusal === sentence) mark({ message: refusal })
+  }
+
+/**
+ * The function that takes the answer of a form's save: why it was refused, in a toast, or `null`, which takes away the toast of an
+ * earlier refusal. A form that was closed before the service answered (another was opened meanwhile) says which it is, so that a
+ * refused save is not taken for a done one.
+ *
+ * `mark` puts a refusal on the field it is about. It is called only while the form is there.
+ */
+export const useSaveFailure = (mark?: (refusal: string) => void) => {
+  const report = useErrorToast()
   const mounted = useRef<boolean>(null)
 
   // Stryker disable ArrayDeclaration: equivalent, a constant dependency runs the effect once, as none does
@@ -25,10 +35,14 @@ export const useSaveFailure = () => {
   }, [])
   // Stryker restore ArrayDeclaration
 
-  const report = (refusal: string | null) => {
-    if (mounted.current) setFailure(refusal)
-    else if (refusal !== null) toasts.show({ message: `${LEFT_BEHIND_PREFIX}${refusal}`, tone: 'error' })
+  return (refusal: string | null) => {
+    if (refusal === null) {
+      report(null)
+    } else if (mounted.current) {
+      report(refusal)
+      mark?.(refusal)
+    } else {
+      report(`${LEFT_BEHIND_PREFIX}${refusal}`)
+    }
   }
-
-  return [failure, report] as const
 }

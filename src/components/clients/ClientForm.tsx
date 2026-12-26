@@ -7,7 +7,6 @@ import { italianWarnings } from '@/clients/italian'
 import type { ClientFormInput, ClientFormValues } from '@/clients/schemas'
 import { clientSchema } from '@/clients/schemas'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { TextField } from '@/components/ui/TextField'
 import { useSaveFailure } from '@/lib/useSaveFailure'
@@ -18,7 +17,7 @@ export interface ClientFormProps {
   submitLabel: string
   /** The link that leaves the form, back to the list or to the client: it is drawn as an icon button, so it holds the cancel icon. */
   cancel: ReactElement
-  /** Saves the client and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the client and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: ClientFormValues) => Promise<string | null>
 }
 
@@ -33,7 +32,7 @@ export interface ClientFormProps {
  * offered it for a client's would fill it in for them.
  */
 export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
 
   const {
     register,
@@ -49,7 +48,7 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
   const warnings = italianWarnings({ countryCode, vatNumber, taxCode, sdiCode })
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
@@ -60,7 +59,6 @@ export const ClientForm = ({ initial, submitLabel, cancel, onSave }: ClientFormP
         </IconButton>
       </FormCorner>
       <div className="flex flex-col gap-6">
-        {failure === null ? null : <FormError message={failure} />}
         {CLIENT_FIELD_GROUPS.map((group) => (
           <fieldset key={group.title} className="field-grid rounded-box border border-line bg-surface p-6">
             <legend className="px-2 text-lg font-semibold">{group.title}</legend>

@@ -4,6 +4,7 @@ import { createRef, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NOTHING_MATCHES, SEARCH_DELAY_MS, SEARCH_UNAVAILABLE, SEARCHING, SearchPicker } from '@/components/ui/SearchPicker'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import type { Option, OptionsQuery } from '@/domains/options'
 
 const ALL: readonly Option[] = [
@@ -227,11 +228,13 @@ describe('SearchPicker', () => {
 
     it('says that the list cannot be read', () => {
       useSearch.mockReturnValue({ page: undefined, failed: true })
-      render(<Harness />)
+      render(<Harness />, { wrapper: ToastProvider })
 
       fireEvent.click(input())
 
-      expect(status()).toBe(SEARCH_UNAVAILABLE)
+      // Above the entries, and in a toast. The first status of the page is the list's; Radix adds one of its own for the toast.
+      expect(screen.getAllByRole('status')[0]).toHaveTextContent(SEARCH_UNAVAILABLE)
+      expect(screen.getByRole('alert')).toHaveTextContent(SEARCH_UNAVAILABLE)
     })
 
     it('says when it lists only the first of many, in the locale of the browser', () => {

@@ -90,12 +90,33 @@ describe('the reverse DNS of a server', () => {
     const stub = await open()
     await edit()
 
+    const field = (address: string) => screen.getByLabelText(`Reverse DNS of ${address}`)
+
+    // A third address, which has no name at all.
+    fill('Public IPv4', '203.0.113.5 203.0.113.6 203.0.113.7')
     fill('Reverse DNS of 203.0.113.6', 'mail')
+    // Nothing is said while it is typed: the save says it.
+    expect(field('203.0.113.6')).toBeValid()
     press('Save server')
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Enter a host name, such as web1.example.com, for 203.0.113.6.')
     })
+    expect(field('203.0.113.6')).toBeInvalid()
+    expect(field('203.0.113.5')).toBeValid()
+    expect(field('203.0.113.7')).toBeValid()
+    expect(field('2001:db8::/64')).toBeValid()
     expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(0)
+
+    // A blank name is none, spaces or not; a second wrong one says so under its own field.
+    fill('Reverse DNS of 203.0.113.5', '   ')
+    fill('Reverse DNS of 2001:db8::/64', 'six')
+    await waitFor(() => {
+      expect(field('2001:db8::/64')).toHaveAccessibleDescription(
+        'Enter a host name, such as web1.example.com, for 2001:db8::/64.'
+      )
+    })
+    expect(field('203.0.113.5')).toBeValid()
+    expect(field('203.0.113.6')).toBeInvalid()
   })
 })

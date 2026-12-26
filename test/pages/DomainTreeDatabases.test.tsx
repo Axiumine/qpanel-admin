@@ -32,7 +32,7 @@ import { expectFormCross, expectIconButton, expectOff, expectSaveButton, expectS
 import { FAKE_PASSWORD, instanceDatabases, instanceOptions } from '../helpers/instances'
 import { renderRoute } from '../helpers/render'
 import { pressHeader, sortableColumns } from '../helpers/sorting'
-import { findToast, shownToasts } from '../helpers/toasts'
+import { findErrorToast, findToast, shownToasts } from '../helpers/toasts'
 
 const choose = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -331,18 +331,12 @@ describe('the database users of a subdomain', () => {
     it.each([
       ['an id the service cannot read', 'NOT_FOUND', LINK_GONE],
       ['any other refusal', 'INTERNAL', UNLINK_UNAVAILABLE]
-    ])('says its own sentence for %s, under that user only', async (_label, code, sentence) => {
+    ])('says its own sentence for %s', async (_label, code, sentence) => {
       await openUnlink({ UnlinkSubdomainDatabaseUser: refusedWithCode(code, 'a message of the service') })
 
       fireEvent.click(unlinkButton('app1'))
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent(sentence)
-      expect(screen.getAllByRole('alert')).toHaveLength(1)
-      // Under that user's line and its connection panel.
-      expect(alert.closest('tr')?.previousElementSibling).toBe(
-        screen.getByRole('region', { name: 'Connection of app1 of shop' }).closest('tr')
-      )
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     })
 
@@ -824,9 +818,13 @@ describe('the database users of a subdomain', () => {
       })
 
       it.each([
-        ['a field the service refused', 'BAD_USER_INPUT', 'The user was refused: check the fields.'],
+        [
+          'a field the service refused',
+          'BAD_USER_INPUT',
+          'The user was not saved: a value was refused. Check the fields and save again.'
+        ],
         ['a username the database has', 'CONFLICT', USER_NAME_TAKEN],
-        ['a database that is gone', 'NOT_FOUND', 'This database no longer exists.'],
+        ['a database that is gone', 'NOT_FOUND', 'This database no longer exists. Reload the page.'],
         ['any other refusal', 'INTERNAL', USER_SAVE_UNAVAILABLE]
       ])(
         'says its own sentence for %s, keeps the form, empties the password and links nothing',
@@ -837,7 +835,8 @@ describe('the database users of a subdomain', () => {
 
           press('Save new user')
 
-          expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+          await findErrorToast(sentence)
+          expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
           expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
           expect(screen.getByLabelText('Username')).toHaveValue('fresh')
           expect(screen.getByLabelText('Password')).toHaveValue('')
@@ -860,7 +859,6 @@ describe('the database users of a subdomain', () => {
         press('Save new user')
 
         await findToast(CREATED_NOT_LINKED, 'error')
-        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
         expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(1)
@@ -1003,7 +1001,9 @@ describe('the database users of a subdomain', () => {
         fill('Username', 'fresh')
 
         press('Save new user')
-        expect(await screen.findByRole('alert')).toHaveTextContent('The user was refused: check the fields.')
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+          'The user was not saved: a value was refused. Check the fields and save again.'
+        )
         press('Save new user')
 
         await waitForCalls(stub.calls, 'LinkSubdomainDatabaseUser')
@@ -1023,7 +1023,8 @@ describe('the database users of a subdomain', () => {
 
         press('Save new database')
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+        await findErrorToast(sentence)
+        expect(screen.getByLabelText('Database name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
         expect(screen.getByLabelText('Database name')).toHaveValue('orders')
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()

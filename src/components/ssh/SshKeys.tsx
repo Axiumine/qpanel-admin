@@ -9,7 +9,6 @@ import type { SshKeySaveValues } from '@/components/ssh/SshKeyForm'
 import { SshKeyForm } from '@/components/ssh/SshKeyForm'
 import { Badge } from '@/components/ui/Badge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
 import { focusFirstField } from '@/lib/focusFirstField'
@@ -33,7 +32,7 @@ interface SshKeysProps {
 export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
   const client = useClient()
   const toasts = useToasts()
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (input: SshKeySaveValues): Promise<string | null> => {
     const result = await client.mutation(CreateSshKeyDocument, { idSshUser: user.id, input }, CTX_ADMIN_RESOURCE).toPromise()
@@ -58,11 +57,11 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
     const result = await client.mutation(DeleteSshKeyDocument, { id: key.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshKey !== true) {
-      setProblem({ id: key.id, message: sshKeyDeleteFailure(result.error) })
+      report(sshKeyDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted the key ${key.label}.` })
     onChanged()
   }
@@ -87,7 +86,6 @@ export const SshKeys = ({ user, onChanged }: SshKeysProps) => {
           <SshKeyForm initial={EMPTY_SSH_KEY} saved={null} submitLabel="Save new key" onSave={create} onCancel={close} />
         </div>
       ) : null}
-      {problem === null ? null : <FormError message={problem.message} />}
       {user.keys.length === 0 ? <p className="text-sm text-ink-muted">No keys.</p> : null}
       {user.keys.map((key) => {
         const owner = `${key.label} of ${user.username}`

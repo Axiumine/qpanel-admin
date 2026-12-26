@@ -9,7 +9,7 @@ import { AUDIT_COLUMN_FILTERS, EMPTY_AUDIT_DRAFT, toAuditFilter } from '@/audit/
 import { AUDIT_ACTIONS_UNAVAILABLE, AUDIT_LOAD_UNAVAILABLE } from '@/audit/messages'
 import { AuditFilterForm } from '@/components/audit/AuditFilterForm'
 import { AuditTable } from '@/components/audit/AuditTable'
-import { FormError } from '@/components/ui/FormError'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { Pagination } from '@/components/ui/Pagination'
@@ -54,11 +54,12 @@ export const AuditPage = () => {
         }}
       />
 
-      {actions.error === undefined ? null : <FormError message={AUDIT_ACTIONS_UNAVAILABLE} />}
+      {actions.error === undefined ? null : <ErrorToast message={AUDIT_ACTIONS_UNAVAILABLE} cause={actions.error} />}
 
       {error === undefined ? null : (
         <LoadFailure
           message={AUDIT_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

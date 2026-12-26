@@ -20,7 +20,7 @@ import type { GraphQLCall, GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectFormCross, expectIconButton, expectPasswordToggle, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const SECRET = 'an obviously made-up secret'
 
@@ -97,7 +97,7 @@ describe('the credentials of a service', () => {
     expect(credential('panel-2').queryByText('Address')).not.toBeInTheDocument()
     expect(credential('panel-2').queryByText('Username')).not.toBeInTheDocument()
     expect(section().queryByText('No credentials.')).not.toBeInTheDocument()
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'New credential' })).not.toBeInTheDocument()
     expectIconButton(button('Add credential to web'), 'Add credential', IconPlus)
     expectIconButton(button('Edit credential upload of web'), 'Edit credential', IconPen)
@@ -263,7 +263,8 @@ describe('a new credential', () => {
 
     press('Save new credential')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.getByLabelText('Secret')).toHaveValue('')
     expect(screen.getByLabelText('Label')).toHaveValue('billing')
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -351,7 +352,8 @@ describe('a saved credential', () => {
 
     press('Save credential')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
   })
 
   it('is deleted after a confirmation, and the domain is read again', async () => {

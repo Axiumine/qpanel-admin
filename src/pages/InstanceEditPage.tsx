@@ -5,7 +5,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DbInstanceDocument } from '@/api/operations/adminResource/dbInstance'
 import { UpdateDbInstanceDocument } from '@/api/operations/adminResource/updateDbInstance'
 import { InstanceForm } from '@/components/instances/InstanceForm'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { instanceSavedServers, instanceToFormInput } from '@/instances/form'
@@ -56,7 +56,7 @@ export const InstanceEditPage = () => {
         error === undefined ? (
           <Loading label="Loading the instance…" />
         ) : (
-          <FormError message={instanceLoadFailure(error)} />
+          <ContentError message={instanceLoadFailure(error)} cause={error} />
         )
       ) : (
         <InstanceForm

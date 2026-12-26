@@ -12,7 +12,7 @@ import { PRICE_CENTS_MAX } from '@/domains/money'
 import { domainSchema, serviceSchema } from '@/domains/schemas'
 import { ENGINE_TOPOLOGIES, ENGINES, hasSrvHost, nameFieldOf } from '@/instances/engines'
 import { instanceToFormInput } from '@/instances/form'
-import { instanceSchema } from '@/instances/schemas'
+import { instanceSchemaFor } from '@/instances/schemas'
 import { endpointToFormInput } from '@/ssh/form'
 import type { SshEndpoint } from '@/ssh/outputs'
 import { endpointSchema } from '@/ssh/schemas'
@@ -23,6 +23,9 @@ import { domainName, hostName, ipv4, ipv6, port, trimmed, typedName } from './ar
 /*
  * What is saved, put in its form and saved again untouched, is what was saved: opening a row and pressing Save changes nothing.
  */
+
+/** The schema of a form whose pickers have listed no server. */
+const instanceSchema = instanceSchemaFor(new Map())
 
 /** Objects with the ordinary prototype, as a service's answer is: `toStrictEqual` compares prototypes. */
 const plain = { noNullPrototype: true } as const
@@ -144,7 +147,8 @@ describe('a saved row put back in its form and saved again', () => {
           srvHost: hasSrvHost(engine) ? orNull(domainName) : fc.constant(null),
           params,
           notes: orNull(trimmed(20)),
-          nodes: fc.array(node, { minLength: 1, maxLength: 3 })
+          // A standalone instance has one node.
+          nodes: fc.array(node, { minLength: 1, maxLength: topology === 'STANDALONE' ? 1 : 3 })
         })
       )
     )

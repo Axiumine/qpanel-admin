@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowUp, IconPlus, IconTrash } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
@@ -48,7 +47,7 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
   const [added, setAdded] = useState<number>()
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset className="flex flex-col gap-3" data-invalid={problem === null ? undefined : ''}>
       <legend className="text-sm font-medium">Ways to log in</legend>
       <p className="text-xs text-ink-muted">Any one way is enough. The steps of a way are asked in order.</p>
       {ways.map((way, index) => {
@@ -212,7 +211,11 @@ export const LoginsEditor = ({ ways, problem, problems, onChange }: LoginsEditor
           <IconPlus />
         </IconButton>
       </div>
-      {problem === null ? null : <FormError message={problem} />}
+      {problem === null ? null : (
+        <p role="alert" className="text-xs text-danger">
+          {problem}
+        </p>
+      )}
     </fieldset>
   )
 }

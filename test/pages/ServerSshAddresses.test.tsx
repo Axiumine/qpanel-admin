@@ -23,7 +23,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshAddress, sshEndpoint, sshHostKey, sshServer, sshUser } from '../helpers/ssh'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -173,7 +173,7 @@ describe('the other addresses of a server', () => {
 
     press('Save other addresses')
 
-    expect(await card().findByRole('alert')).toHaveTextContent(sentence)
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.getByLabelText('Label of address 1')).toHaveValue('lan')
   })
 
@@ -244,7 +244,7 @@ describe('the host keys of a server', () => {
     await waitFor(() => {
       expect(clipboard.written).toEqual([`${names} ssh-ed25519 AAAAmadeup1\n${names} ssh-ed25519 AAAAmadeup2`])
     })
-    expect(hostKeys().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it.each([
@@ -254,13 +254,13 @@ describe('the host keys of a server', () => {
     await open(server)
 
     expect(known()).not.toBeInTheDocument()
-    expect(hostKeys().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('says when they cannot be written', async () => {
     await open({ sshHostKeys: [sshHostKey(1, { publicKey: 'two\nlines' })] })
 
-    expect(hostKeys().getByRole('alert')).toHaveTextContent(SSH_KNOWN_HOSTS_UNAVAILABLE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SSH_KNOWN_HOSTS_UNAVAILABLE)
     expect(known()).not.toBeInTheDocument()
   })
 
@@ -279,7 +279,7 @@ describe('the host keys of a server', () => {
     press('Add host key')
     expectIconButton(button('Cancel host key form'), 'Cancel', IconX)
     expectSaveButton(button('Save new host key'), 'Save new host key')
-    expect(hostKeys().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     press('Cancel host key form')
 
@@ -307,7 +307,8 @@ describe('the host keys of a server', () => {
 
     add()
 
-    expect(await hostKeys().findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Host key line')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.getByLabelText('Host key line')).toHaveValue(LINE)
   })
 
@@ -334,7 +335,7 @@ describe('the host keys of a server', () => {
 
     await confirmDelete()
 
-    expect(await hostKeys().findByRole('alert')).toHaveTextContent(sentence)
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     // Only a key that is gone already makes the page read again.
     await waitFor(() => {
       expect(callsOf(stub.calls, 'SshServer')).toHaveLength(code === 'NOT_FOUND' ? 2 : 1)
@@ -352,12 +353,12 @@ describe('the host keys of a server', () => {
       }
     )
     await confirmDelete()
-    await hostKeys().findByRole('alert')
+    await screen.findByRole('alert')
 
     await confirmDelete()
 
     await waitFor(() => {
-      expect(hostKeys().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 })

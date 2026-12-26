@@ -251,7 +251,10 @@ describe('the hardware in the form of a server', () => {
     await open({ IsoImageOptions: refusedWithCode('INTERNAL', 'a message of the service') })
     await edit()
 
-    expect(await screen.findByText(ISO_IMAGE_OPTIONS_UNAVAILABLE)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(ISO_IMAGE_OPTIONS_UNAVAILABLE)
+    // Under the picker too, which is where the admin looks for what is missing from it.
+    expect(screen.getByLabelText('ISO image')).toHaveAccessibleDescription(ISO_IMAGE_OPTIONS_UNAVAILABLE)
+    expect(screen.getByLabelText('ISO image')).toBeValid()
     expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
   })
 

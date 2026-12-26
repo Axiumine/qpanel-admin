@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { SERVER_NAME_TAKEN } from '@/servers/messages'
@@ -10,6 +10,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
 import { isoImagesPage, serverHardware } from '../helpers/servers'
 import { sshJumpUsers, sshServer } from '../helpers/ssh'
+import { findErrorToast } from '../helpers/toasts'
 
 const ADDRESSES = { publicIpv4: ['203.0.113.5'], notes: 'Rack 3.' }
 
@@ -71,9 +72,9 @@ describe('the edit of a server from its page', () => {
     press('Save server')
 
     await waitForCalls(stub.calls, 'UpdateServer', 1)
-    await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(SERVER_NAME_TAKEN)
-    })
+    await findErrorToast(SERVER_NAME_TAKEN)
+    expect(screen.getByLabelText('Server name')).toHaveAccessibleDescription(SERVER_NAME_TAKEN)
+    expect(screen.getByLabelText('Server name')).toBeInvalid()
     expect(form()).toBeInTheDocument()
   })
 

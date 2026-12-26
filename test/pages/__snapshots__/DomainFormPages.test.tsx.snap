@@ -277,7 +277,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                   aria-describedby=":id-0:-message"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-0:"
                   name="name"
                 />
@@ -306,7 +306,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                     aria-expanded="false"
                     aria-invalid="false"
                     autocomplete="off"
-                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-1:"
                     maxlength="200"
                     placeholder="Type to search"
@@ -350,7 +350,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                     aria-expanded="false"
                     aria-invalid="false"
                     autocomplete="off"
-                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-2:"
                     maxlength="200"
                     placeholder="Type to search"
@@ -387,7 +387,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 </label>
                 <input
                   aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-3:"
                   name="expiresOn"
                   type="date"
@@ -406,7 +406,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                   aria-describedby=":id-4:-message"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-4:"
                   inputmode="decimal"
                   name="price"
@@ -429,7 +429,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 </label>
                 <select
                   aria-invalid="false"
-                  class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-5:"
                   name="invoiceFrequency"
                 >
@@ -473,7 +473,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                   aria-describedby=":id-6:-message"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-6:"
                   inputmode="numeric"
                   name="paymentTermsDays"
@@ -506,7 +506,7 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 </label>
                 <textarea
                   aria-invalid="false"
-                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-7:"
                   name="notes"
                 />
@@ -829,7 +829,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                   aria-describedby=":id-0:-message"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-0:"
                   name="name"
                 />
@@ -858,7 +858,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                     aria-expanded="false"
                     aria-invalid="false"
                     autocomplete="off"
-                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-1:"
                     maxlength="200"
                     placeholder="Type to search"
@@ -902,7 +902,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                     aria-expanded="false"
                     aria-invalid="false"
                     autocomplete="off"
-                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                    class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                     id=":id-2:"
                     maxlength="200"
                     placeholder="Type to search"
@@ -939,7 +939,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 </label>
                 <input
                   aria-invalid="false"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-3:"
                   name="expiresOn"
                   type="date"
@@ -958,7 +958,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                   aria-describedby=":id-4:-message"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-4:"
                   inputmode="decimal"
                   name="price"
@@ -981,7 +981,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 </label>
                 <select
                   aria-invalid="false"
-                  class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-5:"
                   name="invoiceFrequency"
                 >
@@ -1025,7 +1025,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                   aria-describedby=":id-6:-message"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-6:"
                   inputmode="numeric"
                   name="paymentTermsDays"
@@ -1058,7 +1058,7 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 </label>
                 <textarea
                   aria-invalid="false"
-                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="min-h-24 rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-7:"
                   name="notes"
                 />

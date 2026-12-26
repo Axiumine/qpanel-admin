@@ -2,7 +2,7 @@ import type { ConnectionOutput, OutputKind } from '@axiumine/qpanel-common/conne
 
 import { COPIED_WITHOUT_PASSWORD, nothingCopied } from '@/accounts/messages'
 import type { SecretAnswer } from '@/accounts/useSecretReveal'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy } from '@/components/ui/icons'
 import type { ConnectionDescription } from '@/connection/describe'
@@ -67,7 +67,7 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
     return copyWhenReady(() => withPassword(id, readPassword))
   }
 
-  if (outputs === null) return <FormError message={CONNECTION_UNWRITABLE} />
+  if (outputs === null) return <ContentError message={CONNECTION_UNWRITABLE} />
 
   return (
     <div className="flex flex-col gap-4">

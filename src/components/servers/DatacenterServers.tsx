@@ -11,7 +11,6 @@ import { ServerEditForm } from '@/components/servers/ServerEditForm'
 import { ServerForm } from '@/components/servers/ServerForm'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
@@ -108,8 +107,8 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
     requestPolicy: 'network-only'
   })
 
-  /** `problem` says why the last delete was refused. One that worked is said in a toast. */
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(reexecute)
+  /** A refused delete is said in a toast, and so is one that worked. */
+  const { editor, report, open, close, done } = useOneEditor<Editor>(reexecute)
 
   const create = async (values: ServerFormValues): Promise<string | null> => {
     const input = { idDatacenter, ...values }
@@ -134,11 +133,11 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
     const result = await client.mutation(DeleteServerDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteServer !== true) {
-      setProblem({ id: row.id, message: serverDeleteFailure(result.error) })
+      report(serverDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted ${row.name}.` })
     reexecute()
   }
@@ -265,10 +264,10 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
         </div>
       ) : null}
 
-      {problem === null ? null : <FormError message={problem.message} />}
       {error === undefined ? null : (
         <LoadFailure
           message={SERVERS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

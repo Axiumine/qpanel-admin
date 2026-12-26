@@ -5,7 +5,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { RegistrarDocument } from '@/api/operations/adminResource/registrar'
 import { UpdateRegistrarDocument } from '@/api/operations/adminResource/updateRegistrar'
 import { RegistrarForm } from '@/components/registrars/RegistrarForm'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import type { IconChange } from '@/registrars/iconChange'
 import { iconVariables } from '@/registrars/iconChange'
@@ -53,7 +53,7 @@ export const RegistrarEditPage = () => {
         error === undefined ? (
           <Loading label="Loading the registrar…" />
         ) : (
-          <FormError message={registrarLoadFailure(error)} />
+          <ContentError message={registrarLoadFailure(error)} cause={error} />
         )
       ) : (
         <RegistrarForm

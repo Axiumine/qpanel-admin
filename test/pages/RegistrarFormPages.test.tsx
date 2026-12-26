@@ -27,6 +27,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectIconButton, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { ICON_DATA_URL, registrar, registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
+import { findErrorToast } from '../helpers/toasts'
 
 /** Three bytes, `AQID` in base64: what the service is sent for a file of `[1, 2, 3]`. */
 const THREE_BYTES = new File([new Uint8Array([1, 2, 3])], 'icon.png', { type: 'image/png' })
@@ -199,7 +200,8 @@ describe('the new registrar page', () => {
       fill('Name', 'Gandi')
       press('Save new registrar')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/settings/registrars/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Gandi')
@@ -225,7 +227,7 @@ describe('the new registrar page', () => {
 
       fill('Name', 'Gandi')
       press('Save new registrar')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
@@ -774,7 +776,8 @@ describe('the edit registrar page', () => {
     await screen.findByLabelText('Name')
     press('Save registrar')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/settings/registrars/reg-1/edit')
   })

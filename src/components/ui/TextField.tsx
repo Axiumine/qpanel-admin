@@ -13,9 +13,11 @@ export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id'> {
   action?: ReactNode
   /** A control on the input's own line, after it, such as the button that removes what is stored. */
   beside?: ReactNode
+  /** Refused along with another field, which holds the sentence: drawn as refused, with no message of its own. */
+  invalid?: boolean | undefined
 }
 
-const INPUT_CLASS = 'rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger'
+const INPUT_CLASS = 'rounded-box border border-line bg-surface px-3 py-2 text-sm'
 
 // The button of a file chooser, which the stylesheet's reset leaves looking like text. Its words are the browser's own.
 const FILE_CLASS =
@@ -29,7 +31,7 @@ const FILE_CLASS =
  * hint or the error is tied to the input with `aria-describedby`, and the error is a `role="alert"` so that it is read out
  * when validation puts it there.
  */
-export const TextField = ({ label, hint, error, warning, action, beside, ...input }: TextFieldProps) => {
+export const TextField = ({ label, hint, error, warning, action, beside, invalid = false, ...input }: TextFieldProps) => {
   const id = useId()
   const messageId = `${id}-message`
   const warningId = `${id}-warning`
@@ -39,7 +41,7 @@ export const TextField = ({ label, hint, error, warning, action, beside, ...inpu
     <input
       {...input}
       id={id}
-      aria-invalid={error !== undefined}
+      aria-invalid={invalid || error !== undefined}
       aria-describedby={describedBy || undefined}
       // `pr-10` keeps the text clear of the action: Tailwind emits the one-side utility after `px-3`, so it wins.
       className={[INPUT_CLASS, action === undefined ? '' : 'pr-10', input.type === 'file' ? FILE_CLASS : ''].join(' ').trim()}

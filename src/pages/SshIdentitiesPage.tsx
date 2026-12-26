@@ -12,7 +12,6 @@ import type { SshKeySaveValues } from '@/components/ssh/SshKeyForm'
 import { SshKeyForm } from '@/components/ssh/SshKeyForm'
 import { Badge } from '@/components/ui/Badge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
@@ -49,7 +48,7 @@ export const SshIdentitiesPage = () => {
     requestPolicy: 'network-only'
   })
 
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(() => {
+  const { editor, report, open, close, done } = useOneEditor<Editor>(() => {
     reexecute()
   })
 
@@ -76,7 +75,7 @@ export const SshIdentitiesPage = () => {
     const result = await client.mutation(DeleteSshIdentityDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshIdentity !== true) {
-      setProblem({ id, message: sshIdentityDeleteFailure(result.error) })
+      report(sshIdentityDeleteFailure(result.error))
       // The identity is gone, or has users now: the list is behind. No other refusal reads again, which would drop the list and
       // the open form when the service is out of reach.
       const code = codeOf(result.error)
@@ -84,7 +83,7 @@ export const SshIdentitiesPage = () => {
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted the identity ${label}.` })
     reexecute()
   }
@@ -127,10 +126,10 @@ export const SshIdentitiesPage = () => {
         </div>
       ) : null}
 
-      {problem === null ? null : <FormError message={problem.message} />}
       {error === undefined ? null : (
         <LoadFailure
           message={SSH_IDENTITIES_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

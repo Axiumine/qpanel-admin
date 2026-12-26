@@ -1,40 +1,43 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import { useOneEditor } from '@/lib/useOneEditor'
+
+import { shownToasts } from '../helpers/toasts'
 
 const open = () => {
   const onChanged = vi.fn()
-  const { result } = renderHook(() => useOneEditor<string>(onChanged))
+  const { result } = renderHook(() => useOneEditor<string>(onChanged), { wrapper: ToastProvider })
 
   return { onChanged, result }
 }
 
 describe('useOneEditor', () => {
-  it('has no form open and no refusal to begin with', () => {
+  it('has no form open and nothing said to begin with', () => {
     const { result } = open()
 
     expect(result.current.editor).toBeNull()
-    expect(result.current.problem).toBeNull()
+    expect(shownToasts()).toStrictEqual([])
   })
 
-  it('opens one form, and another in its place, dropping the refusal that was said', () => {
+  it('opens one form, and another in its place, taking away the refusal that was said', () => {
     const { result, onChanged } = open()
 
     act(() => {
       result.current.open('first')
     })
     act(() => {
-      result.current.setProblem({ id: 'a', message: 'No.' })
+      result.current.report('No.')
     })
     expect(result.current.editor).toBe('first')
-    expect(result.current.problem).toEqual({ id: 'a', message: 'No.' })
+    expect(shownToasts()).toStrictEqual([['No.', 'error']])
 
     act(() => {
       result.current.open('second')
     })
     expect(result.current.editor).toBe('second')
-    expect(result.current.problem).toBeNull()
+    expect(shownToasts()).toStrictEqual([])
     expect(onChanged).not.toHaveBeenCalled()
   })
 
@@ -103,7 +106,7 @@ describe('useOneEditor', () => {
 
   it('keeps the very form that was open when it is asked for again', () => {
     const onChanged = vi.fn()
-    const { result } = renderHook(() => useOneEditor<{ id: string }>(onChanged))
+    const { result } = renderHook(() => useOneEditor<{ id: string }>(onChanged), { wrapper: ToastProvider })
     const first = { id: 'a' }
     act(() => {
       result.current.open(first)
@@ -121,7 +124,7 @@ describe('useOneEditor', () => {
   })
 
   it('leaves open the same form, cancelled and opened again while it was being saved', () => {
-    const { result } = renderHook(() => useOneEditor<string>(vi.fn()))
+    const { result } = renderHook(() => useOneEditor<string>(vi.fn()), { wrapper: ToastProvider })
     act(() => {
       result.current.open('create')
     })

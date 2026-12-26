@@ -29,7 +29,7 @@ export const SelectField = ({ label, hint, error, children, ...select }: SelectF
         aria-invalid={error !== undefined}
         aria-describedby={message === undefined ? undefined : messageId}
         // No wider than its room, whatever its longest option says.
-        className="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+        className="max-w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
       >
         {children}
       </select>

@@ -153,7 +153,7 @@ describe('ConnectionOutputs', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent(CONNECTION_UNWRITABLE)
     expect(screen.queryByRole('region', { name: notToasts })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: (name) => name !== 'Close notification' })).not.toBeInTheDocument()
     expect(container.textContent).not.toContain('app-user-name')
     expect(container.textContent).not.toContain('no nodes')
   })

@@ -25,11 +25,13 @@ describe('the instance sentences', () => {
   it('are fixed text', () => {
     expect(INSTANCES_LOAD_UNAVAILABLE).toBe('Could not load the instances. Try again in a moment.')
     expect(INSTANCE_LOAD_UNAVAILABLE).toBe('Could not load the instance. Try again in a moment.')
-    expect(INSTANCE_GONE).toBe('This instance no longer exists.')
-    expect(INSTANCE_REFUSED).toBe('The instance was refused: check the fields and the nodes.')
-    expect(INSTANCE_NAME_TAKEN).toBe('An instance with this name already exists.')
+    expect(INSTANCE_GONE).toBe('This instance no longer exists. Reload the page.')
+    expect(INSTANCE_REFUSED).toBe(
+      'The instance was not saved: a value was refused. Check the fields and the nodes, and save again.'
+    )
+    expect(INSTANCE_NAME_TAKEN).toBe('An instance with this name already exists. Choose another name.')
     expect(INSTANCE_SAVE_UNAVAILABLE).toBe('Could not save the instance. Try again in a moment.')
-    expect(INSTANCE_IN_USE).toBe('An application database still uses this instance.')
+    expect(INSTANCE_IN_USE).toBe('An application database still uses this instance. Delete the database first.')
     expect(INSTANCE_DELETE_UNAVAILABLE).toBe('Could not delete the instance. Try again in a moment.')
     expect(DATACENTERS_FILTER_UNAVAILABLE).toBe('Could not load the datacenters to filter by. Try again in a moment.')
   })

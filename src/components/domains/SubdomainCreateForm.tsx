@@ -10,24 +10,23 @@ import { ServiceSummary } from '@/components/domains/ServiceSummary'
 import { SubdomainFields } from '@/components/domains/SubdomainFields'
 import { Badge } from '@/components/ui/Badge'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconLink, IconPlus, IconTrash, IconUserPlus, IconX } from '@/components/ui/icons'
 import type { LinkedDraft, NewSubdomain, NewUserDraft } from '@/domains/drafts'
 import { draftServiceSchema, newUserKey } from '@/domains/drafts'
 import { EMPTY_SERVICE, EMPTY_SUBDOMAIN } from '@/domains/form'
 import { SUBDOMAIN_LIST_MAX } from '@/domains/limits'
-import { LINKED_DRAFT_TWICE } from '@/domains/messages'
+import { LINKED_DRAFT_TWICE, SUBDOMAIN_EXISTS } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
 import { focusFirstField } from '@/lib/focusFirstField'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import { useServerOptions } from '@/servers/options'
 
 interface SubdomainCreateFormProps {
   /** The domain's name in its A-label form: the label is checked against it. */
   domainName: string
-  /** Saves the subdomain with all it holds and answers why it could not (a sentence for the form to show), or `null`. */
+  /** Saves the subdomain with all it holds and answers why it could not (a sentence for a toast), or `null`. */
   onSave: (subdomain: NewSubdomain) => Promise<string | null>
   onCancel: () => void
 }
@@ -78,7 +77,6 @@ const DraftItem = ({ name, onRemove, children }: { name: string; onRemove: () =>
  */
 export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainCreateFormProps) => {
   const formId = useId()
-  const [failure, setFailure] = useSaveFailure()
   const [open, setOpen] = useState<Open | null>(null)
   const [services, setServices] = useState<readonly ServiceFormValues[]>([])
   const [linked, setLinked] = useState<readonly LinkedDraft[]>([])
@@ -89,11 +87,17 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<SubdomainFormInput, unknown, SubdomainFormValues>({
     resolver: zodResolver(subdomainSchema(domainName)),
     defaultValues: EMPTY_SUBDOMAIN
   })
+  const report = useSaveFailure(
+    takenField(SUBDOMAIN_EXISTS, (error) => {
+      setError('label', error)
+    })
+  )
 
   const submit = handleSubmit(async (values) => {
     const subdomain = {
@@ -103,7 +107,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
       newDatabaseUsers: created.map((user) => user.input)
     }
 
-    setFailure(await onSave(subdomain))
+    report(await onSave(subdomain))
   })
 
   const servicesFull = services.length >= SUBDOMAIN_LIST_MAX
@@ -261,7 +265,6 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
         ) : null}
       </DraftSection>
 
-      {failure === null ? null : <FormError message={failure} />}
       {open === null ? null : (
         <p className="text-sm text-ink-muted">Save or cancel the open form before you save the subdomain.</p>
       )}

@@ -35,7 +35,7 @@ export const DatacenterMapSection = ({ map, error, onRetry }: DatacenterMapSecti
   return (
     <section aria-label="Map" className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Map</h2>
-      {error === undefined ? null : <LoadFailure message={DATACENTER_MAP_UNAVAILABLE} onRetry={onRetry} />}
+      {error === undefined ? null : <LoadFailure message={DATACENTER_MAP_UNAVAILABLE} cause={error} onRetry={onRetry} />}
       {map === undefined ? (
         error === undefined ? (
           <Loading label="Loading the map…" />

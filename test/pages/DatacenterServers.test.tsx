@@ -24,7 +24,7 @@ import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButto
 import { renderRoute } from '../helpers/render'
 import { isoImagesPage, serverHardware, serverRow, serversPage } from '../helpers/servers'
 import { pressHeader, sortableColumns, sortedColumns } from '../helpers/sorting'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 /** What the form sends when nothing is said of the machine. */
 const NOTHING = {
@@ -121,7 +121,7 @@ describe('the servers of a datacenter', () => {
       expect(within(table()).getByText('server-2').parentElement?.children).toHaveLength(1)
       expect(section().queryByText('No servers yet.')).not.toBeInTheDocument()
       expect(section().queryByText('Loading the servers…')).not.toBeInTheDocument()
-      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       // No form is open.
       expect(section().queryByRole('group')).not.toBeInTheDocument()
     })
@@ -178,7 +178,7 @@ describe('the servers of a datacenter', () => {
     it('says they could not be read', async () => {
       await open({ Servers: refusedWithCode('INTERNAL', 'a message of the service') })
 
-      expect(await section().findByRole('alert')).toHaveTextContent(SERVERS_LOAD_UNAVAILABLE)
+      expect(await screen.findByRole('alert')).toHaveTextContent(SERVERS_LOAD_UNAVAILABLE)
       expect(section().queryByText('Loading the servers…')).not.toBeInTheDocument()
       expect(section().queryByRole('table')).not.toBeInTheDocument()
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -354,7 +354,8 @@ describe('the servers of a datacenter', () => {
       fill('Server name', 'db-1')
       press('Save new server')
 
-      expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Server name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Server name')).toHaveValue('db-1')
       expect(callsOf(stub.calls, 'Servers')).toHaveLength(1)
@@ -505,7 +506,8 @@ describe('the servers of a datacenter', () => {
 
       press('Save server')
 
-      expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Server name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.getByLabelText('Server name')).toHaveValue('server-1')
     })
   })
@@ -550,7 +552,7 @@ describe('the servers of a datacenter', () => {
         authorization: 'Bearer access:tok-1',
         variables: { id: 'srv-1' }
       })
-      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it.each([
@@ -562,7 +564,7 @@ describe('the servers of a datacenter', () => {
 
       await confirmDelete()
 
-      expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'Servers')).toHaveLength(1)
     })
@@ -573,23 +575,23 @@ describe('the servers of a datacenter', () => {
     ])('drops the sentence of a refusal when a form is opened with %s', async (_label, button) => {
       await ask({ DeleteServer: refusedWithCode('CONFLICT', 'x') })
       await confirmDelete()
-      await section().findByRole('alert')
+      await screen.findByRole('alert')
 
       pressHere(button)
 
-      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('drops the sentence of a refusal when the next delete works', async () => {
       await ask({ DeleteServer: [refusedWithCode('CONFLICT', 'x'), { data: { deleteServer: true } }] })
       await confirmDelete()
-      await section().findByRole('alert')
+      await screen.findByRole('alert')
 
       pressHere('Delete server server-1')
       await confirmDelete()
 
       await findToast('Deleted server-1.')
-      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 })

@@ -2,7 +2,8 @@ import type { Control } from 'react-hook-form'
 import { useController, useWatch } from 'react-hook-form'
 
 import { TextField } from '@/components/ui/TextField'
-import { publicAddresses, type ServerFormInput, type ServerFormValues } from '@/servers/schemas'
+import { normalizeDomainName } from '@/domains/dns'
+import { publicAddresses, reverseDnsRefused, type ServerFormInput, type ServerFormValues } from '@/servers/schemas'
 
 interface ServerReverseDnsFieldsProps {
   control: Control<ServerFormInput, unknown, ServerFormValues>
@@ -16,6 +17,15 @@ export const ServerReverseDnsFields = ({ control }: ServerReverseDnsFieldsProps)
   const [publicIpv4, publicIpv6] = useWatch({ control, name: ['publicIpv4', 'publicIpv6'] })
   const { field, fieldState } = useController({ control, name: 'reverseDns' })
 
+  /** Once the save was refused for a name, each one that is not a host name says so under its own field. */
+  const refused = (address: string): string | undefined => {
+    const typed = (field.value[address] ?? '').trim()
+
+    return fieldState.error === undefined || typed === '' || normalizeDomainName(typed) !== null
+      ? undefined
+      : reverseDnsRefused(address)
+  }
+
   return (
     <>
       {publicAddresses(publicIpv4, publicIpv6).map((address) => (
@@ -24,6 +34,7 @@ export const ServerReverseDnsFields = ({ control }: ServerReverseDnsFieldsProps)
           label={`Reverse DNS of ${address}`}
           placeholder="Optional, such as web1.example.com"
           autoComplete="off"
+          error={refused(address)}
           value={field.value[address] ?? ''}
           onChange={(event) => {
             field.onChange({ ...field.value, [address]: event.target.value })
@@ -31,11 +42,6 @@ export const ServerReverseDnsFields = ({ control }: ServerReverseDnsFieldsProps)
           onBlur={field.onBlur}
         />
       ))}
-      {fieldState.error === undefined ? null : (
-        <p role="alert" className="col-span-full text-xs text-danger">
-          {fieldState.error.message}
-        </p>
-      )}
     </>
   )
 }

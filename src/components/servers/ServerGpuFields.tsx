@@ -5,6 +5,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { GpusDocument } from '@/api/operations/adminResource/gpus'
 import { Button } from '@/components/ui/Button'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
@@ -37,11 +38,7 @@ export const ServerGpuFields = ({ control, register, errors, current }: ServerGp
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-medium">GPUs</legend>
       <p className="text-xs text-ink-muted">The models are kept in Settings.</p>
-      {error === undefined ? null : (
-        <p role="alert" className="text-xs text-danger">
-          {GPU_OPTIONS_UNAVAILABLE}
-        </p>
-      )}
+      {error === undefined ? null : <ContentError message={GPU_OPTIONS_UNAVAILABLE} cause={error} />}
       {gpus.fields.map((gpu, index) => (
         <div key={gpu.id} className="flex items-start gap-2">
           <SelectField

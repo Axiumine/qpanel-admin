@@ -456,7 +456,7 @@ describe('the domains page', () => {
       const replies = [refusedWithCode('INTERNAL', 'a message of the service'), { pending: true }]
       const { stub } = await open({ [operation]: replies })
       fireEvent.click(combobox(label))
-      await screen.findByText(SEARCH_UNAVAILABLE)
+      await screen.findAllByText(SEARCH_UNAVAILABLE)
 
       fireEvent.change(combobox(label), { target: { value: 'bet' } })
 
@@ -472,7 +472,7 @@ describe('the domains page', () => {
 
       fireEvent.click(combobox('Registrar'))
 
-      expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(SEARCH_UNAVAILABLE)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByRole('table', { name: 'Domains' })).toBeInTheDocument()
     })

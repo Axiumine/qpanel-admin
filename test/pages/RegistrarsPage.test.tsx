@@ -296,7 +296,7 @@ describe('the registrars page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(REGISTRAR_HAS_DOMAINS)
-      expect(screen.getByRole('alert')).toHaveTextContent('This registrar still has domains.')
+      expect(screen.getByRole('alert')).toHaveTextContent('This registrar still has domains. Move or delete them first.')
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(listCalls(stub.calls)).toHaveLength(1)
     })
@@ -312,7 +312,7 @@ describe('the registrars page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete registrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(shownToasts()).toStrictEqual([])
+      expect(shownToasts()).toStrictEqual([[sentence, 'error']])
     })
 
     it('replaces an earlier failure with the success that follows it', async () => {

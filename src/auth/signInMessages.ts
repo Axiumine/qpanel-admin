@@ -1,6 +1,6 @@
 import type { CombinedError } from '@urql/core'
 
-import { HTTP, isRateLimited, messageOf, statusOf } from '@/api/errors'
+import { HTTP, isRateLimited, statusOf } from '@/api/errors'
 
 /**
  * What the sign-in forms say when the service refuses them.
@@ -9,11 +9,14 @@ import { HTTP, isRateLimited, messageOf, statusOf } from '@/api/errors'
  * a release, and these are shown to a person who has just typed a password. The one exception is the setup form's 400,
  * which is the password policy sentence the service owns (see `setupFailure`).
  */
-export const LOGIN_REFUSED = 'Invalid email or password.'
+export const LOGIN_REFUSED = 'Invalid email or password. Check both and try again.'
 export const TOO_MANY_ATTEMPTS = 'Too many attempts. Try again later.'
 export const LOGIN_UNAVAILABLE = 'Could not log in. Try again in a moment.'
-export const SETUP_TOKEN_REFUSED = 'The setup token is not valid.'
-export const ADMIN_EXISTS = 'The admin account already exists.'
+export const SETUP_TOKEN_REFUSED =
+  'The setup token is not valid. Copy it again from the log of the public authorization service.'
+export const ADMIN_EXISTS = 'The admin account already exists. Log in instead.'
+export const SETUP_REFUSED =
+  'The account was not created: the email address or the password breaks a rule. Check both and try again.'
 export const SETUP_UNAVAILABLE = 'Could not create the account. Try again in a moment.'
 /** On the login page after a sign-out the server did not confirm (`useSignOut`). */
 export const SIGN_OUT_UNCONFIRMED =
@@ -39,9 +42,9 @@ export interface SetupFailure {
 
 /**
  * The setup service answers in the order it checks: 429 (its rate limit), 409 (the admin is already there), 403 (the
- * setup token is wrong), 400 (the email or the password breaks a rule). Only the 400 carries words worth passing on: a
- * sentence about the input that was typed, such as "The password must be at least 12 characters long.", with no secret in
- * it. The 403 is deliberately all the service says about a wrong token, and so it is here.
+ * setup token is wrong), 400 (the email or the password breaks a rule). The service's own words are never passed on: the
+ * form checks the same rules first, so a 400 is rare, and the sentence here says what to check. The 403 is deliberately all
+ * the service says about a wrong token, and so it is here.
  */
 export const setupFailure = (error: CombinedError | undefined): SetupFailure => {
   if (isRateLimited(error)) return { message: TOO_MANY_ATTEMPTS, adminExists: false }
@@ -52,7 +55,7 @@ export const setupFailure = (error: CombinedError | undefined): SetupFailure => 
     case HTTP.forbidden:
       return { message: SETUP_TOKEN_REFUSED, adminExists: false }
     case HTTP.badRequest:
-      return { message: messageOf(error), adminExists: false }
+      return { message: SETUP_REFUSED, adminExists: false }
     default:
       return { message: SETUP_UNAVAILABLE, adminExists: false }
   }

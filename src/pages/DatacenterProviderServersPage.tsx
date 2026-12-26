@@ -6,7 +6,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterProviderDocument } from '@/api/operations/adminResource/datacenterProvider'
 import { ProviderServersDocument } from '@/api/operations/adminResource/providerServers'
 import { columnHelper } from '@/components/ui/DataTable'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
@@ -82,7 +82,7 @@ export const DatacenterProviderServersPage = () => {
         {providerError === undefined ? (
           <Loading label="Loading the provider…" />
         ) : (
-          <FormError message={providerLoadFailure(providerError)} />
+          <ContentError message={providerLoadFailure(providerError)} cause={providerError} />
         )}
       </div>
     )
@@ -124,6 +124,7 @@ export const DatacenterProviderServersPage = () => {
       {error === undefined ? null : (
         <LoadFailure
           message={SERVERS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

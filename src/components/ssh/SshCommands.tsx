@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { CopyBox } from '@/components/ssh/CopyBox'
 import type { Knocking } from '@/components/ssh/KnockButtons'
 import { KnockButtons } from '@/components/ssh/KnockButtons'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { SelectField } from '@/components/ui/SelectField'
 import { SSH_COMMANDS_NEED_ADDRESS, SSH_COMMANDS_UNWRITABLE } from '@/ssh/messages'
 import type { SshAddress, SshEndpoint, SshUser } from '@/ssh/outputs'
@@ -59,7 +59,7 @@ export const SshCommands = ({ knocking, idServer, serverName, endpoint, addresse
       )}
       <KnockButtons knocking={knocking} idServer={idServer} serverName={serverName} endpoint={endpoint} />
       {outputs === null ? (
-        <FormError message={SSH_COMMANDS_UNWRITABLE} />
+        <ContentError message={SSH_COMMANDS_UNWRITABLE} />
       ) : (
         outputs.map((output) => (
           <CopyBox key={output.id} label={output.label} copyName={`${output.label} of ${user.username}`} text={output.text} />

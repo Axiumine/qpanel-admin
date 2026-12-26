@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   codeOf,
-  descriptionOf,
   ERROR_CODE,
   HTTP,
   isAuthExpired,
@@ -12,7 +11,6 @@ import {
   isRefreshRaceRetry,
   isServerFault,
   isSessionGone,
-  messageOf,
   statusOf
 } from '@/api/errors'
 
@@ -139,38 +137,6 @@ describe('codeOf', () => {
   })
 })
 
-describe('descriptionOf', () => {
-  it('is undefined without an error', () => {
-    expect(descriptionOf(undefined)).toBeUndefined()
-  })
-
-  it('reads the service long form', () => {
-    expect(descriptionOf(backendError('Wrong password', { description: 'Current password does not match' }))).toBe(
-      'Current password does not match'
-    )
-  })
-
-  it('is undefined when the service wrote no description', () => {
-    expect(descriptionOf(backendError('Wrong password'))).toBeUndefined()
-  })
-
-  // An empty description is a description the service did not write; falling through to the title is better than
-  // rendering a blank alert box.
-  it('treats an empty description as absent', () => {
-    expect(descriptionOf(backendError('Wrong password', { description: '' }))).toBeUndefined()
-  })
-
-  it('ignores a non-string description', () => {
-    expect(
-      descriptionOf(new CombinedError({ graphQLErrors: [new GraphQLError('Broken', { extensions: { description: 42 } })] }))
-    ).toBeUndefined()
-  })
-
-  it('is undefined for a transport failure with no GraphQL error at all', () => {
-    expect(descriptionOf(OFFLINE)).toBeUndefined()
-  })
-})
-
 describe('isAuthExpired', () => {
   it('is true for 498, the one status a refresh can fix', () => {
     expect(isAuthExpired(backendError('Invalid token', { status: 498 }))).toBe(true)
@@ -277,29 +243,5 @@ describe('isRefreshRaceRetry', () => {
   it('is false for a transport failure and for no error at all', () => {
     expect(isRefreshRaceRetry(OFFLINE)).toBe(false)
     expect(isRefreshRaceRetry(undefined)).toBe(false)
-  })
-})
-
-describe('messageOf', () => {
-  it('is empty without an error, so a component can render it unconditionally', () => {
-    expect(messageOf(undefined)).toBe('')
-  })
-
-  it('prefers the service description', () => {
-    expect(messageOf(backendError('Wrong password', { description: 'Current password does not match' }))).toBe(
-      'Current password does not match'
-    )
-  })
-
-  it('falls back to the GraphQL error message', () => {
-    expect(messageOf(backendError('Wrong password'))).toBe('Wrong password')
-  })
-
-  it('falls back to the generic line when the error carries an empty message', () => {
-    expect(messageOf(backendError(''))).toBe('Error while communicating with the server')
-  })
-
-  it('falls back to the generic line for a transport failure', () => {
-    expect(messageOf(OFFLINE)).toBe('Error while communicating with the server')
   })
 })

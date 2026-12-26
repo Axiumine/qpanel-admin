@@ -7,7 +7,7 @@ import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { DatacenterSiteMap } from '@/components/datacenters/DatacenterSiteMap'
 import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen } from '@/components/ui/icons'
@@ -51,7 +51,7 @@ export const DatacenterDetailPage = () => {
         {error === undefined ? (
           <Loading label="Loading the datacenter…" />
         ) : (
-          <FormError message={datacenterLoadFailure(error)} />
+          <ContentError message={datacenterLoadFailure(error)} cause={error} />
         )}
       </div>
     )

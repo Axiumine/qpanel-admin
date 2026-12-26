@@ -35,8 +35,8 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
   const client = useClient()
   const toasts = useToasts()
   const knocking = useState(false)
-  /** `problem` is said on the card of the user it was about. */
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  /** A refused delete is said in a toast. */
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (values: SshUserSaveValues): Promise<string | null> => {
     const input = { idServer: server.id, ...values }
@@ -61,11 +61,11 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
     const result = await client.mutation(DeleteSshUserDocument, { id: user.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSshUser !== true) {
-      setProblem({ id: user.id, message: sshUserDeleteFailure(result.error) })
+      report(sshUserDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted the user ${user.username}.` })
     onChanged()
   }
@@ -111,7 +111,6 @@ export const SshUsers = ({ server, onChanged }: SshUsersProps) => {
             server={server}
             user={user}
             editing={editor?.kind === 'edit' && editor.id === user.id}
-            refusal={problem?.id === user.id ? problem.message : null}
             onEdit={() => {
               open({ kind: 'edit', id: user.id })
             }}

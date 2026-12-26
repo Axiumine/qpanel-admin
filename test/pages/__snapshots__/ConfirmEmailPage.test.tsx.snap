@@ -99,10 +99,9 @@ exports[`the confirm-email page > when the service refuses the token > says the 
       Confirm email change
     </h1>
     <p
-      class="rounded-box border border-danger bg-surface px-3 py-2 text-sm text-danger"
-      role="alert"
+      class="text-sm text-ink-muted"
     >
-      This link is invalid or has expired.
+      This link is invalid or has expired. Ask for a new one in Settings.
     </p>
     <a
       aria-label="Go to the login page"

@@ -9,7 +9,7 @@ import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { AppDatabaseGrid } from '@/components/stats/AppDatabaseGrid'
 import { Panel } from '@/components/stats/Panel'
 import { StatCard, StatCards } from '@/components/stats/StatCards'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import { formatEur } from '@/domains/money'
 import { ENGINES } from '@/instances/engines'
@@ -46,7 +46,7 @@ const ClientStatistics = ({ id }: { id: string }) => {
         {error === undefined ? (
           <Loading label="Loading the statistics…" />
         ) : (
-          <FormError message={clientStatsLoadFailure(error)} />
+          <ContentError message={clientStatsLoadFailure(error)} cause={error} />
         )}
       </div>
     )

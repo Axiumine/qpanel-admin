@@ -12,7 +12,6 @@ import type { NoteFormInput, NoteFormValues } from '@/clients/schemas'
 import { noteSchema } from '@/clients/schemas'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconX } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
@@ -37,7 +36,7 @@ interface ClientNotesProps {
 /** The form that adds a note. The body is emptied once the note is saved, and kept when the service refuses it. */
 const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' | 'onChanged'>) => {
   const client = useClient()
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
 
   const {
     register,
@@ -50,11 +49,11 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
     const result = await client.mutation(AddClientNoteDocument, { idClient: clientId, body }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.addClientNote === undefined) {
-      setFailure(noteSaveFailure(result.error))
+      report(noteSaveFailure(result.error))
       return
     }
 
-    setFailure(null)
+    report(null)
     // ⚠️ With values, never a bare `reset()`: see the note on `EMPTY_PASSWORDS` in `SettingsPage.tsx`.
     reset({ body: '' })
     onChanged()
@@ -62,7 +61,6 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-      {failure === null ? null : <FormError message={failure} />}
       <TextareaField label="New note" error={errors.body?.message} {...register('body')} />
       <SaveButton label="Save new note" disabled={isSubmitting} />
     </form>
@@ -71,12 +69,12 @@ const AddNoteForm = ({ clientId, onChanged }: Pick<ClientNotesProps, 'clientId' 
 
 /**
  * One note: its text, the day it was written, and what can be done to it. "Edit" turns the text into a form in place; "Delete" asks
- * first. A refusal is said under the note it was about.
+ * first. A refusal is said in a toast.
  */
 const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void }) => {
   const client = useClient()
   const [editing, setEditing] = useState(false)
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
   // A note has no name: its buttons are named with the moment it was written, to the second, so that two notes of one day differ. The
   // note itself shows the day alone.
   const written = momentOf(note.createdAt)
@@ -92,11 +90,11 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
     const result = await client.mutation(UpdateClientNoteDocument, { id: note.id, body }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.updateClientNote === undefined) {
-      setFailure(noteSaveFailure(result.error))
+      report(noteSaveFailure(result.error))
       return
     }
 
-    setFailure(null)
+    report(null)
     setEditing(false)
     onChanged()
   })
@@ -110,7 +108,7 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
   }
 
   const cancel = () => {
-    setFailure(null)
+    report(null)
     setEditing(false)
   }
 
@@ -118,7 +116,7 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
     const result = await client.mutation(DeleteClientNoteDocument, { id: note.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteClientNote !== true) {
-      setFailure(noteDeleteFailure(result.error))
+      report(noteDeleteFailure(result.error))
       return
     }
 
@@ -127,7 +125,6 @@ const NoteItem = ({ note, onChanged }: { note: ClientNote; onChanged: () => void
 
   return (
     <li className="flex flex-col gap-2 rounded-box border border-line bg-surface p-4">
-      {failure === null ? null : <FormError message={failure} />}
       {editing ? (
         <form onSubmit={save} noValidate className="flex flex-col gap-3">
           <FormCorner>

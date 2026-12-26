@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement, Ref } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 
 import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
-import type { SavedServer } from '@/components/instances/NodeServerFields'
+import type { ListedServer, SavedServer } from '@/components/instances/NodeServerFields'
 import { ParamFields } from '@/components/instances/ParamFields'
 import { CheckboxField } from '@/components/ui/CheckboxField'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
@@ -28,11 +28,12 @@ import {
   nameFieldOf,
   topologyLabel
 } from '@/instances/engines'
+import { INSTANCE_NAME_TAKEN } from '@/instances/messages'
 import type { NodeRoleOption } from '@/instances/nodeRoles'
 import { nodeRolesOf } from '@/instances/nodeRoles'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
-import { instanceSchema } from '@/instances/schemas'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { instanceSchemaFor } from '@/instances/schemas'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 export interface InstanceFormProps {
   /** What the form starts with: the instance being edited, or the defaults of a new one. */
@@ -48,7 +49,7 @@ export interface InstanceFormProps {
   submitLabel: string
   /** The link that leaves the form, back to the list or to the instance: it is drawn as an icon button, so it holds the cancel icon. */
   cancel: ReactElement
-  /** Saves the instance and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the instance and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: InstanceFormValues) => Promise<string | null>
   /** The form itself: where a + opens it, `focusFirstField`. */
   ref?: Ref<HTMLFormElement> | undefined
@@ -75,20 +76,32 @@ const Fields = ({
   onSave,
   ref
 }: FieldsProps) => {
-  const [failure, setFailure] = useSaveFailure()
+  // The servers the nodes' pickers have listed: the schema judges a blank IP against them. Never drawn from, so not a state.
+  const [listed] = useState(() => new Map<string, ListedServer>())
+  const [schema] = useState(() => instanceSchemaFor(listed))
+  // Made once, so that the effect of a node's row runs when its list changes and not at every draw.
+  const [listServer] = useState(() => (server: ListedServer) => {
+    listed.set(server.id, server)
+  })
 
   const form = useForm<InstanceFormInput, unknown, InstanceFormValues>({
-    resolver: zodResolver(instanceSchema),
+    resolver: zodResolver(schema),
     defaultValues: initial
   })
   const {
     register,
     handleSubmit,
+    setError,
     control,
     setValue,
     getValues,
     formState: { errors, isSubmitting }
   } = form
+  const report = useSaveFailure(
+    takenField(INSTANCE_NAME_TAKEN, (error) => {
+      setError('name', error)
+    })
+  )
 
   const engine = useWatch({ control, name: 'engine' })
   const topology = useWatch({ control, name: 'topology' })
@@ -120,7 +133,7 @@ const Fields = ({
   }
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
@@ -132,7 +145,6 @@ const Fields = ({
           </IconButton>
         </FormCorner>
         <div className="flex flex-col gap-6">
-          {failure === null ? null : <FormError message={failure} />}
           <div className="field-grid">
             <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
             {engineLocked ? (
@@ -200,6 +212,7 @@ const Fields = ({
             datacenters={withSaved(datacenters, saved)}
             datacentersHint={moreThanListed(datacenters)}
             servers={currentServers}
+            onServerListed={listServer}
           />
           <ParamFields />
         </div>
@@ -221,7 +234,7 @@ const Fields = ({
 export const InstanceForm = ({ current, ...props }: InstanceFormProps) => {
   const datacenters = useDatacenterOptions()
 
-  if (datacenters.failed) return <FormError message={DATACENTER_OPTIONS_UNAVAILABLE} />
+  if (datacenters.failed) return <ContentError message={DATACENTER_OPTIONS_UNAVAILABLE} />
 
   if (datacenters.page === undefined) return <Loading label="Loading the datacenters…" />
 

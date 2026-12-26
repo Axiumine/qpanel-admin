@@ -8,7 +8,6 @@ import { DeleteRegistrarDocument } from '@/api/operations/adminResource/deleteRe
 import { RegistrarsDocument } from '@/api/operations/adminResource/registrars'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus } from '@/components/ui/icons'
@@ -73,8 +72,8 @@ export const RegistrarsPage = () => {
     requestPolicy: 'network-only'
   })
 
-  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
-  const { refusal, remove } = useRowDelete<Row>(async (row) => {
+  /** A refused delete is said in a toast, and so is one that worked. */
+  const { remove } = useRowDelete<Row>(async (row) => {
     const result = await client.mutation(DeleteRegistrarDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     return result.data?.deleteRegistrar === true ? null : registrarDeleteFailure(result.error)
@@ -142,11 +141,10 @@ export const RegistrarsPage = () => {
           setPage(1)
         }}
       />
-
-      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : (
         <LoadFailure
           message={REGISTRARS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

@@ -6,7 +6,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { AppDatabaseUserConnectionDocument } from '@/api/operations/adminResource/appDatabaseUserConnection'
 import { DbAccountConnectionDocument } from '@/api/operations/adminResource/dbAccountConnection'
 import { ConnectionPanel } from '@/components/connection/ConnectionPanel'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronUp, IconPlug } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
@@ -29,7 +29,7 @@ const ConnectionBody = ({ source, error }: ConnectionBodyProps) => {
   return error === undefined ? (
     <Loading label="Loading the connection details…" />
   ) : (
-    <FormError message={connectionLoadFailure(error)} />
+    <ContentError message={connectionLoadFailure(error)} cause={error} />
   )
 }
 

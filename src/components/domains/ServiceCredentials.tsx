@@ -10,7 +10,6 @@ import { CopyBox } from '@/components/ssh/CopyBox'
 import { StoredSecret } from '@/components/ssh/StoredSecret'
 import { Badge } from '@/components/ui/Badge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
@@ -44,7 +43,7 @@ interface ServiceCredentialsProps {
 export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsProps) => {
   const client = useClient()
   const toasts = useToasts()
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (input: CredentialFormValues): Promise<string | null> => {
     const variables = { idService: service.id, input }
@@ -71,11 +70,11 @@ export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsPro
     const result = await client.mutation(DeleteServiceCredentialDocument, { id: credential.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteServiceCredential !== true) {
-      setProblem({ id: credential.id, message: credentialDeleteFailure(result.error) })
+      report(credentialDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted the credential ${credential.label}.` })
     onChanged()
   }
@@ -111,7 +110,6 @@ export const ServiceCredentials = ({ service, onChanged }: ServiceCredentialsPro
           />
         </div>
       ) : null}
-      {problem === null ? null : <FormError message={problem.message} />}
       {service.credentials.length === 0 ? <p className="text-sm text-ink-muted">No credentials.</p> : null}
       {service.credentials.map((credential) => {
         const owner = `${credential.label} of ${service.name}`

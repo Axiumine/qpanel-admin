@@ -4,7 +4,6 @@ import { useForm, useWatch } from 'react-hook-form'
 
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
@@ -12,6 +11,7 @@ import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { useSaveFailure } from '@/lib/useSaveFailure'
+import { SSH_IDENTITY_LABEL_TAKEN, SSH_KEY_LABEL_TAKEN } from '@/ssh/messages'
 import type { SshKeyFormInput, SshKeyFormValues } from '@/ssh/schemas'
 import { KEY_KIND_LABEL, KEY_KINDS, secretVariables, sshKeySchema } from '@/ssh/schemas'
 
@@ -33,7 +33,7 @@ interface SshKeyFormProps {
   /** The key being edited, which keeps its kind; `null` for a new one, whose kind is chosen. */
   saved: { readonly hasPrivateKey: boolean; readonly hasPassphrase: boolean; readonly hasPin: boolean } | null
   submitLabel: string
-  /** Saves the key and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the key and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: SshKeySaveValues) => Promise<string | null>
   onCancel: () => void
 }
@@ -47,18 +47,22 @@ type SecretName = 'privateKey' | 'passphrase' | 'pin'
  * replaces the stored one, and the remove button removes it. After each attempt the fields are emptied.
  */
 export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: SshKeyFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const [removing, setRemoving] = useState<Readonly<Partial<Record<SecretName, boolean>>>>({})
 
   const {
     register,
     control,
     handleSubmit,
+    setError,
     resetField,
     formState: { errors, isSubmitting }
   } = useForm<SshKeyFormInput, unknown, SshKeyFormValues>({
     resolver: zodResolver(sshKeySchema),
     defaultValues: initial
+  })
+  // Two sentences: the form serves the keys of a user and the shared identities.
+  const report = useSaveFailure((refusal) => {
+    if (refusal === SSH_KEY_LABEL_TAKEN || refusal === SSH_IDENTITY_LABEL_TAKEN) setError('label', { message: refusal })
   })
   const kind = useWatch({ control, name: 'kind' })
 
@@ -75,7 +79,7 @@ export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: Ss
     resetField('privateKey')
     resetField('passphrase')
     resetField('pin')
-    setFailure(refusal)
+    report(refusal)
   })
 
   const removable = (name: SecretName, noun: string, stored: boolean) => ({
@@ -95,7 +99,6 @@ export const SshKeyForm = ({ initial, saved, submitLabel, onSave, onCancel }: Ss
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         {saved === null ? (
           <SelectField label="Kind" {...register('kind')}>
             {KEY_KINDS.map((option) => (

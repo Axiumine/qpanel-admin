@@ -356,12 +356,19 @@ describe('the audit log page', () => {
       press('Apply filters')
 
       expect(screen.getByRole('alert')).toHaveTextContent(AUDIT_RANGE_REVERSED)
+      // Both days are wrong together: the first says why, the two are drawn as refused.
+      expect(screen.getByLabelText('From (UTC)')).toHaveAccessibleDescription(AUDIT_RANGE_REVERSED)
+      expect(screen.getByLabelText('From (UTC)')).toBeInvalid()
+      expect(screen.getByLabelText('To (UTC)')).toBeInvalid()
+      expect(screen.getByLabelText('To (UTC)')).not.toHaveAccessibleDescription()
       expect(listCalls(stub.calls)).toHaveLength(1)
 
       fill('To (UTC)', '2026-11-30')
       press('Apply filters')
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('From (UTC)')).toBeValid()
+      expect(screen.getByLabelText('To (UTC)')).toBeValid()
       await waitForCalls(stub.calls, 2)
       expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ filter: { from: '2026-11-30', to: '2026-11-30' } })
     })
