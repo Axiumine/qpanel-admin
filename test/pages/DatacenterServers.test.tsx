@@ -28,6 +28,7 @@ import { findToast } from '../helpers/toasts'
 
 /** What the form sends when nothing is said of the machine. */
 const NOTHING = {
+  publicReverseDns: [],
   cpuCount: null,
   ramGb: null,
   disks: [],

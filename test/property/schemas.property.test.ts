@@ -128,7 +128,11 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'renewalDate',
         'idIsoImage'
       ],
-      { disks: rows(form(['sizeGb', 'technology'])), gpus: rows(form(['idGpu', 'quantity'])) }
+      {
+        disks: rows(form(['sizeGb', 'technology'])),
+        gpus: rows(form(['idGpu', 'quantity'])),
+        reverseDns: fc.dictionary(typed, typed)
+      }
     )
   ],
   ['registrar', registrarSchema, form(['name', 'websiteUrl'])],

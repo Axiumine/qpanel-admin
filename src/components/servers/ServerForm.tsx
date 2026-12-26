@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { ServerHardwareFields } from '@/components/servers/ServerHardwareFields'
+import { ServerReverseDnsFields } from '@/components/servers/ServerReverseDnsFields'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
@@ -26,7 +27,7 @@ interface ServerFormProps {
   onCancel: () => void
 }
 
-/** The form of a server, for a new one and for an existing one: a name, its address lists, a note, and what is known of the machine. Its datacenter is the page's. */
+/** The form of a server, for a new one and for an existing one: a name, its address lists, the reverse DNS of the public ones, a note, and what is known of the machine. Its datacenter is the page's. */
 export const ServerForm = ({ initial, isoImage = null, gpus = [], submitLabel, onSave, onCancel }: ServerFormProps) => {
   const [failure, setFailure] = useSaveFailure()
 
@@ -64,6 +65,7 @@ export const ServerForm = ({ initial, isoImage = null, gpus = [], submitLabel, o
                 {...register(list)}
               />
             ))}
+            {title === 'Public IPs' ? <ServerReverseDnsFields control={control} /> : null}
           </fieldset>
         ))}
         <TextareaField label="Server notes" error={errors.notes?.message} {...register('notes')} />

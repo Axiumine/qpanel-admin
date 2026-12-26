@@ -17,8 +17,8 @@ import {
 import { serverSchema } from '@/servers/schemas'
 
 const WHOLE = 'Enter a whole number, 1 or more.'
-const NO_ADDRESS_TYPED = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '' }
-const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [] }
+const NO_ADDRESS_TYPED = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '', reverseDns: {} }
+const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [], publicReverseDns: [] }
 
 /** A form with a name, and `overrides` for what is said of the machine. */
 const parse = (overrides: Record<string, unknown>) =>
