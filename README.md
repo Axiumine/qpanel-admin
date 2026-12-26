@@ -16,13 +16,14 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
-| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
+| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*, *GPUs*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
 | `/settings/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/settings/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
 | `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password, logo, map color (only the name is required) | the same guard as `/` |
 | `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
+| `/settings/gpus` | GPU models: the list by name, add, rename and delete in place | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
@@ -89,8 +90,10 @@ session.
   `SECTIONS` table and its routes as children of `settingsRoute` (`src/router.tsx`). The sidebar keeps Settings lit on all of them. *General*
   (`src/pages/SettingsPage.tsx`) is what follows. *ISO images* (`src/components/isoImages/`): the images a server can be installed
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
-  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's page
-  shows them under *Server info*. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
+  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), GPUs, monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's
+  page shows them under *Server info*. *GPUs* (`src/pages/GpusPage.tsx`, `/settings/gpus`) is a tab of its own: the models a server can have,
+  each a name, added, renamed and deleted in place; one a server still has is not deleted. A server's form takes a row per model with how many of
+  it (1 to 64, 16 models at most, none twice), and *Server info* writes the model alone for one and `model × N` for more. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
     to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once

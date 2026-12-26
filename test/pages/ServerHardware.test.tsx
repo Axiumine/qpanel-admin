@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { GPU_OPTIONS_UNAVAILABLE } from '@/gpus/messages'
 import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
 import { dayOf } from '@/lib/format'
 import { SERVER_GONE, SERVERS_LOAD_UNAVAILABLE } from '@/servers/messages'
@@ -11,7 +12,7 @@ import { fill, press } from '../helpers/forms'
 import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
-import { isoImage, isoImagesPage, serverHardware, serverRow, serversPage } from '../helpers/servers'
+import { gpuModel, gpusPage, isoImage, isoImagesPage, serverHardware, serverRow, serversPage } from '../helpers/servers'
 import { sshJumpUsers, sshServer } from '../helpers/ssh'
 
 const SAVED = {
@@ -20,6 +21,10 @@ const SAVED = {
   disks: [
     { sizeGb: 512, technology: 'NVME' },
     { sizeGb: 4000, technology: 'HDD' }
+  ],
+  gpus: [
+    { idGpu: 'gpu-2', name: 'model-2', quantity: 2 },
+    { idGpu: 'gpu-1', name: 'model-1', quantity: 1 }
   ],
   monthlyPriceCents: 4950,
   monthlyPriceCurrency: 'EUR',
@@ -34,6 +39,7 @@ const open = async (replies: GraphQLReplies = {}) => {
     Datacenter: datacenterDetail(1),
     Servers: serversPage([serverRow(1)]),
     IsoImageOptions: isoImagesPage(),
+    Gpus: gpusPage(),
     ServerHardware: serverHardware(1, SAVED),
     UpdateServer: { data: { updateServer: { id: 'srv-1' } } },
     CreateServer: { data: { createServer: { id: 'srv-2' } } },
@@ -122,6 +128,7 @@ describe('the hardware in the form of a server', () => {
         cpuCount: 4,
         ramGb: 16,
         disks: [{ sizeGb: 200, technology: 'SATA' }],
+        gpus: [],
         monthlyPriceCents: 1250,
         monthlyPriceCurrency: 'USD',
         renewalMonths: 6,
@@ -280,6 +287,104 @@ describe('the hardware in the form of a server', () => {
   })
 })
 
+describe('the GPUs in the form of a server', () => {
+  it('adds a row of one GPU for each press, and sends the rows left', async () => {
+    const stub = await open()
+    press('Add server')
+    fill('Server name', 'db-1')
+
+    press('Add GPU')
+    expect(screen.getByLabelText('GPU 1 model')).toHaveFocus()
+    expect(screen.getByLabelText('GPU 1 quantity')).toHaveValue('1')
+    await waitFor(() => {
+      expect(options('GPU 1 model')).toEqual(['Choose a model', 'model-1', 'model-2'])
+    })
+    press('Add GPU')
+    fill('GPU 1 model', 'gpu-1')
+    fill('GPU 2 model', 'gpu-2')
+    fill('GPU 2 quantity', '4')
+    press('Remove GPU 1')
+    press('Save new server')
+
+    await waitForCalls(stub.calls, 'CreateServer', 1)
+    expect(callsOf(stub.calls, 'CreateServer')[0]?.variables).toMatchObject({
+      input: { gpus: [{ idGpu: 'gpu-2', quantity: 4 }] }
+    })
+  })
+
+  it('starts on what is saved, and sends it again', async () => {
+    const stub = await open()
+    await edit()
+
+    expect(screen.getByLabelText('GPU 1 model')).toHaveValue('gpu-2')
+    expect(screen.getByLabelText('GPU 1 quantity')).toHaveValue('2')
+    expect(screen.getByLabelText('GPU 2 model')).toHaveValue('gpu-1')
+    // The models of the server are in the list that was read, so each is offered once.
+    await waitFor(() => {
+      expect(options('GPU 1 model')).toEqual(['Choose a model', 'model-1', 'model-2'])
+    })
+    press('Save server')
+
+    await waitForCalls(stub.calls, 'UpdateServer', 1)
+    expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toMatchObject({
+      input: {
+        gpus: [
+          { idGpu: 'gpu-2', quantity: 2 },
+          { idGpu: 'gpu-1', quantity: 1 }
+        ]
+      }
+    })
+  })
+
+  it('keeps the models of the server when the list does not reach them', async () => {
+    await open({ Gpus: gpusPage([gpuModel(1)]) })
+    await edit()
+
+    await waitFor(() => {
+      expect(options('GPU 1 model')).toEqual(['Choose a model', 'model-2', 'model-1'])
+    })
+    expect(screen.getByLabelText('GPU 1 model')).toHaveValue('gpu-2')
+  })
+
+  it('says the models could not be read', async () => {
+    await open({ Gpus: refusedWithCode('INTERNAL', 'a message of the service') })
+    await edit()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(GPU_OPTIONS_UNAVAILABLE)
+    expect(screen.getByLabelText('GPU 1 model')).toHaveValue('gpu-2')
+  })
+
+  it('says beside the row why it is refused, and sends nothing', async () => {
+    const stub = await open()
+    press('Add server')
+    fill('Server name', 'db-1')
+    press('Add GPU')
+    fill('GPU 1 quantity', '0')
+
+    press('Save new server')
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('GPU 1 model')).toHaveAccessibleDescription('Choose a GPU model.')
+    })
+    expect(screen.getByLabelText('GPU 1 quantity')).toHaveAccessibleDescription('Enter a whole number from 1 to 64.')
+    expect(callsOf(stub.calls, 'CreateServer')).toHaveLength(0)
+  })
+
+  it('takes no more than 16 models', async () => {
+    const gpus = Array.from({ length: 15 }, (_, index) => ({
+      idGpu: `gpu-${String(index)}`,
+      name: `model-${String(index)}`,
+      quantity: 1
+    }))
+    await open({ ServerHardware: serverHardware(1, { gpus }) })
+    await edit()
+
+    press('Add GPU')
+
+    expect(screen.queryByRole('button', { name: 'Add GPU' })).not.toBeInTheDocument()
+  })
+})
+
 describe('the server info of a server page', () => {
   const page = async (overrides: Record<string, unknown>) => {
     stubGraphQL({ SshServer: sshServer(overrides), SshJumpUsers: sshJumpUsers() })
@@ -289,11 +394,11 @@ describe('the server info of a server page', () => {
   const card = () => screen.getByRole('region', { name: 'Server info' })
   const lines = () => [...card().querySelectorAll('dt')].map((term) => [term.textContent, term.nextSibling?.textContent])
 
-  it('puts an icon before the CPUs, the RAM, the disks and the monthly price alone', async () => {
+  it('puts an icon before the CPUs, the RAM, the disks, the GPUs and the monthly price alone', async () => {
     await page(SAVED)
 
     const withIcon = [...card().querySelectorAll('dt')].filter((term) => term.querySelector('svg') !== null)
-    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Disks', 'Monthly price'])
+    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Disks', 'GPUs', 'Monthly price'])
   })
 
   it('writes what is known, with the picture of the ISO image', async () => {
@@ -304,6 +409,7 @@ describe('the server info of a server page', () => {
       ['CPUs', '8'],
       ['RAM', '32 GB'],
       ['Disks', '512 GB NVMe, 4,000 GB HDD'],
+      ['GPUs', 'model-2 × 2, model-1'],
       ['Monthly price', '€49.50'],
       ['Renewal', 'Every 12 months'],
       ['Renewal date', dayOf('2026-01-31')],

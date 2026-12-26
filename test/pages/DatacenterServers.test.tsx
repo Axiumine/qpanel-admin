@@ -31,6 +31,7 @@ const NOTHING = {
   cpuCount: null,
   ramGb: null,
   disks: [],
+  gpus: [],
   monthlyPriceCents: null,
   monthlyPriceCurrency: 'EUR',
   renewalMonths: null,

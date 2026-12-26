@@ -12,7 +12,8 @@ const TAB_CLASS =
 const SECTIONS = [
   { to: '/settings', label: 'General', exact: true },
   { to: '/settings/registrars', label: 'Registrars', exact: false },
-  { to: '/settings/datacenter-providers', label: 'Datacenter providers', exact: false }
+  { to: '/settings/datacenter-providers', label: 'Datacenter providers', exact: false },
+  { to: '/settings/gpus', label: 'GPUs', exact: false }
 ] as const
 
 /** The frame of every page under `/settings`: the tabs, and below them the page. Each page keeps its own heading. */

@@ -10,7 +10,9 @@ import {
   hardwareToFormInput,
   RENEWAL_MONTHS,
   renewalText,
-  SERVER_DISKS_MAX
+  SERVER_DISKS_MAX,
+  SERVER_GPU_MODELS_MAX,
+  SERVER_GPU_QUANTITY_MAX
 } from '@/servers/hardware'
 import { serverSchema } from '@/servers/schemas'
 
@@ -31,6 +33,10 @@ const SAVED = {
     { sizeGb: 512, technology: 'NVME' },
     { sizeGb: 4000, technology: 'HDD' },
     { sizeGb: 960, technology: 'SATA' }
+  ],
+  gpus: [
+    { idGpu: 'gpu-1', name: 'RTX 4090', quantity: 2 },
+    { idGpu: 'gpu-2', name: 'A100', quantity: 1 }
   ],
   monthlyPriceCents: 4950,
   monthlyPriceCurrency: 'EUR',
@@ -59,6 +65,7 @@ describe('the hardware of the server form', () => {
       cpuCount: null,
       ramGb: null,
       disks: [],
+      gpus: [],
       monthlyPriceCents: null,
       monthlyPriceCurrency: 'EUR',
       renewalMonths: null,
@@ -112,6 +119,44 @@ describe('the hardware of the server form', () => {
   })
 })
 
+describe('the GPUs of the server form', () => {
+  const TWICE = 'This model is already listed: change its quantity instead.'
+  const RANGE = 'Enter a whole number from 1 to 64.'
+  const gpu = { idGpu: 'gpu-1', quantity: '1' }
+
+  it('are 16 models at most, of 64 each', () => {
+    expect(SERVER_GPU_MODELS_MAX).toBe(16)
+    expect(SERVER_GPU_QUANTITY_MAX).toBe(64)
+  })
+
+  it('reads each model with its quantity as a number', () => {
+    const typed = [
+      { idGpu: 'gpu-1', quantity: ' 64 ' },
+      { idGpu: 'gpu-2', quantity: '1' }
+    ]
+
+    expect(parse({ gpus: typed }).data?.gpus).toEqual([
+      { idGpu: 'gpu-1', quantity: 64 },
+      { idGpu: 'gpu-2', quantity: 1 }
+    ])
+  })
+
+  it.each(['', '0', '65', '1.5', 'two'])('refuses a quantity of «%s»', (quantity) => {
+    expect(issuesOf({ gpus: [{ ...gpu, quantity }] })).toEqual([['gpus.0.quantity', RANGE]])
+  })
+
+  it('wants a model in each row', () => {
+    expect(issuesOf({ gpus: [{ ...gpu, idGpu: '' }] })).toEqual([['gpus.0.idGpu', 'Choose a GPU model.']])
+  })
+
+  it('refuses a model listed twice, on each row after the first', () => {
+    expect(issuesOf({ gpus: [gpu, { ...gpu, idGpu: 'gpu-2' }, gpu, gpu] })).toEqual([
+      ['gpus.2.idGpu', TWICE],
+      ['gpus.3.idGpu', TWICE]
+    ])
+  })
+})
+
 describe('hardwareToFormInput', () => {
   it('writes what is saved as the fields hold it', () => {
     expect(hardwareToFormInput(SAVED)).toEqual({
@@ -122,6 +167,10 @@ describe('hardwareToFormInput', () => {
         { sizeGb: '4000', technology: 'HDD' },
         { sizeGb: '960', technology: 'SATA' }
       ],
+      gpus: [
+        { idGpu: 'gpu-1', quantity: '2' },
+        { idGpu: 'gpu-2', quantity: '1' }
+      ],
       monthlyPrice: '49.50',
       monthlyPriceCurrency: 'EUR',
       renewalMonths: '12',
@@ -131,12 +180,13 @@ describe('hardwareToFormInput', () => {
   })
 
   it('leaves blank what is not known', () => {
-    expect(hardwareToFormInput({ disks: [], monthlyPriceCurrency: 'EUR' })).toEqual(EMPTY_HARDWARE)
+    expect(hardwareToFormInput({ disks: [], gpus: [], monthlyPriceCurrency: 'EUR' })).toEqual(EMPTY_HARDWARE)
     expect(
       hardwareToFormInput({
         cpuCount: null,
         ramGb: null,
         disks: [],
+        gpus: [],
         monthlyPriceCents: null,
         monthlyPriceCurrency: 'EUR',
         renewalMonths: null,
@@ -165,6 +215,7 @@ describe('hardwareLines', () => {
       ['CPUs', '16'],
       ['RAM', '64 GB'],
       ['Disks', '512 GB NVMe, 4,000 GB HDD, 960 GB SATA'],
+      ['GPUs', 'RTX 4090 × 2, A100'],
       ['Monthly price', '€49.50'],
       ['Renewal', 'Every 12 months'],
       ['Renewal date', dayOf('2026-01-31')]
@@ -172,13 +223,16 @@ describe('hardwareLines', () => {
   })
 
   it('writes a price of nothing, and nothing when nothing is known', () => {
-    expect(hardwareLines({ disks: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' })).toEqual([['Monthly price', '€0.00']])
-    expect(hardwareLines({ disks: [], monthlyPriceCurrency: 'EUR' })).toEqual([])
+    expect(hardwareLines({ disks: [], gpus: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' })).toEqual([
+      ['Monthly price', '€0.00']
+    ])
+    expect(hardwareLines({ disks: [], gpus: [], monthlyPriceCurrency: 'EUR' })).toEqual([])
     expect(
       hardwareLines({
         cpuCount: null,
         ramGb: null,
         disks: [],
+        gpus: [],
         monthlyPriceCents: null,
         monthlyPriceCurrency: 'EUR',
         renewalMonths: null
@@ -188,7 +242,7 @@ describe('hardwareLines', () => {
 
   it('writes the next renewal after the day it is counted from', () => {
     expect(
-      hardwareLines({ disks: [], monthlyPriceCurrency: 'EUR', renewalDate: '2026-01-31', nextRenewalOn: '2026-12-31' })
+      hardwareLines({ disks: [], gpus: [], monthlyPriceCurrency: 'EUR', renewalDate: '2026-01-31', nextRenewalOn: '2026-12-31' })
     ).toEqual([
       ['Renewal date', dayOf('2026-01-31')],
       ['Next renewal', dayOf('2026-12-31')]

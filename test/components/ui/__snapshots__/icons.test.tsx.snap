@@ -462,6 +462,40 @@ exports[`icons > draws IconGlobe 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconGpu 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M3 3v18"
+    />
+    <path
+      d="M3 6h17a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3"
+    />
+    <circle
+      cx="15"
+      cy="11.5"
+      r="3"
+    />
+    <path
+      d="M7 10v3"
+    />
+    <path
+      d="M7 17v3h6v-3"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconKey 1`] = `
 <div>
   <svg

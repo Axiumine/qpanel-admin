@@ -18,6 +18,8 @@ interface ServerFormProps {
   initial: ServerFormInput
   /** The ISO image the server has, for the picker to offer at once. */
   isoImage?: { readonly id: string; readonly name: string } | null
+  /** The GPUs the server has, with their names, for the same reason. */
+  gpus?: readonly { readonly idGpu: string; readonly name: string }[]
   submitLabel: string
   /** Saves the server and answers why it could not (a sentence for the form to show), or `null` when it worked. */
   onSave: (values: ServerFormValues) => Promise<string | null>
@@ -25,7 +27,7 @@ interface ServerFormProps {
 }
 
 /** The form of a server, for a new one and for an existing one: a name, its address lists, a note, and what is known of the machine. Its datacenter is the page's. */
-export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCancel }: ServerFormProps) => {
+export const ServerForm = ({ initial, isoImage = null, gpus = [], submitLabel, onSave, onCancel }: ServerFormProps) => {
   const [failure, setFailure] = useSaveFailure()
 
   const {
@@ -65,7 +67,7 @@ export const ServerForm = ({ initial, isoImage = null, submitLabel, onSave, onCa
           </fieldset>
         ))}
         <TextareaField label="Server notes" error={errors.notes?.message} {...register('notes')} />
-        <ServerHardwareFields control={control} register={register} errors={errors} current={isoImage} />
+        <ServerHardwareFields control={control} register={register} errors={errors} current={isoImage} currentGpus={gpus} />
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />
     </form>

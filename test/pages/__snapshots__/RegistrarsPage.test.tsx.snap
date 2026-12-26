@@ -245,6 +245,12 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
             >
               Datacenter providers
             </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings/gpus"
+            >
+              GPUs
+            </a>
           </nav>
           <div
             class="flex flex-col gap-4"

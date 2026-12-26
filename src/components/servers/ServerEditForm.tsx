@@ -51,6 +51,7 @@ export const ServerEditForm = ({ server, onSave, onCancel }: ServerEditFormProps
     <ServerForm
       initial={serverToFormInput({ ...server, ...hardware })}
       isoImage={hardware.isoImage ?? null}
+      gpus={hardware.gpus}
       submitLabel="Save server"
       onSave={onSave}
       onCancel={onCancel}

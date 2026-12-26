@@ -629,7 +629,8 @@ describe('the sections of the settings', () => {
     ).toEqual([
       ['General', '/settings'],
       ['Registrars', '/settings/registrars'],
-      ['Datacenter providers', '/settings/datacenter-providers']
+      ['Datacenter providers', '/settings/datacenter-providers'],
+      ['GPUs', '/settings/gpus']
     ])
     expect(tab('General')).toHaveAttribute('aria-current', 'page')
     expect(tab('Registrars')).not.toHaveAttribute('aria-current')

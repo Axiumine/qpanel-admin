@@ -21,6 +21,14 @@ export const renewalText = (months: number): string => (months === 1 ? 'Every mo
 /** The most disks of one server, as the service holds it (its `SERVER_DISKS_MAX`). */
 export const SERVER_DISKS_MAX = 64
 
+/** The most GPU models of one server, and the most GPUs of one model, as the service holds them. */
+export const SERVER_GPU_MODELS_MAX = 16
+export const SERVER_GPU_QUANTITY_MAX = 64
+
+const GPU_MODEL_MESSAGE = 'Choose a GPU model.'
+const GPU_TWICE_MESSAGE = 'This model is already listed: change its quantity instead.'
+const GPU_QUANTITY_MESSAGE = `Enter a whole number from 1 to ${String(SERVER_GPU_QUANTITY_MAX)}.`
+
 /** The most a count or a size can be: GraphQL's `Int` is 32 bits. */
 const AMOUNT_MAX = 2_147_483_647
 
@@ -43,6 +51,32 @@ const optionalAmount = z
   .string()
   .trim()
   .transform((text, context) => (text === '' ? null : amountOf(text, context)))
+
+/** How many GPUs of a model, as typed: 1 to `SERVER_GPU_QUANTITY_MAX`. */
+const gpuQuantityField = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    const quantity = wholeNumberBetween(text, 1, SERVER_GPU_QUANTITY_MAX)
+
+    if (quantity === null) {
+      context.addIssue(GPU_QUANTITY_MESSAGE)
+      return z.NEVER
+    }
+
+    return quantity
+  })
+
+/** The GPUs listed: each row names a model and how many of it, and no model has two rows. */
+const gpusField = z
+  .array(z.object({ idGpu: z.string().min(1, GPU_MODEL_MESSAGE), quantity: gpuQuantityField }))
+  .superRefine((gpus, context) => {
+    gpus.forEach(({ idGpu }, index) => {
+      if (gpus.findIndex((other) => other.idGpu === idGpu) < index) {
+        context.addIssue({ code: 'custom', message: GPU_TWICE_MESSAGE, path: [index, 'idGpu'] })
+      }
+    })
+  })
 
 /** A price of a month as typed, kept in cents of its currency; blank for none. */
 const monthlyPriceField = z.string().transform((text, context) => {
@@ -70,11 +104,12 @@ const renewalDateField = z.string().transform((date, context) => {
   return date
 })
 
-/** The fields of the server form about the machine and its cost, every one optional; a disk that is listed is filled in. */
+/** The fields of the server form about the machine and its cost, every one optional; a disk or a GPU that is listed is filled in. */
 export const hardwareShape = {
   cpuCount: optionalAmount,
   ramGb: optionalAmount,
   disks: z.array(z.object({ sizeGb: z.string().trim().transform(amountOf), technology: z.enum(DISK_TECHNOLOGIES) })),
+  gpus: gpusField,
   monthlyPrice: monthlyPriceField,
   monthlyPriceCurrency: z.enum(CURRENCIES),
   renewalMonths: z.enum(['', ...RENEWAL_MONTHS]).transform((text) => (text === '' ? null : Number(text))),
@@ -86,6 +121,7 @@ export interface HardwareFormInput {
   cpuCount: string
   ramGb: string
   disks: { sizeGb: string; technology: DiskTechnology }[]
+  gpus: { idGpu: string; quantity: string }[]
   monthlyPrice: string
   monthlyPriceCurrency: Currency
   renewalMonths: '' | (typeof RENEWAL_MONTHS)[number]
@@ -97,6 +133,7 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
   cpuCount: '',
   ramGb: '',
   disks: [],
+  gpus: [],
   monthlyPrice: '',
   monthlyPriceCurrency: 'EUR',
   renewalMonths: '',
@@ -109,6 +146,7 @@ export interface Hardware {
   readonly cpuCount?: number | null
   readonly ramGb?: number | null
   readonly disks: readonly { readonly sizeGb: number; readonly technology: DiskTechnology }[]
+  readonly gpus: readonly { readonly idGpu: string; readonly name: string; readonly quantity: number }[]
   readonly monthlyPriceCents?: number | null
   readonly monthlyPriceCurrency: Currency
   readonly renewalMonths?: number | null
@@ -125,6 +163,7 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   cpuCount: textOf(server.cpuCount),
   ramGb: textOf(server.ramGb),
   disks: server.disks.map(({ sizeGb, technology }) => ({ sizeGb: String(sizeGb), technology })),
+  gpus: server.gpus.map(({ idGpu, quantity }) => ({ idGpu, quantity: String(quantity) })),
   monthlyPrice: server.monthlyPriceCents == null ? '' : centsToEuros(server.monthlyPriceCents),
   monthlyPriceCurrency: server.monthlyPriceCurrency,
   // The service answers one of them: its own check and the database's hold it to the list.
@@ -144,6 +183,11 @@ export const hardwareLines = (server: Hardware): [string, string][] => {
   if (server.cpuCount != null) lines.push(['CPUs', formatNumber(server.cpuCount)])
   if (server.ramGb != null) lines.push(['RAM', `${formatNumber(server.ramGb)} GB`])
   if (server.disks.length > 0) lines.push(['Disks', server.disks.map(diskText).join(', ')])
+  if (server.gpus.length > 0)
+    lines.push([
+      'GPUs',
+      server.gpus.map(({ name, quantity }) => (quantity > 1 ? `${name} × ${formatNumber(quantity)}` : name)).join(', ')
+    ])
   if (server.monthlyPriceCents != null)
     lines.push(['Monthly price', formatMoney(server.monthlyPriceCents, server.monthlyPriceCurrency)])
   if (server.renewalMonths != null) lines.push(['Renewal', renewalText(server.renewalMonths)])
