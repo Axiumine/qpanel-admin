@@ -58,7 +58,7 @@ describe('the datacenter providers page', () => {
     const first = rowOf('Provider 1')
     expect(within(first).getByRole('link', { name: 'https://provider-1.example' })).toHaveAttribute('target', '_blank')
     expect(within(first).getByText('user-1')).toBeInTheDocument()
-    expect(within(first).getByRole('button', { name: 'Show password of Provider 1' })).toBeEnabled()
+    expect(within(first).getByRole('button', { name: 'Show password of Provider 1' })).not.toHaveAttribute('aria-disabled')
     expect(within(first).getByRole('link', { name: 'Edit datacenter provider Provider 1' })).toHaveAttribute(
       'href',
       `${PATH}/prov-1/edit`
@@ -71,7 +71,7 @@ describe('the datacenter providers page', () => {
         .slice(1, 3)
         .map((cell) => cell.textContent)
     ).toEqual(['—', '—'])
-    expect(within(second).getByRole('button', { name: 'Show password of Provider 2' })).toBeDisabled()
+    expect(within(second).getByRole('button', { name: 'Show password of Provider 2' })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('reveals a password only when asked, by the id of its secret', async () => {
