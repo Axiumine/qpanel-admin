@@ -247,7 +247,7 @@ describe('the GPU models of the settings', () => {
     press('Delete GPU model model-1')
     await confirmDelete()
 
-    expect(await findToast('Deleted model-1.')).toBeInTheDocument()
+    await findToast('Deleted model-1.')
     expect(callsOf(calls, 'DeleteGpu')[0]?.variables).toStrictEqual({ id: 'gpu-1' })
     await waitForCalls(calls, 'Gpus', 2)
   })

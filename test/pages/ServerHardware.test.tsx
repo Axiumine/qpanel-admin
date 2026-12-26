@@ -336,11 +336,21 @@ describe('the GPUs in the form of a server', () => {
     })
   })
 
-  it('offers no model but the choice to make until the list is read, and asks for it each time a form is opened', async () => {
-    const stub = await open({ Gpus: [{ pending: true }, gpusPage()] })
+  it('offers no model but the choice to make until the list is read', async () => {
+    await open({ Gpus: { pending: true } })
     press('Add server')
     press('Add GPU')
+
     expect(options('GPU 1 model')).toEqual(['Choose a model'])
+  })
+
+  it('asks for the models again each time a form is opened', async () => {
+    const stub = await open()
+    press('Add server')
+    press('Add GPU')
+    await waitFor(() => {
+      expect(options('GPU 1 model')).toHaveLength(3)
+    })
 
     press('Cancel server form')
     press('Add server')

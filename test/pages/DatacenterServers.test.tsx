@@ -469,7 +469,7 @@ describe('the servers of a datacenter', () => {
       press('Save server')
 
       await waitFor(() => {
-        expect(cells()).toEqual([['renamed', '—', '—', '—', '28/11/2026', '']])
+        expect(cells()).toEqual([['—', 'renamed', '—', '—', '—', '28/11/2026', '']])
       })
       expect(screen.queryByLabelText('Server name')).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'UpdateServer')[0]).toMatchObject({
