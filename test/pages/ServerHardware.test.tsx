@@ -22,6 +22,7 @@ const SAVED = {
     { sizeGb: 4000, technology: 'HDD' }
   ],
   monthlyPriceCents: 4950,
+  monthlyPriceCurrency: 'EUR',
   renewalMonths: 12,
   renewalDate: '2026-01-31',
   isoImage: { id: 'iso-2', name: 'image-2' }
@@ -97,7 +98,11 @@ describe('the hardware in the form of a server', () => {
     fill('Disk 2 size (GB)', '200')
     fill('Disk 2 technology', 'SATA')
     press('Remove disk 1')
-    fill('Monthly price (EUR)', '12.50')
+    fill('Monthly price', '12.50')
+    // Euro is what the form starts on.
+    expect(screen.getByLabelText('Price currency')).toHaveValue('EUR')
+    expect(options('Price currency')).toEqual(['EUR', 'USD', 'GBP', 'CHF'])
+    fill('Price currency', 'USD')
     fill('Renewed', '6')
     fill('Renewal date', '2027-01-31')
     fill('ISO image', 'iso-1')
@@ -118,6 +123,7 @@ describe('the hardware in the form of a server', () => {
         ramGb: 16,
         disks: [{ sizeGb: 200, technology: 'SATA' }],
         monthlyPriceCents: 1250,
+        monthlyPriceCurrency: 'USD',
         renewalMonths: 6,
         renewalDate: '2027-01-31',
         idIsoImage: 'iso-1'
@@ -134,7 +140,8 @@ describe('the hardware in the form of a server', () => {
     expect(screen.getByLabelText('RAM (GB)')).toHaveValue('32')
     expect(screen.getByLabelText('Disk 1 size (GB)')).toHaveValue('512')
     expect(screen.getByLabelText('Disk 2 technology')).toHaveValue('HDD')
-    expect(screen.getByLabelText('Monthly price (EUR)')).toHaveValue('49.50')
+    expect(screen.getByLabelText('Monthly price')).toHaveValue('49.50')
+    expect(screen.getByLabelText('Price currency')).toHaveValue('EUR')
     expect(screen.getByLabelText('Renewed')).toHaveValue('12')
     expect(screen.getByLabelText('Renewal date')).toHaveValue('2026-01-31')
     expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
@@ -150,6 +157,7 @@ describe('the hardware in the form of a server', () => {
       input: {
         cpuCount: 8,
         monthlyPriceCents: 4950,
+        monthlyPriceCurrency: 'EUR',
         renewalMonths: 12,
         renewalDate: '2026-01-31',
         idIsoImage: 'iso-2',

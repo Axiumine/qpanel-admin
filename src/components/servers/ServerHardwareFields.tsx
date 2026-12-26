@@ -10,7 +10,14 @@ import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
-import { DISK_TECHNOLOGIES, DISK_TECHNOLOGY_LABEL, RENEWAL_MONTHS, renewalText, SERVER_DISKS_MAX } from '@/servers/hardware'
+import {
+  CURRENCIES,
+  DISK_TECHNOLOGIES,
+  DISK_TECHNOLOGY_LABEL,
+  RENEWAL_MONTHS,
+  renewalText,
+  SERVER_DISKS_MAX
+} from '@/servers/hardware'
 import type { ServerFormInput, ServerFormValues } from '@/servers/schemas'
 
 interface ServerHardwareFieldsProps {
@@ -90,12 +97,19 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
       </fieldset>
 
       <TextField
-        label="Monthly price (EUR)"
+        label="Monthly price"
         inputMode="decimal"
         autoComplete="off"
         error={errors.monthlyPrice?.message}
         {...register('monthlyPrice')}
       />
+      <SelectField label="Price currency" {...register('monthlyPriceCurrency')}>
+        {CURRENCIES.map((currency) => (
+          <option key={currency} value={currency}>
+            {currency}
+          </option>
+        ))}
+      </SelectField>
       <SelectField label="Renewed" {...register('renewalMonths')}>
         <option value="">Not set</option>
         {RENEWAL_MONTHS.map((months) => (

@@ -32,6 +32,7 @@ const NOTHING = {
   ramGb: null,
   disks: [],
   monthlyPriceCents: null,
+  monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
   renewalDate: null,
   idIsoImage: null

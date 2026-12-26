@@ -1,7 +1,7 @@
-import type { DiskTechnology } from '@gql/adminResource/graphql'
+import type { Currency, DiskTechnology } from '@gql/adminResource/graphql'
 import { z } from 'zod'
 
-import { centsToEuros, eurosToCents, formatEur } from '@/domains/money'
+import { centsToEuros, eurosToCents, formatMoney } from '@/domains/money'
 import { isCalendarDate, wholeNumberBetween } from '@/domains/schemas'
 import { dayOf, formatNumber } from '@/lib/format'
 
@@ -9,6 +9,9 @@ import { dayOf, formatNumber } from '@/lib/format'
 export const DISK_TECHNOLOGIES = ['HDD', 'SATA', 'NVME'] as const satisfies readonly DiskTechnology[]
 
 export const DISK_TECHNOLOGY_LABEL: Readonly<Record<DiskTechnology, string>> = { HDD: 'HDD', SATA: 'SATA', NVME: 'NVMe' }
+
+/** The currencies of a monthly price, in the order a picker offers them: the first is the default. */
+export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF'] as const satisfies readonly Currency[]
 
 /** How many months a renewal can cover, as the service takes them (its `SERVER_RENEWAL_MONTHS`). */
 export const RENEWAL_MONTHS = ['1', '2', '4', '6', '12', '24', '36', '48'] as const
@@ -41,14 +44,14 @@ const optionalAmount = z
   .trim()
   .transform((text, context) => (text === '' ? null : amountOf(text, context)))
 
-/** A price of a month typed in euro, kept in cents; blank for none. */
+/** A price of a month as typed, kept in cents of its currency; blank for none. */
 const monthlyPriceField = z.string().transform((text, context) => {
   if (text.trim() === '') return null
 
   const cents = eurosToCents(text)
 
   if (cents === null) {
-    context.addIssue(`Enter the price in euro, such as ${centsToEuros(1250)}.`)
+    context.addIssue(`Enter the price as a number, such as ${centsToEuros(1250)}.`)
     return z.NEVER
   }
 
@@ -73,6 +76,7 @@ export const hardwareShape = {
   ramGb: optionalAmount,
   disks: z.array(z.object({ sizeGb: z.string().trim().transform(amountOf), technology: z.enum(DISK_TECHNOLOGIES) })),
   monthlyPrice: monthlyPriceField,
+  monthlyPriceCurrency: z.enum(CURRENCIES),
   renewalMonths: z.enum(['', ...RENEWAL_MONTHS]).transform((text) => (text === '' ? null : Number(text))),
   renewalDate: renewalDateField,
   idIsoImage: z.string().transform((id) => (id === '' ? null : id))
@@ -83,6 +87,7 @@ export interface HardwareFormInput {
   ramGb: string
   disks: { sizeGb: string; technology: DiskTechnology }[]
   monthlyPrice: string
+  monthlyPriceCurrency: Currency
   renewalMonths: '' | (typeof RENEWAL_MONTHS)[number]
   renewalDate: string
   idIsoImage: string
@@ -93,6 +98,7 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
   ramGb: '',
   disks: [],
   monthlyPrice: '',
+  monthlyPriceCurrency: 'EUR',
   renewalMonths: '',
   renewalDate: '',
   idIsoImage: ''
@@ -104,6 +110,7 @@ export interface Hardware {
   readonly ramGb?: number | null
   readonly disks: readonly { readonly sizeGb: number; readonly technology: DiskTechnology }[]
   readonly monthlyPriceCents?: number | null
+  readonly monthlyPriceCurrency: Currency
   readonly renewalMonths?: number | null
   readonly renewalDate?: string | null
   /** Worked out by the service from the two above, so only an answer that is read carries it. */
@@ -119,6 +126,7 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   ramGb: textOf(server.ramGb),
   disks: server.disks.map(({ sizeGb, technology }) => ({ sizeGb: String(sizeGb), technology })),
   monthlyPrice: server.monthlyPriceCents == null ? '' : centsToEuros(server.monthlyPriceCents),
+  monthlyPriceCurrency: server.monthlyPriceCurrency,
   // The service answers one of them: its own check and the database's hold it to the list.
   renewalMonths: textOf(server.renewalMonths) as HardwareFormInput['renewalMonths'],
   renewalDate: server.renewalDate ?? '',
@@ -136,7 +144,8 @@ export const hardwareLines = (server: Hardware): [string, string][] => {
   if (server.cpuCount != null) lines.push(['CPUs', formatNumber(server.cpuCount)])
   if (server.ramGb != null) lines.push(['RAM', `${formatNumber(server.ramGb)} GB`])
   if (server.disks.length > 0) lines.push(['Disks', server.disks.map(diskText).join(', ')])
-  if (server.monthlyPriceCents != null) lines.push(['Monthly price', formatEur(server.monthlyPriceCents)])
+  if (server.monthlyPriceCents != null)
+    lines.push(['Monthly price', formatMoney(server.monthlyPriceCents, server.monthlyPriceCurrency)])
   if (server.renewalMonths != null) lines.push(['Renewal', renewalText(server.renewalMonths)])
   if (server.renewalDate != null) lines.push(['Renewal date', dayOf(server.renewalDate)])
   if (server.nextRenewalOn != null) lines.push(['Next renewal', dayOf(server.nextRenewalOn)])
