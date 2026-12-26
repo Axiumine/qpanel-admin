@@ -176,7 +176,9 @@ describe('the audit log page', () => {
       await open({
         AuditEvents: auditPage([auditEvent(3, { action: 'secret_revealed', entityType: 'secret', entityId: 'sec-7', ip: null })])
       })
-      const [when, action, about, ip, button] = within(table()).getAllByRole('cell')
+      const [when, action, about, ip, button] = within(table())
+        .getAllByRole('cell')
+        .filter((cell) => cell.closest('tbody') !== null)
 
       for (const cell of [when, action, about, ip, button]) expect(cell).toHaveClass('px-2', 'py-2')
       for (const header of within(table()).getAllByRole('columnheader')) expect(header).toHaveClass('px-2', 'py-2')
