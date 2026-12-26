@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -6,7 +6,7 @@ import { PROVIDER_GONE, PROVIDER_LOAD_UNAVAILABLE } from '@/datacenters/provider
 import { SERVERS_LOAD_UNAVAILABLE } from '@/servers/messages'
 
 import { columnsOf } from '../helpers/credentials'
-import { datacenterProviderDetail } from '../helpers/datacenters'
+import { datacenterProviderDetail, datacenterProvidersPage } from '../helpers/datacenters'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
@@ -40,11 +40,28 @@ describe('the servers of a datacenter provider', () => {
     expect(names()).toEqual(['server-1', 'server-2'])
     expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
     expect(listCalls(stub.calls)[0]).toMatchObject({
       url: ENDPOINT.adminResource,
       variables: { idDatacenterProvider: 'prov-1', sort: [], limit: 25, offset: 0 }
     })
     expect(stub.calls.find((call) => call.operationName === 'DatacenterProvider')?.variables).toEqual({ id: 'prov-1' })
+  })
+
+  it('asks for the provider again each time it is opened, and never answers from the cache', async () => {
+    const stub = stubGraphQL({
+      DatacenterProvider: [datacenterProviderDetail(1), datacenterProviderDetail(1, { name: 'Renamed' })],
+      ProviderServers: serversPage([]),
+      DatacenterProviders: datacenterProvidersPage([])
+    })
+    const { router } = await renderRoute(PATH)
+    await screen.findByRole('heading', { level: 1, name: 'Servers of Provider 1' })
+
+    await act(() => router.navigate({ to: '/settings/datacenter-providers' }))
+    await act(() => router.navigate({ to: '/datacenter-providers/$id/servers', params: { id: 'prov-1' } }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Servers of Renamed' })).toBeInTheDocument()
+    expect(stub.calls.filter((call) => call.operationName === 'DatacenterProvider')).toHaveLength(2)
   })
 
   it('shows each server with its note, its datacenter and the created day, linked to both pages', async () => {

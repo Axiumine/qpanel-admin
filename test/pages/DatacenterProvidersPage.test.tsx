@@ -171,6 +171,8 @@ describe('the datacenter providers page', () => {
     const { stub } = await open({ DatacenterProviders: datacenterProvidersPage([datacenterProvider(1)]) })
     const options = within(screen.getByLabelText('Filter Password')).getAllByRole('option')
     expect(options.map((option) => option.getAttribute('label'))).toEqual(['All', 'Set', 'Not set'])
+    // Each choice has a value of its own: an empty one is "All", which filters nothing.
+    expect(options.map((option) => option.getAttribute('value'))).toEqual(['', 'set', 'none'])
 
     fill('Filter Password', 'none')
 

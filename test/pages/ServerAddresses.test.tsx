@@ -6,7 +6,7 @@ import { renderRoute } from '../helpers/render'
 import { sshServer } from '../helpers/ssh'
 
 /** The page of `srv-1`, with these address lists. */
-const open = async (lists: Record<string, string[]> = {}) => {
+const open = async (lists: Record<string, unknown> = {}) => {
   stubGraphQL({ SshServer: sshServer(lists) })
   await renderRoute('/servers/srv-1')
   await screen.findByRole('heading', { level: 1, name: 'server-1' })
@@ -32,6 +32,18 @@ describe('the addresses of the server page', () => {
       ['Private IPv6', 'fd00::1']
     ])
     expect(linesOf('Floating IPs')).toEqual([['Floating IPv4 or IPv6', '2001:db8::9']])
+  })
+
+  it('writes the reverse DNS name beside the public address alone, not beside the same address in another group', async () => {
+    const address = '203.0.113.5'
+    await open({
+      publicIpv4: [address],
+      floatingIps: [address],
+      publicReverseDns: [{ address, name: 'web1.example.com' }]
+    })
+
+    expect(linesOf('Public IPs')[0]).toEqual(['Public IPv4', '203.0.113.5 (web1.example.com)'])
+    expect(linesOf('Floating IPs')).toEqual([['Floating IPv4 or IPv6', address]])
   })
 
   it('puts an icon before every address list', async () => {
