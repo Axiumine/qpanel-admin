@@ -16,7 +16,7 @@ import { NoteText } from '@/components/ui/NoteText'
 import { RecordDates } from '@/components/ui/RecordDates'
 import { datacenterLoadFailure } from '@/datacenters/messages'
 import { useProviderLooks } from '@/datacenters/useProviderLogos'
-import { coordinatesOf, EMPTY_CELL } from '@/lib/format'
+import { EMPTY_CELL } from '@/lib/format'
 
 /** Loaded when first shown, with the borders of the world it tells a country from. */
 const CountryFlag = lazy(async () => ({ default: (await import('@/components/datacenters/CountryFlag')).CountryFlag }))
@@ -76,7 +76,7 @@ export const DatacenterDetailPage = () => {
           <Suspense fallback={null}>
             <CountryFlag latitude={place.latitude} longitude={place.longitude} />
           </Suspense>
-          {`${place.name} (${coordinatesOf(place)})`}
+          {place.name}
         </span>
       ) : (
         EMPTY_CELL
