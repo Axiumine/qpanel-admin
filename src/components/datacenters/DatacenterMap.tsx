@@ -11,6 +11,8 @@ export interface MapLocation {
   readonly id: string
   readonly name: string
   readonly providerName?: string | null
+  readonly providerColor?: string | null
+  readonly providerLogoDataUrl?: string | null | undefined
   readonly geoRegion: { readonly name: string; readonly latitude: number; readonly longitude: number }
   readonly servers: readonly string[]
 }
@@ -42,20 +44,55 @@ const popupOf = (location: MapLocation, onOpen: (id: string) => void): HTMLEleme
   })
   box.append(link)
 
-  const lines = [
-    location.geoRegion.name,
-    ...(location.providerName ? [location.providerName] : []),
-    location.servers.length === 0 ? 'No servers' : `Servers: ${location.servers.join(', ')}`
-  ]
-
-  for (const line of lines) {
+  const line = (text: string): HTMLDivElement => {
     const paragraph = document.createElement('div')
 
-    paragraph.textContent = line
+    paragraph.textContent = text
     box.append(paragraph)
+
+    return paragraph
   }
 
+  line(location.geoRegion.name)
+
+  if (location.providerName) {
+    const provider = line(location.providerName)
+
+    if (location.providerLogoDataUrl) {
+      const logo = document.createElement('img')
+
+      logo.src = location.providerLogoDataUrl
+      logo.alt = ''
+      logo.className = 'mr-1 inline size-4 object-contain align-text-bottom'
+      provider.prepend(logo)
+    }
+  }
+
+  line(location.servers.length === 0 ? 'No servers' : `Servers: ${location.servers.join(', ')}`)
+
   return box
+}
+
+/** The map's own color (`.datacenter-marker`), which a datacenter with no color keeps. */
+const MAP_COLOR = 'var(--color-brand)'
+
+/** Where a marker is: datacenters with the same coordinates hide one another. */
+const spotOf = ({ geoRegion }: MapLocation): string => `${String(geoRegion.latitude)},${String(geoRegion.longitude)}`
+
+/**
+ * What a marker is filled with, given every datacenter on its spot, so that the one drawn on top still tells all of them: nothing
+ * (the map's own color) when none has a color, that color when they agree, and an equal slice of each color otherwise.
+ */
+const fillOf = (spot: readonly MapLocation[]): string => {
+  if (spot.every((location) => !location.providerColor)) return ''
+
+  const colors = [...new Set(spot.map((location) => location.providerColor || MAP_COLOR))]
+
+  if (colors.length === 1) return colors[0] as string
+
+  const slice = (index: number) => `${String((100 * index) / colors.length)}%`
+
+  return `conic-gradient(${colors.map((color, index) => `${color} ${slice(index)} ${slice(index + 1)}`).join(', ')})`
 }
 
 /**
@@ -123,13 +160,20 @@ export const DatacenterMap = ({ initialView, locations, onViewChange, onOpen }: 
 
     layer.clearLayers()
 
+    const spots = Map.groupBy(locations, spotOf)
+
     for (const location of locations) {
-      L.marker([location.geoRegion.latitude, location.geoRegion.longitude], {
+      const marker = L.marker([location.geoRegion.latitude, location.geoRegion.longitude], {
         icon: L.divIcon({ className: 'datacenter-marker', iconSize: [16, 16] }),
         title: location.name
       })
         .bindPopup(popupOf(location, (id) => callbacks.current.onOpen(id)))
         .addTo(layer)
+
+      // Set on the element, not written as markup: the marker's class draws the dot, and this only repaints it.
+      const dot = marker.getElement() as HTMLElement
+
+      dot.style.background = fillOf(spots.get(spotOf(location)) as MapLocation[])
     }
   }, [layer, locations])
 

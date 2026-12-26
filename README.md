@@ -21,7 +21,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/settings/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
-| `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password (only the name is required) | the same guard as `/` |
+| `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password, logo, map color (only the name is required) | the same guard as `/` |
 | `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
@@ -483,6 +483,10 @@ passwords included, go with it; an application database that still uses it is `C
 - **Provider.** A select of the datacenter providers of Settings (`/settings/datacenter-providers`), or none: there is no free text.
   It lists the first 100 by name and always the saved one. A provider a datacenter names cannot be deleted ("A datacenter still uses
   this provider."). A provider's password is write-only on its form, as an account's, and shown only by `revealSecret` (`StoredPassword`).
+  A provider may have a **logo**, chosen as a registrar's icon is (the same checks and square cut), shown beside its name in the
+  lists, on a datacenter's page and in the map's popup (`useProviderLogos`); and a **color** (a box, then a color input) that paints
+  its datacenters' points on the map. Datacenters on the very same coordinates hide one another, so each of their points shows every
+  color of that spot, in equal slices; a datacenter with no color counts there as the map's own color.
 - **Region and GEO Region.** A datacenter needs one of the two, or both. "GEO Region" (`GeoRegionField`) searches OpenStreetMap through the
   service on its button or Enter, never while typing (their usage policy), and keeps the chosen place's name and coordinates.
 - **The map** (`DatacenterMap`, Leaflet, under the list) has a marker per datacenter with a GEO Region; its popup names its servers and opens

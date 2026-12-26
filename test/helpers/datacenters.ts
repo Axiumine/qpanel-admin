@@ -42,7 +42,9 @@ export const geoPlace = (number: number) => ({
 export const mapLocation = (number: number, overrides: Record<string, unknown> = {}) => ({
   id: `dc-${String(number)}`,
   name: `Datacenter ${String(number)}`,
+  idDatacenterProvider: `prov-${String(number)}`,
   providerName: `Provider ${String(number)}`,
+  providerColor: null,
   geoRegion: geoPlace(number),
   servers: [],
   ...overrides
@@ -60,6 +62,7 @@ export const datacenterProvider = (number: number, overrides: Record<string, unk
   websiteUrl: `https://provider-${String(number)}.example`,
   username: `user-${String(number)}`,
   secretId: `secret-${String(number)}`,
+  logoDataUrl: null,
   createdAt: '2026-11-28T09:30:00.000Z',
   ...overrides
 })
@@ -78,7 +81,14 @@ export const datacenterProviderDetail = (number: number, overrides: Record<strin
       websiteUrl: `https://provider-${String(number)}.example`,
       username: `user-${String(number)}`,
       hasPassword: true,
+      logoDataUrl: null,
+      color: null,
       ...overrides
     }
   }
+})
+
+/** The answer of `datacenterProviders` asked for the logos: the id and the logo of each. */
+export const providerLogosPage = (items: readonly { id: string; logoDataUrl: string | null }[]) => ({
+  data: { datacenterProviders: { items } }
 })

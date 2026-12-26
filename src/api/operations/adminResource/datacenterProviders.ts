@@ -14,6 +14,7 @@ export const DatacenterProvidersDocument = graphql(`
         websiteUrl
         username
         secretId
+        logoDataUrl
         createdAt
       }
     }

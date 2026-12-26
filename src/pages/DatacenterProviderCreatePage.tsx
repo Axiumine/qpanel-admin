@@ -7,7 +7,7 @@ import { DatacenterProviderForm, type DatacenterProviderSaveValues } from '@/com
 import { providerSaveFailure } from '@/datacenters/providerMessages'
 import { focusFirstField } from '@/lib/focusFirstField'
 
-const NEW_PROVIDER = { name: '', websiteUrl: '', username: '' } as const
+const NEW_PROVIDER = { name: '', websiteUrl: '', username: '', logoDataUrl: null, color: null } as const
 
 /** `/settings/datacenter-providers/new`: a new datacenter provider. Saving goes back to the list. */
 export const DatacenterProviderCreatePage = () => {

@@ -159,6 +159,50 @@ describe('DatacenterMap', () => {
     expect((link.parentElement as HTMLElement).children).toHaveLength(3)
   })
 
+  it('puts the logo of the provider before its name, when there is one', () => {
+    open({ locations: [mapLocation(1, { providerLogoDataUrl: 'data:image/png;base64,AQID' })] })
+
+    fireEvent.click(markers()[0] as HTMLElement)
+
+    const logo = screen.getByText('Provider 1').querySelector('img')
+    expect(logo).toHaveAttribute('src', 'data:image/png;base64,AQID')
+    expect(logo).toHaveAttribute('alt', '')
+  })
+
+  const spot = { name: 'Town', latitude: 45, longitude: 9 }
+  const fills = () => markers().map((marker) => marker.style.background)
+
+  it('leaves a marker the color of the map where the provider has none, and paints it with the one it has', () => {
+    open({ locations: [mapLocation(1), mapLocation(2, { providerColor: '#ff0000' })] })
+
+    expect(fills()).toEqual(['', 'rgb(255, 0, 0)'])
+  })
+
+  it('paints the markers of one spot in that one color where all agree', () => {
+    open({
+      locations: [
+        mapLocation(1, { geoRegion: spot, providerColor: '#ff0000' }),
+        mapLocation(2, { geoRegion: spot, providerColor: '#ff0000' })
+      ]
+    })
+
+    expect(fills()).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)'])
+  })
+
+  it('slices the markers of one spot between their colors, one with none taking the map color', () => {
+    open({ locations: [mapLocation(1, { geoRegion: spot, providerColor: '#ff0000' }), mapLocation(2, { geoRegion: spot })] })
+
+    const [first, second] = fills()
+    expect(first).toBe(second)
+    expect(first).toBe('conic-gradient(rgb(255, 0, 0) 0%, rgb(255, 0, 0) 50%, var(--color-brand) 50%, var(--color-brand) 100%)')
+  })
+
+  it('leaves the markers of one spot alone when none has a color', () => {
+    open({ locations: [mapLocation(1, { geoRegion: spot }), mapLocation(2, { geoRegion: spot })] })
+
+    expect(fills()).toEqual(['', ''])
+  })
+
   it('waits for the map to rest again after each further move, before it reports', () => {
     const { onViewChange } = open()
 

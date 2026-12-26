@@ -103,7 +103,11 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
   ['account', accountSchema('MYSQL'), form(['username', 'authDatabase', 'hostPattern', 'password', 'notes'])],
   ['database name', databaseNameSchema({ engine: 'MONGODB', topology: 'STANDALONE' }), form(['name'])],
   ['datacenter', datacenterSchema, form(['name', 'idDatacenterProvider', 'region', 'notes'])],
-  ['datacenter provider', datacenterProviderSchema, form(['name', 'websiteUrl', 'username', 'password'])],
+  [
+    'datacenter provider',
+    datacenterProviderSchema,
+    form(['name', 'websiteUrl', 'username', 'password', 'color'], { ownColor: fc.boolean() })
+  ],
   [
     'server',
     serverSchema,

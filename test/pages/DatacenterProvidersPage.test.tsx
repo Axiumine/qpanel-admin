@@ -74,6 +74,14 @@ describe('the datacenter providers page', () => {
     expect(within(second).getByRole('button', { name: 'Show password of Provider 2' })).toHaveAttribute('aria-disabled', 'true')
   })
 
+  it('shows the logo of a provider before its name', async () => {
+    await open({
+      DatacenterProviders: datacenterProvidersPage([datacenterProvider(1, { logoDataUrl: 'data:image/png;base64,AQID' })])
+    })
+
+    expect(rowOf('Provider 1').querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AQID')
+  })
+
   it('reveals a password only when asked, by the id of its secret', async () => {
     const { stub } = await open({
       DatacenterProviders: datacenterProvidersPage([datacenterProvider(1)]),
