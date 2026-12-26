@@ -8,8 +8,8 @@ import { graphql } from '@gql/adminResource'
  * Ties are broken by id on the service's side, so a page is the same page when it is asked for again.
  */
 export const RegistrarsDocument = graphql(`
-  query Registrars($search: String, $sort: [RegistrarSort!], $limit: Int, $offset: Int) {
-    registrars(search: $search, sort: $sort, limit: $limit, offset: $offset) {
+  query Registrars($search: String, $filter: RegistrarFilter, $sort: [RegistrarSort!], $limit: Int, $offset: Int) {
+    registrars(search: $search, filter: $filter, sort: $sort, limit: $limit, offset: $offset) {
       total
       items {
         id

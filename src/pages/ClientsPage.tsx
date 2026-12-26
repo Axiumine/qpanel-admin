@@ -1,4 +1,4 @@
-import type { ClientSortField } from '@gql/adminResource/graphql'
+import type { ClientFilter, ClientSortField } from '@gql/adminResource/graphql'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
@@ -20,6 +20,8 @@ import { SearchBox } from '@/components/ui/SearchBox'
 import { clientsCsv } from '@/export/clients'
 import { saveCsv, wholeAnswer } from '@/export/saveCsv'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import type { ListFilters } from '@/lists/filters'
+import { DATE_FILTER, TEXT_FILTER, toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 
@@ -43,6 +45,23 @@ const SORT_FIELDS: Readonly<Partial<Record<string, ClientSortField>>> = {
   email: 'EMAIL',
   status: 'STATUS',
   createdAt: 'CREATED_AT'
+}
+
+/** How each column filters clients, by column id. */
+const FILTERS: ListFilters<ClientFilter> = {
+  legalName: { ...TEXT_FILTER, field: 'legalName' },
+  tradingName: { ...TEXT_FILTER, field: 'tradingName' },
+  city: { ...TEXT_FILTER, field: 'city' },
+  email: { ...TEXT_FILTER, field: 'email' },
+  status: {
+    kind: 'choice',
+    field: 'archived',
+    options: [
+      { value: 'active', label: 'Active', input: false },
+      { value: 'archived', label: 'Archived', input: true }
+    ]
+  },
+  createdAt: { ...DATE_FILTER, field: 'createdAt' }
 }
 
 const orDash = (value: string | null | undefined): string => value ?? EMPTY_CELL
@@ -78,11 +97,18 @@ const columns = column.columns([
  */
 export const ClientsPage = () => {
   const [search, setSearch] = useState('')
-  const { sort, onSort, page, setPage } = useSortedPaging<ClientSortField>()
+  const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<ClientSortField>()
   const [includeArchived, setIncludeArchived] = useState(false)
   const client = useClient()
-  // What the list is narrowed and ordered by: the export reads the same, every page of it.
-  const filter = { search: search === '' ? null : search, sort: [...sort], includeArchived }
+  const columnFilter = toFilterInput(FILTERS, applied)
+  // What the list is narrowed and ordered by: the export reads the same, every page of it. A status filter on the archived ones
+  // asks for them, whatever the toggle says.
+  const filter = {
+    search: search === '' ? null : search,
+    filter: columnFilter,
+    sort: [...sort],
+    includeArchived: includeArchived || columnFilter?.archived === true
+  }
 
   const [{ data, error }, reexecute] = useQuery({
     query: ClientsDocument,
@@ -158,6 +184,9 @@ export const ClientsPage = () => {
         sort={sort}
         sortFields={SORT_FIELDS}
         onSort={onSort}
+        filters={FILTERS}
+        values={filters}
+        onFilter={onFilter}
         page={page}
         onPageChange={setPage}
         empty="No clients found."

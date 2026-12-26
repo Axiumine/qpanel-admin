@@ -175,7 +175,7 @@ describe('the application databases of an instance', () => {
 
       expect(columnsOf(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password', 'Actions'])
       expect(sortableColumns(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password'])
-      expect(usersOf('shop1').querySelector('input, textarea, select')).toBeNull()
+      expect(usersOf('shop1').querySelector('tbody :is(input, textarea, select)')).toBeNull()
       expect(cellsOf(userRow('app1'))).toEqual(['app1', '—', MASK, ''])
       expect(buttonsOf(userRow('app1'))).toEqual([
         'Show password of app1',

@@ -16,13 +16,14 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
-| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
+| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*, *GPUs*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
 | `/settings/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/settings/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
 | `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password, logo, map color (only the name is required) | the same guard as `/` |
 | `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
+| `/settings/gpus` | GPU models: a table by name (sort and filter), add, rename and delete in place | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
@@ -36,7 +37,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/datacenters/new` | New datacenter: name, provider (one of the list in Settings, or none), region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
 | `/datacenters/$id` | One datacenter: its fields, its map, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
-| `/datacenter-providers/$id/servers` | The servers of every datacenter of one provider, read only (sort, paging); opened from the provider's name in the list of datacenters | the same guard as `/` |
+| `/datacenter-providers/$id/servers` | The servers of every datacenter of one provider, read only (sort, filter, paging); opened from the provider's name in the list of datacenters | the same guard as `/` |
 | `/servers/$id` | One server: its public (an IPv6 one with or without a prefix length, `/64`), private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
 | `/ssh-identities` | SSH identities shared by several users: the list (search, paging) with how many users have each, add, edit, delete in place | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
@@ -89,8 +90,10 @@ session.
   `SECTIONS` table and its routes as children of `settingsRoute` (`src/router.tsx`). The sidebar keeps Settings lit on all of them. *General*
   (`src/pages/SettingsPage.tsx`) is what follows. *ISO images* (`src/components/isoImages/`): the images a server can be installed
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
-  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's page
-  shows them under *Server info*. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
+  form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), GPUs, monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's
+  page shows them under *Server info*. *GPUs* (`src/pages/GpusPage.tsx`, `/settings/gpus`) is a tab of its own: the models a server can have,
+  each a name, in a table sorted and filtered by it, added, renamed and deleted in place; one a server still has is not deleted. A server's form takes a row per model with how many of
+  it (1 to 64, 16 models at most, none twice), and *Server info* writes the model alone for one and `model × N` for more. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
     to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once
@@ -214,12 +217,31 @@ with no sort are those of buttons (actions, details), whose headers are for a sc
 - **Lists** (the five `DataTable`s and the audit log, `useSortedPaging`) send `sort: [{ field, direction }]` in order, an empty list for the
   default. The service sorts, breaks ties and puts missing values last. Another sort goes back to page 1; a page turn, a search or a filter keeps
   the sort. A domain's "Time left" sorts by the expiry day, as "Expires" does: both headers show it, and "Expires" carries `aria-sort`.
-- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable` and `ServiceTable`;
+- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable`, `ServiceTable` and `GpuTable`;
   `useSortedRows`) are sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
   (`9.6` before `17.2`); text without regard to case; a value there is none of (a dash, "Unknown") comes last in both directions; a total stays at
   the bottom; a column of the databases grid goes by databases, then users; the password column of accounts and users by whether one is stored,
   those without first. The sort lasts while the page is open. Sorting the nodes changes nothing
   else: the connection panels keep the saved order.
+
+## Filtering tables
+
+Every column of data in every table can be filtered too: a row of fields under the headers (`FilterRow`, `src/components/ui/FilterRow.tsx`), each
+named "Filter <column>". All that is typed applies together, and with the list's search and other filters.
+
+| Column | Field | Keeps the rows where |
+|---|---|---|
+| text | a text | the value contains it, whatever the case |
+| one of a few values, yes or no | a choice | the value is the one chosen |
+| date | from, to (days, UTC, both included) | the day is inside the range |
+| number, price in euros | min, max | the number is inside the range |
+
+- **Lists** (`toFilterInput`, `src/lists/filters.ts`) send `filter` to the service once the typing pauses (250 ms, `useSortedPaging`), from page 1.
+  A date half typed or a text that is no number is left out. A client status filter on "Archived" asks for the archived clients whatever "Show
+  archived" says. The export reads the list as filtered.
+- **Tables that have all their rows** (`useFilteredRows`) filter in the browser, as typed. A choice offers the values the rows hold. A line with an
+  open form, or with something open under it, stays whatever is typed. A total is not filtered. The databases grid counts the databases.
+- Of a password only whether there is one is ever filtered.
 
 ## Narrow windows
 
@@ -232,7 +254,7 @@ No page scrolls sideways at 500 px or at 390 px.
   `@3xl:`) the cells are closer and the text smaller. A long email address, website, action, subject or IP address is cut with an ellipsis and is whole
   in its tooltip (a line's details in the audit log write the subject and the IP address whole), and a domain's time left may take a second line.
   Under 36rem a table is **stacked** (`table.stacked`, `src/styles.css`): one row under the other, each value whole under the name of its column
-  (the cell's `data-label`), the headers kept as a row of the buttons that sort. Tables of accounts and users have a rule of their own ("One line
+  (the cell's `data-label`), the headers kept as a row of the buttons that sort and the filters wrapped under it, each under its name. Tables of accounts and users have a rule of their own ("One line
   stays one line").
 
 ## CSV export
@@ -508,7 +530,7 @@ passwords included, go with it; an application database that still uses it is `C
   Region follows the flag of its country, told from the coordinates in the browser (`countryFlags.ts`: nothing is asked of a server). The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
   goes back to it.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
-  A table (name, with the picture of its ISO image before it and its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
+  A table (the picture of its ISO image, then its name with its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted, filtered and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that
   another server is reached through, cannot be deleted. The name and the key button of a row open the server's page
   ([SSH access](#ssh-access-of-a-server)). That page edits the server too: a pen beside its name opens the same form. Sentences:

@@ -5,8 +5,14 @@ import { graphql } from '@gql/adminResource'
  * is as for the registrars. ⚠️ No password is answered: `secretId` is what `revealSecret` takes, `null` when none is stored.
  */
 export const DatacenterProvidersDocument = graphql(`
-  query DatacenterProviders($search: String, $sort: [DatacenterProviderSort!], $limit: Int, $offset: Int) {
-    datacenterProviders(search: $search, sort: $sort, limit: $limit, offset: $offset) {
+  query DatacenterProviders(
+    $search: String
+    $filter: DatacenterProviderFilter
+    $sort: [DatacenterProviderSort!]
+    $limit: Int
+    $offset: Int
+  ) {
+    datacenterProviders(search: $search, filter: $filter, sort: $sort, limit: $limit, offset: $offset) {
       total
       items {
         id

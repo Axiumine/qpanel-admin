@@ -7,8 +7,8 @@ import { graphql } from '@gql/adminResource'
  * when it is asked for again.
  */
 export const DatacentersDocument = graphql(`
-  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {
-    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {
+  query Datacenters($search: String, $filter: DatacenterFilter, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {
+    datacenters(search: $search, filter: $filter, sort: $sort, limit: $limit, offset: $offset) {
       total
       items {
         id

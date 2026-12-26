@@ -211,7 +211,7 @@ describe('the tree of a domain', () => {
         'Notes',
         'Actions'
       ])
-      expect(within(servicesTable()).getAllByRole('row')).toHaveLength(3)
+      expect(within(servicesTable()).getAllByRole('row')).toHaveLength(4)
       expect(valuesOf('api')).toEqual([
         'api',
         '—',

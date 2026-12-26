@@ -80,6 +80,7 @@ export const sshServer = (overrides: Record<string, unknown> = {}) => ({
       cpuCount: null,
       ramGb: null,
       disks: [],
+      gpus: [],
       monthlyPriceCents: null,
       monthlyPriceCurrency: 'EUR',
       renewalMonths: null,

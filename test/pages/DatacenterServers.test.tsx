@@ -31,6 +31,7 @@ const NOTHING = {
   cpuCount: null,
   ramGb: null,
   disks: [],
+  gpus: [],
   monthlyPriceCents: null,
   monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
@@ -61,7 +62,7 @@ const findTable = () => section().findByRole('table', { name: 'Servers' })
 const cells = () =>
   within(table())
     .getAllByRole('row')
-    .slice(1)
+    .slice(2)
     .map((row) => [...row.children].map((cell) => cell.textContent))
 /** Presses a button of the servers, not one of the datacenter above them. */
 const pressHere = (name: string) => {
@@ -81,7 +82,7 @@ describe('the servers of a datacenter', () => {
       await open({ Servers: serversPage([serverRow(1, { cpuCount: 8, ramGb: 2048, disks })]) })
       await findTable()
 
-      expect(cells()).toEqual([['server-1', '8', '2,048 GB', '512 GB NVMe4,512 GB total', '28/11/2026', '']])
+      expect(cells()).toEqual([['—', 'server-1', '8', '2,048 GB', '512 GB NVMe4,512 GB total', '28/11/2026', '']])
     })
 
     it('shows the picture of the ISO image before the name of a server that has one', async () => {
@@ -96,22 +97,32 @@ describe('the servers of a datacenter', () => {
       expect(within(table()).getAllByRole('img')).toHaveLength(1)
     })
 
+    it('says the name of an ISO image that has no picture', async () => {
+      const isoImage = { id: 'iso-1', name: 'Debian 13', imageDataUrl: null }
+      await open({ Servers: serversPage([serverRow(1, { isoImage })]) })
+      await findTable()
+
+      expect(cells()[0]?.[0]).toBe('Debian 13')
+      expect(within(table()).queryByRole('img')).not.toBeInTheDocument()
+    })
+
     it('lists them under the details of the datacenter, a line each: the name with its note, and the day it was added', async () => {
       await open()
       await findTable()
 
       expect(section().getByRole('heading', { level: 2, name: 'Servers' })).toBeInTheDocument()
-      expect(columnsOf(table())).toEqual(['Name', 'CPUs', 'RAM', 'Disks', 'Created', 'Actions'])
+      expect(columnsOf(table())).toEqual(['ISO image', 'Name', 'CPUs', 'RAM', 'Disks', 'Created', 'Actions'])
       expect(cells()).toEqual([
-        ['server-1Rack 3.', '—', '—', '—', '28/11/2026', ''],
-        ['server-2', '—', '—', '—', '29/11/2026', '']
+        ['—', 'server-1Rack 3.', '—', '—', '—', '28/11/2026', ''],
+        ['—', 'server-2', '—', '—', '—', '29/11/2026', '']
       ])
       expect(section().getByText('Rack 3.')).toHaveClass('italic')
       expect(within(table()).getByText('server-2').parentElement?.children).toHaveLength(1)
       expect(section().queryByText('No servers yet.')).not.toBeInTheDocument()
       expect(section().queryByText('Loading the servers…')).not.toBeInTheDocument()
       expect(section().queryByRole('alert')).not.toBeInTheDocument()
-      expect(section().queryByRole('textbox')).not.toBeInTheDocument()
+      // No form is open.
+      expect(section().queryByRole('group')).not.toBeInTheDocument()
     })
 
     it('offers the actions as icons, named after the server', async () => {
@@ -188,7 +199,7 @@ describe('the servers of a datacenter', () => {
     it('asks the service for the order of the header pressed, and says it', async () => {
       const { stub } = await open()
       await findTable()
-      expect(sortableColumns(table())).toEqual(['Name', 'Created'])
+      expect(sortableColumns(table())).toEqual(['ISO image', 'Name', 'CPUs', 'RAM', 'Disks', 'Created'])
 
       pressHeader(table(), 'Created')
       await waitForCalls(stub.calls, 'Servers', 2)
@@ -221,6 +232,50 @@ describe('the servers of a datacenter', () => {
 
       await waitForCalls(stub.calls, 'Servers', 3)
       expect(callsOf(stub.calls, 'Servers')[2]?.variables).toMatchObject({ offset: 0 })
+    })
+  })
+
+  describe('sorting and filtering by the machine', () => {
+    it.each([
+      ['ISO image', 'ISO_IMAGE'],
+      ['CPUs', 'CPU_COUNT'],
+      ['RAM', 'RAM_GB'],
+      ['Disks', 'DISK_GB']
+    ])('asks the service to sort by %s', async (words, field) => {
+      const { stub } = await open()
+      await findTable()
+
+      pressHeader(table(), words)
+
+      await waitForCalls(stub.calls, 'Servers', 2)
+      expect(callsOf(stub.calls, 'Servers')[1]?.variables).toMatchObject({ sort: [{ field, direction: 'ASC' }] })
+    })
+
+    it('asks the service with what is typed in the filters of the columns, once the typing pauses', async () => {
+      const { stub } = await open({ Servers: serversPage([serverRow(1)], 60) })
+      await findTable()
+      pressHere('Next page')
+      await waitForCalls(stub.calls, 'Servers', 2)
+
+      fill('Filter ISO image', 'debian')
+      fill('Filter Name', 'web')
+      fill('Filter CPUs min', '2')
+      fill('Filter RAM max', '64')
+      fill('Filter Disks min', '100')
+      fill('Filter Created from', '2026-11-01')
+
+      await waitForCalls(stub.calls, 'Servers', 3)
+      expect(callsOf(stub.calls, 'Servers')[2]?.variables).toMatchObject({
+        offset: 0,
+        filter: {
+          isoImage: 'debian',
+          name: 'web',
+          cpuCount: { min: 2, max: null },
+          ramGb: { min: null, max: 64 },
+          diskGb: { min: 100, max: null },
+          createdAt: { from: '2026-11-01', to: null }
+        }
+      })
     })
   })
 

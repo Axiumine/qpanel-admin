@@ -186,4 +186,36 @@ describe('CredentialTable', () => {
     across(screen.getByRole('alert'))
     across(screen.getByRole('region', { name: 'Connection of app1 there' }))
   })
+
+  const type = (name: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(`Filter ${name}`), { target: { value } })
+  }
+  const users = () => screen.queryAllByRole('rowheader').map((header) => header.textContent)
+
+  it.each([
+    ['User', 'APP3', ['app3']],
+    ['Roles', 'c', ['app1']],
+    ['Password', 'Set', ['app1', 'app3']],
+    ['Password', 'Not set', []],
+    ['Place', 'place 1', ['app1']],
+    ['Notes', 'first', ['app1']]
+  ])('keeps the lines that pass the filter %s "%s", and the one in the editor', (name, value, kept) => {
+    mount()
+
+    type(name, value)
+
+    expect(users()).toEqual(kept)
+    expect(screen.getByText('The editor')).toBeInTheDocument()
+  })
+
+  it('offers whether a password is stored and nothing of one, with no filter for the buttons', () => {
+    mount()
+
+    expect(
+      within(screen.getByLabelText('Filter Password'))
+        .getAllByRole('option')
+        .map((option) => option.getAttribute('label'))
+    ).toEqual(['All', 'Not set', 'Set'])
+    expect(screen.queryByLabelText('Filter Actions')).not.toBeInTheDocument()
+  })
 })

@@ -11,6 +11,11 @@ export const ServerHardwareDocument = graphql(`
         sizeGb
         technology
       }
+      gpus {
+        idGpu
+        name
+        quantity
+      }
       monthlyPriceCents
       monthlyPriceCurrency
       renewalMonths

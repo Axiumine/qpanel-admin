@@ -13,6 +13,7 @@ import { columnsOf } from '../helpers/credentials'
 import { datacenterProvider, datacenterProvidersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
 import { renderRoute } from '../helpers/render'
@@ -166,6 +167,19 @@ describe('the datacenter providers page', () => {
     })
   })
 
+  it('filters by whether a password is stored, and by nothing else of it', async () => {
+    const { stub } = await open({ DatacenterProviders: datacenterProvidersPage([datacenterProvider(1)]) })
+    const options = within(screen.getByLabelText('Filter Password')).getAllByRole('option')
+    expect(options.map((option) => option.getAttribute('label'))).toEqual(['All', 'Set', 'Not set'])
+
+    fill('Filter Password', 'none')
+
+    await waitFor(() => {
+      expect(listCalls(stub.calls)).toHaveLength(2)
+    })
+    expect(listCalls(stub.calls)[1]?.variables.filter).toEqual({ hasPassword: false })
+  })
+
   describeListSorting({
     operation: 'DatacenterProviders',
     table,
@@ -179,10 +193,35 @@ describe('the datacenter providers page', () => {
       ['Name', 'NAME'],
       ['Website', 'WEBSITE_URL'],
       ['Username', 'USERNAME'],
+      ['Password', 'HAS_PASSWORD'],
       ['Created', 'CREATED_AT']
     ],
     first: ['Name', 'NAME'],
     second: ['Created', 'CREATED_AT']
+  })
+
+  describeListFiltering({
+    operation: 'DatacenterProviders',
+    open: async (total) => {
+      const rows = Array.from({ length: 25 }, (_, index) => datacenterProvider(index + 1))
+      const { stub } = await open({ DatacenterProviders: datacenterProvidersPage(rows, total) })
+
+      return stub
+    },
+    typed: [
+      ['Filter Name', 'acme'],
+      ['Filter Website', 'example'],
+      ['Filter Username', 'root'],
+      ['Filter Password', 'set'],
+      ['Filter Created from', '2026-01-01']
+    ],
+    filter: {
+      name: 'acme',
+      websiteUrl: 'example',
+      username: 'root',
+      hasPassword: true,
+      createdAt: { from: '2026-01-01', to: null }
+    }
   })
 
   describe('deleting', () => {

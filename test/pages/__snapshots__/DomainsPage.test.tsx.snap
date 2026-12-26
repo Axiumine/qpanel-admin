@@ -622,6 +622,132 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                     </button>
                   </th>
                 </tr>
+                <tr
+                  class="filters"
+                >
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Name"
+                  >
+                    <input
+                      aria-label="Filter Name"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Registrar"
+                  >
+                    <input
+                      aria-label="Filter Registrar"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Client"
+                  >
+                    <input
+                      aria-label="Filter Client"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Expires"
+                  >
+                    <div
+                      class="flex min-w-16 flex-col gap-1"
+                    >
+                      <input
+                        aria-label="Filter Expires from"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        placeholder="from"
+                        size="1"
+                        title="Filter Expires from"
+                        type="date"
+                        value=""
+                      />
+                      <input
+                        aria-label="Filter Expires to"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        placeholder="to"
+                        size="1"
+                        title="Filter Expires to"
+                        type="date"
+                        value=""
+                      />
+                    </div>
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Time left"
+                  >
+                    <div
+                      class="flex min-w-16 flex-col gap-1"
+                    >
+                      <input
+                        aria-label="Filter Time left min"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        placeholder="min"
+                        size="1"
+                        title="Filter Time left min"
+                        type="number"
+                        value=""
+                      />
+                      <input
+                        aria-label="Filter Time left max"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        placeholder="max"
+                        size="1"
+                        title="Filter Time left max"
+                        type="number"
+                        value=""
+                      />
+                    </div>
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Price"
+                  >
+                    <div
+                      class="flex min-w-16 flex-col gap-1"
+                    >
+                      <input
+                        aria-label="Filter Price min"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        inputmode="decimal"
+                        placeholder="min"
+                        size="1"
+                        title="Filter Price min"
+                        type="text"
+                        value=""
+                      />
+                      <input
+                        aria-label="Filter Price max"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        inputmode="decimal"
+                        placeholder="max"
+                        size="1"
+                        title="Filter Price max"
+                        type="text"
+                        value=""
+                      />
+                    </div>
+                  </td>
+                </tr>
               </thead>
               <tbody>
                 <tr

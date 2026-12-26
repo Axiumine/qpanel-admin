@@ -38,11 +38,11 @@ const open = async (replies: GraphQLReplies = {}) => {
 }
 
 const table = () => screen.getByRole('table', { name: 'Audit log events' })
-/** The cells of the rows of the table, without its header row. */
+/** The cells of the rows of the table, without its header row and its filters. */
 const cells = () =>
   within(table())
     .getAllByRole('row')
-    .slice(1)
+    .slice(2)
     .map((row) =>
       within(row)
         .getAllByRole('cell')
@@ -176,7 +176,9 @@ describe('the audit log page', () => {
       await open({
         AuditEvents: auditPage([auditEvent(3, { action: 'secret_revealed', entityType: 'secret', entityId: 'sec-7', ip: null })])
       })
-      const [when, action, about, ip, button] = within(table()).getAllByRole('cell')
+      const [when, action, about, ip, button] = within(table())
+        .getAllByRole('cell')
+        .filter((cell) => cell.closest('tbody') !== null)
 
       for (const cell of [when, action, about, ip, button]) expect(cell).toHaveClass('px-2', 'py-2')
       for (const header of within(table()).getAllByRole('columnheader')) expect(header).toHaveClass('px-2', 'py-2')
@@ -386,6 +388,31 @@ describe('the audit log page', () => {
       expect(screen.getByLabelText('To (UTC)')).toHaveValue('')
       await waitForCalls(stub.calls, 3)
       expect(listCalls(stub.calls)[2]?.variables).toStrictEqual(FIRST_PAGE)
+    })
+  })
+
+  describe('the filters of the columns', () => {
+    it('asks once, when the typing pauses, with them beside the filter of the form', async () => {
+      const { stub } = await open()
+
+      fill('Filter When from', '2026-11-01')
+      fill('Filter When to', '2026-11-30')
+      fill('Filter Action', 'secret')
+      fill('Filter About', 'admin 1')
+      fill('Filter IP address', '10.0.')
+
+      expect(listCalls(stub.calls)).toHaveLength(1)
+      await waitForCalls(stub.calls, 2)
+      expect(listCalls(stub.calls)[1]?.variables).toEqual({
+        ...FIRST_PAGE,
+        filter: {
+          ...NO_FILTER,
+          occurredAt: { from: '2026-11-01', to: '2026-11-30' },
+          action: 'secret',
+          about: 'admin 1',
+          ip: '10.0.'
+        }
+      })
     })
   })
 

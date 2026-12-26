@@ -17,6 +17,15 @@ export const TOPOLOGIES = ['STANDALONE', 'REPLICA_SET', 'SHARDED', 'CLUSTER', 'S
 
 export type TopologyName = (typeof TOPOLOGIES)[number]
 
+/** A topology in a filter over every engine, where no engine's own words apply. */
+export const TOPOLOGY_FILTER_LABEL: Record<TopologyName, string> = {
+  STANDALONE: 'Standalone',
+  REPLICA_SET: 'Replicas',
+  SHARDED: 'Sharded cluster',
+  CLUSTER: 'Cluster',
+  SENTINEL: 'Sentinel'
+}
+
 /**
  * The topologies each engine has, in the order a picker lists them (the service's table): anything else is `BAD_USER_INPUT`.
  * Every engine has `STANDALONE`, and it comes first.

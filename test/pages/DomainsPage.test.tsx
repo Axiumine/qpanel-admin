@@ -11,6 +11,7 @@ import { fill, press } from '../helpers/forms'
 import type { GraphQLCall } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { listTable } from '../helpers/listTable'
 import { renderRoute } from '../helpers/render'
@@ -547,6 +548,29 @@ describe('the domains page', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Enter a whole number of days, 0 to 3650.')
       expect(listCalls(stub.calls)).toHaveLength(1)
     })
+  })
+
+  describeListFiltering({
+    operation: 'Domains',
+    open: async (total) => (await open({ Domains: domainsPage(domainRows(1, 25), total) })).stub,
+    typed: [
+      ['Filter Name', 'example'],
+      ['Filter Registrar', 'Registrar 1'],
+      ['Filter Client', 'Client'],
+      ['Filter Expires from', '2026-01-01'],
+      ['Filter Expires to', '2026-12-31'],
+      ['Filter Time left min', '-3'],
+      ['Filter Time left max', '90'],
+      ['Filter Price min', '12.50']
+    ],
+    filter: {
+      name: 'example',
+      registrarName: 'Registrar 1',
+      clientName: 'Client',
+      expiresOn: { from: '2026-01-01', to: '2026-12-31' },
+      daysToExpiry: { min: -3, max: 90 },
+      priceCents: { min: 1250, max: null }
+    }
   })
 
   describe('paging', () => {

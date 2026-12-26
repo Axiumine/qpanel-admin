@@ -4,6 +4,7 @@ import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import { DATABASE_NAME_NUL, DATABASE_NAME_REQUIRED } from '@/databases/schemas'
 import { GEO_SEARCH_EMPTY, GEO_SEARCH_TOO_FAST, GEO_SEARCH_UNAVAILABLE } from '@/datacenters/messages'
 import { CREDENTIAL_SECRET_MULTILINE, SECRET_MISSING, URL_MESSAGE } from '@/domains/credentialSchema'
+import * as gpu from '@/gpus/messages'
 import * as isoImage from '@/isoImages/messages'
 import * as pageNote from '@/notes/messages'
 import { HOST_KEY_MESSAGE } from '@/ssh/schemas'
@@ -22,6 +23,17 @@ describe('the fixed sentences', () => {
     expect(isoImage.ISO_IMAGE_SAVE_UNAVAILABLE).toBe('Could not save the ISO image. Try again in a moment.')
     expect(isoImage.ISO_IMAGE_IN_USE).toBe('A server still has this ISO image.')
     expect(isoImage.ISO_IMAGE_DELETE_UNAVAILABLE).toBe('Could not delete the ISO image. Try again in a moment.')
+  })
+
+  it('are the ones of the GPU models', () => {
+    expect(gpu.GPUS_LOAD_UNAVAILABLE).toBe('Could not load the GPU models. Try again in a moment.')
+    expect(gpu.GPU_OPTIONS_UNAVAILABLE).toBe('Could not load the GPU models to choose from. Try again in a moment.')
+    expect(gpu.GPU_GONE).toBe('This GPU model no longer exists.')
+    expect(gpu.GPU_REFUSED).toBe('The GPU model was refused: check the name.')
+    expect(gpu.GPU_NAME_TAKEN).toBe('There is already a GPU model of that name.')
+    expect(gpu.GPU_SAVE_UNAVAILABLE).toBe('Could not save the GPU model. Try again in a moment.')
+    expect(gpu.GPU_IN_USE).toBe('A server still has this GPU model.')
+    expect(gpu.GPU_DELETE_UNAVAILABLE).toBe('Could not delete the GPU model. Try again in a moment.')
   })
 
   it('are the ones of the place search of the datacenter map', () => {

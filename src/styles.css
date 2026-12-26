@@ -84,6 +84,27 @@ input[data-masked-secret] {
     border: 0;
   }
 
+  /* The filters wrap under the headers, each saying which it is; the column of buttons has none. */
+  table.stacked > thead > tr.filters > td {
+    position: static;
+    flex: 1 1 9rem;
+    width: auto;
+    max-width: none;
+    border: 0;
+    padding-block: 0.25rem;
+  }
+
+  table.stacked > thead > tr.filters > td:empty {
+    display: none;
+  }
+
+  table.stacked > thead > tr.filters > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-ink-muted);
+  }
+
   table.stacked > tbody > tr {
     padding-block: 0.25rem;
   }

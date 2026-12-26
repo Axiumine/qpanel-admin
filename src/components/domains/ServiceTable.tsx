@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Fragment } from 'react'
 
+import { FilterRow } from '@/components/ui/FilterRow'
 import { FormError } from '@/components/ui/FormError'
 import { NoteText } from '@/components/ui/NoteText'
 import { SortableHeader } from '@/components/ui/SortableHeader'
@@ -11,7 +12,9 @@ import { FREQUENCY_LABEL } from '@/domains/frequency'
 import { formatEur } from '@/domains/money'
 import { termsText } from '@/domains/price'
 import { EMPTY_CELL } from '@/lib/format'
+import type { RowFilterKind } from '@/lists/filters'
 import type { SortValue } from '@/lists/sortRows'
+import { useFilteredRows } from '@/lists/useFilteredRows'
 import { useSortedRows } from '@/lists/useSortedRows'
 import { serverLabel } from '@/servers/options'
 
@@ -30,10 +33,15 @@ export interface ListedService {
   readonly notes?: string | null
 }
 
-/** One value of a service: its header, what the column sorts by (`null` where the service has none) and what the cell shows. */
+/**
+ * One value of a service: its header, what the column sorts and filters by (`null` where the service has none) and what the cell
+ * shows.
+ */
 interface Column {
   readonly header: string
   readonly value: (service: ListedService) => SortValue
+  /** How the column is filtered: by a text it contains, unless said. */
+  readonly filter?: RowFilterKind
   /** What the cell shows instead of the value. */
   readonly show?: (service: ListedService) => ReactNode
 }
@@ -49,7 +57,7 @@ const serviceColumns = (): readonly Column[] => [
   { header: 'Server', value: serverOf },
   { header: 'Host', value: (service) => service.host ?? null },
   // A port is a number to sort by and a name to read: never written with a thousands separator.
-  { header: 'Port', value: (service) => service.port ?? null },
+  { header: 'Port', value: (service) => service.port ?? null, filter: 'number' },
   { header: 'URL', value: (service) => service.url ?? null, show: ({ url }) => addressCell(url) },
   { header: 'Version', value: (service) => service.version ?? null },
   {
@@ -60,15 +68,18 @@ const serviceColumns = (): readonly Column[] => [
   {
     header: 'Price',
     value: (service) => service.priceCents ?? null,
+    filter: 'money',
     show: ({ priceCents }) => (priceCents == null ? null : formatEur(priceCents))
   },
   {
     header: 'Invoiced',
-    value: ({ invoiceFrequency }) => (invoiceFrequency == null ? null : FREQUENCY_LABEL[invoiceFrequency])
+    value: ({ invoiceFrequency }) => (invoiceFrequency == null ? null : FREQUENCY_LABEL[invoiceFrequency]),
+    filter: 'choice'
   },
   {
     header: 'Days to pay',
     value: (service) => service.paymentTermsDays ?? null,
+    filter: 'number',
     show: ({ paymentTermsDays }) => (paymentTermsDays == null ? null : termsText(paymentTermsDays))
   },
   {
@@ -94,7 +105,8 @@ interface ServiceTableProps<Service> {
 
 /**
  * The services of a subdomain, one line each with a column for each value, a rule between the lines, and every column of data sorting
- * them. A value a service does not have is a dash. A row being edited gives its place to the form.
+ * and filtering them. A value a service does not have is a dash. A row being edited gives its place to the form, and stays whatever
+ * is typed in the filters, as does one whose credentials are open.
  */
 export const ServiceTable = <Service extends ListedService>({
   label,
@@ -105,7 +117,12 @@ export const ServiceTable = <Service extends ListedService>({
   detail
 }: ServiceTableProps<Service>) => {
   const columns = serviceColumns()
-  const { sort, setSort, sorted } = useSortedRows(services, (service, header: string) => {
+  const { filters, values, onFilter, filtered } = useFilteredRows(
+    services,
+    Object.fromEntries(columns.map(({ header, value, filter = 'text' }) => [header, { kind: filter, of: value }])),
+    (service) => editor(service) !== null || detail(service) !== null
+  )
+  const { sort, setSort, sorted } = useSortedRows(filtered, (service, header: string) => {
     // A sort names a header of this table.
     return (columns.find((column) => column.header === header) as Column).value(service)
   })
@@ -132,6 +149,12 @@ export const ServiceTable = <Service extends ListedService>({
               <span className="sr-only">Actions</span>
             </th>
           </tr>
+          <FilterRow
+            columns={columns.map(({ header }) => ({ key: header, label: header, filter: filters[header] }))}
+            values={values}
+            onFilter={onFilter}
+            end="sticky right-0 w-px border-b border-l border-line bg-surface"
+          />
         </thead>
         <tbody>
           {sorted.map((service) => {
