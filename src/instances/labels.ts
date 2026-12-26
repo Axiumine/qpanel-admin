@@ -13,11 +13,12 @@ interface NodeDatacenter {
 }
 
 /**
- * The datacenters an instance runs in, by name, each once, in the order of the nodes that are first in them. They are told apart by id:
- * two that share a name are two, and the name is said twice.
+ * The datacenters an instance runs in, each once, in the order of the nodes that are first in them. They are told apart by id: two that
+ * share a name are two.
  */
-export const datacentersText = (nodes: readonly NodeDatacenter[]): string =>
-  [...new Map(nodes.map((node) => [node.idDatacenter, node.datacenterName])).values()].join(', ')
+export const datacentersOf = (nodes: readonly NodeDatacenter[]): readonly NodeDatacenter[] => [
+  ...new Map(nodes.map((node) => [node.idDatacenter, node])).values()
+]
 
 /** How many nodes an instance has, for a table cell. */
 export const nodesText = (count: number): string => countOf(count, 'node')

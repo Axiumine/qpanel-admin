@@ -118,7 +118,29 @@ describe('the instances page', () => {
   it('wraps a long list of datacenters inside its column', async () => {
     await open()
 
-    expect(within(rowOf('Instance 1')).getByText('Hetzner FSN1')).toHaveClass('block', 'min-w-24', 'wrap-anywhere')
+    expect(within(rowOf('Instance 1')).getByRole('link', { name: 'Hetzner FSN1' }).parentElement).toHaveClass(
+      'block',
+      'min-w-24',
+      'wrap-anywhere'
+    )
+  })
+
+  it('links each datacenter of an instance to its page', async () => {
+    const nodes = [
+      { id: 'a', idDatacenter: 'dc-2', datacenterName: 'Home rack' },
+      { id: 'b', idDatacenter: 'dc-1', datacenterName: 'Hetzner FSN1' }
+    ]
+    await open({ DbInstances: instancesPage([instance(1, { nodes })]) })
+
+    expect(
+      within(rowOf('Instance 1'))
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')])
+    ).toEqual([
+      ['Instance 1', '/instances/ins-1'],
+      ['Home rack', '/datacenters/dc-2'],
+      ['Hetzner FSN1', '/datacenters/dc-1']
+    ])
   })
 
   it('calls each topology by the name its engine gives it', async () => {

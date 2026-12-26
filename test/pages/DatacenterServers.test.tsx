@@ -69,6 +69,10 @@ const cells = () =>
 const pressHere = (name: string) => {
   fireEvent.click(section().getByRole('button', { name }))
 }
+/** Types into a filter of the servers, not one of the instances under them. */
+const fillHere = (label: string, value: string) => {
+  fireEvent.change(section().getByLabelText(label), { target: { value } })
+}
 const confirmDelete = async () => {
   fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete server' }))
 }
@@ -258,12 +262,12 @@ describe('the servers of a datacenter', () => {
       pressHere('Next page')
       await waitForCalls(stub.calls, 'Servers', 2)
 
-      fill('Filter ISO image', 'debian')
-      fill('Filter Name', 'web')
-      fill('Filter CPUs min', '2')
-      fill('Filter RAM max', '64')
-      fill('Filter Disks min', '100')
-      fill('Filter Created from', '2026-11-01')
+      fillHere('Filter ISO image', 'debian')
+      fillHere('Filter Name', 'web')
+      fillHere('Filter CPUs min', '2')
+      fillHere('Filter RAM max', '64')
+      fillHere('Filter Disks min', '100')
+      fillHere('Filter Created from', '2026-11-01')
 
       await waitForCalls(stub.calls, 'Servers', 3)
       expect(callsOf(stub.calls, 'Servers')[2]?.variables).toMatchObject({

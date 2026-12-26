@@ -35,7 +35,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row; under it, the map | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider (one of the list in Settings, or none), region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
-| `/datacenters/$id` | One datacenter: its fields, its map, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
+| `/datacenters/$id` | One datacenter: its fields, its map, edit, its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) and its database instances | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/datacenter-providers/$id/servers` | The servers of every datacenter of one provider, read only (sort, filter, paging); opened from the provider's name in the list of datacenters | the same guard as `/` |
 | `/servers/$id` | One server: its public (an IPv6 one with or without a prefix length, `/64`), private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
@@ -540,6 +540,9 @@ passwords included, go with it; an application database that still uses it is `C
   the pointer is on it; its centre and zoom level are saved per datacenter, and forgotten when the datacenter's coordinates change. The GEO
   Region follows the flag of its country, told from the coordinates in the browser (`countryFlags.ts`: nothing is asked of a server). The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
   goes back to it.
+- **The instances of a datacenter** (`DatacenterInstances`, on its page under the servers): every instance with a node there, asked with
+  `dbInstances(idDatacenter)`, with the columns, sort and column filters of the instance list, read only. A link to another datacenter of an
+  instance opens that page with nothing carried over.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
   A table (the picture of its ISO image, then its name with its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted, filtered and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that
@@ -548,8 +551,8 @@ passwords included, go with it; an application database that still uses it is `C
   `src/servers/messages.ts`.
 
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
-  with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
-  twice. A long list wraps inside its column.
+  with commas between them (`datacentersOf`, `src/instances/labels.ts`), each a link to the datacenter's page. They are told apart by id, so two
+  datacenters that share a name are named twice. A long list wraps inside its column.
 - **MySQL partial revokes** is a box above the parameters of a MySQL instance. Ticked, the parameters hold `partialRevokes` as the boolean "Yes",
   which is what the connection strings read; unticked they do not hold it.
 - **A Redis instance that moves to "Redis Cluster"** while it has databases under an index other than `0` gets a warning that names them: a cluster

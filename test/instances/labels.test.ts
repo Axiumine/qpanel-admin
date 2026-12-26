@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { environmentOf } from '@/domains/environment'
-import { addressesText, addressText, datacentersText, environmentsText, nodesText } from '@/instances/labels'
+import { addressesText, addressText, datacentersOf, environmentsText, nodesText } from '@/instances/labels'
 
 describe('environmentsText', () => {
   it('names the one environment of an instance', () => {
@@ -17,28 +17,31 @@ describe('environmentsText', () => {
   })
 })
 
-describe('datacentersText', () => {
+describe('datacentersOf', () => {
   const at = (idDatacenter: string, datacenterName: string) => ({ idDatacenter, datacenterName })
 
-  it('names the one datacenter of an instance, however many of its nodes are there', () => {
-    expect(datacentersText([at('dc-1', 'Hetzner FSN1')])).toBe('Hetzner FSN1')
-    expect(datacentersText([at('dc-1', 'Hetzner FSN1'), at('dc-1', 'Hetzner FSN1'), at('dc-1', 'Hetzner FSN1')])).toBe(
-      'Hetzner FSN1'
-    )
+  it('is the one datacenter of an instance, however many of its nodes are there', () => {
+    expect(datacentersOf([at('dc-1', 'Hetzner FSN1')])).toEqual([at('dc-1', 'Hetzner FSN1')])
+    expect(datacentersOf([at('dc-1', 'Hetzner FSN1'), at('dc-1', 'Hetzner FSN1'), at('dc-1', 'Hetzner FSN1')])).toEqual([
+      at('dc-1', 'Hetzner FSN1')
+    ])
   })
 
-  it('names each datacenter once, with a comma between them, in the order of the nodes', () => {
+  it('has each datacenter once, in the order of the nodes', () => {
     const nodes = [at('dc-2', 'Home rack'), at('dc-1', 'Hetzner FSN1'), at('dc-2', 'Home rack'), at('dc-3', 'Aruba')]
 
-    expect(datacentersText(nodes)).toBe('Home rack, Hetzner FSN1, Aruba')
+    expect(datacentersOf(nodes)).toEqual([at('dc-2', 'Home rack'), at('dc-1', 'Hetzner FSN1'), at('dc-3', 'Aruba')])
   })
 
   it('tells two datacenters apart by id, whatever their names', () => {
-    expect(datacentersText([at('dc-1', 'Rack'), at('dc-2', 'Rack'), at('dc-1', 'Rack')])).toBe('Rack, Rack')
+    expect(datacentersOf([at('dc-1', 'Rack'), at('dc-2', 'Rack'), at('dc-1', 'Rack')])).toEqual([
+      at('dc-1', 'Rack'),
+      at('dc-2', 'Rack')
+    ])
   })
 
   it('is empty for no node', () => {
-    expect(datacentersText([])).toBe('')
+    expect(datacentersOf([])).toEqual([])
   })
 })
 
