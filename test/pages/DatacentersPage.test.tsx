@@ -120,6 +120,24 @@ describe('the datacenters page', () => {
     expect(router.state.location.pathname).toBe('/datacenter-providers/prov-7/servers')
   })
 
+  it('asks for the logos again each time the page is opened, so that a new logo shows', async () => {
+    const stub = stubPage({
+      Datacenters: datacentersPage([datacenter(1)]),
+      DatacenterProviderLogos: providerLogosPage([])
+    })
+    const { router } = await renderRoute('/datacenters')
+    await screen.findByRole('table', { name: 'Datacenters' })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    await router.navigate({ to: '/datacenters' })
+    await screen.findByRole('table', { name: 'Datacenters' })
+
+    await waitFor(() => {
+      expect(stub.calls.filter((call) => call.operationName === 'DatacenterProviderLogos')).toHaveLength(2)
+    })
+  })
+
   it('says it is loading until the first answer', async () => {
     stubPage({ Datacenters: { pending: true } })
     await renderRoute('/datacenters')

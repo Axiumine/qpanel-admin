@@ -23,7 +23,7 @@ import { useIconChoice } from '@/registrars/useIconChoice'
 /** What the form hands over to save: the provider's fields, and a `password` and a `logo` only when they are to change. */
 export type DatacenterProviderSaveValues = Omit<DatacenterProviderFormValues, 'password'> & {
   readonly password?: string | null
-  readonly logo?: IconInput | null
+  readonly logo?: IconInput | null | undefined
 }
 
 export interface DatacenterProviderFormProps {
@@ -75,12 +75,8 @@ export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSa
 
   const submit = handleSubmit(async ({ password, ...values }) => {
     const { icon: logo } = iconVariables(icon)
-    const refusal = await onSave({
-      ...values,
-      ...passwordVariables(password, removing),
-      // Absent leaves the saved logo alone, `null` removes it.
-      ...(logo === undefined ? {} : { logo })
-    })
+    // An `undefined` logo is not sent, which leaves the saved one alone; `null` removes it.
+    const refusal = await onSave({ ...values, ...passwordVariables(password, removing), logo })
 
     resetField('password')
     setFailure(refusal)

@@ -333,10 +333,37 @@ describe('the provider of the datacenter form', () => {
     expect(screen.getByLabelText('Provider')).toHaveValue('prov-1')
   })
 
+  it('offers no entry of its own for a datacenter with no provider', async () => {
+    stubGraphQL({
+      Datacenter: datacenterDetail(1, { idDatacenterProvider: null, providerName: null }),
+      DatacenterProviderOptions: providers
+    })
+    await renderRoute('/datacenters/dc-1/edit')
+    await screen.findByRole('option', { name: 'Provider 7' })
+
+    expect(choices().map(([name]) => name)).toEqual(['None', 'Provider 1', 'Provider 7'])
+  })
+
+  it('asks for the providers again each time the form is opened, so that a new one is offered', async () => {
+    const stub = stubGraphQL({ DatacenterProviderOptions: providers, Datacenters: datacentersPage([]) })
+    const { router } = await renderRoute('/datacenters/new')
+    await screen.findByRole('option', { name: 'Provider 7' })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Datacenters' }))
+    await screen.findByRole('table', { name: 'Datacenters' })
+    await router.navigate({ to: '/datacenters/new' })
+    await screen.findByRole('option', { name: 'Provider 7' })
+
+    await waitFor(() => {
+      expect(stub.calls.filter((call) => call.operationName === 'DatacenterProviderOptions')).toHaveLength(2)
+    })
+  })
+
   it('says so when the providers cannot be read', async () => {
     stubGraphQL({ DatacenterProviderOptions: refusedWithCode('INTERNAL', 'a message of the service') })
     await renderRoute('/datacenters/new')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDER_OPTIONS_UNAVAILABLE)
+    expect(choices()).toEqual([['None', '']])
   })
 })

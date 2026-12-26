@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -11,10 +11,10 @@ import {
 } from '@/datacenters/providerMessages'
 
 import { datacenterProviderDetail, datacenterProvidersPage } from '../helpers/datacenters'
-import { stubImage } from '../helpers/files'
+import { stubImage, stubPendingImages } from '../helpers/files'
 import { fill, press, tick } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { expectFormCross, expectSaveButton } from '../helpers/icons'
+import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { ICON_DATA_URL } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 
@@ -45,6 +45,9 @@ describe('the new datacenter provider page', () => {
     expectFormCross(screen.getByRole('link', { name: 'Cancel datacenter provider form' }), 'Cancel datacenter provider form')
     expectSaveButton(screen.getByRole('button', { name: 'Save new datacenter provider' }), 'Save new datacenter provider')
     expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+      'Optional. It is stored encrypted and can be revealed later.'
+    )
     expect(stub.calls).toEqual([])
   })
 
@@ -134,6 +137,9 @@ describe('the edit datacenter provider page', () => {
     expect(screen.getByLabelText('Username')).toHaveValue('user-1')
     expect(screen.getByLabelText('Password')).toHaveValue('')
     expect(screen.getByRole('button', { name: 'Remove password' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+      'A password is stored. Leave this empty to keep it, or type a new one.'
+    )
     expect(stub.calls[0]).toMatchObject({ operationName: 'DatacenterProvider', variables: { id: 'prov-1' } })
   })
 
@@ -186,6 +192,21 @@ describe('the edit datacenter provider page', () => {
     })
     const [update] = stub.calls.filter((call) => call.operationName === 'UpdateDatacenterProvider')
     expect(update?.variables['input']).toMatchObject({ password: null })
+  })
+
+  it('asks the service again each time it is opened, so that the form never starts from a copy', async () => {
+    const stub = stubGraphQL({ DatacenterProvider: datacenterProviderDetail(1), ...list })
+    const { router } = await renderRoute(EDIT)
+    await screen.findByLabelText('Name')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Cancel datacenter provider form' }))
+    await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
+    await router.navigate({ to: '/settings/datacenter-providers/$id/edit', params: { id: 'prov-1' } })
+    await screen.findByLabelText('Name')
+
+    await waitFor(() => {
+      expect(stub.calls.filter((call) => call.operationName === 'DatacenterProvider')).toHaveLength(2)
+    })
   })
 
   it('says it is loading until the provider is read', async () => {
@@ -252,6 +273,27 @@ describe('the logo and the color of a datacenter provider', () => {
     expect(sent(stub.calls, 'CreateDatacenterProvider')).toEqual([
       { name: 'OVH', websiteUrl: null, username: null, color: '#ff8800', logo: { mime: 'image/png', base64: 'AQID' } }
     ])
+  })
+
+  it('cannot be saved until the chosen logo is ready', async () => {
+    const stub = stubGraphQL({ CreateDatacenterProvider: created, ...list })
+    const pending = stubPendingImages()
+    await renderRoute(NEW)
+    fill('Name', 'OVH')
+    const button = () => screen.getByRole('button', { name: 'Save new datacenter provider' })
+    expectSaveOn(button())
+
+    choose(logoFile())
+
+    expectSaveOff(button())
+    saveNew()
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+    expect(stub.calls).toEqual([])
+
+    pending[0]?.finish()
+    await waitFor(() => {
+      expectSaveOn(button())
+    })
   })
 
   it('says a file that is not a picture is no logo', async () => {

@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+
+import { PASSWORD_MAX_BYTES } from '@/accounts/schemas'
+import { datacenterProviderSchema } from '@/datacenters/providerSchemas'
+
+const provider = (overrides: Record<string, unknown> = {}) =>
+  datacenterProviderSchema.safeParse({
+    name: 'OVH',
+    websiteUrl: '',
+    username: '',
+    password: '',
+    ownColor: false,
+    color: '#2563eb',
+    ...overrides
+  })
+
+const sentencesOf = (result: ReturnType<typeof provider>) => result.error?.issues.map((issue) => issue.message)
+
+describe('datacenterProviderSchema', () => {
+  it('takes a password of exactly 64 KB, counted in bytes, and refuses one byte more', () => {
+    expect(PASSWORD_MAX_BYTES).toBe(65_536)
+    expect(provider({ password: 'x'.repeat(65_536) }).success).toBe(true)
+    expect(provider({ password: 'é'.repeat(32_768) }).success).toBe(true)
+    expect(sentencesOf(provider({ password: 'x'.repeat(65_537) }))).toEqual(['The password is at most 64 KB.'])
+    expect(sentencesOf(provider({ password: `x${'é'.repeat(32_768)}` }))).toEqual(['The password is at most 64 KB.'])
+  })
+
+  it('has a color only when the provider has its own', () => {
+    expect(provider().data?.color).toBeNull()
+    expect(provider({ ownColor: true, color: '#ff8800' }).data?.color).toBe('#ff8800')
+  })
+
+  it.each([
+    ['a blank name', { name: ' ' }, 'Enter the provider name.'],
+    ['a name over 100 characters', { name: 'x'.repeat(101) }, 'The name is at most 100 characters.'],
+    ['an address that is not http', { websiteUrl: 'ftp://x.example' }, 'Enter an address that starts with http:// or https://.'],
+    [
+      'an address over 2048 characters',
+      { websiteUrl: `https://${'x'.repeat(2041)}` },
+      'The address is at most 2048 characters.'
+    ],
+    ['a username over 128 characters', { username: 'x'.repeat(129) }, 'Use at most 128 characters.']
+  ])('refuses %s in its own words', (_what, overrides, sentence) => {
+    expect(sentencesOf(provider(overrides))).toEqual([sentence])
+  })
+})
