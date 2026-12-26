@@ -51,6 +51,6 @@ describe('AppShell', () => {
     stubGraphQL({ GlobalStats: { pending: true } })
     await renderRoute('/')
 
-    expect(screen.getByRole('banner')).toContainElement(screen.getByRole('button', { name: 'Note' }))
+    expect(screen.getByRole('banner')).toContainElement(screen.getByRole('button', { name: 'Page note' }))
   })
 })

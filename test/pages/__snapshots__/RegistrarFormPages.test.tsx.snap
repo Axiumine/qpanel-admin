@@ -139,7 +139,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
             admin@example.test
           </p>
           <button
-            aria-label="Note"
+            aria-label="Page note"
             class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             type="button"
           >
@@ -586,7 +586,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
             admin@example.test
           </p>
           <button
-            aria-label="Note"
+            aria-label="Page note"
             class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
             type="button"
           >
