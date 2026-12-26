@@ -1,0 +1,215 @@
+import { screen, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { ENDPOINT } from '@/api/endpoints'
+import {
+  PROVIDER_GONE,
+  PROVIDER_LOAD_UNAVAILABLE,
+  PROVIDER_NAME_TAKEN,
+  PROVIDER_REFUSED,
+  PROVIDER_SAVE_UNAVAILABLE
+} from '@/datacenters/providerMessages'
+
+import { datacenterProviderDetail, datacenterProvidersPage } from '../helpers/datacenters'
+import { fill, press } from '../helpers/forms'
+import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { expectFormCross, expectSaveButton } from '../helpers/icons'
+import { renderRoute } from '../helpers/render'
+
+const LIST = '/settings/datacenter-providers'
+const NEW = `${LIST}/new`
+const EDIT = `${LIST}/prov-1/edit`
+const FAKE = 'FAKE-not-a-real-password'
+
+const created = { data: { createDatacenterProvider: { id: 'prov-9' } } }
+const updated = { data: { updateDatacenterProvider: { id: 'prov-1' } } }
+const list = { DatacenterProviders: datacenterProvidersPage([]) }
+const saveNew = () => {
+  press('Save new datacenter provider')
+}
+const save = () => {
+  press('Save datacenter provider')
+}
+
+describe('the new datacenter provider page', () => {
+  it('shows the empty form, with the focus on the name, and asks the service for nothing', async () => {
+    const stub = stubGraphQL({})
+    await renderRoute(NEW)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'New datacenter provider' })).toBeInTheDocument()
+    for (const label of ['Name', 'Website', 'Username', 'Password']) expect(screen.getByLabelText(label)).toHaveValue('')
+    expect(document.activeElement).toBe(screen.getByLabelText('Name'))
+    expect(screen.getByRole('link', { name: 'Cancel datacenter provider form' })).toHaveAttribute('href', LIST)
+    expectFormCross(screen.getByRole('link', { name: 'Cancel datacenter provider form' }), 'Cancel datacenter provider form')
+    expectSaveButton(screen.getByRole('button', { name: 'Save new datacenter provider' }), 'Save new datacenter provider')
+    expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+    expect(stub.calls).toEqual([])
+  })
+
+  it.each([
+    ['Name', 'x'.repeat(101), 'The name is at most 100 characters.'],
+    ['Website', 'ftp://provider.example', 'Enter an address that starts with http:// or https://.'],
+    ['Website', `https://${'x'.repeat(2048)}`, 'The address is at most 2048 characters.'],
+    ['Username', 'x'.repeat(129), 'Use at most 128 characters.'],
+    ['Password', 'x'.repeat(65_537), 'The password is at most 64 KB.']
+  ])('refuses a %s of %s before anything is sent', async (label, value, sentence) => {
+    const stub = stubGraphQL({})
+    await renderRoute(NEW)
+
+    fill('Name', 'OVH')
+    fill(label, value)
+    saveNew()
+
+    expect(await screen.findByText(sentence)).toBeInTheDocument()
+    expect(stub.calls).toEqual([])
+  })
+
+  it('asks for the name alone', async () => {
+    const stub = stubGraphQL({ CreateDatacenterProvider: created, ...list })
+    const { router } = await renderRoute(NEW)
+
+    saveNew()
+    expect(await screen.findByText('Enter the provider name.')).toBeInTheDocument()
+
+    fill('Name', ' OVH ')
+    saveNew()
+
+    await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
+    expect(router.state.location.pathname).toBe(LIST)
+    expect(stub.calls[0]).toMatchObject({ operationName: 'CreateDatacenterProvider', url: ENDPOINT.adminResource })
+    expect(stub.calls[0]?.variables).toStrictEqual({ input: { name: 'OVH', websiteUrl: null, username: null } })
+  })
+
+  it('sends the website and the username trimmed, and the password as typed', async () => {
+    const stub = stubGraphQL({ CreateDatacenterProvider: created, ...list })
+    await renderRoute(NEW)
+
+    fill('Name', 'OVH')
+    fill('Website', ' https://ovh.example ')
+    fill('Username', ' ada ')
+    fill('Password', ` ${FAKE} `)
+    saveNew()
+
+    await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
+    expect(stub.calls[0]?.variables).toStrictEqual({
+      input: { name: 'OVH', websiteUrl: 'https://ovh.example', username: 'ada', password: ` ${FAKE} ` }
+    })
+  })
+
+  it.each([
+    ['BAD_USER_INPUT', PROVIDER_REFUSED],
+    ['CONFLICT', PROVIDER_NAME_TAKEN],
+    ['NOT_FOUND', PROVIDER_GONE],
+    ['INTERNAL', PROVIDER_SAVE_UNAVAILABLE]
+  ])('says its own sentence for %s, stays on the form and empties the password', async (code, sentence) => {
+    stubGraphQL({ CreateDatacenterProvider: refusedWithCode(code, 'a message of the service') })
+    const { router } = await renderRoute(NEW)
+
+    fill('Name', 'OVH')
+    fill('Password', FAKE)
+    saveNew()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(NEW)
+    expect(screen.getByLabelText('Name')).toHaveValue('OVH')
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+  })
+})
+
+describe('the edit datacenter provider page', () => {
+  it('fills the form with the saved provider, and never with a password', async () => {
+    const stub = stubGraphQL({ DatacenterProvider: datacenterProviderDetail(1) })
+    await renderRoute(EDIT)
+
+    expect(await screen.findByLabelText('Name')).toHaveValue('Provider 1')
+    expect(screen.getByLabelText('Website')).toHaveValue('https://provider-1.example')
+    expect(screen.getByLabelText('Username')).toHaveValue('user-1')
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Remove password' })).toBeInTheDocument()
+    expect(stub.calls[0]).toMatchObject({ operationName: 'DatacenterProvider', variables: { id: 'prov-1' } })
+  })
+
+  it('starts with empty fields where there is no website or username', async () => {
+    stubGraphQL({
+      DatacenterProvider: datacenterProviderDetail(1, { websiteUrl: null, username: null, hasPassword: false })
+    })
+    await renderRoute(EDIT)
+
+    expect(await screen.findByLabelText('Website')).toHaveValue('')
+    expect(screen.getByLabelText('Username')).toHaveValue('')
+    expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+  })
+
+  it('leaves the stored password alone when none is typed', async () => {
+    const stub = stubGraphQL({
+      DatacenterProvider: datacenterProviderDetail(1),
+      UpdateDatacenterProvider: updated,
+      ...list
+    })
+    const { router } = await renderRoute(EDIT)
+    await screen.findByLabelText('Name')
+
+    fill('Username', '')
+    save()
+
+    await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
+    expect(router.state.location.pathname).toBe(LIST)
+    const [update] = stub.calls.filter((call) => call.operationName === 'UpdateDatacenterProvider')
+    expect(update?.variables).toStrictEqual({
+      id: 'prov-1',
+      input: { name: 'Provider 1', websiteUrl: 'https://provider-1.example', username: null }
+    })
+  })
+
+  it('removes the stored password when asked to', async () => {
+    const stub = stubGraphQL({
+      DatacenterProvider: datacenterProviderDetail(1),
+      UpdateDatacenterProvider: updated,
+      ...list
+    })
+    await renderRoute(EDIT)
+    await screen.findByLabelText('Name')
+
+    press('Remove password')
+    save()
+
+    await waitFor(() => {
+      expect(stub.calls.map((call) => call.operationName)).toContain('UpdateDatacenterProvider')
+    })
+    const [update] = stub.calls.filter((call) => call.operationName === 'UpdateDatacenterProvider')
+    expect(update?.variables['input']).toMatchObject({ password: null })
+  })
+
+  it('says it is loading until the provider is read', async () => {
+    stubGraphQL({ DatacenterProvider: { pending: true } })
+    await renderRoute(EDIT)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Loading the datacenter provider…')
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['NOT_FOUND', PROVIDER_GONE],
+    ['INTERNAL', PROVIDER_LOAD_UNAVAILABLE]
+  ])('says its own sentence for %s, and shows no form', async (code, sentence) => {
+    stubGraphQL({ DatacenterProvider: refusedWithCode(code, 'a message of the service') })
+    await renderRoute(EDIT)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+  })
+
+  it('says so when the save is refused', async () => {
+    stubGraphQL({
+      DatacenterProvider: datacenterProviderDetail(1),
+      UpdateDatacenterProvider: refusedWithCode('CONFLICT', 'x')
+    })
+    await renderRoute(EDIT)
+    await screen.findByLabelText('Name')
+
+    save()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDER_NAME_TAKEN)
+  })
+})

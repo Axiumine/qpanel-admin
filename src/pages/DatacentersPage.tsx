@@ -26,7 +26,7 @@ import { useSortedPaging } from '@/lists/useSortedPaging'
 interface Row {
   readonly id: string
   readonly name: string
-  readonly provider?: string | null
+  readonly providerName?: string | null
   readonly region?: string | null
   readonly geoRegion?: { readonly name: string } | null
   readonly createdAt: string
@@ -37,7 +37,7 @@ const column = columnHelper<Row>()
 /** What each column sorts datacenters by, by column id. The actions have no sort. */
 const SORT_FIELDS: Readonly<Partial<Record<string, DatacenterSortField>>> = {
   name: 'NAME',
-  provider: 'PROVIDER',
+  providerName: 'PROVIDER',
   region: 'REGION',
   geoRegion: 'GEO_REGION',
   createdAt: 'CREATED_AT'
@@ -93,7 +93,7 @@ export const DatacentersPage = () => {
         </Link>
       )
     }),
-    column.accessor('provider', { header: 'Provider', cell: (info) => info.getValue() ?? EMPTY_CELL }),
+    column.accessor('providerName', { header: 'Provider', cell: (info) => info.getValue() ?? EMPTY_CELL }),
     column.accessor('region', { header: 'Region', cell: (info) => info.getValue() ?? EMPTY_CELL }),
     column.accessor('geoRegion', { header: 'GEO Region', cell: (info) => info.getValue()?.name ?? EMPTY_CELL }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),

@@ -59,6 +59,9 @@ export const DatacenterEditPage = () => {
       ) : (
         <DatacenterForm
           initial={datacenterToFormInput(saved)}
+          currentProvider={
+            saved.idDatacenterProvider == null ? null : { id: saved.idDatacenterProvider, name: saved.providerName as string }
+          }
           submitLabel="Save datacenter"
           cancel={
             <Link to="/datacenters/$id" params={detailParams}>

@@ -9,8 +9,9 @@ import {
   DATACENTER_REFUSED,
   DATACENTER_SAVE_UNAVAILABLE
 } from '@/datacenters/messages'
+import { PROVIDER_OPTIONS_UNAVAILABLE } from '@/datacenters/providerMessages'
 
-import { datacenterDetail, datacentersPage } from '../helpers/datacenters'
+import { datacenterDetail, datacenterProvider, datacenterProvidersPage, datacentersPage } from '../helpers/datacenters'
 import { fill, press } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
@@ -21,6 +22,7 @@ const created = { data: { createDatacenter: { id: 'dc-9' } } }
 /** What the page of the datacenter just created reads. */
 const pageOfNine = { Datacenter: datacenterDetail(9), Servers: serversPage([]) }
 const updated = { data: { updateDatacenter: { id: 'dc-1' } } }
+const providers = datacenterProvidersPage([datacenterProvider(1), datacenterProvider(7)])
 
 describe('the new datacenter page', () => {
   it('shows the empty form, inside the shell, and asks the service for nothing', async () => {
@@ -54,7 +56,6 @@ describe('the new datacenter page', () => {
 
     it.each([
       ['Name', 100, 'The name is at most 100 characters.'],
-      ['Provider', 100, 'Use at most 100 characters.'],
       ['Region', 100, 'Use at most 100 characters.'],
       ['Notes', 10_000, 'Use at most 10000 characters.']
     ])('holds %s to %i characters, and accepts exactly that many', async (label, max, sentence) => {
@@ -78,11 +79,12 @@ describe('the new datacenter page', () => {
 
   describe('saving', () => {
     it('sends every field trimmed, then opens the page of the new datacenter, with its servers', async () => {
-      const stub = stubGraphQL({ CreateDatacenter: created, ...pageOfNine })
+      const stub = stubGraphQL({ CreateDatacenter: created, DatacenterProviderOptions: providers, ...pageOfNine })
       const { router } = await renderRoute('/datacenters/new')
+      await screen.findByRole('option', { name: 'Provider 7' })
 
       fill('Name', '  Hetzner FSN1  ')
-      fill('Provider', ' Hetzner ')
+      fill('Provider', 'prov-7')
       fill('Region', ' fsn1 ')
       fill('Notes', ' rack 3 ')
       press('Save new datacenter')
@@ -90,13 +92,14 @@ describe('the new datacenter page', () => {
       await screen.findByRole('region', { name: 'Servers' })
       expect(screen.getByRole('heading', { level: 1, name: 'Datacenter 9' })).toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/datacenters/dc-9')
-      expect(stub.calls[0]).toMatchObject({
+      const [, create] = stub.calls
+      expect(create).toMatchObject({
         operationName: 'CreateDatacenter',
         url: ENDPOINT.adminResource,
         authorization: 'Bearer access:tok-1'
       })
-      expect(stub.calls[0]?.variables).toStrictEqual({
-        input: { name: 'Hetzner FSN1', provider: 'Hetzner', region: 'fsn1', geoRegion: null, notes: 'rack 3' }
+      expect(create?.variables).toStrictEqual({
+        input: { name: 'Hetzner FSN1', idDatacenterProvider: 'prov-7', region: 'fsn1', geoRegion: null, notes: 'rack 3' }
       })
     })
 
@@ -110,7 +113,7 @@ describe('the new datacenter page', () => {
 
       await screen.findByRole('region', { name: 'Servers' })
       expect(stub.calls[0]?.variables).toStrictEqual({
-        input: { name: 'Home', provider: null, region: 'fsn1', geoRegion: null, notes: null }
+        input: { name: 'Home', idDatacenterProvider: null, region: 'fsn1', geoRegion: null, notes: null }
       })
     })
 
@@ -187,7 +190,7 @@ describe('the edit datacenter page', () => {
 
     expect(await screen.findByLabelText('Name')).toHaveValue('Datacenter 1')
     expect(screen.getByRole('heading', { level: 1, name: 'Edit datacenter' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Provider')).toHaveValue('Provider 1')
+    expect(screen.getByLabelText('Provider')).toHaveValue('prov-1')
     expect(screen.getByLabelText('Region')).toHaveValue('region-1')
     expect(screen.getByLabelText('Notes')).toHaveValue('Notes 1')
     expect(screen.getByRole('button', { name: 'Save datacenter' })).toBeInTheDocument()
@@ -217,7 +220,9 @@ describe('the edit datacenter page', () => {
   })
 
   it('starts with empty fields where the datacenter has no provider, region or notes', async () => {
-    stubGraphQL({ Datacenter: datacenterDetail(1, { provider: null, region: null, notes: null }) })
+    stubGraphQL({
+      Datacenter: datacenterDetail(1, { idDatacenterProvider: null, providerName: null, region: null, notes: null })
+    })
     await renderRoute('/datacenters/dc-1/edit')
 
     expect(await screen.findByLabelText('Provider')).toHaveValue('')
@@ -265,7 +270,7 @@ describe('the edit datacenter page', () => {
     expect(update).toMatchObject({ authorization: 'Bearer access:tok-1' })
     expect(update?.variables).toStrictEqual({
       id: 'dc-1',
-      input: { name: 'Renamed', provider: null, region: 'region-1', geoRegion: null, notes: 'Notes 1' }
+      input: { name: 'Renamed', idDatacenterProvider: null, region: 'region-1', geoRegion: null, notes: 'Notes 1' }
     })
   })
 
@@ -295,5 +300,43 @@ describe('the edit datacenter page', () => {
     await screen.findByLabelText('Name')
 
     expect(screen.getByRole('link', { name: 'Cancel datacenter form' })).toHaveAttribute('href', '/datacenters/dc-1')
+  })
+})
+
+describe('the provider of the datacenter form', () => {
+  const choices = () => screen.getAllByRole('option').map((option) => [option.textContent, (option as HTMLOptionElement).value])
+
+  it('offers none and the providers of the settings, asked by name', async () => {
+    const stub = stubGraphQL({ DatacenterProviderOptions: providers })
+    await renderRoute('/datacenters/new')
+    await screen.findByRole('option', { name: 'Provider 7' })
+
+    expect(choices()).toEqual([
+      ['None', ''],
+      ['Provider 1', 'prov-1'],
+      ['Provider 7', 'prov-7']
+    ])
+    expect(screen.getByLabelText('Provider')).toHaveValue('')
+    expect(screen.getByText('Optional. The list is kept in Settings.')).toBeInTheDocument()
+    expect(stub.calls[0]).toMatchObject({ operationName: 'DatacenterProviderOptions', url: ENDPOINT.adminResource })
+  })
+
+  it.each([
+    ['the list does not reach it', [datacenterProvider(7)], ['None', 'Provider 1', 'Provider 7']],
+    ['the list has it', [datacenterProvider(1), datacenterProvider(7)], ['None', 'Provider 1', 'Provider 7']]
+  ])('keeps the saved provider chosen, once, when %s', async (_label, listed, names) => {
+    stubGraphQL({ Datacenter: datacenterDetail(1), DatacenterProviderOptions: datacenterProvidersPage(listed) })
+    await renderRoute('/datacenters/dc-1/edit')
+    await screen.findByRole('option', { name: 'Provider 7' })
+
+    expect(choices().map(([name]) => name)).toEqual(names)
+    expect(screen.getByLabelText('Provider')).toHaveValue('prov-1')
+  })
+
+  it('says so when the providers cannot be read', async () => {
+    stubGraphQL({ DatacenterProviderOptions: refusedWithCode('INTERNAL', 'a message of the service') })
+    await renderRoute('/datacenters/new')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDER_OPTIONS_UNAVAILABLE)
   })
 })

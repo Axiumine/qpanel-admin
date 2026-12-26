@@ -2,7 +2,8 @@
 export const datacenter = (number: number, overrides: Record<string, unknown> = {}) => ({
   id: `dc-${String(number)}`,
   name: `Datacenter ${String(number)}`,
-  provider: `Provider ${String(number)}`,
+  idDatacenterProvider: `prov-${String(number)}`,
+  providerName: `Provider ${String(number)}`,
   region: `region-${String(number)}`,
   geoRegion: null,
   createdAt: '2026-11-28T09:30:00.000Z',
@@ -41,7 +42,7 @@ export const geoPlace = (number: number) => ({
 export const mapLocation = (number: number, overrides: Record<string, unknown> = {}) => ({
   id: `dc-${String(number)}`,
   name: `Datacenter ${String(number)}`,
-  provider: `Provider ${String(number)}`,
+  providerName: `Provider ${String(number)}`,
   geoRegion: geoPlace(number),
   servers: [],
   ...overrides
@@ -50,4 +51,34 @@ export const mapLocation = (number: number, overrides: Record<string, unknown> =
 /** The answer of `datacenterMap`: the view it was left at (none by default) and the datacenters on it. */
 export const datacenterMap = (view: unknown = null, locations: readonly unknown[] = []) => ({
   data: { datacenterMap: { view, locations } }
+})
+
+/** A datacenter provider as `datacenterProviders` answers it (the list's columns). */
+export const datacenterProvider = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `prov-${String(number)}`,
+  name: `Provider ${String(number)}`,
+  websiteUrl: `https://provider-${String(number)}.example`,
+  username: `user-${String(number)}`,
+  secretId: `secret-${String(number)}`,
+  createdAt: '2026-11-28T09:30:00.000Z',
+  ...overrides
+})
+
+/** The answer of `datacenterProviders`, for the list and for a picker: a page of rows and how many match in all. */
+export const datacenterProvidersPage = (items: readonly unknown[], total = items.length) => ({
+  data: { datacenterProviders: { total, items } }
+})
+
+/** The answer of `datacenterProvider`: what the edit form starts from. */
+export const datacenterProviderDetail = (number: number, overrides: Record<string, unknown> = {}) => ({
+  data: {
+    datacenterProvider: {
+      id: `prov-${String(number)}`,
+      name: `Provider ${String(number)}`,
+      websiteUrl: `https://provider-${String(number)}.example`,
+      username: `user-${String(number)}`,
+      hasPassword: true,
+      ...overrides
+    }
+  }
 })

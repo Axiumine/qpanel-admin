@@ -628,7 +628,8 @@ describe('the sections of the settings', () => {
         .map((link) => [link.textContent, link.getAttribute('href')])
     ).toEqual([
       ['General', '/settings'],
-      ['Registrars', '/settings/registrars']
+      ['Registrars', '/settings/registrars'],
+      ['Datacenter providers', '/settings/datacenter-providers']
     ])
     expect(tab('General')).toHaveAttribute('aria-current', 'page')
     expect(tab('Registrars')).not.toHaveAttribute('aria-current')

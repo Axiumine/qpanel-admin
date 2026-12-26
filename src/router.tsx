@@ -16,6 +16,9 @@ import { ConfirmEmailPage } from '@/pages/ConfirmEmailPage'
 import { DatacenterCreatePage } from '@/pages/DatacenterCreatePage'
 import { DatacenterDetailPage } from '@/pages/DatacenterDetailPage'
 import { DatacenterEditPage } from '@/pages/DatacenterEditPage'
+import { DatacenterProviderCreatePage } from '@/pages/DatacenterProviderCreatePage'
+import { DatacenterProviderEditPage } from '@/pages/DatacenterProviderEditPage'
+import { DatacenterProvidersPage } from '@/pages/DatacenterProvidersPage'
 import { DatacentersPage } from '@/pages/DatacentersPage'
 import { DomainCreatePage } from '@/pages/DomainCreatePage'
 import { DomainDetailPage } from '@/pages/DomainDetailPage'
@@ -151,6 +154,21 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     path: '/registrars/$id/edit',
     component: RegistrarEditPage
   })
+  const providersRoute = createRoute({
+    getParentRoute: () => settingsRoute,
+    path: '/datacenter-providers',
+    component: DatacenterProvidersPage
+  })
+  const providerCreateRoute = createRoute({
+    getParentRoute: () => settingsRoute,
+    path: '/datacenter-providers/new',
+    component: DatacenterProviderCreatePage
+  })
+  const providerEditRoute = createRoute({
+    getParentRoute: () => settingsRoute,
+    path: '/datacenter-providers/$id/edit',
+    component: DatacenterProviderEditPage
+  })
 
   const clientsRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients', component: ClientsPage })
   const clientCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/clients/new', component: ClientCreatePage })
@@ -216,7 +234,15 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     confirmEmailRoute,
     appRoute.addChildren([
       homeRoute,
-      settingsRoute.addChildren([settingsGeneralRoute, registrarsRoute, registrarCreateRoute, registrarEditRoute]),
+      settingsRoute.addChildren([
+        settingsGeneralRoute,
+        registrarsRoute,
+        registrarCreateRoute,
+        registrarEditRoute,
+        providersRoute,
+        providerCreateRoute,
+        providerEditRoute
+      ]),
       auditRoute,
       clientsRoute,
       clientCreateRoute,

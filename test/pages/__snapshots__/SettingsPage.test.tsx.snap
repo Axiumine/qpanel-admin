@@ -232,6 +232,12 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
             >
               Registrars
             </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings/datacenter-providers"
+            >
+              Datacenter providers
+            </a>
           </nav>
           <div
             class="flex flex-col gap-6"

@@ -32,6 +32,7 @@ type Documents = {
     "\n  mutation CreateAppDatabaseUser($input: AppDatabaseUserInput!) {\n    createAppDatabaseUser(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateAppDatabaseUserDocument,
     "\n  mutation CreateClient($input: ClientInput!) {\n    createClient(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateClientDocument,
     "\n  mutation CreateDatacenter($input: DatacenterInput!) {\n    createDatacenter(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDatacenterDocument,
+    "\n  mutation CreateDatacenterProvider($input: DatacenterProviderInput!) {\n    createDatacenterProvider(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDatacenterProviderDocument,
     "\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDbAccountDocument,
     "\n  mutation CreateDbInstance($input: DbInstanceInput!) {\n    createDbInstance(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDbInstanceDocument,
     "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateDomainDocument,
@@ -44,10 +45,13 @@ type Documents = {
     "\n  mutation CreateSshKey($idSshUser: ID!, $input: SshKeyInput!) {\n    createSshKey(idSshUser: $idSshUser, input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSshKeyDocument,
     "\n  mutation CreateSshUser($input: SshUserInput!) {\n    createSshUser(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSshUserDocument,
     "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateSubdomainDocument,
-    "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.DatacenterDocument,
-    "\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        provider\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n": typeof types.DatacenterMapDocument,
+    "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      idDatacenterProvider\n      providerName\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.DatacenterDocument,
+    "\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        providerName\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n": typeof types.DatacenterMapDocument,
     "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": typeof types.DatacenterOptionsDocument,
-    "\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n": typeof types.DatacentersDocument,
+    "\n  query DatacenterProvider($id: ID!) {\n    datacenterProvider(id: $id) {\n      id\n      name\n      websiteUrl\n      username\n      hasPassword\n    }\n  }\n": typeof types.DatacenterProviderDocument,
+    "\n  query DatacenterProviderOptions {\n    datacenterProviders(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": typeof types.DatacenterProviderOptionsDocument,
+    "\n  query DatacenterProviders($search: String, $sort: [DatacenterProviderSort!], $limit: Int, $offset: Int) {\n    datacenterProviders(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        username\n        secretId\n        createdAt\n      }\n    }\n  }\n": typeof types.DatacenterProvidersDocument,
+    "\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        providerName\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n": typeof types.DatacentersDocument,
     "\n  query DbAccountConnection($id: ID!) {\n    dbAccount(id: $id) {\n      id\n      username\n      authDatabase\n      hostPattern\n      roles\n      secretId\n      instance {\n        engine\n        topology\n        replicaSetName\n        tls\n        srvHost\n        params\n        nodes {\n          host\n          port\n          position\n          nodeRole\n        }\n      }\n    }\n  }\n": typeof types.DbAccountConnectionDocument,
     "\n  query DbInstance($id: ID!) {\n    dbInstance(id: $id) {\n      id\n      engine\n      name\n      version\n      topology\n      replicaSetName\n      environments\n      tls\n      srvHost\n      params\n      notes\n      createdAt\n      updatedAt\n      nodes {\n        id\n        idDatacenter\n        datacenterName\n        idServer\n        serverName\n        addresses {\n          host\n          port\n          customHost\n          customPort\n        }\n        nodeRole\n      }\n      accounts {\n        id\n        idDbInstance\n        username\n        authDatabase\n        hostPattern\n        roles\n        hasPassword\n        secretId\n        knownRoles\n        unknownRoles\n        notes\n        createdAt\n        updatedAt\n      }\n      appDatabases {\n        id\n        idDbInstance\n        name\n        subdomains {\n          id\n          idDomain\n          fqdn\n          unicodeFqdn\n        }\n        users {\n          id\n          idAppDatabase\n          username\n          hostPattern\n          roles\n          hasPassword\n          secretId\n          knownRoles\n          unknownRoles\n          notes\n        }\n      }\n    }\n  }\n": typeof types.DbInstanceDocument,
     "\n  query DbInstanceOptions {\n    dbInstances(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n        engine\n      }\n    }\n  }\n": typeof types.DbInstanceOptionsDocument,
@@ -57,6 +61,7 @@ type Documents = {
     "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n": typeof types.DeleteClientDocument,
     "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n": typeof types.DeleteClientNoteDocument,
     "\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n": typeof types.DeleteDatacenterDocument,
+    "\n  mutation DeleteDatacenterProvider($id: ID!) {\n    deleteDatacenterProvider(id: $id)\n  }\n": typeof types.DeleteDatacenterProviderDocument,
     "\n  mutation DeleteDbAccount($id: ID!) {\n    deleteDbAccount(id: $id)\n  }\n": typeof types.DeleteDbAccountDocument,
     "\n  mutation DeleteDbInstance($id: ID!) {\n    deleteDbInstance(id: $id)\n  }\n": typeof types.DeleteDbInstanceDocument,
     "\n  mutation DeleteDomain($id: ID!) {\n    deleteDomain(id: $id)\n  }\n": typeof types.DeleteDomainDocument,
@@ -109,6 +114,7 @@ type Documents = {
     "\n  mutation UpdateClient($id: ID!, $input: ClientUpdateInput!) {\n    updateClient(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateClientDocument,
     "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n": typeof types.UpdateClientNoteDocument,
     "\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDatacenterDocument,
+    "\n  mutation UpdateDatacenterProvider($id: ID!, $input: DatacenterProviderUpdateInput!) {\n    updateDatacenterProvider(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDatacenterProviderDocument,
     "\n  mutation UpdateDbAccount($id: ID!, $input: DbAccountUpdateInput!) {\n    updateDbAccount(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDbAccountDocument,
     "\n  mutation UpdateDbInstance($id: ID!, $input: DbInstanceUpdateInput!) {\n    updateDbInstance(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDbInstanceDocument,
     "\n  mutation UpdateDomain($id: ID!, $input: DomainUpdateInput!) {\n    updateDomain(id: $id, input: $input) {\n      id\n    }\n  }\n": typeof types.UpdateDomainDocument,
@@ -141,6 +147,7 @@ const documents: Documents = {
     "\n  mutation CreateAppDatabaseUser($input: AppDatabaseUserInput!) {\n    createAppDatabaseUser(input: $input) {\n      id\n    }\n  }\n": types.CreateAppDatabaseUserDocument,
     "\n  mutation CreateClient($input: ClientInput!) {\n    createClient(input: $input) {\n      id\n    }\n  }\n": types.CreateClientDocument,
     "\n  mutation CreateDatacenter($input: DatacenterInput!) {\n    createDatacenter(input: $input) {\n      id\n    }\n  }\n": types.CreateDatacenterDocument,
+    "\n  mutation CreateDatacenterProvider($input: DatacenterProviderInput!) {\n    createDatacenterProvider(input: $input) {\n      id\n    }\n  }\n": types.CreateDatacenterProviderDocument,
     "\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n": types.CreateDbAccountDocument,
     "\n  mutation CreateDbInstance($input: DbInstanceInput!) {\n    createDbInstance(input: $input) {\n      id\n    }\n  }\n": types.CreateDbInstanceDocument,
     "\n  mutation CreateDomain($input: DomainInput!) {\n    createDomain(input: $input) {\n      id\n    }\n  }\n": types.CreateDomainDocument,
@@ -153,10 +160,13 @@ const documents: Documents = {
     "\n  mutation CreateSshKey($idSshUser: ID!, $input: SshKeyInput!) {\n    createSshKey(idSshUser: $idSshUser, input: $input) {\n      id\n    }\n  }\n": types.CreateSshKeyDocument,
     "\n  mutation CreateSshUser($input: SshUserInput!) {\n    createSshUser(input: $input) {\n      id\n    }\n  }\n": types.CreateSshUserDocument,
     "\n  mutation CreateSubdomain($input: SubdomainInput!) {\n    createSubdomain(input: $input) {\n      id\n    }\n  }\n": types.CreateSubdomainDocument,
-    "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": types.DatacenterDocument,
-    "\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        provider\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n": types.DatacenterMapDocument,
+    "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      idDatacenterProvider\n      providerName\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n": types.DatacenterDocument,
+    "\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        providerName\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n": types.DatacenterMapDocument,
     "\n  query DatacenterOptions {\n    datacenters(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": types.DatacenterOptionsDocument,
-    "\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n": types.DatacentersDocument,
+    "\n  query DatacenterProvider($id: ID!) {\n    datacenterProvider(id: $id) {\n      id\n      name\n      websiteUrl\n      username\n      hasPassword\n    }\n  }\n": types.DatacenterProviderDocument,
+    "\n  query DatacenterProviderOptions {\n    datacenterProviders(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n": types.DatacenterProviderOptionsDocument,
+    "\n  query DatacenterProviders($search: String, $sort: [DatacenterProviderSort!], $limit: Int, $offset: Int) {\n    datacenterProviders(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        username\n        secretId\n        createdAt\n      }\n    }\n  }\n": types.DatacenterProvidersDocument,
+    "\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        providerName\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n": types.DatacentersDocument,
     "\n  query DbAccountConnection($id: ID!) {\n    dbAccount(id: $id) {\n      id\n      username\n      authDatabase\n      hostPattern\n      roles\n      secretId\n      instance {\n        engine\n        topology\n        replicaSetName\n        tls\n        srvHost\n        params\n        nodes {\n          host\n          port\n          position\n          nodeRole\n        }\n      }\n    }\n  }\n": types.DbAccountConnectionDocument,
     "\n  query DbInstance($id: ID!) {\n    dbInstance(id: $id) {\n      id\n      engine\n      name\n      version\n      topology\n      replicaSetName\n      environments\n      tls\n      srvHost\n      params\n      notes\n      createdAt\n      updatedAt\n      nodes {\n        id\n        idDatacenter\n        datacenterName\n        idServer\n        serverName\n        addresses {\n          host\n          port\n          customHost\n          customPort\n        }\n        nodeRole\n      }\n      accounts {\n        id\n        idDbInstance\n        username\n        authDatabase\n        hostPattern\n        roles\n        hasPassword\n        secretId\n        knownRoles\n        unknownRoles\n        notes\n        createdAt\n        updatedAt\n      }\n      appDatabases {\n        id\n        idDbInstance\n        name\n        subdomains {\n          id\n          idDomain\n          fqdn\n          unicodeFqdn\n        }\n        users {\n          id\n          idAppDatabase\n          username\n          hostPattern\n          roles\n          hasPassword\n          secretId\n          knownRoles\n          unknownRoles\n          notes\n        }\n      }\n    }\n  }\n": types.DbInstanceDocument,
     "\n  query DbInstanceOptions {\n    dbInstances(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n        engine\n      }\n    }\n  }\n": types.DbInstanceOptionsDocument,
@@ -166,6 +176,7 @@ const documents: Documents = {
     "\n  mutation DeleteClient($id: ID!) {\n    deleteClient(id: $id)\n  }\n": types.DeleteClientDocument,
     "\n  mutation DeleteClientNote($id: ID!) {\n    deleteClientNote(id: $id)\n  }\n": types.DeleteClientNoteDocument,
     "\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n": types.DeleteDatacenterDocument,
+    "\n  mutation DeleteDatacenterProvider($id: ID!) {\n    deleteDatacenterProvider(id: $id)\n  }\n": types.DeleteDatacenterProviderDocument,
     "\n  mutation DeleteDbAccount($id: ID!) {\n    deleteDbAccount(id: $id)\n  }\n": types.DeleteDbAccountDocument,
     "\n  mutation DeleteDbInstance($id: ID!) {\n    deleteDbInstance(id: $id)\n  }\n": types.DeleteDbInstanceDocument,
     "\n  mutation DeleteDomain($id: ID!) {\n    deleteDomain(id: $id)\n  }\n": types.DeleteDomainDocument,
@@ -218,6 +229,7 @@ const documents: Documents = {
     "\n  mutation UpdateClient($id: ID!, $input: ClientUpdateInput!) {\n    updateClient(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateClientDocument,
     "\n  mutation UpdateClientNote($id: ID!, $body: String!) {\n    updateClientNote(id: $id, body: $body) {\n      id\n    }\n  }\n": types.UpdateClientNoteDocument,
     "\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDatacenterDocument,
+    "\n  mutation UpdateDatacenterProvider($id: ID!, $input: DatacenterProviderUpdateInput!) {\n    updateDatacenterProvider(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDatacenterProviderDocument,
     "\n  mutation UpdateDbAccount($id: ID!, $input: DbAccountUpdateInput!) {\n    updateDbAccount(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDbAccountDocument,
     "\n  mutation UpdateDbInstance($id: ID!, $input: DbInstanceUpdateInput!) {\n    updateDbInstance(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDbInstanceDocument,
     "\n  mutation UpdateDomain($id: ID!, $input: DomainUpdateInput!) {\n    updateDomain(id: $id, input: $input) {\n      id\n    }\n  }\n": types.UpdateDomainDocument,
@@ -321,6 +333,10 @@ export function graphql(source: "\n  mutation CreateDatacenter($input: Datacente
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation CreateDatacenterProvider($input: DatacenterProviderInput!) {\n    createDatacenterProvider(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateDatacenterProvider($input: DatacenterProviderInput!) {\n    createDatacenterProvider(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateDbAccount($input: DbAccountInput!) {\n    createDbAccount(input: $input) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -369,11 +385,11 @@ export function graphql(source: "\n  mutation CreateSubdomain($input: SubdomainI
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      provider\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"];
+export function graphql(source: "\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      idDatacenterProvider\n      providerName\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"): (typeof documents)["\n  query Datacenter($id: ID!) {\n    datacenter(id: $id) {\n      id\n      name\n      idDatacenterProvider\n      providerName\n      region\n      geoRegion {\n        name\n        latitude\n        longitude\n      }\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        provider\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n"): (typeof documents)["\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        provider\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        providerName\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n"): (typeof documents)["\n  query DatacenterMap {\n    datacenterMap {\n      view {\n        latitude\n        longitude\n        zoom\n      }\n      locations {\n        id\n        name\n        providerName\n        geoRegion {\n          name\n          latitude\n          longitude\n        }\n        servers\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -381,7 +397,19 @@ export function graphql(source: "\n  query DatacenterOptions {\n    datacenters(
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n"): (typeof documents)["\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        provider\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query DatacenterProvider($id: ID!) {\n    datacenterProvider(id: $id) {\n      id\n      name\n      websiteUrl\n      username\n      hasPassword\n    }\n  }\n"): (typeof documents)["\n  query DatacenterProvider($id: ID!) {\n    datacenterProvider(id: $id) {\n      id\n      name\n      websiteUrl\n      username\n      hasPassword\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DatacenterProviderOptions {\n    datacenterProviders(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  query DatacenterProviderOptions {\n    datacenterProviders(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      total\n      items {\n        id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DatacenterProviders($search: String, $sort: [DatacenterProviderSort!], $limit: Int, $offset: Int) {\n    datacenterProviders(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        username\n        secretId\n        createdAt\n      }\n    }\n  }\n"): (typeof documents)["\n  query DatacenterProviders($search: String, $sort: [DatacenterProviderSort!], $limit: Int, $offset: Int) {\n    datacenterProviders(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        websiteUrl\n        username\n        secretId\n        createdAt\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        providerName\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n"): (typeof documents)["\n  query Datacenters($search: String, $sort: [DatacenterSort!], $limit: Int, $offset: Int) {\n    datacenters(search: $search, sort: $sort, limit: $limit, offset: $offset) {\n      total\n      items {\n        id\n        name\n        providerName\n        region\n        geoRegion {\n          name\n        }\n        createdAt\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -418,6 +446,10 @@ export function graphql(source: "\n  mutation DeleteClientNote($id: ID!) {\n    
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteDatacenter($id: ID!) {\n    deleteDatacenter(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteDatacenterProvider($id: ID!) {\n    deleteDatacenterProvider(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteDatacenterProvider($id: ID!) {\n    deleteDatacenterProvider(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -626,6 +658,10 @@ export function graphql(source: "\n  mutation UpdateClientNote($id: ID!, $body: 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateDatacenter($id: ID!, $input: DatacenterUpdateInput!) {\n    updateDatacenter(id: $id, input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateDatacenterProvider($id: ID!, $input: DatacenterProviderUpdateInput!) {\n    updateDatacenterProvider(id: $id, input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateDatacenterProvider($id: ID!, $input: DatacenterProviderUpdateInput!) {\n    updateDatacenterProvider(id: $id, input: $input) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

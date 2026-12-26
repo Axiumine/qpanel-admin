@@ -10,7 +10,7 @@ import { env } from '@/env'
 export interface MapLocation {
   readonly id: string
   readonly name: string
-  readonly provider?: string | null
+  readonly providerName?: string | null
   readonly geoRegion: { readonly name: string; readonly latitude: number; readonly longitude: number }
   readonly servers: readonly string[]
 }
@@ -44,7 +44,7 @@ const popupOf = (location: MapLocation, onOpen: (id: string) => void): HTMLEleme
 
   const lines = [
     location.geoRegion.name,
-    ...(location.provider ? [location.provider] : []),
+    ...(location.providerName ? [location.providerName] : []),
     location.servers.length === 0 ? 'No servers' : `Servers: ${location.servers.join(', ')}`
   ]
 

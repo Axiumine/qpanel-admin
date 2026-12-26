@@ -76,7 +76,7 @@ describe('the page of a datacenter', () => {
   })
 
   it('shows a dash where there is no provider, region or note', async () => {
-    await open({ Datacenter: datacenterDetail(1, { provider: null, region: null, notes: '' }) })
+    await open({ Datacenter: datacenterDetail(1, { idDatacenterProvider: null, providerName: null, region: null, notes: '' }) })
     await findHeading()
 
     expect(lines()).toEqual([

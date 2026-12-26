@@ -149,7 +149,7 @@ describe('DatacenterMap', () => {
   })
 
   it('writes a name as text and never as markup, with no provider line and no servers', () => {
-    open({ locations: [mapLocation(1, { name: '<img src=x>', provider: null })] })
+    open({ locations: [mapLocation(1, { name: '<img src=x>', providerName: null })] })
 
     fireEvent.click(markers()[0] as HTMLElement)
 
