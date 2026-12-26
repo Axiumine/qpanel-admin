@@ -17,6 +17,7 @@ import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
 import { gpuModel, gpusPage } from '../helpers/servers'
+import { pressHeader, sortableColumns } from '../helpers/sorting'
 import { findToast } from '../helpers/toasts'
 
 const open = async (replies: GraphQLReplies = {}) => {
@@ -32,7 +33,13 @@ const open = async (replies: GraphQLReplies = {}) => {
   return { ...stub, router }
 }
 
-const findList = () => screen.findByRole('list', { name: 'GPU models' })
+const findList = () => screen.findByRole('table', { name: 'GPU models' })
+/** The names in the order shown: the body rows, under the headers and the filters. */
+const names = () =>
+  within(screen.getByRole('table', { name: 'GPU models' }))
+    .getAllByRole('row')
+    .slice(2)
+    .map((row) => row.textContent)
 const confirmDelete = async () => {
   fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete GPU model' }))
 }
@@ -44,11 +51,31 @@ describe('the GPU models of the settings', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'GPUs' })).toBeInTheDocument()
     const tabs = within(screen.getByRole('navigation', { name: 'Settings sections' }))
     expect(tabs.getByRole('link', { name: 'GPUs' })).toHaveAttribute('aria-current', 'page')
-    const rows = within(await findList()).getAllByRole('listitem')
-    expect(rows.map((row) => row.textContent)).toEqual(['model-1', 'model-2'])
+    await findList()
+    expect(names()).toEqual(['model-1', 'model-2'])
     expect(screen.queryByText('Loading the GPU models…')).not.toBeInTheDocument()
     expect(screen.queryByText('No GPU models yet.')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('sorts them by name either way, and keeps the ones whose name has what is typed', async () => {
+    const { calls } = await open({
+      Gpus: gpusPage([gpuModel(1, { name: 'RTX 4090' }), gpuModel(2, { name: 'A100' }), gpuModel(3, { name: 'RTX 4080' })])
+    })
+    const table = await findList()
+    expect(sortableColumns(table)).toEqual(['Name'])
+
+    pressHeader(table, 'Name')
+    expect(names()).toEqual(['A100', 'RTX 4080', 'RTX 4090'])
+    pressHeader(table, 'Name')
+    expect(names()).toEqual(['RTX 4090', 'RTX 4080', 'A100'])
+    fill('Filter Name', 'rtx')
+    expect(names()).toEqual(['RTX 4090', 'RTX 4080'])
+    fill('Filter Name', '')
+    expect(names()).toHaveLength(3)
+
+    // Both are done here: the service is not asked again.
+    expect(callsOf(calls, 'Gpus')).toHaveLength(1)
   })
 
   it('asks the service again each time it is opened', async () => {
@@ -65,14 +92,14 @@ describe('the GPU models of the settings', () => {
     await open({ Gpus: { pending: true } })
 
     expect(screen.getByText('Loading the GPU models…')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'GPU models' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'GPU models' })).not.toBeInTheDocument()
   })
 
   it('says there are none yet', async () => {
     await open({ Gpus: gpusPage([]) })
 
     expect(await screen.findByText('No GPU models yet.')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'GPU models' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'GPU models' })).not.toBeInTheDocument()
   })
 
   it('says they could not be read, and reads them again on request', async () => {
