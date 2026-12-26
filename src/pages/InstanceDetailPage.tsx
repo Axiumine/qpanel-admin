@@ -1,6 +1,5 @@
 import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -12,7 +11,7 @@ import { FigureTable } from '@/components/stats/FigureTable'
 import { Badge } from '@/components/ui/Badge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
@@ -23,6 +22,7 @@ import { addressesText, environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
 import { nodeRoleText } from '@/instances/nodeRoles'
 import { EMPTY_CELL } from '@/lib/format'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/instances/$id')
@@ -45,7 +45,7 @@ export const InstanceDetailPage = () => {
   const editParams = { id }
   const client = useClient()
   const router = useRouter()
-  const [failure, setFailure] = useState<string | null>(null)
+  const report = useErrorToast()
   const [{ data, error }, reexecute] = useQuery({
     query: DbInstanceDocument,
     variables: { id },
@@ -58,6 +58,7 @@ export const InstanceDetailPage = () => {
   }
 
   const remove = async () => {
+    report(null)
     const result = await client.mutation(DeleteDbInstanceDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteDbInstance === true) {
@@ -65,7 +66,7 @@ export const InstanceDetailPage = () => {
       return
     }
 
-    setFailure(instanceDeleteFailure(result.error))
+    report(instanceDeleteFailure(result.error))
   }
 
   const saved = data?.dbInstance
@@ -74,7 +75,11 @@ export const InstanceDetailPage = () => {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-semibold">Instance</h1>
-        {error === undefined ? <Loading label="Loading the instance…" /> : <FormError message={instanceLoadFailure(error)} />}
+        {error === undefined ? (
+          <Loading label="Loading the instance…" />
+        ) : (
+          <ContentError message={instanceLoadFailure(error)} cause={error} />
+        )}
       </div>
     )
   }
@@ -114,8 +119,6 @@ export const InstanceDetailPage = () => {
           />
         </div>
       </div>
-
-      {failure === null ? null : <FormError message={failure} />}
 
       <div className="card-grid">
         <DetailsSection title="Details" lines={lines} keepsLines />

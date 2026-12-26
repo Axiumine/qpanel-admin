@@ -356,7 +356,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   aria-expanded="false"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-1:"
                   maxlength="200"
                   placeholder="Type to search"
@@ -400,7 +400,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
                   aria-expanded="false"
                   aria-invalid="false"
                   autocomplete="off"
-                  class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                  class="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
                   id=":id-2:"
                   maxlength="200"
                   placeholder="Type to search"
@@ -468,7 +468,7 @@ exports[`the domains page > lists the domains, in the shell, and asks for the fi
               </label>
               <input
                 aria-invalid="false"
-                class="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                class="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm"
                 id=":id-3:"
                 inputmode="numeric"
                 value=""

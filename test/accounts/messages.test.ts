@@ -30,16 +30,16 @@ const tooManyRequests = new CombinedError({ networkError: new Error('Too Many Re
 
 describe('the account sentences', () => {
   it('are fixed text', () => {
-    expect(ACCOUNT_GONE).toBe('This account no longer exists.')
-    expect(ACCOUNT_REFUSED).toBe('The account was refused: check the fields.')
+    expect(ACCOUNT_GONE).toBe('This account no longer exists. Reload the page.')
+    expect(ACCOUNT_REFUSED).toBe('The account was not saved: a value was refused. Check the fields and save again.')
     expect(ACCOUNT_SAVE_UNAVAILABLE).toBe('Could not save the account. Try again in a moment.')
     expect(ACCOUNT_DELETE_UNAVAILABLE).toBe('Could not delete the account. Try again in a moment.')
     expect(REVEAL_RATE_LIMITED).toBe('Too many reveals. Wait a minute.')
-    expect(REVEAL_GONE).toBe('This password is no longer stored.')
+    expect(REVEAL_GONE).toBe('This password is no longer stored. Reload the page.')
     expect(REVEAL_UNAVAILABLE).toBe('Could not reveal the password. Try again in a moment.')
     expect(REVEAL_PASSWORD_REQUIRED).toBe('Type your password to show a stored one.')
     expect(COPIED).toBe('Copied.')
-    expect(COPY_UNAVAILABLE).toBe('Could not copy.')
+    expect(COPY_UNAVAILABLE).toBe('Could not copy. Select the text and copy it yourself.')
     expect(COPYING).toBe('Copying…')
     expect(COPIED_WITHOUT_PASSWORD).toBe('Copied. No password is saved: replace ******** with it.')
     expect(nothingCopied(REVEAL_RATE_LIMITED)).toBe('Nothing was copied. Too many reveals. Wait a minute.')

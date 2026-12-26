@@ -7,7 +7,6 @@ import { IsoImagesDocument } from '@/api/operations/adminResource/isoImages'
 import { UpdateIsoImageDocument } from '@/api/operations/adminResource/updateIsoImage'
 import { IsoImageForm } from '@/components/isoImages/IsoImageForm'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
@@ -41,7 +40,7 @@ export const IsoImageList = () => {
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(reexecute)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(reexecute)
 
   const create = async (values: IsoImageFormValues, icon: IconChange): Promise<string | null> => {
     const input = { ...values, ...imageVariables(icon) }
@@ -67,11 +66,11 @@ export const IsoImageList = () => {
     const result = await client.mutation(DeleteIsoImageDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteIsoImage !== true) {
-      setProblem({ id: row.id, message: isoImageDeleteFailure(result.error) })
+      report(isoImageDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     toasts.show({ message: `Deleted ${row.name}.` })
     reexecute()
   }
@@ -114,10 +113,10 @@ export const IsoImageList = () => {
         </div>
       ) : null}
 
-      {problem === null ? null : <FormError message={problem.message} />}
       {error === undefined ? null : (
         <LoadFailure
           message={ISO_IMAGES_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

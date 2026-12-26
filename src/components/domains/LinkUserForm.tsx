@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { InstancePicker } from '@/components/databases/InstancePicker'
 import { InstanceStatus } from '@/components/databases/InstanceStatus'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
@@ -17,7 +16,7 @@ type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
 const NOBODY = { id: '' } as LinkedDraft
 
 interface LinkUserFormProps {
-  /** Links the user and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Links the user and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onLink: (user: LinkedDraft) => Promise<string | null>
   onCancel: () => void
 }
@@ -69,7 +68,7 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
   const [idInstance, setIdInstance] = useState('')
   const [user, setUser] = useState(NOBODY)
   const [pending, setPending] = useState(false)
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
   const { instance, failed } = useInstanceDatabases(idInstance)
 
   const chooseInstance = (id: string) => {
@@ -79,7 +78,7 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
 
   const link = async () => {
     setPending(true)
-    setFailure(await onLink(user))
+    report(await onLink(user))
     setPending(false)
   }
 
@@ -91,7 +90,6 @@ export const LinkUserForm = ({ onLink, onCancel }: LinkUserFormProps) => {
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <InstancePicker value={idInstance} onChange={chooseInstance} />
         {instance === undefined ? (
           <InstanceStatus idInstance={idInstance} failed={failed} />

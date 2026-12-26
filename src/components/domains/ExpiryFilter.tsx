@@ -83,7 +83,7 @@ export const ExpiryFilter = ({ value, onChange }: ExpiryFilterProps) => {
           onChange={(event) => {
             setDraft(event.target.value)
           }}
-          className="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          className="w-24 rounded-box border border-line bg-surface px-3 py-2 text-sm"
         />
       </div>
       <IconButton type="submit" variant="primary" label="Apply expiry filter">

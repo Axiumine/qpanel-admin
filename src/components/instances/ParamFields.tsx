@@ -124,7 +124,11 @@ export const ParamFields = () => {
   const engine = useWatch({ control, name: 'engine' })
 
   return (
-    <section aria-label="Parameters" className="flex flex-col gap-3">
+    <section
+      aria-label="Parameters"
+      className="flex flex-col gap-3"
+      data-invalid={errors.params?.root?.message === undefined ? undefined : ''}
+    >
       <h2 className="text-lg font-semibold">Parameters</h2>
       <p className="text-sm text-ink-muted">Connection options such as authSource or maxPoolSize. Never put a password here.</p>
       {errors.params?.root?.message === undefined ? null : (

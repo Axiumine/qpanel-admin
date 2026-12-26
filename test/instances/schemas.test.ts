@@ -22,7 +22,8 @@ import {
   NODES_MAX,
   PARAMS_MAX_BYTES,
   REPLICA_SET_NAME_MAX,
-  SERVER_HAS_NO_ADDRESS
+  SERVER_HAS_NO_ADDRESS,
+  STANDALONE_ONE_NODE
 } from '@/instances/schemas'
 
 const NODE = { idDatacenter: 'dc-1', idServer: 'srv-1', addresses: [{ host: 'db1.example.test', port: '5432' }], nodeRole: '' }
@@ -44,6 +45,18 @@ const node = ({ host = 'db1.example.test', port = '5432', ...overrides }: Record
 /** Each issue as `[path, message]`, the path joined with dots. */
 const issuesOf = (result: { error?: { issues: readonly { path: readonly PropertyKey[]; message: string }[] } }) =>
   result.error?.issues.map((issue) => [issue.path.map(String).join('.'), issue.message])
+
+describe('a standalone instance', () => {
+  it.each(['MONGODB', 'POSTGRES', 'MYSQL', 'REDIS'])('has one node, for %s too', (engine) => {
+    expect(instance({ engine }).success).toBe(true)
+    expect(issuesOf(instance({ engine, nodes: [NODE, NODE] }))).toEqual([['nodes', STANDALONE_ONE_NODE]])
+    expect(instance({ engine, topology: 'REPLICA_SET', nodes: [NODE, NODE] }).success).toBe(true)
+  })
+
+  it('is told what to do about the nodes past the first', () => {
+    expect(STANDALONE_ONE_NODE).toBe('A standalone instance has one node: remove the extra ones, or choose another topology.')
+  })
+})
 
 describe('a node on a server with no IP address', () => {
   const NONE: ServerAddresses = { privateIpv4: [], privateIpv6: [], publicIpv4: [], publicIpv6: [], floatingIps: [] }
@@ -400,8 +413,8 @@ describe('instanceSchema', () => {
     })
 
     it('are at most 50', () => {
-      expect(instance({ nodes: Array.from({ length: NODES_MAX }, () => NODE) }).success).toBe(true)
-      expect(issuesOf(instance({ nodes: Array.from({ length: NODES_MAX + 1 }, () => NODE) }))).toEqual([
+      expect(instance({ topology: 'REPLICA_SET', nodes: Array.from({ length: NODES_MAX }, () => NODE) }).success).toBe(true)
+      expect(issuesOf(instance({ topology: 'REPLICA_SET', nodes: Array.from({ length: NODES_MAX + 1 }, () => NODE) }))).toEqual([
         ['nodes', 'An instance has at most 50 nodes.']
       ])
     })
@@ -474,7 +487,7 @@ describe('instanceSchema', () => {
     it('name the row that is wrong', () => {
       const wrong = { ...NODE, addresses: [{ host: '', port: '0' }] }
 
-      expect(issuesOf(instance({ nodes: [NODE, wrong, NODE] }))).toEqual([
+      expect(issuesOf(instance({ topology: 'REPLICA_SET', nodes: [NODE, wrong, NODE] }))).toEqual([
         ['nodes.1.addresses.0.port', 'Enter a port from 1 to 65535.']
       ])
     })

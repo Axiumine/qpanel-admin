@@ -1,4 +1,4 @@
-import { useFieldArray, useFormContext } from 'react-hook-form'
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import { NodeRoleField } from '@/components/instances/NodeRoleField'
 import type { ListedServer, SavedServer } from '@/components/instances/NodeServerFields'
@@ -9,7 +9,7 @@ import { SelectField } from '@/components/ui/SelectField'
 import type { Option } from '@/domains/options'
 import { EMPTY_NODE } from '@/instances/form'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
-import { NODES_MAX } from '@/instances/schemas'
+import { NODES_MAX, STANDALONE_ONE_NODE } from '@/instances/schemas'
 
 interface NodeFieldsProps {
   /** The datacenters the picker of each node offers. */
@@ -36,10 +36,19 @@ export const NodeFields = ({ datacenters, datacentersHint, servers, onServerList
   } = useFormContext<InstanceFormInput, unknown, InstanceFormValues>()
   const nodes = useFieldArray({ control, name: 'nodes' })
   const last = nodes.fields.length - 1
+  // A standalone instance has one node: no second is offered, and several already there stay, said to be too many, until the
+  // admin removes them.
+  const standalone = useWatch({ control, name: 'topology' }) === 'STANDALONE'
+  const crowded = standalone && last > 0
 
   return (
-    <section aria-label="Nodes" className="flex flex-col gap-3">
+    <section aria-label="Nodes" className="flex flex-col gap-3" data-invalid={crowded ? '' : undefined}>
       <h2 className="text-lg font-semibold">Nodes</h2>
+      {crowded ? (
+        <p role="alert" className="text-xs text-danger">
+          {STANDALONE_ONE_NODE}
+        </p>
+      ) : null}
       {nodes.fields.map((field, index) => {
         const number = String(index + 1)
         const problems = errors.nodes?.[index]
@@ -109,18 +118,20 @@ export const NodeFields = ({ datacenters, datacentersHint, servers, onServerList
           </div>
         )
       })}
-      <div>
-        <IconButton
-          label="Add node"
-          disabled={nodes.fields.length >= NODES_MAX}
-          onClick={() => {
-            // The focus goes to the new row's first field, its datacenter: what is chosen first.
-            nodes.append(EMPTY_NODE)
-          }}
-        >
-          <IconPlus />
-        </IconButton>
-      </div>
+      {standalone ? null : (
+        <div>
+          <IconButton
+            label="Add node"
+            disabled={nodes.fields.length >= NODES_MAX}
+            onClick={() => {
+              // The focus goes to the new row's first field, its datacenter: what is chosen first.
+              nodes.append(EMPTY_NODE)
+            }}
+          >
+            <IconPlus />
+          </IconButton>
+        </div>
+      )}
     </section>
   )
 }

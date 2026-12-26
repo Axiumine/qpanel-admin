@@ -6,8 +6,8 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { SshJumpUsersDocument } from '@/api/operations/adminResource/sshJumpUsers'
 import { KnockPortFields } from '@/components/ssh/KnockPortFields'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
@@ -19,7 +19,7 @@ import { endpointSchema } from '@/ssh/schemas'
 interface SshEndpointFormProps {
   idServer: string
   initial: EndpointFormInput
-  /** Saves the endpoint and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the endpoint and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: EndpointFormValues) => Promise<string | null>
 }
 
@@ -29,7 +29,7 @@ type JumpUsers = SshJumpUsersQuery['sshJumpUsers']
 const emptyPort = () => ({ port: '', protocol: 'TCP' as const })
 
 const Fields = ({ initial, jumpUsers, onSave }: Omit<SshEndpointFormProps, 'idServer'> & { jumpUsers: JumpUsers }) => {
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
   const {
     register,
     control,
@@ -44,7 +44,7 @@ const Fields = ({ initial, jumpUsers, onSave }: Omit<SshEndpointFormProps, 'idSe
   const close = useFieldArray({ control, name: 'knockCloseSequence' })
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   // With no knock there is nothing to close, to pause between or to hold open: those fields go, and what they held with them, so that a
@@ -62,7 +62,6 @@ const Fields = ({ initial, jumpUsers, onSave }: Omit<SshEndpointFormProps, 'idSe
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField
           label="Host"
           autoComplete="off"
@@ -157,5 +156,9 @@ export const SshEndpointForm = ({ idServer, ...form }: SshEndpointFormProps) => 
 
   if (jumpUsers !== undefined) return <Fields jumpUsers={jumpUsers} {...form} />
 
-  return error === undefined ? <Loading label="Loading the form…" /> : <FormError message={JUMP_USERS_UNAVAILABLE} />
+  return error === undefined ? (
+    <Loading label="Loading the form…" />
+  ) : (
+    <ContentError message={JUMP_USERS_UNAVAILABLE} cause={error} />
+  )
 }

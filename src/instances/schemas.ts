@@ -17,7 +17,7 @@ import { optionalText } from '@/lib/optional'
  * Sentinel (the master's name), and an SRV host only on MongoDB.
  *
  * ⚠️ A rule here is a courtesy: the service checks all of it again, and its answer is `BAD_USER_INPUT`. What this file adds is a
- * sentence beside the field instead of one sentence for the whole form.
+ * sentence beside the field instead of one toast for the whole form.
  */
 export const INSTANCE_NAME_MAX = 100
 export const INSTANCE_VERSION_MAX = 50
@@ -45,6 +45,9 @@ const KEY_MESSAGE = 'A key starts with a letter and has up to 64 letters, digits
 const NUMBER_MESSAGE = 'Enter a number.'
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const HOST_MESSAGE = 'Enter a host name or an IP address, with no port or scheme.'
+
+/** What is said of a standalone instance that lists more than one node. */
+export const STANDALONE_ONE_NODE = 'A standalone instance has one node: remove the extra ones, or choose another topology.'
 
 /** What is said of a server with no IP address, under its picker and on each blank IP that would need one. */
 export const SERVER_HAS_NO_ADDRESS = 'This server has no IP address: write one.'
@@ -195,6 +198,11 @@ export const instanceSchemaFor = (servers: ListedServers) =>
           message: `${ENGINE_LABEL[engine]} has no such topology.`,
           path: ['topology']
         })
+      }
+
+      // One node exactly, whatever the engine: the service's own rule. The form says it on the nodes as soon as it is so.
+      if (topology === 'STANDALONE' && rest.nodes.length > 1) {
+        context.addIssue({ code: 'custom', message: STANDALONE_ONE_NODE, path: ['nodes'] })
       }
 
       const named = nameFieldOf(engine, topology)

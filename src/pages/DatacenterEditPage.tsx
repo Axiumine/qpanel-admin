@@ -5,7 +5,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { UpdateDatacenterDocument } from '@/api/operations/adminResource/updateDatacenter'
 import { DatacenterForm } from '@/components/datacenters/DatacenterForm'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconX } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { datacenterToFormInput } from '@/datacenters/form'
@@ -54,7 +54,7 @@ export const DatacenterEditPage = () => {
         error === undefined ? (
           <Loading label="Loading the datacenter…" />
         ) : (
-          <FormError message={datacenterLoadFailure(error)} />
+          <ContentError message={datacenterLoadFailure(error)} cause={error} />
         )
       ) : (
         <DatacenterForm

@@ -620,10 +620,9 @@ describe('the client page', () => {
         fireEvent.click(item(1).getByRole('button', { name: EDIT }))
         fireEvent.click(item(1).getByRole('button', { name: 'Save note' }))
 
-        expect(await item(1).findByRole('alert')).toHaveTextContent(sentence)
+        expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
         expect(item(1).getByLabelText('Note')).toHaveValue('Note 1')
-        expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
       })
 
       it('forgets the sentence of a refusal when the admin cancels', async () => {
@@ -631,10 +630,10 @@ describe('the client page', () => {
 
         fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
-        await item(0).findByRole('alert')
+        await screen.findByRole('alert')
         fireEvent.click(item(0).getByRole('button', { name: 'Cancel editing note' }))
 
-        expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       })
 
       it('forgets the sentence of a refusal when the next try works', async () => {
@@ -645,7 +644,7 @@ describe('the client page', () => {
 
         fireEvent.click(item(0).getByRole('button', { name: EDIT }))
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
-        await item(0).findByRole('alert')
+        await screen.findByRole('alert')
         fireEvent.click(item(0).getByRole('button', { name: 'Save note' }))
 
         await screen.findByText('Rewritten')
@@ -713,8 +712,7 @@ describe('the client page', () => {
         fireEvent.click(item(1).getByRole('button', { name: DELETE }))
         await confirm('Delete this note?')
 
-        expect(await item(1).findByRole('alert')).toHaveTextContent(sentence)
-        expect(item(0).queryByRole('alert')).not.toBeInTheDocument()
+        expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
         expect(callsOf(stub.calls, 'Client')).toHaveLength(1)
       })
     })

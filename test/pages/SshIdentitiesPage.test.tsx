@@ -19,7 +19,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshIdentity, sshIdentityPage } from '../helpers/ssh'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const PRIVATE_KEY = '-----BEGIN MADE UP-----\nnot a key at all\n-----END MADE UP-----\n'
 const PUBLIC_KEY = 'ssh-ed25519 AAAAmadeup'
@@ -214,7 +214,8 @@ describe('a new identity', () => {
 
     press('Save new identity')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.getByRole('group', { name: 'New identity' })).toBeInTheDocument()
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
   })

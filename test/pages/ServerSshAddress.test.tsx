@@ -223,11 +223,11 @@ describe('the form of the SSH address', () => {
 
     press('Add SSH address')
 
-    expect(await card().findByRole('alert')).toHaveTextContent(JUMP_USERS_UNAVAILABLE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(JUMP_USERS_UNAVAILABLE)
     expect(card().queryByText('Loading the form…')).not.toBeInTheDocument()
     expect(card().getAllByRole('button')).toHaveLength(1)
     press('Cancel SSH address form')
-    expect(card().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('starts blank on port 22 and reached directly, with the users of the other servers to pass through', async () => {
@@ -413,11 +413,11 @@ describe('the form of the SSH address', () => {
     await open({ SetSshEndpoint: refusedWithCode(code, 'a message of the service') })
     await edit('Add SSH address')
 
-    expect(card().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     fill('Host', 'web1')
     save()
 
-    expect(await card().findByRole('alert')).toHaveTextContent(sentence)
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.getByLabelText('Host')).toHaveValue('web1')
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
   })
@@ -490,7 +490,7 @@ describe('deleting the SSH address', () => {
 
     confirm(dialog)
 
-    expect(await card().findByRole('alert')).toHaveTextContent(sentence)
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(callsOf(stub.calls, 'SshServer')).toHaveLength(1)
   })
 
@@ -503,19 +503,19 @@ describe('deleting the SSH address', () => {
       ]
     })
     confirm(dialog)
-    await card().findByRole('alert')
+    await screen.findByRole('alert')
 
     await edit()
-    expect(card().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     press('Cancel SSH address form')
 
     press('Delete SSH address')
     confirm(await screen.findByRole('alertdialog'))
-    await card().findByRole('alert')
+    await screen.findByRole('alert')
     press('Delete SSH address')
     confirm(await screen.findByRole('alertdialog'))
 
     await findToast('Deleted the SSH address.')
-    expect(card().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

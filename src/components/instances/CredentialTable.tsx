@@ -6,7 +6,6 @@ import { useConnectionDisclosure } from '@/components/connection/ConnectionDiscl
 import { RoleLine } from '@/components/instances/RoleLine'
 import { StoredPassword } from '@/components/instances/StoredPassword'
 import { FilterRow } from '@/components/ui/FilterRow'
-import { FormError } from '@/components/ui/FormError'
 import { OneLine } from '@/components/ui/OneLine'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { WideRow } from '@/components/ui/WideRow'
@@ -65,8 +64,6 @@ interface CredentialTableProps<Row extends ListedCredential> {
   actions: (row: Row) => ReactNode
   /** What stands in a row's place, across the table: its edit form. `null` for the row itself. */
   editor?: (row: Row) => ReactNode
-  /** Why an action on one of the rows was refused, said under it. */
-  problem: { readonly id: string; readonly message: string } | null
   /** Each row starts with its connection panel open, where the connections are what the page is read for. */
   connectionsOpen?: boolean
 }
@@ -144,7 +141,6 @@ export const CredentialTable = <Row extends ListedCredential>({
   columns,
   actions,
   editor,
-  problem,
   connectionsOpen = false
 }: CredentialTableProps<Row>) => {
   const all: readonly CredentialColumn<Row>[] = [
@@ -242,11 +238,6 @@ export const CredentialTable = <Row extends ListedCredential>({
                 ) : (
                   <WideRow span={all.length + 1}>{form}</WideRow>
                 )}
-                {problem?.id === row.id ? (
-                  <WideRow span={all.length + 1}>
-                    <FormError message={problem.message} />
-                  </WideRow>
-                ) : null}
               </Fragment>
             )
           })}

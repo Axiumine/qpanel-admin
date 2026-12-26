@@ -62,7 +62,7 @@ describe('the shared identities of an SSH user', () => {
     expectIconButton(button('Link identity to user-1'), 'Link identity', IconLink)
     expectIconButton(button('Unlink identity deploy-1 from user-1'), 'Unlink identity', IconUnlink, 'danger')
     expect(section().queryByText('No shared identities.')).not.toBeInTheDocument()
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
@@ -151,7 +151,7 @@ describe('the shared identities of an SSH user', () => {
 
     press('Unlink identity deploy-1 from user-1')
 
-    expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(callsOf(stub.calls, 'SshServer')).toHaveLength(1)
 
     press('Link identity to user-1')
@@ -161,12 +161,12 @@ describe('the shared identities of an SSH user', () => {
   it('forgets a refusal once a change works', async () => {
     await open(LINKED, { SetSshUserIdentities: [refusedWithCode('INTERNAL', 'a message of the service'), SET] })
     press('Unlink identity deploy-1 from user-1')
-    await section().findByRole('alert')
+    await screen.findByRole('alert')
 
     press('Unlink identity deploy-1 from user-1')
 
     await waitFor(() => {
-      expect(section().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 
@@ -240,7 +240,7 @@ describe('the shared identities of an SSH user', () => {
 
     fireEvent.click(await picker())
 
-    expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(SEARCH_UNAVAILABLE)
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
   })
 
@@ -250,7 +250,7 @@ describe('the shared identities of an SSH user', () => {
     })
     press('Link identity to user-1')
     fireEvent.click(await picker())
-    await screen.findByText(SEARCH_UNAVAILABLE)
+    await screen.findAllByText(SEARCH_UNAVAILABLE)
 
     fireEvent.change(await picker(), { target: { value: 'dep' } })
 

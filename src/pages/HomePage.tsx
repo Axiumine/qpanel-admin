@@ -3,7 +3,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { GlobalStatsDocument } from '@/api/operations/adminResource/globalStats'
 import { Dashboard } from '@/components/stats/Dashboard'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import { STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
 
@@ -24,7 +24,7 @@ export const HomePage = () => {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
 
-      {error === undefined ? null : <FormError message={STATS_LOAD_UNAVAILABLE} />}
+      {error === undefined ? null : <ContentError message={STATS_LOAD_UNAVAILABLE} cause={error} />}
 
       {stats === undefined && error === undefined ? <Loading label="Loading the statistics…" /> : null}
 

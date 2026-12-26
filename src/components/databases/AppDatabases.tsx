@@ -18,7 +18,6 @@ import { credentialColumns } from '@/components/instances/credentialColumns'
 import type { Credential } from '@/components/instances/CredentialTable'
 import { CredentialTable } from '@/components/instances/CredentialTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen, IconPlus, IconUserPlus } from '@/components/ui/icons'
 import {
@@ -67,7 +66,7 @@ type Editor =
  */
 export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesProps) => {
   const client = useClient()
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const createDatabase = async (name: string): Promise<string | null> => {
     const input = { idDbInstance: instance.id, name }
@@ -92,11 +91,11 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
     const result = await client.mutation(DeleteAppDatabaseDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteAppDatabase !== true) {
-      setProblem({ id, message: databaseDeleteFailure(result.error) })
+      report(databaseDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     onChanged()
   }
 
@@ -123,11 +122,11 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
     const result = await client.mutation(DeleteAppDatabaseUserDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteAppDatabaseUser !== true) {
-      setProblem({ id, message: userDeleteFailure(result.error) })
+      report(userDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     onChanged()
   }
 
@@ -197,7 +196,6 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   </div>
                 </div>
               )}
-              {problem?.id === database.id ? <FormError message={problem.message} /> : null}
 
               <DatabaseSubdomains database={database.name} subdomains={database.subdomains} />
 
@@ -210,7 +208,6 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   rows={database.users}
                   nameOf={(user) => user.username}
                   columns={credentialColumns(instance.engine, 'user')}
-                  problem={problem}
                   editor={(user) =>
                     editor?.kind === 'editUser' && editor.id === user.id ? (
                       <AccountForm

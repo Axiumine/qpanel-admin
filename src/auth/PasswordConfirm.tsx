@@ -5,12 +5,12 @@ import { useClient } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { ConfirmPasswordDocument } from '@/api/operations/adminResource/confirmPassword'
-import { confirmPasswordFailure } from '@/auth/accountMessages'
+import { confirmPasswordFailure, PASSWORD_CONFIRM_WRONG } from '@/auth/accountMessages'
 import { Button } from '@/components/ui/Button'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCheck, IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 /** Asks the admin for the password again: `true` once the service accepted it, `false` when the admin gave up. */
 export type AskPassword = () => Promise<boolean>
@@ -29,7 +29,8 @@ interface DialogProps {
 /**
  * The dialog that asks. ⚠️ **The password lives in this component's state and nowhere else**, goes to the service with
  * `client.mutation(...).toPromise()` (never `useMutation`, whose result would keep the variables in a hook), is emptied after every
- * answer, and is never in a log, an error, a URL or a test name. A wrong one says one fixed sentence and leaves the dialog open.
+ * answer, and is never in a log, an error, a URL or a test name. A wrong one says one fixed sentence, in a toast and under the
+ * field, and leaves the dialog open.
  *
  * It is Radix's `AlertDialog`, like every popup of the app: a click outside does not dismiss it, and the way out is the cross at the top
  * right corner.
@@ -37,13 +38,16 @@ interface DialogProps {
 const PasswordDialog = ({ onDone }: DialogProps) => {
   const client = useClient()
   const [password, setPassword] = useState('')
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const report = useErrorToast()
+  /** The last answer was "not your password": the one refusal that is about the field. */
+  const [wrong, setWrong] = useState(false)
   const [sending, setSending] = useState(false)
 
   const submit = async (event: SyntheticEvent) => {
     event.preventDefault()
     setSending(true)
-    setRefusal(null)
+    report(null)
+    setWrong(false)
 
     const result = await client.mutation(ConfirmPasswordDocument, { password }, CTX_ADMIN_RESOURCE).toPromise()
 
@@ -55,7 +59,9 @@ const PasswordDialog = ({ onDone }: DialogProps) => {
       return
     }
 
-    setRefusal(confirmPasswordFailure(result.error))
+    const refusal = confirmPasswordFailure(result.error)
+    report(refusal)
+    setWrong(refusal === PASSWORD_CONFIRM_WRONG)
   }
 
   return (
@@ -93,13 +99,14 @@ const PasswordDialog = ({ onDone }: DialogProps) => {
             noValidate
             className="mt-4 flex flex-col gap-4"
           >
-            {refusal === null ? null : <FormError message={refusal} />}
             <PasswordField
               label="Password"
               subject="password"
               autoComplete="current-password"
               value={password}
+              error={wrong ? PASSWORD_CONFIRM_WRONG : undefined}
               onChange={(event) => {
+                setWrong(false)
                 setPassword(event.target.value)
               }}
             />

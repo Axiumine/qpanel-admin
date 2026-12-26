@@ -39,7 +39,7 @@ import {
 } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshEndpoint, sshLogin, sshServer, sshUser } from '../helpers/ssh'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -140,7 +140,7 @@ describe('the SSH users of a server', () => {
 
     expect(waysOf('user-2').map((item) => item.textContent)).toStrictEqual(['Public key'])
     expect(card('user-2').queryByRole('region', { name: 'Commands of user-2' })).not.toBeInTheDocument()
-    expect(card('user-2').queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expectIconButton(button('Show commands of user-1'), 'Show commands', IconPlug)
     expectIconButton(button('Edit SSH user user-1'), 'Edit user', IconPen)
     expectIconButton(button('Delete SSH user user-1'), 'Delete user', IconTrash)
@@ -229,7 +229,7 @@ describe('the commands of a user', () => {
 
     press('Show commands of user-1')
 
-    expect(card('user-1').getByRole('alert')).toHaveTextContent(SSH_COMMANDS_UNWRITABLE)
+    expect(screen.getByRole('alert')).toHaveTextContent(SSH_COMMANDS_UNWRITABLE)
   })
 })
 
@@ -441,6 +441,7 @@ describe('the ways to log in, in the form', () => {
       expect(field('One-time code secret of way 1')).toHaveAccessibleDescription(SECRET_TOO_LONG)
     })
     expect(screen.getByText('Every way to log in needs at least one step.')).toHaveAttribute('role', 'alert')
+    expect(screen.getByRole('group', { name: 'Ways to log in' })).toHaveAttribute('data-invalid', '')
     expect(callsOf(stub.calls, 'CreateSshUser')).toHaveLength(0)
   })
 
@@ -527,6 +528,7 @@ describe('the ways to log in, in the form', () => {
     addStep(2, 'PASSWORD')
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Ways to log in' })).not.toHaveAttribute('data-invalid')
     press('Save new SSH user')
     expect(await sent(stub.calls, 'CreateSshUser')).toMatchObject({
       input: { logins: [{ methods: ['PUBLICKEY'] }, { methods: ['PASSWORD'] }] }
@@ -614,7 +616,8 @@ describe('adding an SSH user', () => {
     typeWay(2, { password: PASSWORD, otp: OTP, notes: 'Second.' })
     press('Save new SSH user')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(field('Username')).toHaveValue('ada')
     for (const number of ['1', '2']) {
       expect(field(`Password of way ${number}`)).toHaveValue('')
@@ -857,7 +860,8 @@ describe('editing an SSH user', () => {
 
     press('Save SSH user')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
   })
 
   it('closes on Cancel without sending anything, and shows what is saved when opened again', async () => {
@@ -924,8 +928,7 @@ describe('deleting an SSH user', () => {
 
     confirm(dialog)
 
-    expect(await card('user-1').findByRole('alert')).toHaveTextContent(sentence)
-    expect(card('user-2').queryByRole('alert')).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(callsOf(stub.calls, 'SshServer')).toHaveLength(1)
   })
 
@@ -934,18 +937,18 @@ describe('deleting an SSH user', () => {
       DeleteSshUser: [refusedWithCode('CONFLICT', 'x'), refusedWithCode('CONFLICT', 'x'), { data: { deleteSshUser: true } }]
     })
     confirm(dialog)
-    await card('user-1').findByRole('alert')
+    await screen.findByRole('alert')
 
     press('Add SSH user')
-    expect(card('user-1').queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     await askAgain()
-    await card('user-1').findByRole('alert')
+    await screen.findByRole('alert')
     await askAgain()
 
     await findToast('Deleted the user user-1.')
     // The next read still answers the user: the sentence goes because the delete worked, not because the card did.
-    expect(card('user-1').queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 

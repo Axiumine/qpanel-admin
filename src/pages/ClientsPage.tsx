@@ -169,6 +169,7 @@ export const ClientsPage = () => {
       {error === undefined ? null : (
         <LoadFailure
           message={CLIENTS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

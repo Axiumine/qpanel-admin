@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Fragment } from 'react'
 
 import { FilterRow } from '@/components/ui/FilterRow'
-import { FormError } from '@/components/ui/FormError'
 import { NoteText } from '@/components/ui/NoteText'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { WebLink } from '@/components/ui/WebLink'
@@ -97,8 +96,6 @@ interface ServiceTableProps<Service> {
   actions: (service: Service) => ReactNode
   /** What stands in a row's place, across the table: its edit form. `null` for the row itself. */
   editor: (service: Service) => ReactNode
-  /** Why an action on one of the rows was refused, said under it. */
-  problem: { readonly id: string; readonly message: string } | null
   /** What is open under a row, across the table: its credentials. `null` for nothing. */
   detail: (service: Service) => ReactNode
 }
@@ -113,7 +110,6 @@ export const ServiceTable = <Service extends ListedService>({
   services,
   actions,
   editor,
-  problem,
   detail
 }: ServiceTableProps<Service>) => {
   const columns = serviceColumns()
@@ -191,11 +187,6 @@ export const ServiceTable = <Service extends ListedService>({
                   <WideRow span={columns.length + 1}>{form}</WideRow>
                 )}
                 {below === null ? null : <WideRow span={columns.length + 1}>{below}</WideRow>}
-                {problem?.id === service.id ? (
-                  <WideRow span={columns.length + 1}>
-                    <FormError message={problem.message} />
-                  </WideRow>
-                ) : null}
               </Fragment>
             )
           })}

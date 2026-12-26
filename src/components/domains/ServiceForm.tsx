@@ -6,7 +6,6 @@ import { BillingFields } from '@/components/domains/BillingFields'
 import { ServerSelect } from '@/components/domains/ServerSelect'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextareaField } from '@/components/ui/TextareaField'
@@ -24,7 +23,7 @@ interface ServiceFormProps {
   /** The server of the service being edited, if it has one. */
   savedServer?: Option | undefined
   submitLabel: string
-  /** Saves the service and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the service and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: ServiceFormValues) => Promise<string | null>
   onCancel: () => void
   /** The form itself: where a + opens it, `focusFirstField`. */
@@ -45,7 +44,7 @@ export const ServiceForm = ({
   onSave,
   onCancel
 }: ServiceFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
 
   const {
     register,
@@ -57,7 +56,7 @@ export const ServiceForm = ({
   const invoiced = useWatch({ control, name: 'invoiced' })
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
@@ -68,7 +67,6 @@ export const ServiceForm = ({
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <ServerSelect saved={savedServer} error={errors.idServer?.message} {...register('idServer')} />
         <TextField

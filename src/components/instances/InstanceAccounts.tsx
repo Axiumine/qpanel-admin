@@ -39,7 +39,7 @@ type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly id: s
  */
 export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAccountsProps) => {
   const client = useClient()
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
 
   const create = async (values: AccountSaveValues): Promise<string | null> => {
     const input = { idDbInstance: instance.id, ...values }
@@ -64,11 +64,11 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
     const result = await client.mutation(DeleteDbAccountDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteDbAccount !== true) {
-      setProblem({ id, message: accountDeleteFailure(result.error) })
+      report(accountDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     onChanged()
   }
 
@@ -111,7 +111,6 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
           rows={accounts}
           nameOf={(account) => account.username}
           columns={credentialColumns(instance.engine, 'account')}
-          problem={problem}
           editor={(account) =>
             editor?.kind === 'edit' && editor.id === account.id ? (
               <AccountForm

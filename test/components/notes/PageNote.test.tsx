@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { setAccessToken } from '@/api/tokenStore'
 import { PageNote } from '@/components/notes/PageNote'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 import { PAGE_NOTE_READ_UNAVAILABLE, PAGE_NOTE_REFUSED, PAGE_NOTE_SAVE_UNAVAILABLE } from '@/notes/messages'
 
 import { expectOff, expectOn } from '../../helpers/icons'
@@ -63,7 +64,9 @@ const show = () => {
   const { client } = clientWithSpy()
   const at = (page: string) => (
     <UrqlProvider value={client}>
-      <PageNote page={page} />
+      <ToastProvider>
+        <PageNote page={page} />
+      </ToastProvider>
     </UrqlProvider>
   )
   const view = render(at('/clients'))

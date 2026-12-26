@@ -211,14 +211,20 @@ describe('the confirm-email page', () => {
 
   describe('when the service refuses the token', () => {
     // The service says one thing for an unknown, a used and an expired token. The page says its own sentence.
-    const refusedLink = refusedBy(400, 'Bad Request', 'This link is invalid or has expired. (Ref 4F2A)')
+    const refusedLink = refusedBy(
+      400,
+      'Bad Request',
+      'This link is invalid or has expired. Ask for a new one in Settings. (Ref 4F2A)'
+    )
 
     it('says the link is invalid, offers the login page, and offers no second try', async () => {
       const { container } = await openLink({ ConfirmEmailChange: refusedLink })
 
       press('Confirm new email address')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent('This link is invalid or has expired.')
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'This link is invalid or has expired. Ask for a new one in Settings.'
+      )
       expect(screen.getByRole('alert')).not.toHaveTextContent('Ref 4F2A')
       expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
       expect(screen.queryByRole('button')).not.toBeInTheDocument()
@@ -300,7 +306,7 @@ describe('the confirm-email page', () => {
       const stub = stubGraphQL({})
       await renderRoute(path, SIGNED_OUT)
 
-      expect(screen.getByRole('alert')).toHaveTextContent('This link is invalid or has expired.')
+      expect(screen.getByRole('alert')).toHaveTextContent('This link is invalid or has expired. Ask for a new one in Settings.')
       expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
       expect(screen.queryByRole('button')).not.toBeInTheDocument()
       expect(stub.calls).toEqual([])

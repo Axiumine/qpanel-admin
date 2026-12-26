@@ -3,7 +3,7 @@ import { defaultNodePort, defaultServerAddress } from '@axiumine/qpanel-common/c
 import { useEffect } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
-import { FormError } from '@/components/ui/FormError'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
@@ -146,7 +146,7 @@ const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFie
 
   const hint = (): string | undefined => {
     if (idDatacenter === '') return 'Choose a datacenter first.'
-    if (servers === undefined) return failed ? undefined : 'Loading the servers…'
+    if (servers === undefined) return failed ? SERVER_OPTIONS_UNAVAILABLE : 'Loading the servers…'
     if (options.length === 0) return 'This datacenter has no server: add one on its page first.'
     if (chosen !== undefined && address === null) return SERVER_HAS_NO_ADDRESS
 
@@ -156,7 +156,7 @@ const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFie
   return (
     // A row of its own in the node's grid: the server, then the IP and port beside it.
     <div className="col-span-full flex flex-col gap-2">
-      {failed ? <FormError message={SERVER_OPTIONS_UNAVAILABLE} /> : null}
+      {failed ? <ErrorToast message={SERVER_OPTIONS_UNAVAILABLE} /> : null}
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1 basis-48">
           <SelectField

@@ -147,7 +147,8 @@ describe('a saved row put back in its form and saved again', () => {
           srvHost: hasSrvHost(engine) ? orNull(domainName) : fc.constant(null),
           params,
           notes: orNull(trimmed(20)),
-          nodes: fc.array(node, { minLength: 1, maxLength: 3 })
+          // A standalone instance has one node.
+          nodes: fc.array(node, { minLength: 1, maxLength: topology === 'STANDALONE' ? 1 : 3 })
         })
       )
     )

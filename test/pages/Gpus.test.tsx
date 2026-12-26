@@ -18,7 +18,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
 import { gpuModel, gpusPage } from '../helpers/servers'
 import { pressHeader, sortableColumns } from '../helpers/sorting'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const open = async (replies: GraphQLReplies = {}) => {
   const stub = stubGraphQL({
@@ -232,11 +232,13 @@ describe('the GPU models of the settings', () => {
     press('Add GPU model')
     fill('GPU model name', 'A100')
     press('Save new GPU model')
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('GPU model name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
 
     press('Rename GPU model model-1')
     press('Save GPU model')
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('GPU model name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.getByLabelText('GPU model name')).toHaveValue('model-1')
   })
 

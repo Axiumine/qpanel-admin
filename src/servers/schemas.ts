@@ -69,6 +69,9 @@ const ipv4List = addressList(isIpv4, 'Enter IPv4 addresses, such as 203.0.113.5.
 const ipv6List = addressList(isIpv6, 'Enter IPv6 addresses, such as 2001:db8::1.')
 const publicIpv6List = addressList(isPublicIpv6, 'Enter IPv6 addresses, such as 2001:db8::1 or 2001:db8::/64.')
 
+/** What is said of a reverse DNS name that is not a host name. */
+export const reverseDnsRefused = (address: string): string => `Enter a host name, such as web1.example.com, for ${address}.`
+
 /**
  * The server form, rule for rule what the service reads (its `src/modules/server/input.mts`): the name trimmed, 1 to 100 characters; the
  * notes trimmed, a blank one `null` (which `updateServer` reads as "clear it"). Whether the datacenter has the name already is the
@@ -108,7 +111,7 @@ export const serverSchema = z
         context.addIssue({
           code: 'custom',
           path: ['reverseDns'],
-          message: `Enter a host name, such as web1.example.com, for ${address}.`
+          message: reverseDnsRefused(address)
         })
       else publicReverseDns.push({ address, name })
     }

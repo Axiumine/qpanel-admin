@@ -24,11 +24,13 @@ describe('the registrar sentences', () => {
   it('are fixed text', () => {
     expect(REGISTRARS_LOAD_UNAVAILABLE).toBe('Could not load the registrars. Try again in a moment.')
     expect(REGISTRAR_LOAD_UNAVAILABLE).toBe('Could not load the registrar. Try again in a moment.')
-    expect(REGISTRAR_GONE).toBe('This registrar no longer exists.')
-    expect(REGISTRAR_REFUSED).toBe('The registrar was refused: check the name, the website address and the icon.')
-    expect(REGISTRAR_NAME_TAKEN).toBe('A registrar with this name already exists.')
+    expect(REGISTRAR_GONE).toBe('This registrar no longer exists. Reload the page.')
+    expect(REGISTRAR_REFUSED).toBe(
+      'The registrar was not saved: check the name, the website address and the icon, and save again.'
+    )
+    expect(REGISTRAR_NAME_TAKEN).toBe('A registrar with this name already exists. Choose another name.')
     expect(REGISTRAR_SAVE_UNAVAILABLE).toBe('Could not save the registrar. Try again in a moment.')
-    expect(REGISTRAR_HAS_DOMAINS).toBe('This registrar still has domains.')
+    expect(REGISTRAR_HAS_DOMAINS).toBe('This registrar still has domains. Move or delete them first.')
     expect(REGISTRAR_DELETE_UNAVAILABLE).toBe('Could not delete the registrar. Try again in a moment.')
   })
 })

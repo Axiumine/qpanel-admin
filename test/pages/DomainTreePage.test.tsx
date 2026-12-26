@@ -26,6 +26,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectFormCross, expectIconButton, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serverOptions } from '../helpers/servers'
+import { findErrorToast } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -374,7 +375,8 @@ describe('the tree of a domain', () => {
       fill('Label', 'staging')
       press('Save new subdomain')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Label')).toHaveValue('staging')
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
@@ -504,7 +506,8 @@ describe('the tree of a domain', () => {
 
       press('Save subdomain')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(screen.getByLabelText('Label')).toHaveValue('label1')
     })
@@ -554,8 +557,8 @@ describe('the tree of a domain', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       await confirm('Delete this subdomain?')
 
-      expect(await within(subdomainItem('label1.müller.de')).findByRole('alert')).toHaveTextContent(sentence)
-      expect(within(subdomainItem('münchen.müller.de')).queryByRole('alert')).not.toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
     })
 
@@ -1080,13 +1083,13 @@ describe('the tree of a domain', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       await confirm('Delete this service?')
 
-      const alert = await within(servicesTable()).findByRole('alert')
+      const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent(sentence)
       // Under that service's line, across the table, and before the next one.
       expect(alert.closest('td')).toHaveAttribute('colspan', '12')
       expect(alert.closest('tr')?.previousElementSibling).toBe(serviceLine('api'))
       expect(alert.closest('tr')?.nextElementSibling).toBe(serviceLine('web'))
-      expect(within(subdomainItem('label1.müller.de')).getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
     })
 
@@ -1284,6 +1287,7 @@ describe('the tree of a domain', () => {
 
       expect(link).toHaveAttribute('href', '/datacenters')
       expect(link.parentElement).toHaveTextContent("No servers yet. Add one on a datacenter's page.")
+      expect(link.closest('[data-invalid]')).toBeNull()
       expect(screen.queryByLabelText('Server')).not.toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
@@ -1306,7 +1310,10 @@ describe('the tree of a domain', () => {
       fill('IP or localhost', 'localhost')
       press('Save new service')
 
-      expect(await screen.findByText('Choose the server this address is on.')).toHaveAttribute('role', 'alert')
+      const refusal = await screen.findByText('Choose the server this address is on.')
+      expect(refusal).toHaveAttribute('role', 'alert')
+      // What stands in the picker's place is drawn as refused with it.
+      expect(refusal.parentElement).toHaveAttribute('data-invalid', '')
       expect(callsOf(stub.calls, 'CreateService')).toHaveLength(0)
     })
 

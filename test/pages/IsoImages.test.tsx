@@ -18,7 +18,7 @@ import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
 import { isoImage, isoImagesPage } from '../helpers/servers'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const PICTURE = 'data:image/png;base64,AA=='
 
@@ -66,7 +66,7 @@ describe('the ISO images of the settings', () => {
 
   it('says they could not be read, and reads them again on request', async () => {
     const stub = await open({ IsoImages: [refusedWithCode('INTERNAL', 'x'), isoImagesPage([isoImage(1)])] })
-    expect(await section().findByRole('alert')).toHaveTextContent(ISO_IMAGES_LOAD_UNAVAILABLE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(ISO_IMAGES_LOAD_UNAVAILABLE)
     expect(section().queryByText('Loading the ISO images…')).not.toBeInTheDocument()
 
     fireEvent.click(section().getByRole('button', { name: /again|retry/iu }))
@@ -81,7 +81,7 @@ describe('the ISO images of the settings', () => {
 
     press('Add ISO image')
     expect(section().getByLabelText('ISO image name')).toHaveFocus()
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     fill('ISO image name', ' Debian 13 ')
     press('Save new ISO image')
 
@@ -198,7 +198,8 @@ describe('the ISO images of the settings', () => {
 
     press('Save new ISO image')
 
-    expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('ISO image name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(section().getByLabelText('ISO image name')).toHaveValue('Debian')
   })
 
@@ -209,7 +210,7 @@ describe('the ISO images of the settings', () => {
 
     press('Save ISO image')
 
-    expect(await section().findByRole('alert')).toHaveTextContent(ISO_IMAGE_GONE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(ISO_IMAGE_GONE)
   })
 
   it('deletes on confirmation, says so, and reads them again', async () => {
@@ -240,13 +241,13 @@ describe('the ISO images of the settings', () => {
     await findList()
     press('Delete ISO image image-2')
     await confirmDelete()
-    expect(await section().findByRole('alert')).toHaveTextContent(ISO_IMAGE_IN_USE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(ISO_IMAGE_IN_USE)
 
     press('Delete ISO image image-1')
     await confirmDelete()
 
     await waitForCalls(stub.calls, 'IsoImages', 2)
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it.each([
@@ -261,7 +262,7 @@ describe('the ISO images of the settings', () => {
     await confirmDelete()
 
     await waitFor(() => {
-      expect(section().getByRole('alert')).toHaveTextContent(sentence)
+      expect(screen.getByRole('alert')).toHaveTextContent(sentence)
     })
   })
 })

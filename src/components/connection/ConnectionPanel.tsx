@@ -4,7 +4,6 @@ import { useState } from 'react'
 
 import { REVEAL_VISIBLE_MS, useSecretReveal } from '@/accounts/useSecretReveal'
 import { ConnectionOutputs } from '@/components/connection/ConnectionOutputs'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconEye, IconEyeOff } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
@@ -27,7 +26,7 @@ interface RevealableProps {
 
 /** The outputs of a credential with a stored password: masked until "Reveal", rebuilt with the password while it is shown. */
 const RevealableConnection = ({ secretId, username, description, children }: RevealableProps) => {
-  const { revealed, pending, problem, reveal, read, hide } = useSecretReveal(secretId)
+  const { revealed, pending, reveal, read, hide } = useSecretReveal(secretId)
 
   return (
     <div className="flex flex-col gap-3">
@@ -49,7 +48,6 @@ const RevealableConnection = ({ secretId, username, description, children }: Rev
         )}
         <span className="text-xs text-ink-muted">{revealed === null ? MASKED_NOTE : REVEALED_NOTE}</span>
       </div>
-      {problem === null ? null : <FormError message={problem} />}
       <ConnectionOutputs description={description} password={revealed} readPassword={read} />
     </div>
   )

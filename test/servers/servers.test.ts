@@ -30,12 +30,12 @@ const issuesOf = (result: ReturnType<typeof serverSchema.safeParse>) =>
 describe('the server sentences', () => {
   it('are fixed text', () => {
     expect(SERVERS_LOAD_UNAVAILABLE).toBe('Could not load the servers. Try again in a moment.')
-    expect(SERVER_GONE).toBe('This server no longer exists.')
-    expect(SERVER_REFUSED).toBe('The server was refused: check the fields.')
-    expect(SERVER_NAME_TAKEN).toBe('This datacenter already has a server of that name.')
+    expect(SERVER_GONE).toBe('This server no longer exists. Reload the page.')
+    expect(SERVER_REFUSED).toBe('The server was not saved: a value was refused. Check the fields and save again.')
+    expect(SERVER_NAME_TAKEN).toBe('This datacenter already has a server of that name. Choose another name.')
     expect(SERVER_SAVE_UNAVAILABLE).toBe('Could not save the server. Try again in a moment.')
     expect(SERVER_IN_USE).toBe(
-      'A service or a database node still runs on this server, or another server is reached through it.'
+      'A service or a database node still runs on this server, or another server is reached through it. Move or delete those first.'
     )
     expect(SERVER_DELETE_UNAVAILABLE).toBe('Could not delete the server. Try again in a moment.')
     expect(SERVER_OPTIONS_UNAVAILABLE).toBe('Could not load the servers to choose from. Try again in a moment.')

@@ -19,7 +19,6 @@ import { SubdomainDatabases } from '@/components/domains/SubdomainDatabases'
 import { SubdomainForm } from '@/components/domains/SubdomainForm'
 import { Badge } from '@/components/ui/Badge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronUp, IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
@@ -85,7 +84,7 @@ const savedServerOf = ({ server }: TreeService) => (server ? { id: server.id, la
  */
 export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) => {
   const client = useClient()
-  const { editor, problem, setProblem, open, close, done } = useOneEditor<Editor>(onChanged)
+  const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
   /** The service whose credentials are open, by id: one at a time. */
   const [shown, setShown] = useState<string | null>(null)
 
@@ -112,11 +111,11 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
     const result = await client.mutation(DeleteSubdomainDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteSubdomain !== true) {
-      setProblem({ id, message: subdomainDeleteFailure(result.error) })
+      report(subdomainDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     onChanged()
   }
 
@@ -143,11 +142,11 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
     const result = await client.mutation(DeleteServiceDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteService !== true) {
-      setProblem({ id, message: serviceDeleteFailure(result.error) })
+      report(serviceDeleteFailure(result.error))
       return
     }
 
-    setProblem(null)
+    report(null)
     onChanged()
   }
 
@@ -223,8 +222,6 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                 </>
               )}
 
-              {problem?.id === subdomain.id ? <FormError message={problem.message} /> : null}
-
               <section
                 aria-label={`Services of ${subdomain.unicodeFqdn}`}
                 className="flex flex-col gap-2 border-l border-line pl-4"
@@ -258,7 +255,6 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                   <ServiceTable
                     label={`Services of ${subdomain.unicodeFqdn}`}
                     services={subdomain.services}
-                    problem={problem}
                     detail={(service) =>
                       shown === service.id ? <ServiceCredentials service={service} onChanged={onChanged} /> : null
                     }

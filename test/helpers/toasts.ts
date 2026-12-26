@@ -32,3 +32,10 @@ export const findAnyToast = async () => {
     expect(toastItems()).toHaveLength(1)
   })
 }
+
+/** Waits until an error toast says this, whatever else has been said. */
+export const findErrorToast = async (message: string) => {
+  await waitFor(() => {
+    expect(shownToasts()).toContainEqual([message, 'error'])
+  })
+}

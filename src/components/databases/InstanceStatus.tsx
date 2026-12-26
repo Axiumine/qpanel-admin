@@ -1,4 +1,4 @@
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import { DATABASES_LOAD_UNAVAILABLE } from '@/databases/messages'
 
@@ -13,5 +13,5 @@ interface InstanceStatusProps {
 export const InstanceStatus = ({ idInstance, failed }: InstanceStatusProps) => {
   if (idInstance === '') return null
 
-  return failed ? <FormError message={DATABASES_LOAD_UNAVAILABLE} /> : <Loading label="Loading the databases…" />
+  return failed ? <ContentError message={DATABASES_LOAD_UNAVAILABLE} /> : <Loading label="Loading the databases…" />
 }

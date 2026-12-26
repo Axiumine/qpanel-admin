@@ -102,12 +102,6 @@ export const codeOf = (error: CombinedError | undefined): string | undefined => 
   return typeof code === 'string' ? code : undefined
 }
 
-/** `extensions.description`: the long form the koa-utils helpers write for the admin, when they wrote one. */
-export const descriptionOf = (error: CombinedError | undefined): string | undefined => {
-  const description = prop(error?.graphQLErrors[0]?.extensions, 'description')
-  return typeof description === 'string' && description !== '' ? description : undefined
-}
-
 /**
  * The access token is gone: 498, or the resource service's `UNAUTHENTICATED` (which a resolver raises inside a 200
  * response when the session vanished between authentication and the read). A refresh can fix it.
@@ -141,23 +135,3 @@ export const isServerFault = (error: CombinedError | undefined): boolean => (sta
  * logout. The service raising it is same-origin, so nothing else can put this code on the wire.
  */
 export const isRefreshRaceRetry = (error: CombinedError | undefined): boolean => codeOf(error) === ERROR_CODE.refreshRaceRetry
-
-/**
- * What to put in front of the admin.
- *
- * Preference order: the service's `description`, then the GraphQL error's own message (the `title` of
- * `throwGraphQLError`, or the fixed message of a resource error code), then a generic line. A `CombinedError` with
- * no GraphQL errors at all is a transport failure, and saying "server unreachable" for a 401 would be a lie: hence
- * the split on whether any GraphQL error came back.
- */
-export const messageOf = (error: CombinedError | undefined): string => {
-  if (error === undefined) return ''
-
-  const description = descriptionOf(error)
-  if (description !== undefined) return description
-
-  const first = error.graphQLErrors[0]
-  if (first !== undefined && first.message !== '') return first.message
-
-  return 'Error while communicating with the server'
-}

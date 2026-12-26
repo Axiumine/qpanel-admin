@@ -9,7 +9,6 @@ import { SshUserForm } from '@/components/ssh/SshUserForm'
 import { StoredSecret } from '@/components/ssh/StoredSecret'
 import { UserIdentities } from '@/components/ssh/UserIdentities'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronUp, IconPen, IconPlug } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
@@ -22,8 +21,6 @@ interface SshUserCardProps {
   server: SshServer
   user: SshUser
   editing: boolean
-  /** Why the last delete of this user was refused, or `null`. */
-  refusal: string | null
   onEdit: () => void
   onSave: (values: SshUserSaveValues) => Promise<string | null>
   onCancel: () => void
@@ -40,7 +37,6 @@ export const SshUserCard = ({
   server,
   user,
   editing,
-  refusal,
   onEdit,
   onSave,
   onCancel,
@@ -91,7 +87,6 @@ export const SshUserCard = ({
               />
             </div>
           </div>
-          {refusal === null ? null : <FormError message={refusal} />}
           {commands ? (
             <section aria-label={`Commands of ${user.username}`} className="rounded-box border border-line bg-canvas p-3">
               <SshCommands

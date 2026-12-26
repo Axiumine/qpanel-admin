@@ -12,6 +12,7 @@ import type { GraphQLReplies } from '../helpers/graphql'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
+import { findErrorToast } from '../helpers/toasts'
 
 const created = { data: { createDomain: { id: 'dom-9' } } }
 const updated = { data: { updateDomain: { id: 'dom-1' } } }
@@ -147,7 +148,7 @@ describe('the new domain page', () => {
 
     open(label)
 
-    expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(SEARCH_UNAVAILABLE)
     expect(listed(label)).toEqual([])
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Name')).toBeInTheDocument()
@@ -349,7 +350,8 @@ describe('the new domain page', () => {
       await fillNew()
       press('Save new domain')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+      await findErrorToast(sentence)
+      expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/domains/new')
       expect(screen.getByLabelText('Name')).toHaveValue('  Müller.de  ')
@@ -583,7 +585,8 @@ describe('the edit domain page', () => {
 
     press('Save domain')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/domains/dom-1/edit')
     expect(screen.getByLabelText('Name')).toHaveValue('müller.de')

@@ -44,7 +44,7 @@ describe('the knock qPanel sends', () => {
     expectOn(button(OPEN))
     expectOn(button(CLOSE))
     expect(commands().getByText('qPanel sends the knock to web1.example.test.')).toBeInTheDocument()
-    expect(commands().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('has no button that closes a port with no sequence for that', async () => {
@@ -86,7 +86,7 @@ describe('the knock qPanel sends', () => {
       expectOn(button(OPEN))
     })
     expectOn(button(CLOSE))
-    expect(commands().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('sends no second knock while one is under way', async () => {
@@ -116,7 +116,7 @@ describe('the knock qPanel sends', () => {
 
     press(OPEN)
 
-    expect(await commands().findByRole('alert')).toHaveTextContent(message)
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(toastItems()).toHaveLength(0)
     expectOn(button(OPEN))
   })
@@ -126,7 +126,7 @@ describe('the knock qPanel sends', () => {
 
     press(OPEN)
 
-    expect(await commands().findByRole('alert')).toHaveTextContent(KNOCK_UNAVAILABLE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(KNOCK_UNAVAILABLE)
     expect(toastItems()).toHaveLength(0)
     expectOn(button(OPEN))
   })
@@ -136,12 +136,12 @@ describe('the knock qPanel sends', () => {
       KnockServer: [refusedWithCode('INTERNAL', 'a message of the service'), { pending: true }]
     })
     press(OPEN)
-    await commands().findByRole('alert')
+    await screen.findByRole('alert')
 
     press(OPEN)
 
     await waitFor(() => {
-      expect(commands().queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 })

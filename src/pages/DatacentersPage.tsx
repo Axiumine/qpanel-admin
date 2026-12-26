@@ -10,7 +10,6 @@ import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteD
 import { DatacenterMapSection } from '@/components/datacenters/DatacenterMapSection'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconName } from '@/components/ui/IconName'
 import { IconPen, IconPlus, IconServer } from '@/components/ui/icons'
@@ -94,8 +93,8 @@ export const DatacentersPage = () => {
   // A refused query answers `data: null`: no map, and not a map without locations.
   const map = mapData?.datacenterMap
 
-  /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
-  const { refusal, remove } = useRowDelete<Row>(
+  /** A refused delete is said in a toast, and so is one that worked. */
+  const { remove } = useRowDelete<Row>(
     async (row) => {
       const result = await client.mutation(DeleteDatacenterDocument, { id: row.id }, CTX_ADMIN_RESOURCE).toPromise()
 
@@ -192,11 +191,10 @@ export const DatacentersPage = () => {
           setPage(1)
         }}
       />
-
-      {refusal === null ? null : <FormError message={refusal} />}
       {error === undefined ? null : (
         <LoadFailure
           message={DATACENTERS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

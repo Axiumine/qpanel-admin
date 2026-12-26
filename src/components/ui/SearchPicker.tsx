@@ -1,6 +1,7 @@
 import type { KeyboardEvent, Ref } from 'react'
 import { useId, useState } from 'react'
 
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import type { Option, OptionsQuery } from '@/domains/options'
 import { formatNumber } from '@/lib/format'
 import { useDebounced } from '@/lib/useDebounced'
@@ -136,7 +137,7 @@ export const SearchPicker = ({ label, selected, onSelect, useSearch, error, onBl
             close()
             onBlur?.()
           }}
-          className="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+          className="w-full rounded-box border border-line bg-surface px-3 py-2 text-sm"
         />
         <div
           className="absolute top-full z-20 mt-1 flex w-full flex-col rounded-box border border-line bg-surface shadow-lg"
@@ -168,6 +169,7 @@ export const SearchPicker = ({ label, selected, onSelect, useSearch, error, onBl
           </ul>
         </div>
       </div>
+      {open && failed ? <ErrorToast message={SEARCH_UNAVAILABLE} /> : null}
       {error === undefined ? null : (
         <p id={messageId} role="alert" className="text-xs text-danger">
           {error}

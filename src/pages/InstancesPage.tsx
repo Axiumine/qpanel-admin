@@ -6,7 +6,7 @@ import { useQuery } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DbInstancesDocument } from '@/api/operations/adminResource/dbInstances'
 import { columnHelper } from '@/components/ui/DataTable'
-import { FormError } from '@/components/ui/FormError'
+import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
@@ -196,11 +196,12 @@ export const InstancesPage = () => {
         </SelectField>
       </div>
 
-      {datacenters.failed ? <FormError message={DATACENTERS_FILTER_UNAVAILABLE} /> : null}
+      {datacenters.failed ? <ErrorToast message={DATACENTERS_FILTER_UNAVAILABLE} /> : null}
 
       {error === undefined ? null : (
         <LoadFailure
           message={INSTANCES_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

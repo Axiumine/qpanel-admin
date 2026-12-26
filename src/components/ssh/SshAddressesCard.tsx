@@ -6,7 +6,6 @@ import { useClient } from 'urql'
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { SetSshAddressesDocument } from '@/api/operations/adminResource/setSshAddresses'
 import { SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArrowDown, IconArrowUp, IconPen, IconPlus, IconTrash, IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
@@ -24,12 +23,12 @@ import {
 
 interface FormProps {
   initial: AddressesFormInput
-  /** Saves the list and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the list and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: AddressesFormValues) => Promise<string | null>
 }
 
 const AddressesForm = ({ initial, onSave }: FormProps) => {
-  const [failure, setFailure] = useSaveFailure()
+  const report = useSaveFailure()
   const {
     register,
     control,
@@ -42,13 +41,12 @@ const AddressesForm = ({ initial, onSave }: FormProps) => {
   const { fields, append, move, remove } = useFieldArray({ control, name: 'addresses' })
 
   const submit = handleSubmit(async (values) => {
-    setFailure(await onSave(values))
+    report(await onSave(values))
   })
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         {fields.map((field, index) => {
           const number = String(index + 1)
           const problems = errors.addresses?.[index]

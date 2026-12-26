@@ -6,13 +6,13 @@ import { useForm } from 'react-hook-form'
 import type { WayProblems } from '@/components/ssh/LoginsEditor'
 import { LoginsEditor } from '@/components/ssh/LoginsEditor'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import type { WayDraft } from '@/ssh/logins'
 import { loginsProblem } from '@/ssh/logins'
+import { SSH_USER_NAME_TAKEN } from '@/ssh/messages'
 import type { SshUserFormInput, SshUserFormValues } from '@/ssh/schemas'
 import { secretVariables, sshUserSchema, sshWaySchema } from '@/ssh/schemas'
 
@@ -37,7 +37,7 @@ interface SshUserFormProps {
   /** The ways the user logs in, with what each stores. Never a secret. */
   initialWays: readonly WayDraft[]
   submitLabel: string
-  /** Saves the user and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the user and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: SshUserSaveValues) => Promise<string | null>
   onCancel: () => void
 }
@@ -78,7 +78,6 @@ const readWays = (ways: readonly WayDraft[]) => {
  * replaces the stored one, and the remove button removes it. After each attempt the fields are emptied.
  */
 export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCancel }: SshUserFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const [ways, setWays] = useState(initialWays)
   const [problem, setProblem] = useState<string | null>(null)
   const [problems, setProblems] = useState<ReadonlyMap<number, WayProblems>>(new Map())
@@ -86,11 +85,17 @@ export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCance
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm<SshUserFormInput, unknown, SshUserFormValues>({
     resolver: zodResolver(sshUserSchema),
     defaultValues: initial
   })
+  const report = useSaveFailure(
+    takenField(SSH_USER_NAME_TAKEN, (error) => {
+      setError('username', error)
+    })
+  )
 
   const submit = handleSubmit(async ({ username }) => {
     const refused = loginsProblem(ways.map((way) => way.steps))
@@ -104,7 +109,7 @@ export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCance
     const refusal = await onSave({ username, logins: read.values })
 
     setWays((typed) => typed.map((way) => ({ ...way, password: '', otp: '' })))
-    setFailure(refusal)
+    report(refusal)
   })
 
   return (
@@ -115,7 +120,6 @@ export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCance
         </IconButton>
       </FormCorner>
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
         <LoginsEditor
           ways={ways}

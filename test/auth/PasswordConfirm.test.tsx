@@ -7,9 +7,11 @@ import { setAccessToken } from '@/api/tokenStore'
 import { PASSWORD_CONFIRM_UNAVAILABLE, PASSWORD_CONFIRM_WRONG } from '@/auth/accountMessages'
 import { PasswordConfirmProvider, useAskPassword } from '@/auth/PasswordConfirm'
 import { TOO_MANY_ATTEMPTS } from '@/auth/signInMessages'
+import { ToastProvider } from '@/components/ui/ToastProvider'
 
 import { refusedBy, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { clientWithSpy } from '../helpers/render'
+import { shownToasts } from '../helpers/toasts'
 
 const SECRET = 'a-password-the-admin-types'
 
@@ -49,7 +51,8 @@ const mount = (withProvider = true) => {
       ) : (
         <Asker />
       )}
-    </UrqlProvider>
+    </UrqlProvider>,
+    { wrapper: ToastProvider }
   )
 }
 
@@ -133,7 +136,11 @@ describe('PasswordConfirm', () => {
     type('not-the-password')
     fireEvent.click(confirm())
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(PASSWORD_CONFIRM_WRONG)
+    await waitFor(() => {
+      expect(field()).toBeInvalid()
+    })
+    expect(field()).toHaveAccessibleDescription(PASSWORD_CONFIRM_WRONG)
+    expect(shownToasts()).toStrictEqual([[PASSWORD_CONFIRM_WRONG, 'error']])
     expect(field()).toHaveValue('')
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     expect(answers()).toEqual(['not asked', 'not asked'])
@@ -159,7 +166,9 @@ describe('PasswordConfirm', () => {
     type(SECRET)
     fireEvent.click(confirm())
 
+    // The toast stays within reach of a screen reader under the dialog, and no field is marked: nothing says one was wrong.
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    expect(field()).toBeValid()
     expect(document.body.textContent).not.toContain('Internal server error')
   })
 
@@ -308,9 +317,10 @@ describe('PasswordConfirm', () => {
     await screen.findByRole('alertdialog')
     type('not-the-password')
     fireEvent.click(confirm())
-    await screen.findByRole('alert')
+    await screen.findAllByRole('alert')
 
     type(SECRET)
+    expect(field()).toBeValid()
     fireEvent.click(confirm())
 
     await waitFor(() => {
@@ -326,7 +336,7 @@ describe('PasswordConfirm', () => {
     await screen.findByRole('alertdialog')
     type(SECRET)
     fireEvent.click(confirm())
-    await screen.findByRole('alert')
+    await screen.findAllByRole('alert')
 
     const attributes = [...document.querySelectorAll('*')].flatMap((element) =>
       [...element.attributes].map((attribute) => attribute.value)

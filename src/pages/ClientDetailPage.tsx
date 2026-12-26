@@ -15,19 +15,13 @@ import { ClientNotes } from '@/components/clients/ClientNotes'
 import { ClientTabs } from '@/components/clients/ClientTabs'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconArchive, IconPen, IconUnarchive } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { RecordDates } from '@/components/ui/RecordDates'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
-
-/** What an action the admin took on the client said when it did not work. */
-interface Problem {
-  readonly message: string
-  /** The client holds domains, so it cannot be deleted: the page offers to archive it instead. */
-  readonly archivable: boolean
-}
+import { useErrorToast } from '@/lib/useErrorToast'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/clients/$id')
@@ -49,7 +43,9 @@ export const ClientDetailPage = () => {
   const editParams = { id }
   const client = useClient()
   const router = useRouter()
-  const [problem, setProblem] = useState<Problem | null>(null)
+  const say = useErrorToast()
+  /** Set when a delete was refused for the domains the client holds: the archive is offered in its place. */
+  const [archivable, setArchivable] = useState(false)
   const [{ data, error }, reexecute] = useQuery({
     query: ClientDocument,
     variables: { id },
@@ -61,9 +57,10 @@ export const ClientDetailPage = () => {
     reexecute()
   }
 
-  /** Where an action ends: a refusal is shown, an answer clears it and the client is read again. */
-  const report = (failure: string | null, archivable = false) => {
-    setProblem(failure === null ? null : { message: failure, archivable })
+  /** Where an action ends: a refusal is said, an answer takes it away and the client is read again. */
+  const report = (failure: string | null, offerArchive = false) => {
+    say(failure)
+    setArchivable(offerArchive)
 
     if (failure === null) refresh()
   }
@@ -97,7 +94,11 @@ export const ClientDetailPage = () => {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-semibold">Client</h1>
-        {error === undefined ? <Loading label="Loading the client…" /> : <FormError message={clientLoadFailure(error)} />}
+        {error === undefined ? (
+          <Loading label="Loading the client…" />
+        ) : (
+          <ContentError message={clientLoadFailure(error)} cause={error} />
+        )}
       </div>
     )
   }
@@ -147,23 +148,20 @@ export const ClientDetailPage = () => {
 
       <ClientTabs id={id} />
 
-      {problem === null ? null : (
-        <div className="flex flex-col items-start gap-2">
-          <FormError message={problem.message} />
-          {problem.archivable && archivedAt === null ? (
-            // Not "Archive client": the button of that name is on the page too.
-            <IconButton
-              variant="primary"
-              label="Archive client instead"
-              onClick={() => {
-                void archive()
-              }}
-            >
-              <IconArchive />
-            </IconButton>
-          ) : null}
+      {archivable && archivedAt === null ? (
+        // Not "Archive client": the button of that name is on the page too.
+        <div>
+          <IconButton
+            variant="primary"
+            label="Archive client instead"
+            onClick={() => {
+              void archive()
+            }}
+          >
+            <IconArchive />
+          </IconButton>
         </div>
-      )}
+      ) : null}
 
       <div className="card-grid">
         {CLIENT_FIELD_GROUPS.map((group) => (

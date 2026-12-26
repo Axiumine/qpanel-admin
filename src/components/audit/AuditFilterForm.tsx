@@ -5,7 +5,6 @@ import type { AuditDraft } from '@/audit/filter'
 import { AUDIT_ENTITY_ID_MAX, AUDIT_ENTITY_TYPE_MAX, EMPTY_AUDIT_DRAFT, isReversedRange, toAuditFilter } from '@/audit/filter'
 import { AUDIT_RANGE_REVERSED } from '@/audit/messages'
 import { CheckboxField } from '@/components/ui/CheckboxField'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconFilter, IconFilterOff } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
@@ -87,6 +86,7 @@ export const AuditFilterForm = ({ actions, onApply }: AuditFilterFormProps) => {
           label="From (UTC)"
           type="date"
           value={draft.from}
+          error={problem ?? undefined}
           onChange={(event) => {
             change({ from: event.target.value })
           }}
@@ -95,12 +95,12 @@ export const AuditFilterForm = ({ actions, onApply }: AuditFilterFormProps) => {
           label="To (UTC)"
           type="date"
           value={draft.to}
+          invalid={problem !== null}
           onChange={(event) => {
             change({ to: event.target.value })
           }}
         />
       </div>
-      {problem === null ? null : <FormError message={problem} />}
       <div className="flex gap-2">
         <IconButton type="submit" variant="primary" label="Apply filters">
           <IconFilter />

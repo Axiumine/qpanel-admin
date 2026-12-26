@@ -28,7 +28,7 @@ import {
 } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshKey, sshServer, sshUser } from '../helpers/ssh'
-import { findToast } from '../helpers/toasts'
+import { findErrorToast, findToast } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -81,7 +81,7 @@ describe('the keys of an SSH user', () => {
     expect(section().getByText('No keys.')).toBeInTheDocument()
     expectIconButton(button('Add key to user-1'), 'Add key', IconPlus)
     expect(section().queryByRole('group')).not.toBeInTheDocument()
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows each with its kind, its public texts, where its file is and its stored secrets', async () => {
@@ -366,7 +366,8 @@ describe('adding a key', () => {
 
     press('Save new key')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.getByLabelText('Label')).toHaveValue('a')
     for (const label of ['Private key', 'Passphrase', 'PIN']) {
       expect(screen.getByLabelText(label)).toHaveValue('')
@@ -476,7 +477,8 @@ describe('editing a key', () => {
 
     press('Save key')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Label')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
   })
 
   it('closes on Cancel without sending anything', async () => {
@@ -536,7 +538,7 @@ describe('deleting a key', () => {
 
     confirm(dialog)
 
-    expect(await section().findByRole('alert')).toHaveTextContent(sentence)
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(callsOf(stub.calls, 'SshServer')).toHaveLength(1)
   })
 
@@ -545,17 +547,17 @@ describe('deleting a key', () => {
       DeleteSshKey: [refusedWithCode('NOT_FOUND', 'x'), refusedWithCode('NOT_FOUND', 'x'), { data: { deleteSshKey: true } }]
     })
     confirm(dialog)
-    await section().findByRole('alert')
+    await screen.findByRole('alert')
 
     press('Edit key issued of user-1')
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     await askAgain()
-    await section().findByRole('alert')
+    await screen.findByRole('alert')
     await askAgain()
 
     await findToast('Deleted the key yubikey.')
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 

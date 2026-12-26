@@ -3,10 +3,10 @@ import type { CombinedError } from '@urql/core'
 import { codeOf, ERROR_CODE } from '@/api/errors'
 
 /** What a credential's form and list say when the service refuses, in this file's words: one fixed sentence per code, never a value. */
-export const CREDENTIAL_REFUSED = 'The credential was refused: check the fields.'
-export const CREDENTIAL_LABEL_TAKEN = 'This service already has a credential with that label.'
-export const CREDENTIAL_GONE = 'This credential no longer exists.'
-export const CREDENTIAL_SERVICE_GONE = 'This service no longer exists.'
+export const CREDENTIAL_REFUSED = 'The credential was not saved: a value was refused. Check the fields and save again.'
+export const CREDENTIAL_LABEL_TAKEN = 'This service already has a credential with that label. Choose another label.'
+export const CREDENTIAL_GONE = 'This credential no longer exists. Reload the page.'
+export const CREDENTIAL_SERVICE_GONE = 'This service no longer exists. Reload the page.'
 export const CREDENTIAL_SAVE_UNAVAILABLE = 'Could not save the credential. Try again in a moment.'
 export const CREDENTIAL_DELETE_UNAVAILABLE = 'Could not delete the credential. Try again in a moment.'
 

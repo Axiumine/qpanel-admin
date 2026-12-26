@@ -17,6 +17,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectFormCross, expectSaveButton, expectSaveOff, expectSaveOn } from '../helpers/icons'
 import { ICON_DATA_URL } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
+import { findErrorToast } from '../helpers/toasts'
 
 const LIST = '/settings/datacenter-providers'
 const NEW = `${LIST}/new`
@@ -119,7 +120,8 @@ describe('the new datacenter provider page', () => {
     fill('Password', FAKE)
     saveNew()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    await findErrorToast(sentence)
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', String(code === 'CONFLICT'))
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe(NEW)
     expect(screen.getByLabelText('Name')).toHaveValue('OVH')
@@ -238,7 +240,8 @@ describe('the edit datacenter provider page', () => {
 
     save()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDER_NAME_TAKEN)
+    await findErrorToast(PROVIDER_NAME_TAKEN)
+    expect(screen.getByLabelText('Name')).toBeInvalid()
   })
 })
 

@@ -325,7 +325,7 @@ describe('the login page', () => {
     it('says one sentence for a wrong email or a wrong password, and leaves the admin where they are', async () => {
       stubGraphQL({
         SetupStatus: setupStatus(true),
-        LoginAdmin: refusedBy(401, 'Unauthorized', 'Invalid email or password.')
+        LoginAdmin: refusedBy(401, 'Unauthorized', 'Invalid email or password. Check both and try again.')
       })
       const { router, onSessionLost, container } = await renderRoute('/login', SIGNED_OUT)
       await screen.findByLabelText('Email')
@@ -333,7 +333,7 @@ describe('the login page', () => {
       fillIn()
       press('Login')
 
-      expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.')
+      expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password. Check both and try again.')
       expect(router.state.location.pathname).toBe('/login')
       expect(getAccessToken()).toBeNull()
       expect(getSession()).toBeNull()
@@ -383,7 +383,7 @@ describe('the login page', () => {
       press('Login')
 
       const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent('Invalid email or password.')
+      expect(alert).toHaveTextContent('Invalid email or password. Check both and try again.')
       expect(alert).not.toHaveTextContent(/no admin/i)
     })
 

@@ -23,6 +23,8 @@
   --color-danger: #c62828;
   --color-warning: #f2b035;
   --color-success: #2e7d32;
+  /* The ground of a field that was refused: light enough for text and the danger colour to read on it. */
+  --color-invalid: #fff8d6;
 
   --radius-box: 8px;
 }
@@ -42,6 +44,32 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
+}
+
+/*
+ * The one look of something refused: a red border on a light yellow ground. A control says it with `aria-invalid`, the box of a group
+ * of controls with `data-invalid`. In no cascade layer, so it wins over the utilities that give a control its border and ground.
+ */
+[aria-invalid='true'],
+[data-invalid] {
+  border: 1px solid var(--color-danger);
+  background-color: var(--color-invalid);
+}
+
+[data-invalid] {
+  border-radius: var(--radius-box);
+  padding: 0.5rem;
+}
+
+/* A checkbox draws no border of its own: an outline does it. */
+input[type='checkbox'][aria-invalid='true'] {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 1px;
+}
+
+/* An error toast stays until it is closed: the page gets room below, so that what lies under the corner can be scrolled clear of it. */
+body:has(li[data-tone='error']) main {
+  padding-bottom: 10rem;
 }
 
 /*

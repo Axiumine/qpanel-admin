@@ -18,7 +18,7 @@ describe('the words of the confirmation page', () => {
   })
 
   it('says its three sentences', () => {
-    expect(LINK_INVALID).toBe('This link is invalid or has expired.')
+    expect(LINK_INVALID).toBe('This link is invalid or has expired. Ask for a new one in Settings.')
     expect(CONFIRM_UNAVAILABLE).toBe('Could not confirm the new email address. Try again in a moment.')
     expect(EMAIL_CHANGED).toBe('Your email address has changed. Sign in with the new address.')
   })
@@ -26,8 +26,10 @@ describe('the words of the confirmation page', () => {
 
 describe('confirmEmailFailure', () => {
   it('says the link is dead, and will stay dead, when the service refuses the token', () => {
-    expect(confirmEmailFailure(refused(400, 'Bad Request', 'This link is invalid or has expired.'))).toEqual({
-      message: 'This link is invalid or has expired.',
+    expect(
+      confirmEmailFailure(refused(400, 'Bad Request', 'This link is invalid or has expired. Ask for a new one in Settings.'))
+    ).toEqual({
+      message: 'This link is invalid or has expired. Ask for a new one in Settings.',
       linkDead: true
     })
   })

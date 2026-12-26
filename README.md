@@ -76,9 +76,9 @@ session.
   hidden at first and have a toggle that shows the text (§Password fields). The token proves that
   whoever sets the instance up controls the server: the public authorization service prints it in its log at each start while there is
   no admin (parent ADR-008). The service answers its own sentence for a policy it enforces and this form does not (the email's name part in the password), which the
-  form shows. A wrong token is "The setup token is not valid." and nothing more. Setup also logs in: the token goes to the store and the
+  form shows. A wrong token is "The setup token is not valid. Copy it again from the log of the public authorization service." and nothing more. Setup also logs in: the token goes to the store and the
   admin to the dashboard.
-- **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password.", which never
+- **Login** (`loginAdmin(email, password, rememberMe)`). One sentence for every refused login, "Invalid email or password. Check both and try again.", which never
   says which half was wrong and is the SPA's own text, not the service's. A 429 says to try later. After `?redirect=` is checked to be a
   path of this origin (`safeRedirect`) the admin goes back to where the guard turned them away.
 - **Sign out.** "Log out of this session" calls `logout`, "Sign out everywhere" calls `logoutAll` (it needs a live access token, so an expired one is
@@ -97,7 +97,7 @@ session.
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
     to the services' policy before anything is sent (`checkPassword` of qpanel-common's `auth/credentials`, the same sentences, the name-part-of-the-email rule too once
-    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy." A toast says how many other
+    `me` has answered); the service's `WEAK_PASSWORD` says "The new password does not meet the password policy. Choose a stronger one." A toast says how many other
     sessions ended ("Password changed. Your other 2 sessions have ended."); when `signedOut` is true the service ended this one too and the
     admin leaves as for any sign-out, with a full page load to `/login`.
   - *Change email address* (`requestEmailChange(newEmail, currentPassword)`): a notice goes to the current address and a link to the new one.
@@ -286,24 +286,35 @@ The words of the app are English. Numbers, money, dates and times are written th
   refused; so is a comma where it groups thousands (`12,50` in English). The service is sent `priceCents`, made with integer arithmetic.
 - **Tests** run in `en-GB` (`vitest.setup.ts`) and set another locale with `stubLocale` (`test/helpers/locale.ts`).
 
-## Notices: toasts
+## Notices and errors: toasts
 
-What was done, or could not be, is said in a toast: a copy ("Copied.", "Password copied.", "Nothing was copied." with why), a password changed, an
-email change requested, a registrar or a datacenter deleted, a user made and not linked. `ToastProvider` (`src/components/ui/ToastProvider.tsx`,
-Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed in or not, and a toast stays while the admin moves between pages.
-A component calls `useToasts().show({ message, tone, channel })` (`src/lib/toasts.ts`).
+What was done, or could not be, is said in a toast: a copy ("Copied.", "Password copied.", "Nothing was copied." with why), a password changed, a
+registrar deleted, and **every refusal and failure**: a refused save, delete, reveal, sign-in or other action, and a failed read. No page draws a
+banner. `ToastProvider` (`src/components/ui/ToastProvider.tsx`, Radix Toast) sits in the root route (`RootLayout`), so every page has them, signed
+in or not, and a toast stays while the admin moves between pages. A component calls `useToasts().show({ message, tone, channel })`
+(`src/lib/toasts.ts`), or one of these:
 
-- A notice goes after 6 seconds. An error (`tone: 'error'`, in the danger colour) stays 15. Each has a close button, a cross at its top right
-  corner; Escape closes the newest one, or the one the keyboard is on (F8 takes the keyboard to them), and the clock stops while the pointer or the keyboard rests on them. A screen reader
-  is told of each.
-- There is one toast about the clipboard at a time (`channel`): the last copy asked for.
-- A message is one of the app's own sentences, with names at most: never a password, a token or the service's text. Toasts live in memory only, so a
-  full page load drops them.
+| For | Use | The toast goes |
+|---|---|---|
+| a refused action | `useErrorToast` (`useSaveFailure` for a form, `useOneEditor().report` for a section) | when this place shows another, a new try starts or one works |
+| a read with nothing left to show | `ContentError` (also `LoadFailure`, which adds "Try again"): a toast and one line in place of the content | with the line |
+| a read the page can do without | `ErrorToast`: a picker's options, a filter | with the component |
 
-What stays on the page instead, because the admin has to act on it or it has to outlive a page load: the refusal of a form or of an action (`FormError`,
-next to what was refused), the message under a field, "Loading…" lines, the login page's `?signout=unconfirmed` sentence, the confirm-email page's
-answer with its link to the login page, "The password will be removed when you save." and "The icon will be removed when you save.", and the
-connection panel's notes about the mask.
+- A notice goes after 6 seconds. **An error stays until it is closed**, is drawn in the danger colour and is an `alert`. Each toast has a close button,
+  a cross at its top right corner; Escape closes the newest one, or the one the keyboard is on (F8 takes the keyboard to them). While an error is up
+  the page has room below, so that nothing stays hidden under it (`src/styles.css`).
+- There is one toast about the clipboard at a time (`channel`), and one per error sentence: a repeated refusal replaces its toast, and is read out again.
+- A message is one of the app's own sentences, with names at most, and says what is wrong and what to do: never a password, a token or the service's
+  text. Toasts live in memory only, so a full page load drops them.
+
+**A refused field** has a red border and a light yellow ground, from one rule of `src/styles.css`: a control says it with `aria-invalid`, the box of
+a group of controls (environments, parameters, the ways to log in, the nodes) with `data-invalid`. Its sentence stays under it. When the service's
+answer names a field (a name or a label that is taken, a wrong current password or setup token) the field says it too, beside the toast
+(`takenField`); an answer that could be about several fields marks none.
+
+What stays on the page besides: the message under a field, "Loading…" lines, the button that archives a client which cannot be deleted, the link to
+the login page when the admin already exists, the confirm-email page's answer with its link to the login page, "The password will be removed when
+you save." and "The icon will be removed when you save.", and the connection panel's notes about the mask.
 
 ## Registrars
 
@@ -317,7 +328,7 @@ A tab of Settings (`/settings/registrars`), not a section of the sidebar. The pa
 - **Always the service.** The list and the edit form ask with `requestPolicy: 'network-only'`: a list drawn from urql's cache after a registrar
   was created, edited or deleted elsewhere shows the old rows, and an edit form that started from a cached copy would save the old values over
   the new ones. `deleteRegistrar` answers `true`, which names no type the cache could drop a list on, so the page asks again itself.
-- **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains."
+- **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains. Move or delete them first."
 - **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG or WebP,
   never SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
   input is emptied. The service checks again, from the bytes. The button of the file input is drawn as a button (`TextField`).
@@ -356,7 +367,7 @@ The pages of `clients`, `client`, `createClient`, `updateClient`, `archiveClient
 - **Archive** keeps the client, its domains and its notes, and leaves it out of the list. **Delete** asks first; a client that holds domains answers
   `CONFLICT`, and the page says "This client holds domains: archive it instead." with an "Archive client instead" button right there (not for a client that is archived).
 - **Notes** (newest first, as the service answers them; in italic, as every note shown anywhere, `NoteText`): add one (the form empties when it is saved), edit one in place, delete one after a confirm.
-  A refusal is said under the note it was about. `updateClient`, the archive calls and every note call are followed by a new read of the client.
+  A refusal is said in a toast. `updateClient`, the archive calls and every note call are followed by a new read of the client.
 - **Errors** are one fixed sentence per code (`src/clients/messages.ts`), never the service's text.
 
 ## Domains, subdomains and services
@@ -389,7 +400,7 @@ search, sort or filter starts again from the first page.
   service has none, a rule between the lines, sorted by any column in the browser. **Databases** lists the database users the subdomain uses, each
   with its connection strings under its line (the password masked until revealed). Add, edit and delete
   work in place and are each followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed
-  in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said under the item it was about.
+  in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said in a toast.
 - **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
   checked at 253 characters (`subdomainSchema(domain.name)`). **`@` is the domain itself**: its name is the domain's, and the tree marks it
   "@ (the domain itself)". An empty environment is sent as `null`.
@@ -509,7 +520,7 @@ The tests need no setting: whatever a `VITE_` variable holds is public.
 
 The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` modules. The two lists work as the domains' does (`DataTable`,
 `SearchBox`, `Pagination`, `network-only`; search, sort and every filter start again from the first page). Deleting a datacenter that still hosts nodes
-or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers." Deleting an instance asks first and says its nodes and its accounts,
+or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers. Move or delete them first." Deleting an instance asks first and says its nodes and its accounts,
 passwords included, go with it; an application database that still uses it is `CONFLICT`.
 
 - **Provider.** A select of the datacenter providers of Settings (`/settings/datacenter-providers`), or none: there is no free text.

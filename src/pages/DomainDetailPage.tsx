@@ -1,6 +1,5 @@
 import { getRouteApi, Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
 import { useClient, useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
@@ -10,7 +9,7 @@ import { DomainTree } from '@/components/domains/DomainTree'
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { DetailsSection } from '@/components/ui/Details'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
@@ -19,6 +18,7 @@ import { RecordDates } from '@/components/ui/RecordDates'
 import { domainDeleteFailure, domainLoadFailure } from '@/domains/messages'
 import { priceText, termsText } from '@/domains/price'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/domains/$id')
@@ -38,7 +38,7 @@ export const DomainDetailPage = () => {
   const editParams = { id }
   const client = useClient()
   const router = useRouter()
-  const [failure, setFailure] = useState<string | null>(null)
+  const report = useErrorToast()
   const [{ data, error }, reexecute] = useQuery({
     query: DomainDocument,
     variables: { id },
@@ -51,6 +51,7 @@ export const DomainDetailPage = () => {
   }
 
   const remove = async () => {
+    report(null)
     const result = await client.mutation(DeleteDomainDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteDomain === true) {
@@ -58,7 +59,7 @@ export const DomainDetailPage = () => {
       return
     }
 
-    setFailure(domainDeleteFailure(result.error))
+    report(domainDeleteFailure(result.error))
   }
 
   const saved = data?.domain
@@ -67,7 +68,11 @@ export const DomainDetailPage = () => {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-semibold">Domain</h1>
-        {error === undefined ? <Loading label="Loading the domain…" /> : <FormError message={domainLoadFailure(error)} />}
+        {error === undefined ? (
+          <Loading label="Loading the domain…" />
+        ) : (
+          <ContentError message={domainLoadFailure(error)} cause={error} />
+        )}
       </div>
     )
   }
@@ -112,8 +117,6 @@ export const DomainDetailPage = () => {
           />
         </div>
       </div>
-
-      {failure === null ? null : <FormError message={failure} />}
 
       <DetailsSection title="Details" lines={lines} keepsLines />
 

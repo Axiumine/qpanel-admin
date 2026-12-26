@@ -8,6 +8,7 @@ import { IconSearch, IconX } from '@/components/ui/icons'
 import { GEO_SEARCH_EMPTY, geoSearchFailure } from '@/datacenters/messages'
 import { GEO_SEARCH_MAX, type GeoRegion } from '@/datacenters/schemas'
 import { coordinatesOf } from '@/lib/format'
+import { useErrorToast } from '@/lib/useErrorToast'
 
 export interface GeoRegionFieldProps {
   value: GeoRegion | null
@@ -28,6 +29,7 @@ export const GeoRegionField = ({ value, onChange }: GeoRegionFieldProps) => {
   const [places, setPlaces] = useState<readonly GeoRegion[]>([])
   const [message, setMessage] = useState<string | null>(null)
   const [searching, setSearching] = useState(false)
+  const report = useErrorToast()
 
   const search = async () => {
     const query = text.trim()
@@ -37,6 +39,7 @@ export const GeoRegionField = ({ value, onChange }: GeoRegionFieldProps) => {
     setSearching(true)
     setMessage(null)
     setPlaces([])
+    report(null)
     const result = await client
       .query(GeoRegionSearchDocument, { query }, { ...CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
       .toPromise()
@@ -44,7 +47,7 @@ export const GeoRegionField = ({ value, onChange }: GeoRegionFieldProps) => {
     const found = result.data?.geoRegionSearch
 
     if (found === undefined) {
-      setMessage(geoSearchFailure(result.error))
+      report(geoSearchFailure(result.error))
       return
     }
 

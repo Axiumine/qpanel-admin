@@ -8,11 +8,12 @@ import { codeOf, ERROR_CODE } from '@/api/errors'
  */
 export const INSTANCES_LOAD_UNAVAILABLE = 'Could not load the instances. Try again in a moment.'
 export const INSTANCE_LOAD_UNAVAILABLE = 'Could not load the instance. Try again in a moment.'
-export const INSTANCE_GONE = 'This instance no longer exists.'
-export const INSTANCE_REFUSED = 'The instance was refused: check the fields and the nodes.'
-export const INSTANCE_NAME_TAKEN = 'An instance with this name already exists.'
+export const INSTANCE_GONE = 'This instance no longer exists. Reload the page.'
+export const INSTANCE_REFUSED =
+  'The instance was not saved: a value was refused. Check the fields and the nodes, and save again.'
+export const INSTANCE_NAME_TAKEN = 'An instance with this name already exists. Choose another name.'
 export const INSTANCE_SAVE_UNAVAILABLE = 'Could not save the instance. Try again in a moment.'
-export const INSTANCE_IN_USE = 'An application database still uses this instance.'
+export const INSTANCE_IN_USE = 'An application database still uses this instance. Delete the database first.'
 export const INSTANCE_DELETE_UNAVAILABLE = 'Could not delete the instance. Try again in a moment.'
 export const DATACENTERS_FILTER_UNAVAILABLE = 'Could not load the datacenters to filter by. Try again in a moment.'
 

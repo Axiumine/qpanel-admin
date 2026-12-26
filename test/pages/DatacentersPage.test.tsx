@@ -371,7 +371,9 @@ describe('the datacenters page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(DATACENTER_IN_USE)
-      expect(screen.getByRole('alert')).toHaveTextContent('This datacenter still hosts instance nodes or servers.')
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'This datacenter still hosts instance nodes or servers. Move or delete them first.'
+      )
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(listCalls(stub.calls)).toHaveLength(1)
     })

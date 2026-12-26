@@ -10,14 +10,14 @@ import { TOO_MANY_ATTEMPTS } from '@/auth/signInMessages'
  * can change. Each code here has a sentence the SPA owns, written for the person who has just typed a password. None of them
  * quotes the service, an address, a password or a count the service did not send.
  */
-export const CURRENT_PASSWORD_WRONG = 'The current password is not correct.'
-export const PASSWORD_POLICY_REFUSED = 'The new password does not meet the password policy.'
+export const CURRENT_PASSWORD_WRONG = 'The current password is not correct. Type it again.'
+export const PASSWORD_POLICY_REFUSED = 'The new password does not meet the password policy. Choose a stronger one.'
 export const PASSWORD_CHANGE_UNAVAILABLE = 'Could not change the password. Try again in a moment.'
 export const NEW_EMAIL_REFUSED = 'Enter a valid email address that is not your current one.'
-export const MAIL_NOT_CONFIGURED = 'Email is not configured on this server.'
+export const MAIL_NOT_CONFIGURED = 'Email is not configured on this server. Ask whoever runs it to set it up.'
 export const MAIL_NOT_SENT = 'The confirmation email could not be sent. Try again later.'
 export const EMAIL_CHANGE_UNAVAILABLE = 'Could not start the email change. Try again in a moment.'
-export const PASSWORD_CONFIRM_WRONG = 'That is not your password.'
+export const PASSWORD_CONFIRM_WRONG = 'That is not your password. Type it again.'
 export const PASSWORD_CONFIRM_UNAVAILABLE = 'Could not check the password. Try again in a moment.'
 
 /**

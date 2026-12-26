@@ -8,14 +8,14 @@ import { accountSchema, passwordVariables } from '@/accounts/schemas'
 import { RoleEditor } from '@/components/instances/RoleEditor'
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
-import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { USER_NAME_TAKEN } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
-import { useSaveFailure } from '@/lib/useSaveFailure'
+import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 /**
  * What the form hands over to save: the credential's fields, its roles, and a `password` only when it is to change. The authentication
@@ -43,7 +43,7 @@ interface AccountFormProps {
   /** Whether the account being edited has a password stored: only then is there one to remove. */
   hasPassword: boolean
   submitLabel: string
-  /** Saves the account and answers why it could not (a sentence for the form to show), or `null` when it worked. */
+  /** Saves the account and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: AccountSaveValues) => Promise<string | null>
   /** None where what holds the form has the cross that leaves it. */
   onCancel?: (() => void) | undefined
@@ -71,19 +71,24 @@ export const AccountForm = ({
   onSave,
   onCancel
 }: AccountFormProps) => {
-  const [failure, setFailure] = useSaveFailure()
   const [roles, setRoles] = useState(initialRoles)
   const [removing, setRemoving] = useState(false)
 
   const {
     register,
     handleSubmit,
+    setError,
     resetField,
     formState: { errors, isSubmitting }
   } = useForm<AccountFormInput, unknown, AccountFormValues>({
     resolver: zodResolver(schema ?? accountSchema(engine)),
     defaultValues: initial
   })
+  const report = useSaveFailure(
+    takenField(USER_NAME_TAKEN, (error) => {
+      setError('username', error)
+    })
+  )
 
   const submit = handleSubmit(async ({ password, authDatabase, ...values }) => {
     const refusal = await onSave({
@@ -94,7 +99,7 @@ export const AccountForm = ({
     })
 
     resetField('password')
-    setFailure(refusal)
+    report(refusal)
   })
 
   return (
@@ -107,7 +112,6 @@ export const AccountForm = ({
         </FormCorner>
       )}
       <div className="field-grid">
-        {failure === null ? null : <FormError message={failure} />}
         <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
         {variant === 'account' && engine === 'MONGODB' ? (
           <TextField

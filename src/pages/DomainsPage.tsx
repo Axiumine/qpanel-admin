@@ -235,6 +235,7 @@ export const DomainsPage = () => {
       {error === undefined ? null : (
         <LoadFailure
           message={DOMAINS_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

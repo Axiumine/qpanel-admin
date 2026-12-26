@@ -5,9 +5,10 @@ import { useClient } from 'urql'
 
 import { PageNoteDocument } from '@/api/operations/adminResource/pageNote'
 import { SavePageNoteDocument } from '@/api/operations/adminResource/savePageNote'
-import { FormError } from '@/components/ui/FormError'
+import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconSave, IconX } from '@/components/ui/icons'
+import { useErrorToast } from '@/lib/useErrorToast'
 import { CTX_PAGE_NOTE } from '@/notes/context'
 import { followPointer } from '@/notes/followPointer'
 import type { Frame } from '@/notes/frame'
@@ -39,11 +40,12 @@ interface Draft {
 export const NotePopup = ({ page, frame, onFrame, onDirty, onClose }: NotePopupProps) => {
   const client = useClient()
   const [text, setText] = useState<Draft | null>(null)
-  const [refusal, setRefusal] = useState<{ page: string; sentence: string } | null>(null)
+  /** The page whose note could not be read. */
+  const [unread, setUnread] = useState<string | null>(null)
+  const report = useErrorToast()
   const [saving, setSaving] = useState(false)
   // Nothing until this page's note is read: what another page's was must not be saved under this one.
   const current = text?.page === page ? text : null
-  const failure = refusal?.page === page ? refusal.sentence : null
 
   useEffect(() => {
     let left = false
@@ -56,12 +58,12 @@ export const NotePopup = ({ page, frame, onFrame, onDirty, onClose }: NotePopupP
 
         // A refused read is not an empty note: saving over it would delete the one there is.
         if (result.error !== undefined) {
-          setRefusal({ page, sentence: PAGE_NOTE_READ_UNAVAILABLE })
+          setUnread(page)
           return
         }
 
         const saved = result.data?.pageNote?.body ?? ''
-        setRefusal(null)
+        setUnread(null)
         setText({ page, saved, draft: saved })
       })
 
@@ -77,10 +79,11 @@ export const NotePopup = ({ page, frame, onFrame, onDirty, onClose }: NotePopupP
 
   const save = async (read: Draft) => {
     setSaving(true)
+    report(null)
     const result = await client.mutation(SavePageNoteDocument, { page, body: read.draft }, CTX_PAGE_NOTE).toPromise()
 
     if (result.error !== undefined) {
-      setRefusal({ page, sentence: pageNoteSaveFailure(result.error) })
+      report(pageNoteSaveFailure(result.error))
       setSaving(false)
       return
     }
@@ -123,7 +126,7 @@ export const NotePopup = ({ page, frame, onFrame, onDirty, onClose }: NotePopupP
           <IconX />
         </IconButton>
       </div>
-      {failure === null ? null : <FormError message={failure} />}
+      {unread === page ? <ContentError message={PAGE_NOTE_READ_UNAVAILABLE} /> : null}
       <textarea
         aria-label="Note text"
         autoFocus
