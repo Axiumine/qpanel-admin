@@ -41,7 +41,7 @@ type Query {
   sort defaults to NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable. Errors:
   BAD_USER_INPUT.
   """
-  registrars(search: String, sort: [RegistrarSort!], limit: Int = 25, offset: Int = 0): RegistrarPage!
+  registrars(search: String, filter: RegistrarFilter, sort: [RegistrarSort!], limit: Int = 25, offset: Int = 0): RegistrarPage!
 
   """
   One registrar. Errors: NOT_FOUND.
@@ -53,7 +53,14 @@ type Query {
   anywhere in them, ignoring case (% and _ match themselves); sort defaults to LEGAL_NAME ASC; limit is 1 to 100; ties are
   broken by id, so pages are stable; archived clients are left out unless includeArchived. Errors: BAD_USER_INPUT.
   """
-  clients(search: String, sort: [ClientSort!], limit: Int = 25, offset: Int = 0, includeArchived: Boolean = false): ClientPage!
+  clients(
+    search: String
+    filter: ClientFilter
+    sort: [ClientSort!]
+    limit: Int = 25
+    offset: Int = 0
+    includeArchived: Boolean = false
+  ): ClientPage!
 
   """
   One client, archived or not, with its notes. Errors: NOT_FOUND.
@@ -68,6 +75,7 @@ type Query {
   """
   domains(
     search: String
+    filter: DomainFilter
     sort: [DomainSort!]
     limit: Int = 25
     offset: Int = 0
@@ -86,7 +94,13 @@ type Query {
   match themselves); sort defaults to NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable.
   Errors: BAD_USER_INPUT.
   """
-  datacenterProviders(search: String, sort: [DatacenterProviderSort!], limit: Int = 25, offset: Int = 0): DatacenterProviderPage!
+  datacenterProviders(
+    search: String
+    filter: DatacenterProviderFilter
+    sort: [DatacenterProviderSort!]
+    limit: Int = 25
+    offset: Int = 0
+  ): DatacenterProviderPage!
 
   """
   One datacenter provider. Errors: NOT_FOUND.
@@ -98,7 +112,13 @@ type Query {
   themselves); sort defaults to NAME ASC (see SortDirection); limit is 1 to 100; ties are broken by id, so pages are stable.
   Errors: BAD_USER_INPUT.
   """
-  datacenters(search: String, sort: [DatacenterSort!], limit: Int = 25, offset: Int = 0): DatacenterPage!
+  datacenters(
+    search: String
+    filter: DatacenterFilter
+    sort: [DatacenterSort!]
+    limit: Int = 25
+    offset: Int = 0
+  ): DatacenterPage!
 
   """
   One datacenter. Errors: NOT_FOUND.
@@ -127,6 +147,7 @@ type Query {
     idDatacenter: ID
     idDatacenterProvider: ID
     search: String
+    filter: ServerFilter
     sort: [ServerSort!]
     limit: Int = 25
     offset: Int = 0
@@ -179,6 +200,7 @@ type Query {
   """
   dbInstances(
     search: String
+    filter: DbInstanceFilter
     sort: [DbInstanceSort!]
     limit: Int = 25
     offset: Int = 0
@@ -626,6 +648,24 @@ enum SortDirection {
 }
 
 """
+A range of calendar days, YYYY-MM-DD in UTC, both included, for a list's filter. Either end may be left out; a blank one is as
+absent as null, and a text that is no calendar date is BAD_USER_INPUT. from after to keeps nothing.
+"""
+input DayRange {
+  from: String
+  to: String
+}
+
+"""
+A range of whole numbers, both ends included, for a list's filter. Either end may be left out, and a row with no value is outside
+every range.
+"""
+input IntRange {
+  min: Int
+  max: Int
+}
+
+"""
 Where a piece of infrastructure runs. A subdomain may carry one; a database instance serves one or more.
 """
 enum Environment {
@@ -875,6 +915,16 @@ input RegistrarUpdateInput {
   name: String
   websiteUrl: String
   icon: IconInput
+}
+
+"""
+The column filters of registrars. Each field given narrows the list, and all of them apply with the search. A text matches
+anywhere in the value, ignoring case (% and _ match themselves), and a blank one is as absent as null.
+"""
+input RegistrarFilter {
+  name: String
+  websiteUrl: String
+  createdAt: DayRange
 }
 
 """
@@ -1220,6 +1270,20 @@ input ClientUpdateInput {
 }
 
 """
+The column filters of clients. Each field given narrows the list, and all of them apply with the search and includeArchived
+(archived: true with includeArchived false keeps nothing). A text matches anywhere in the value, ignoring case (% and _ match
+themselves), and a blank one is as absent as null.
+"""
+input ClientFilter {
+  legalName: String
+  tradingName: String
+  city: String
+  email: String
+  archived: Boolean
+  createdAt: DayRange
+}
+
+"""
 A domain name the agency manages for a client: who holds it, where it is registered, when it expires and what it costs.
 """
 type Domain {
@@ -1349,6 +1413,20 @@ input DomainUpdateInput {
   paymentTermsDays: Int
   autoRenew: Boolean
   notes: String
+}
+
+"""
+The column filters of domains. Each field given narrows the list, and all of them apply with the search and the other arguments.
+A text matches anywhere in the value, ignoring case (% and _ match themselves), and a blank one is as absent as null; name is read
+as search is. daysToExpiry counts whole days from today (UTC), negative for a domain that has expired; priceCents is in cents.
+"""
+input DomainFilter {
+  name: String
+  registrarName: String
+  clientName: String
+  expiresOn: DayRange
+  daysToExpiry: IntRange
+  priceCents: IntRange
 }
 
 """
@@ -1648,12 +1726,13 @@ type DatacenterProviderPage {
 
 """
 What datacenter providers can be sorted by. Text is compared case-insensitively, and a provider with no value for the field comes
-last.
+last. HAS_PASSWORD ascending is the providers with no stored password before those with one.
 """
 enum DatacenterProviderSortField {
   NAME
   WEBSITE_URL
   USERNAME
+  HAS_PASSWORD
   CREATED_AT
   UPDATED_AT
 }
@@ -1690,6 +1769,19 @@ input DatacenterProviderUpdateInput {
   password: String
   logo: IconInput
   color: String
+}
+
+"""
+The column filters of datacenter providers. Each field given narrows the list, and all of them apply with the search. A text
+matches anywhere in the value, ignoring case (% and _ match themselves), and a blank one is as absent as null. hasPassword keeps the
+providers that have a stored password (true) or none (false).
+"""
+input DatacenterProviderFilter {
+  name: String
+  websiteUrl: String
+  username: String
+  hasPassword: Boolean
+  createdAt: DayRange
 }
 
 """
@@ -1865,6 +1957,18 @@ input DatacenterUpdateInput {
 }
 
 """
+The column filters of datacenters. Each field given narrows the list, and all of them apply with the search. A text matches
+anywhere in the value, ignoring case (% and _ match themselves), and a blank one is as absent as null.
+"""
+input DatacenterFilter {
+  name: String
+  providerName: String
+  region: String
+  geoRegion: String
+  createdAt: DayRange
+}
+
+"""
 A machine in a datacenter that services run on.
 """
 type Server {
@@ -2006,11 +2110,16 @@ type ServerPage {
 }
 
 """
-What servers can be sorted by. Text is compared case-insensitively.
+What servers can be sorted by. Text is compared case-insensitively. ISO_IMAGE is the name of the server's ISO image and DISK_GB
+what all of its disks hold together; a server with no value for the field comes last.
 """
 enum ServerSortField {
   NAME
   DATACENTER_NAME
+  ISO_IMAGE
+  CPU_COUNT
+  RAM_GB
+  DISK_GB
   CREATED_AT
   UPDATED_AT
 }
@@ -2073,6 +2182,20 @@ input ServerUpdateInput {
   renewalMonths: Int
   renewalDate: String
   idIsoImage: ID
+}
+
+"""
+The column filters of servers. Each field given narrows the list, and all of them apply with the search and the two ids. A text
+matches anywhere in the value, ignoring case (% and _ match themselves), and a blank one is as absent as null: name matches the
+server's name or its notes, isoImage the name of its ISO image. diskGb is what all of the server's disks hold together.
+"""
+input ServerFilter {
+  name: String
+  isoImage: String
+  cpuCount: IntRange
+  ramGb: IntRange
+  diskGb: IntRange
+  createdAt: DayRange
 }
 
 """
@@ -2837,6 +2960,22 @@ input DbInstanceUpdateInput {
 }
 
 """
+The column filters of database instances. Each field given narrows the list, and all of them apply with the search and the other
+arguments. A text matches anywhere in the value, ignoring case (% and _ match themselves), and a blank one is as absent as null:
+datacenter matches the name of a datacenter of any node. environment keeps every instance that serves it; nodeCount is how many
+nodes the instance has.
+"""
+input DbInstanceFilter {
+  name: String
+  engine: DbEngine
+  topology: DbTopology
+  datacenter: String
+  environment: Environment
+  nodeCount: IntRange
+  createdAt: DayRange
+}
+
+"""
 A management account of a database instance (root, postgres, userAdminAnyDatabase...): the credentials the agency itself uses to
 administer it. ⚠️ No operation answers its password: hasPassword says whether one is stored, and secretId is what revealSecret takes.
 """
@@ -3100,6 +3239,9 @@ type AuditEventPage {
 What auditEvents keeps. Every field is optional and a blank text is as absent as null. actions: one or more of auditActions, any
 other is BAD_USER_INPUT, none is every action. entityType (up to 64 characters) and entityId (up to 128) match exactly. from and to
 are YYYY-MM-DD dates in UTC, both days included; from after to is BAD_USER_INPUT.
+
+The rest are the filters of the table's columns, which apply with those above: action, about and ip match anywhere in the value,
+ignoring case (% and _ match themselves), about in the entity's type, a space and its id; occurredAt is a range of days.
 """
 input AuditEventFilter {
   actions: [String!]
@@ -3107,6 +3249,10 @@ input AuditEventFilter {
   entityId: String
   from: String
   to: String
+  action: String
+  about: String
+  ip: String
+  occurredAt: DayRange
 }
 
 """

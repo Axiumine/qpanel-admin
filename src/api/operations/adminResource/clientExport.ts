@@ -5,8 +5,15 @@ import { graphql } from '@gql/adminResource'
  * domains and nothing secret (the service has no secret on a client).
  */
 export const ClientExportDocument = graphql(`
-  query ClientExport($search: String, $sort: [ClientSort!], $limit: Int, $offset: Int, $includeArchived: Boolean) {
-    clients(search: $search, sort: $sort, limit: $limit, offset: $offset, includeArchived: $includeArchived) {
+  query ClientExport(
+    $search: String
+    $filter: ClientFilter
+    $sort: [ClientSort!]
+    $limit: Int
+    $offset: Int
+    $includeArchived: Boolean
+  ) {
+    clients(search: $search, filter: $filter, sort: $sort, limit: $limit, offset: $offset, includeArchived: $includeArchived) {
       total
       items {
         id
