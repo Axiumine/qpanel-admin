@@ -23,7 +23,12 @@ export interface DatacenterMapProps {
   locations: readonly MapLocation[]
   /** Called after the admin moved or zoomed the map, once it has rested (and at once when the map goes away). */
   onViewChange: (view: MapView) => void
-  onOpen: (id: string) => void
+  /** Opens the datacenter named in a marker's popup. Without it a marker has no popup: the map is of the page that is open. */
+  onOpen?: (id: string) => void
+  /** The accessible name of the map. */
+  label?: string
+  /** The size and frame of the map's box. Constant: Leaflet keeps classes of its own on that element. */
+  className?: string
 }
 
 type MapCallbacks = Pick<DatacenterMapProps, 'onViewChange' | 'onOpen'>
@@ -102,7 +107,16 @@ const fillOf = (spot: readonly MapLocation[]): string => {
  * ⚠️ The tiles are images from another origin. nginx answers every page with `Referrer-Policy: no-referrer`, and OpenStreetMap
  * refuses a tile asked without a referrer: the tiles alone send the panel's origin, never a path.
  */
-export const DatacenterMap = ({ initialView, locations, onViewChange, onOpen }: DatacenterMapProps) => {
+export const DatacenterMap = ({
+  initialView,
+  locations,
+  onViewChange,
+  onOpen,
+  label = 'Datacenter map',
+  // `isolate`: Leaflet stacks its panes up to z-index 1000, which must not reach over a toast or a popup of the app.
+  className = 'isolate h-144 w-full rounded-box border border-line'
+}: DatacenterMapProps) => {
+  const opens = onOpen !== undefined
   const box = useRef<HTMLDivElement>(null)
   const [layer, setLayer] = useState<L.LayerGroup | null>(null)
   // The latest callbacks, for the listeners the map was made with. The first effect below fills it before the map is made.
@@ -168,24 +182,16 @@ export const DatacenterMap = ({ initialView, locations, onViewChange, onOpen }: 
       const marker = L.marker([location.geoRegion.latitude, location.geoRegion.longitude], {
         icon: L.divIcon({ className: 'datacenter-marker', iconSize: [16, 16] }),
         title: location.name
-      })
-        .bindPopup(popupOf(location, (id) => callbacks.current.onOpen(id)))
-        .addTo(layer)
+      }).addTo(layer)
+
+      if (opens) marker.bindPopup(popupOf(location, (id) => callbacks.current.onOpen?.(id)))
 
       // Set on the element, not written as markup: the marker's class draws the dot, and this only repaints it.
       const dot = marker.getElement() as HTMLElement
 
       dot.style.background = fillOf(spots.get(spotOf(location)) as MapLocation[])
     }
-  }, [layer, locations])
+  }, [layer, locations, opens])
 
-  // `isolate`: Leaflet stacks its panes up to z-index 1000, which must not reach over a toast or a popup of the app.
-  return (
-    <div
-      ref={box}
-      role="application"
-      aria-label="Datacenter map"
-      className="isolate h-144 w-full rounded-box border border-line"
-    />
-  )
+  return <div ref={box} role="application" aria-label={label} className={className} />
 }

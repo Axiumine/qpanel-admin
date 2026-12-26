@@ -283,4 +283,26 @@ describe('DatacenterMap', () => {
 
     expect(document.querySelector('.leaflet-control-attribution')?.textContent).toBe('© OpenStreetMap contributors')
   })
+
+  it('gives a marker no popup when there is nothing to open', () => {
+    render(<DatacenterMap initialView={null} locations={[mapLocation(1)]} onViewChange={vi.fn()} />)
+
+    fireEvent.click(markers()[0] as HTMLElement)
+
+    expect(markers()[0]?.title).toBe('Datacenter 1')
+    expect(screen.queryByRole('link', { name: 'Datacenter 1' })).not.toBeInTheDocument()
+  })
+
+  it('takes the name and the box it is given, and the tall framed one otherwise', () => {
+    const { unmount } = open()
+
+    expect(screen.getByRole('application', { name: 'Datacenter map' })).toHaveClass('isolate', 'h-144', 'w-full', 'border')
+    unmount()
+
+    open({ label: 'Map of one', className: 'isolate aspect-square' })
+
+    const box = screen.getByRole('application', { name: 'Map of one' })
+    expect(box).toHaveClass('isolate', 'aspect-square')
+    expect(box).not.toHaveClass('h-144')
+  })
 })

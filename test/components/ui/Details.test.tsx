@@ -38,3 +38,20 @@ describe('DetailsSection', () => {
     expect(screen.getByText('web-1')).toHaveClass('whitespace-pre-wrap')
   })
 })
+
+describe('DetailsSection', () => {
+  it('pads its card, or with something at its side pads the values alone and keeps that flush', () => {
+    const { rerender } = render(<DetailsSection title="Details" lines={LINES} />)
+    const card = screen.getByRole('region', { name: 'Details' })
+
+    expect(card).toHaveClass('rounded-box border border-line bg-surface p-6', { exact: true })
+
+    rerender(<DetailsSection title="Details" lines={LINES} aside={<div data-testid="aside" />} />)
+
+    expect(card).toHaveClass('rounded-box border border-line bg-surface flex flex-col overflow-hidden md:flex-row', {
+      exact: true
+    })
+    expect(screen.getByTestId('aside').parentElement).toBe(card)
+    expect(screen.getByRole('heading', { level: 2, name: 'Details' }).parentElement).toHaveClass('min-w-0 flex-1 p-6')
+  })
+})

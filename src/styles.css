@@ -129,6 +129,16 @@ input[data-masked-secret] {
   box-shadow: 0 0 0 1px var(--color-ink);
 }
 
+/* The map at the side of a datacenter's card shows its zoom buttons while the pointer or the keyboard is on it. */
+.datacenter-site-map .leaflet-control-zoom {
+  opacity: 0;
+}
+
+.datacenter-site-map:hover .leaflet-control-zoom,
+.datacenter-site-map:focus-within .leaflet-control-zoom {
+  opacity: 1;
+}
+
 /*
  * The page grids: as many columns as fit, none wider than the box that holds them, so they follow the room left by the sidebar.
  * `card-grid` is for cards of text and values. `panel-grid` is for cards that hold a table: a column is wide enough that the table

@@ -2499,6 +2499,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rapideditor/country-coder@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@rapideditor/country-coder@npm:6.0.0"
+  dependencies:
+    "@types/geojson": "npm:^7946.0.16"
+    which-polygon: "npm:^2.2.1"
+  checksum: 10c0/dbd797f34fb61dccb19ec76f44e6acdb820a1b06261104f1cb154bc4de356adc353ad44f448e67e6f2a8b8ecf90fbdf666696d2f511c1e719eb79964993f3ffd
+  languageName: node
+  linkType: hard
+
 "@repeaterjs/repeater@npm:^3.1.0":
   version: 3.1.0
   resolution: "@repeaterjs/repeater@npm:3.1.0"
@@ -3182,7 +3192,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/geojson@npm:*":
+"@types/geojson@npm:*, @types/geojson@npm:^7946.0.16":
   version: 7946.0.16
   resolution: "@types/geojson@npm:7946.0.16"
   checksum: 10c0/1ff24a288bd5860b766b073ead337d31d73bdc715e5b50a2cee5cb0af57a1ed02cc04ef295f5fa68dc40fe3e4f104dd31282b2b818a5ba3231bc1001ba084e3c
@@ -4588,6 +4598,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"flag-icons@npm:^7.10.0":
+  version: 7.10.0
+  resolution: "flag-icons@npm:7.10.0"
+  checksum: 10c0/c1371718cae1588c03a1e48ac6a7d7cc0c823b09391eca5f2a31ac0034cb60b12f5a6e8dde7b8083dbb1f163e6ef911bb346f741ba59eb05da99b349f42c1187
+  languageName: node
+  linkType: hard
+
 "flat-cache@npm:^6.1.23":
   version: 6.1.23
   resolution: "flat-cache@npm:6.1.23"
@@ -5425,6 +5442,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lineclip@npm:^1.1.5":
+  version: 1.1.5
+  resolution: "lineclip@npm:1.1.5"
+  checksum: 10c0/3b4272a5fe67ce703825a0520003083c1b5412bfd8244e32879d7ce9ddfc429c2af78c608eb379037b404ea2937e60480c18925638235fdd6a821b4f4e4ef683
+  languageName: node
+  linkType: hard
+
 "lines-and-columns@npm:^1.1.6":
   version: 1.2.4
   resolution: "lines-and-columns@npm:1.2.4"
@@ -6137,6 +6161,7 @@ __metadata:
     "@radix-ui/react-slot": "npm:^1.5.3"
     "@radix-ui/react-toast": "npm:^1.3.4"
     "@radix-ui/react-tooltip": "npm:^1.5.1"
+    "@rapideditor/country-coder": "npm:^6.0.0"
     "@sentry/react": "npm:^10.78.2"
     "@stryker-mutator/core": "npm:^10.1.1"
     "@stryker-mutator/vitest-runner": "npm:^10.1.1"
@@ -6161,6 +6186,7 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^7.1.0"
     eslint-plugin-simple-import-sort: "npm:^14.0.0"
     fast-check: "npm:^4.11.0"
+    flag-icons: "npm:^7.10.0"
     globals: "npm:^17.15.0"
     graphql: "npm:^17.1.0"
     jsdom: "npm:^31.2.0"
@@ -6185,6 +6211,22 @@ __metadata:
     es-define-property: "npm:^1.0.1"
     side-channel: "npm:^1.1.1"
   checksum: 10c0/55f09dd0282fda70ce9475719158f910f2214477b95aa7284675fb9977c9cdae89fb495423399227331de76766703aaa71372e96cded05046e21713c033e885d
+  languageName: node
+  linkType: hard
+
+"quickselect@npm:^1.0.1":
+  version: 1.1.1
+  resolution: "quickselect@npm:1.1.1"
+  checksum: 10c0/8890dfe3c42d18e84fb5c18aee04da49b0f5b9d2a7196344c4451cb5660549a2bf770be866704a4a9e6c73d35475c599dd24cf78abcc19886ab54c019a952a37
+  languageName: node
+  linkType: hard
+
+"rbush@npm:^2.0.1":
+  version: 2.0.2
+  resolution: "rbush@npm:2.0.2"
+  dependencies:
+    quickselect: "npm:^1.0.1"
+  checksum: 10c0/dfaef8171ff1fb15924e0a84150cc23e31508d67a7821ddb948cd0a5d003f5a20406836866bb1a2dc1f1e2dee06aeb2ce02a1f61a4a8f84ccb792696f43883a7
   languageName: node
   linkType: hard
 
@@ -7210,6 +7252,16 @@ __metadata:
     tr46: "npm:^7.0.0"
     webidl-conversions: "npm:^8.0.1"
   checksum: 10c0/fc449ed5d7dad8986757edfb61a8d24af84bb5fdafbecf9d0013c5d3fdaabad303a9f5c3a3578d001683cdb0b3ad110630927237de01ff830edd5575c246e93c
+  languageName: node
+  linkType: hard
+
+"which-polygon@npm:^2.2.1":
+  version: 2.2.1
+  resolution: "which-polygon@npm:2.2.1"
+  dependencies:
+    lineclip: "npm:^1.1.5"
+    rbush: "npm:^2.0.1"
+  checksum: 10c0/4f712181fc086ccdc414aaf328cfbcd40b028a74496e70b97925afb247ec4f21f31c7ad171998ea47e19fe6f091aae38e25997eec880ef70cbe2556d74a8f27d
   languageName: node
   linkType: hard
 
