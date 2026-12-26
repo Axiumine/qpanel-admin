@@ -9,6 +9,7 @@ import { clientRow, clientRows, clientsPage } from '../helpers/clients'
 import { fill, press, tick } from '../helpers/forms'
 import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -226,6 +227,15 @@ describe('the clients page', () => {
     })
   })
 
+  it('offers the two statuses to filter by', async () => {
+    stubGraphQL({ Clients: clientsPage([clientRow(1)]) })
+    await renderRoute('/clients')
+    await screen.findByRole('table', { name: 'Clients' })
+
+    const options = within(screen.getByLabelText('Filter Status')).getAllByRole('option')
+    expect(options.map((option) => option.getAttribute('label'))).toEqual(['All', 'Active', 'Archived'])
+  })
+
   describeListSorting({
     operation: 'Clients',
     table,
@@ -246,6 +256,48 @@ describe('the clients page', () => {
     ],
     first: ['Legal name', 'LEGAL_NAME'],
     second: ['Status', 'STATUS']
+  })
+
+  it.each([
+    ['the archived ones, which it asks for whatever the toggle says', 'archived', true],
+    ['the active ones, with the toggle left as it is', 'active', false]
+  ])('filters by status %s', async (_label, status, archived) => {
+    const stub = stubGraphQL({ Clients: clientsPage([clientRow(1)]) })
+    await renderRoute('/clients')
+    await screen.findByRole('table', { name: 'Clients' })
+
+    fill('Filter Status', status)
+
+    await waitForCalls(stub.calls, 2)
+    expect(listCalls(stub.calls)[1]?.variables).toMatchObject({ filter: { archived }, includeArchived: archived })
+  })
+
+  describeListFiltering({
+    operation: 'Clients',
+    open: async (total) => {
+      const stub = stubGraphQL({ Clients: clientsPage(clientRows(1, 25), total) })
+      await renderRoute('/clients')
+      await screen.findByRole('table')
+
+      return stub
+    },
+    typed: [
+      ['Filter Legal name', ' acme '],
+      ['Filter Trading name', 'ac'],
+      ['Filter City', 'Rome'],
+      ['Filter Email', '@example.com'],
+      ['Filter Status', 'archived'],
+      ['Filter Created from', '2026-01-01'],
+      ['Filter Created to', '2026-12-31']
+    ],
+    filter: {
+      legalName: 'acme',
+      tradingName: 'ac',
+      city: 'Rome',
+      email: '@example.com',
+      archived: true,
+      createdAt: { from: '2026-01-01', to: '2026-12-31' }
+    }
   })
 
   describe('paging', () => {

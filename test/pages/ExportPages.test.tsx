@@ -96,6 +96,19 @@ describe('the export of the clients', () => {
     expect(written[101]).toContain('"Exported 101"')
   })
 
+  it('reads the list as its columns are filtered too', async () => {
+    const { stub, button } = await open({ ClientExport: clientsPage([exported(1)]) })
+    fill('Filter City', 'Rome')
+    await waitFor(() => {
+      expect(exportOf(stub.calls, 'Clients')).toHaveLength(2)
+    })
+
+    fireEvent.click(button)
+    await findToast(EXPORT_DONE)
+
+    expect(exportOf(stub.calls, 'ClientExport')[0]?.variables).toMatchObject({ filter: { city: 'Rome' } })
+  })
+
   it('asks the service again at each press, though it was asked before', async () => {
     const { stub, downloads, button } = await open({ ClientExport: clientsPage([exported(1)]) })
 
@@ -200,6 +213,19 @@ describe('the export of the domains', () => {
     const written = await lines(downloads.files[0]?.blob)
     expect(written).toHaveLength(102)
     expect(written[101]).toContain('"d101.test"')
+  })
+
+  it('reads the list as its columns are filtered too', async () => {
+    const { stub, button } = await open({ DomainExport: domainsPage([exportedDomain(1)]) })
+    fill('Filter Registrar', 'Three')
+    await waitFor(() => {
+      expect(exportOf(stub.calls, 'Domains')).toHaveLength(2)
+    })
+
+    fireEvent.click(button)
+    await findToast(EXPORT_DONE)
+
+    expect(exportOf(stub.calls, 'DomainExport')[0]?.variables).toMatchObject({ filter: { registrarName: 'Three' } })
   })
 
   it('asks the service again at each press, though it was asked before', async () => {

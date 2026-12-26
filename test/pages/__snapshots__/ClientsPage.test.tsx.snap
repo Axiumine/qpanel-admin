@@ -466,6 +466,111 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
                     </button>
                   </th>
                 </tr>
+                <tr
+                  class="filters"
+                >
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Legal name"
+                  >
+                    <input
+                      aria-label="Filter Legal name"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Trading name"
+                  >
+                    <input
+                      aria-label="Filter Trading name"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter City"
+                  >
+                    <input
+                      aria-label="Filter City"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Email"
+                  >
+                    <input
+                      aria-label="Filter Email"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                      maxlength="200"
+                      size="1"
+                      type="text"
+                      value=""
+                    />
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Status"
+                  >
+                    <select
+                      aria-label="Filter Status"
+                      class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                    >
+                      <option
+                        label="All"
+                        value=""
+                      />
+                      <option
+                        label="Active"
+                        value="active"
+                      />
+                      <option
+                        label="Archived"
+                        value="archived"
+                      />
+                    </select>
+                  </td>
+                  <td
+                    class="border-b border-line px-2 py-1 align-top @3xl:px-3"
+                    data-label="Filter Created"
+                  >
+                    <div
+                      class="flex min-w-16 flex-col gap-1"
+                    >
+                      <input
+                        aria-label="Filter Created from"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        placeholder="from"
+                        size="1"
+                        title="Filter Created from"
+                        type="date"
+                        value=""
+                      />
+                      <input
+                        aria-label="Filter Created to"
+                        class="w-full min-w-0 rounded-box border border-line bg-surface px-1 py-1 text-xs font-normal"
+                        placeholder="to"
+                        size="1"
+                        title="Filter Created to"
+                        type="date"
+                        value=""
+                      />
+                    </div>
+                  </td>
+                </tr>
               </thead>
               <tbody>
                 <tr

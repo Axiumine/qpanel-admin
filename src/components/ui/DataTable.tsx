@@ -1,7 +1,9 @@
 import type { RowData, TableOptions } from '@tanstack/react-table'
 import { createColumnHelper, flexRender, tableFeatures, useTable } from '@tanstack/react-table'
 
+import { FilterRow } from '@/components/ui/FilterRow'
 import { SortableHeader } from '@/components/ui/SortableHeader'
+import type { ColumnFilter, FilterValue, FilterValues } from '@/lists/filters'
 import type { SortOrder } from '@/lists/sorting'
 
 /**
@@ -35,11 +37,16 @@ export interface DataTableProps<Row extends RowData & TableRow, Field extends st
   /** Which columns can be sorted, by column id, and by what field of the service: every column but one of buttons is here. */
   sortFields: Readonly<Partial<Record<string, Field>>>
   onSort: (sort: SortOrder<Field>) => void
+  /** How each column is filtered, by column id: every column but one of buttons is here. */
+  filters: Readonly<Partial<Record<string, ColumnFilter>>>
+  /** What is typed in the filters. */
+  values: FilterValues
+  onFilter: (column: string, value: FilterValue) => void
 }
 
 /**
  * A table of one page of rows. The headers of the columns in `sortFields` are `SortableHeader`s, which ask for a sort and say how the
- * list is sorted. The only other column a table has is the one of its buttons, which there is nothing to sort by: its header is for a
+ * list is sorted, and under them is the row of the columns' filters (`FilterRow`). The only other column a table has is the one of its buttons, which there is nothing to sort by: its header is for a
  * screen reader alone, so that every header seen has its arrows. Two columns may sort by one field: both say so, and the first of them
  * carries `aria-sort`.
  */
@@ -49,7 +56,10 @@ export const DataTable = <Row extends RowData & TableRow, Field extends string>(
   rows,
   sort,
   sortFields,
-  onSort
+  onSort,
+  filters,
+  values,
+  onFilter
 }: DataTableProps<Row, Field>) => {
   const table = useTable({ features, data: rows as Row[], columns, getRowId: (row) => row.id })
 
@@ -86,6 +96,14 @@ export const DataTable = <Row extends RowData & TableRow, Field extends string>(
               </tr>
             )
           })}
+          <FilterRow
+            columns={table
+              .getHeaderGroups()
+              .flatMap((group) => group.headers)
+              .map(({ column }) => ({ key: column.id, label: String(column.columnDef.header), filter: filters[column.id] }))}
+            values={values}
+            onFilter={onFilter}
+          />
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (

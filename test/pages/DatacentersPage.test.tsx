@@ -24,6 +24,7 @@ import { cancelDeletion } from '../helpers/dialogs'
 import { fill, press } from '../helpers/forms'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
+import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
 import { listTable } from '../helpers/listTable'
@@ -273,6 +274,31 @@ describe('the datacenters page', () => {
     ],
     first: ['Name', 'NAME'],
     second: ['Region', 'REGION']
+  })
+
+  describeListFiltering({
+    operation: 'Datacenters',
+    open: async (total) => {
+      const stub = stubPage({ Datacenters: datacentersPage(datacenterRows(1, 25), total) })
+      await renderRoute('/datacenters')
+      await screen.findByRole('table')
+
+      return stub
+    },
+    typed: [
+      ['Filter Name', 'dc'],
+      ['Filter Provider', 'acme'],
+      ['Filter Region', 'eu'],
+      ['Filter GEO Region', 'Lombardy'],
+      ['Filter Created from', '2026-01-01']
+    ],
+    filter: {
+      name: 'dc',
+      providerName: 'acme',
+      region: 'eu',
+      geoRegion: 'Lombardy',
+      createdAt: { from: '2026-01-01', to: null }
+    }
   })
 
   describe('paging', () => {
