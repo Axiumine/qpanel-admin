@@ -15,8 +15,26 @@ const isAddress = (text: string): boolean => text !== 'localhost' && normalizeSe
 const isIpv4 = (text: string): boolean => isAddress(text) && !text.includes(':')
 const isIpv6 = (text: string): boolean => isAddress(text) && text.includes(':')
 
-/** An address as the service compares it: an IPv6 one is one however it is written. */
-const compared = (address: string): string => (address.includes(':') ? new URL(`http://[${address}]`).hostname : address)
+/** A prefix length of an IPv6 address: 1 to 128. */
+const PREFIX_LENGTH = /^(?:[1-9]\d?|1[01]\d|12[0-8])$/
+
+/** An IPv6 address, alone or with a prefix length (`2001:db8::/64`): a public one takes it, as the service does. */
+const isPublicIpv6 = (text: string): boolean => {
+  const slash = text.indexOf('/')
+
+  if (slash === -1) return isIpv6(text)
+
+  return isIpv6(text.slice(0, slash)) && PREFIX_LENGTH.test(text.slice(slash + 1))
+}
+
+/** An address as the service compares it: an IPv6 one is one however it is written, and alone it is a /128. */
+const compared = (entry: string): string => {
+  if (!entry.includes(':')) return entry
+
+  const [address, length = '128'] = entry.split('/') as [string, string?]
+
+  return `${new URL(`http://[${address}]`).hostname}/${length}`
+}
 
 /** An address list, typed one per line (spaces and commas part them as well), in lower case; `takes` says what it holds. */
 const addressList = (takes: (address: string) => boolean, message: string) =>
@@ -40,6 +58,7 @@ const addressList = (takes: (address: string) => boolean, message: string) =>
 
 const ipv4List = addressList(isIpv4, 'Enter IPv4 addresses, such as 203.0.113.5.')
 const ipv6List = addressList(isIpv6, 'Enter IPv6 addresses, such as 2001:db8::1.')
+const publicIpv6List = addressList(isPublicIpv6, 'Enter IPv6 addresses, such as 2001:db8::1 or 2001:db8::/64.')
 
 /**
  * The server form, rule for rule what the service reads (its `src/modules/server/input.mts`): the name trimmed, 1 to 100 characters; the
@@ -57,7 +76,7 @@ export const serverSchema = z
       .max(SERVER_NAME_MAX, `The name is at most ${String(SERVER_NAME_MAX)} characters.`),
     notes: optionalText(NOTE_BODY_MAX),
     publicIpv4: ipv4List,
-    publicIpv6: ipv6List,
+    publicIpv6: publicIpv6List,
     privateIpv4: ipv4List,
     privateIpv6: ipv6List,
     floatingIps: addressList(isAddress, 'Enter IP addresses, such as 203.0.113.5 or 2001:db8::1.'),
