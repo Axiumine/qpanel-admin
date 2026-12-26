@@ -104,6 +104,13 @@ export const ServerHardwareFields = ({ control, register, errors, current }: Ser
           </option>
         ))}
       </SelectField>
+      <TextField
+        label="Renewal date"
+        type="date"
+        hint="Optional: any day it renews. Monthly and yearly renewals are counted from it."
+        error={errors.renewalDate?.message}
+        {...register('renewalDate')}
+      />
 
       <SelectField
         label="ISO image"

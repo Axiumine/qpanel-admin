@@ -25,6 +25,8 @@ export const SshServerDocument = graphql(`
       }
       monthlyPriceCents
       renewalMonths
+      renewalDate
+      nextRenewalOn
       isoImage {
         id
         name

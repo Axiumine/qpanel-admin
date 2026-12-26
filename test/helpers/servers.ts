@@ -39,6 +39,7 @@ export const serverHardware = (number = 1, overrides: Record<string, unknown> = 
       disks: [],
       monthlyPriceCents: null,
       renewalMonths: null,
+      renewalDate: null,
       isoImage: null,
       ...overrides
     }

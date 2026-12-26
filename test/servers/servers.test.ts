@@ -81,6 +81,7 @@ const NO_HARDWARE = {
   disks: [],
   monthlyPriceCents: null,
   renewalMonths: null,
+  renewalDate: null,
   idIsoImage: null
 }
 const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '' }

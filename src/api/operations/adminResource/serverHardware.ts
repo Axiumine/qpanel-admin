@@ -13,6 +13,7 @@ export const ServerHardwareDocument = graphql(`
       }
       monthlyPriceCents
       renewalMonths
+      renewalDate
       isoImage {
         id
         name

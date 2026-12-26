@@ -2,8 +2,8 @@ import type { DiskTechnology } from '@gql/adminResource/graphql'
 import { z } from 'zod'
 
 import { centsToEuros, eurosToCents, formatEur } from '@/domains/money'
-import { wholeNumberBetween } from '@/domains/schemas'
-import { formatNumber } from '@/lib/format'
+import { isCalendarDate, wholeNumberBetween } from '@/domains/schemas'
+import { dayOf, formatNumber } from '@/lib/format'
 
 /** The technologies of a disk, in the order a picker offers them, and their words. */
 export const DISK_TECHNOLOGIES = ['HDD', 'SATA', 'NVME'] as const satisfies readonly DiskTechnology[]
@@ -55,6 +55,18 @@ const monthlyPriceField = z.string().transform((text, context) => {
   return cents
 })
 
+/** The day a server renews, as a date field holds it; blank for none. */
+const renewalDateField = z.string().transform((date, context) => {
+  if (date === '') return null
+
+  if (!isCalendarDate(date)) {
+    context.addIssue('Enter a real date, YYYY-MM-DD.')
+    return z.NEVER
+  }
+
+  return date
+})
+
 /** The fields of the server form about the machine and its cost, every one optional; a disk that is listed is filled in. */
 export const hardwareShape = {
   cpuCount: optionalAmount,
@@ -62,6 +74,7 @@ export const hardwareShape = {
   disks: z.array(z.object({ sizeGb: z.string().trim().transform(amountOf), technology: z.enum(DISK_TECHNOLOGIES) })),
   monthlyPrice: monthlyPriceField,
   renewalMonths: z.enum(['', ...RENEWAL_MONTHS]).transform((text) => (text === '' ? null : Number(text))),
+  renewalDate: renewalDateField,
   idIsoImage: z.string().transform((id) => (id === '' ? null : id))
 }
 
@@ -71,6 +84,7 @@ export interface HardwareFormInput {
   disks: { sizeGb: string; technology: DiskTechnology }[]
   monthlyPrice: string
   renewalMonths: '' | (typeof RENEWAL_MONTHS)[number]
+  renewalDate: string
   idIsoImage: string
 }
 
@@ -80,6 +94,7 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
   disks: [],
   monthlyPrice: '',
   renewalMonths: '',
+  renewalDate: '',
   idIsoImage: ''
 }
 
@@ -90,6 +105,9 @@ export interface Hardware {
   readonly disks: readonly { readonly sizeGb: number; readonly technology: DiskTechnology }[]
   readonly monthlyPriceCents?: number | null
   readonly renewalMonths?: number | null
+  readonly renewalDate?: string | null
+  /** Worked out by the service from the two above, so only an answer that is read carries it. */
+  readonly nextRenewalOn?: string | null
   readonly isoImage?: { readonly id: string; readonly name: string; readonly imageDataUrl?: string | null } | null
 }
 
@@ -103,6 +121,7 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   monthlyPrice: server.monthlyPriceCents == null ? '' : centsToEuros(server.monthlyPriceCents),
   // The service answers one of them: its own check and the database's hold it to the list.
   renewalMonths: textOf(server.renewalMonths) as HardwareFormInput['renewalMonths'],
+  renewalDate: server.renewalDate ?? '',
   idIsoImage: server.isoImage?.id ?? ''
 })
 
@@ -119,6 +138,8 @@ export const hardwareLines = (server: Hardware): [string, string][] => {
   if (server.disks.length > 0) lines.push(['Disks', server.disks.map(diskText).join(', ')])
   if (server.monthlyPriceCents != null) lines.push(['Monthly price', formatEur(server.monthlyPriceCents)])
   if (server.renewalMonths != null) lines.push(['Renewal', renewalText(server.renewalMonths)])
+  if (server.renewalDate != null) lines.push(['Renewal date', dayOf(server.renewalDate)])
+  if (server.nextRenewalOn != null) lines.push(['Next renewal', dayOf(server.nextRenewalOn)])
 
   return lines
 }

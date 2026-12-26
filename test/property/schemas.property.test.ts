@@ -124,6 +124,7 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'ramGb',
         'monthlyPrice',
         'renewalMonths',
+        'renewalDate',
         'idIsoImage'
       ],
       { disks: rows(form(['sizeGb', 'technology'])) }
