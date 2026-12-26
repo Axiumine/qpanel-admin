@@ -26,7 +26,8 @@ describe('readEnv', () => {
       logout: '/logout',
       mapTileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       sentryDsn: '',
-      sentryEnvironment: 'development'
+      sentryEnvironment: 'development',
+      appVersion: ''
     })
   })
 
@@ -40,7 +41,8 @@ describe('readEnv', () => {
           VITE_GRAPHQL_ENDPOINT_LOGOUT: '/bye',
           VITE_SENTRY_DSN: 'https://public@collector.example.test/1',
           VITE_SENTRY_ENVIRONMENT: 'staging',
-          VITE_MAP_TILE_URL: 'https://tiles.example.test/{z}/{x}/{y}.png'
+          VITE_MAP_TILE_URL: 'https://tiles.example.test/{z}/{x}/{y}.png',
+          VITE_APP_VERSION: 'v1.2.3'
         })
       )
     ).toEqual({
@@ -50,7 +52,8 @@ describe('readEnv', () => {
       logout: '/bye',
       mapTileUrl: 'https://tiles.example.test/{z}/{x}/{y}.png',
       sentryDsn: 'https://public@collector.example.test/1',
-      sentryEnvironment: 'staging'
+      sentryEnvironment: 'staging',
+      appVersion: 'v1.2.3'
     })
   })
 
@@ -65,10 +68,35 @@ describe('readEnv', () => {
           VITE_GRAPHQL_ENDPOINT_ADMIN_AUTHENTICATED_RESOURCE: '',
           VITE_GRAPHQL_ENDPOINT_LOGOUT: '',
           VITE_SENTRY_DSN: '',
-          VITE_SENTRY_ENVIRONMENT: ''
+          VITE_SENTRY_ENVIRONMENT: '',
+          VITE_APP_VERSION: ''
         })
       )
     ).toEqual(readEnv(source()))
+  })
+})
+
+describe('the installed version', () => {
+  const versionOf = (raw: string) => readEnv(source({ VITE_APP_VERSION: raw })).appVersion
+
+  it.each(['v1.2.3', 'v10.20.30', 'v1.2.3-rc', 'v1.2.3-rc.10', 'v1.2.3-rc.1.beta2'])('is the release tag %s', (tag) => {
+    expect(versionOf(tag)).toBe(tag)
+  })
+
+  it.each([
+    '1.2.3',
+    'v1.2',
+    'v1.2.3.4',
+    'xv1.2.3',
+    'v1.2.3x',
+    'v1.2.3-',
+    'v1.2.3-rc.',
+    'v1.2.3+build',
+    'v1.2.3-4-g1a2b3c4',
+    'main',
+    '1111111111111111111111111111111111111111'
+  ])('is empty for %s, which is no release tag', (raw) => {
+    expect(versionOf(raw)).toBe('')
   })
 })
 
