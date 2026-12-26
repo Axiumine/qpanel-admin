@@ -130,6 +130,7 @@ export const InstanceDetailPage = () => {
           <FigureTable
             label="Instance nodes"
             headers={['Datacenter', 'Server', 'Addresses', 'Role']}
+            kinds={{ Role: 'choice' }}
             rows={saved.nodes.map((node) => ({
               key: node.id,
               cells: [

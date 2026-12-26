@@ -5,12 +5,15 @@ import type { CredentialKind } from '@/components/connection/ConnectionDisclosur
 import { useConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { RoleLine } from '@/components/instances/RoleLine'
 import { StoredPassword } from '@/components/instances/StoredPassword'
+import { FilterRow } from '@/components/ui/FilterRow'
 import { FormError } from '@/components/ui/FormError'
 import { OneLine } from '@/components/ui/OneLine'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { WideRow } from '@/components/ui/WideRow'
 import { EMPTY_CELL } from '@/lib/format'
+import type { RowFilterKind } from '@/lists/filters'
 import type { SortValue } from '@/lists/sortRows'
+import { useFilteredRows } from '@/lists/useFilteredRows'
 import { useSortedRows } from '@/lists/useSortedRows'
 
 /** A management account or an application database user, as a list of them shows it: never a password. */
@@ -40,6 +43,10 @@ export interface CredentialColumn<Row> {
   readonly sizing?: string
   /** What the column is sorted by, `null` where the row has no value. */
   readonly value: (row: Row) => SortValue
+  /** How the column is filtered: by a text it contains, unless said. */
+  readonly filter?: RowFilterKind
+  /** What the filter reads where that is not `value`. */
+  readonly filterValue?: (row: Row) => SortValue
   /** What the cell shows. */
   readonly cell: (row: Row) => ReactNode
 }
@@ -124,8 +131,8 @@ const CredentialRow = <Row extends ListedCredential>({
  * one), the password as masked text with its eye and copy buttons (`StoredPassword`), what the table adds of its own, the notes where any
  * row has some, and the row's actions, the connection panel first. The columns share the width of the table, so that all of them are in
  * sight: a text longer than its room is cut, and whole in its tooltip. The password and the buttons are as wide as what they hold, and a
- * revealed password wraps inside its cell where it is longer than the room it may take. Every column of data sorts the rows here, as
- * every table does. It is given no password: the password's buttons and the connection panel are the only ways to one.
+ * revealed password wraps inside its cell where it is longer than the room it may take. Every column of data sorts and filters the
+ * rows here, as every table does. It is given no password: the password's buttons and the connection panel are the only ways to one.
  *
  * A row being edited gives its place to the form, which takes the password's line and the panel with it, and whatever they had revealed.
  */
@@ -166,6 +173,9 @@ export const CredentialTable = <Row extends ListedCredential>({
       sizing: '',
       // Those with none first, then those with a password stored.
       value: (row) => Number(row.secretId !== null),
+      // Whether one is stored, which is all that is ever asked of a password here.
+      filter: 'choice',
+      filterValue: (row) => (row.secretId !== null ? 'Set' : 'Not set'),
       cell: (row) => <StoredPassword secretId={row.secretId} owner={nameOf(row)} />
     },
     ...columns,
@@ -179,9 +189,16 @@ export const CredentialTable = <Row extends ListedCredential>({
         ]
       : [])
   ]
+  const { filters, values, onFilter, filtered } = useFilteredRows(
+    rows,
+    Object.fromEntries(
+      all.map(({ header, value, filter = 'text', filterValue = value }) => [header, { kind: filter, of: filterValue }])
+    ),
+    (row) => (editor?.(row) ?? null) !== null
+  )
   // The column a sort names may have gone since: the last note was removed.
   const { sort, setSort, sorted } = useSortedRows(
-    rows,
+    filtered,
     (row, header: string) => all.find((column) => column.header === header)?.value(row) ?? null
   )
 
@@ -200,6 +217,14 @@ export const CredentialTable = <Row extends ListedCredential>({
               <span className="sr-only">Actions</span>
             </th>
           </tr>
+          <FilterRow
+            columns={[
+              ...all.map(({ header }) => ({ key: header, label: header, filter: filters[header] })),
+              { key: 'actions', label: 'Actions', filter: undefined, className: `border-b ${ACTIONS_CLASS}` }
+            ]}
+            values={values}
+            onFilter={onFilter}
+          />
         </thead>
         <tbody>
           {sorted.map((row) => {

@@ -52,6 +52,7 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
                 <FigureTable
                   label="Instances by version"
                   headers={['Version', 'Instances']}
+                  kinds={{ Instances: 'number' }}
                   // Keyed by place: a version is free text, and one typed as `Unknown` would share a key with the unknown ones.
                   rows={stats.versions.map((row, index) => ({
                     key: String(index),
