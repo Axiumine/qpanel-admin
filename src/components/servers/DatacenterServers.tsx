@@ -13,6 +13,7 @@ import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconName } from '@/components/ui/IconName'
 import { IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { LoadFailure } from '@/components/ui/LoadFailure'
 import { Loading } from '@/components/ui/Loading'
@@ -33,6 +34,7 @@ interface Row extends ServerAddresses {
   readonly id: string
   readonly name: string
   readonly notes?: string | null
+  readonly isoImage?: { readonly name: string; readonly imageDataUrl?: string | null } | null
   readonly createdAt: string
 }
 
@@ -104,15 +106,21 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
     column.accessor('name', {
       header: 'Name',
       cell: (info) => {
-        const { notes } = info.row.original
+        const { id, notes, isoImage } = info.row.original
 
         return (
-          <div className="flex flex-col">
-            <Link to="/servers/$id" params={{ id: info.row.original.id }} className="text-brand underline">
-              {info.getValue()}
-            </Link>
-            {notes ? <NoteText>{notes}</NoteText> : null}
-          </div>
+          <IconName
+            iconDataUrl={isoImage?.imageDataUrl}
+            iconLabel={isoImage?.name}
+            name={
+              <div className="flex flex-col">
+                <Link to="/servers/$id" params={{ id }} className="text-brand underline">
+                  {info.getValue()}
+                </Link>
+                {notes ? <NoteText>{notes}</NoteText> : null}
+              </div>
+            }
+          />
         )
       }
     }),

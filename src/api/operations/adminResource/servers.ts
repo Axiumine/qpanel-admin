@@ -13,6 +13,11 @@ export const ServersDocument = graphql(`
         privateIpv4
         privateIpv6
         floatingIps
+        isoImage {
+          id
+          name
+          imageDataUrl
+        }
         createdAt
       }
       total

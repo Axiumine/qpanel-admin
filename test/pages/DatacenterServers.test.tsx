@@ -71,6 +71,17 @@ const confirmDelete = async () => {
 
 describe('the servers of a datacenter', () => {
   describe('what they show', () => {
+    it('shows the picture of the ISO image before the name of a server that has one', async () => {
+      const isoImage = { id: 'iso-1', name: 'Debian 13', imageDataUrl: 'data:image/png;base64,AA==' }
+      await open({ Servers: serversPage([serverRow(1, { isoImage }), serverRow(2)]) })
+
+      const picture = screen.getByRole('img', { name: 'Debian 13' })
+      expect(picture).toHaveAttribute('src', 'data:image/png;base64,AA==')
+      expect(picture).toHaveAttribute('title', 'Debian 13')
+      expect(picture.closest('tr')).toHaveTextContent('server-1')
+      expect(within(table()).getAllByRole('img')).toHaveLength(1)
+    })
+
     it('lists them under the details of the datacenter, a line each: the name with its note, and the day it was added', async () => {
       await open()
       await findTable()
