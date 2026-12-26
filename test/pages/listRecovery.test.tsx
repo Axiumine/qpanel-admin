@@ -57,7 +57,7 @@ const LISTS: readonly (readonly [string, List])[] = [
       path: '/datacenters/dc-1',
       operation: 'Servers',
       rows: serversPage(serverRows(25), 26),
-      others: { Datacenter: datacenterDetail(1) },
+      others: { Datacenter: datacenterDetail(1), DbInstances: { pending: true } },
       heading: 'Servers'
     }
   ],
@@ -172,7 +172,7 @@ const DELETING: readonly (readonly [string, Deleting])[] = [
       path: '/datacenters/dc-1',
       operation: 'Servers',
       mutation: 'DeleteServer',
-      others: { Datacenter: datacenterDetail(1) },
+      others: { Datacenter: datacenterDetail(1), DbInstances: { pending: true } },
       heading: 'Servers',
       page: (count, total) => serversPage(serverRows(count), total),
       bin: 'Delete server server-1',
