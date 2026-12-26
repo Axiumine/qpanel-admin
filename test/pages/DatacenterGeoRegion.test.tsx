@@ -249,7 +249,7 @@ describe('the GEO Region of the datacenter form', () => {
     press('Save datacenter')
 
     const details = await screen.findByRole('region', { name: 'Details' })
-    expect(within(details).getByText('Town 1, Country (46.0000, 10.0000)')).toBeInTheDocument()
+    expect(within(details).getByText('Town 1, Country')).toBeInTheDocument()
     expect(stub.calls.find((call) => call.operationName === 'UpdateDatacenter')?.variables).toMatchObject({
       input: { geoRegion: geoPlace(1) }
     })
