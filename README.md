@@ -502,7 +502,8 @@ passwords included, go with it; an application database that still uses it is `C
   A table (name with its note in italics, the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that
   another server is reached through, cannot be deleted. The name and the key button of a row open the server's page
-  ([SSH access](#ssh-access-of-a-server)). Sentences: `src/servers/messages.ts`.
+  ([SSH access](#ssh-access-of-a-server)). That page edits the server too: a pen beside its name opens the same form. Sentences:
+  `src/servers/messages.ts`.
 
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
   with commas between them (`datacentersText`, `src/instances/labels.ts`). They are told apart by id, so two datacenters that share a name are named
