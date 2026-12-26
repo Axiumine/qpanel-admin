@@ -40,6 +40,7 @@ export const DatacenterInstances = ({ idDatacenter }: { idDatacenter: string }) 
       {error === undefined ? null : (
         <LoadFailure
           message={INSTANCES_LOAD_UNAVAILABLE}
+          cause={error}
           onRetry={() => {
             reexecute()
           }}

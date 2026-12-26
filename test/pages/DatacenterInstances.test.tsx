@@ -69,14 +69,20 @@ describe('the instances of a datacenter', () => {
   it('says they could not be read, and asks again', async () => {
     await open({ DbInstances: [refusedWithCode('INTERNAL', 'a message of the service'), instancesPage(instanceRows(1, 2))] })
 
-    expect(await section().findByRole('alert')).toHaveTextContent(INSTANCES_LOAD_UNAVAILABLE)
+    // A toast, and a line where the table would be.
+    expect(await screen.findByRole('alert')).toHaveTextContent(INSTANCES_LOAD_UNAVAILABLE)
+    expect(section().getByText(INSTANCES_LOAD_UNAVAILABLE)).toBeInTheDocument()
     expect(section().queryByText('Loading the instances…')).not.toBeInTheDocument()
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
 
     press('Try again')
 
     await findTable()
-    expect(section().queryByRole('alert')).not.toBeInTheDocument()
+    expect(section().queryByText(INSTANCES_LOAD_UNAVAILABLE)).not.toBeInTheDocument()
+    // The toast goes with the line, a moment after the rows are drawn.
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
   })
 
   it('asks the service for the order, the filter and the page chosen', async () => {
