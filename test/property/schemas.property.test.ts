@@ -6,6 +6,7 @@ import { accountSchema, passwordVariables } from '@/accounts/schemas'
 import { changeEmailSchema, createChangePasswordSchema, loginSchema, setupSchema } from '@/auth/schemas'
 import { clientSchema, noteSchema } from '@/clients/schemas'
 import { databaseNameSchema } from '@/databases/schemas'
+import { datacenterProviderSchema } from '@/datacenters/providerSchemas'
 import { datacenterSchema } from '@/datacenters/schemas'
 import { normalizeServiceHost } from '@/domains/dns'
 import { domainSchema, serviceSchema, subdomainSchema } from '@/domains/schemas'
@@ -101,7 +102,8 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
   ],
   ['account', accountSchema('MYSQL'), form(['username', 'authDatabase', 'hostPattern', 'password', 'notes'])],
   ['database name', databaseNameSchema({ engine: 'MONGODB', topology: 'STANDALONE' }), form(['name'])],
-  ['datacenter', datacenterSchema, form(['name', 'provider', 'region', 'notes'])],
+  ['datacenter', datacenterSchema, form(['name', 'idDatacenterProvider', 'region', 'notes'])],
+  ['datacenter provider', datacenterProviderSchema, form(['name', 'websiteUrl', 'username', 'password'])],
   [
     'server',
     serverSchema,

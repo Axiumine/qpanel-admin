@@ -16,10 +16,13 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
-| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
+| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*, *Datacenter providers*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
 | `/settings/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
 | `/settings/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
 | `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
+| `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
+| `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password (only the name is required) | the same guard as `/` |
+| `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
@@ -30,7 +33,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) and the credentials of each service | the same guard as `/` |
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row; under it, the map | the same guard as `/` |
-| `/datacenters/new` | New datacenter: name, provider, region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
+| `/datacenters/new` | New datacenter: name, provider (one of the list in Settings, or none), region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
 | `/datacenters/$id` | One datacenter: its fields, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/servers/$id` | One server: its public, private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
@@ -477,6 +480,9 @@ The pages of the resource service's `datacenter`, `dbInstance` and `dbAccount` m
 or servers is `CONFLICT`: "This datacenter still hosts instance nodes or servers." Deleting an instance asks first and says its nodes and its accounts,
 passwords included, go with it; an application database that still uses it is `CONFLICT`.
 
+- **Provider.** A select of the datacenter providers of Settings (`/settings/datacenter-providers`), or none: there is no free text.
+  It lists the first 100 by name and always the saved one. A provider a datacenter names cannot be deleted ("A datacenter still uses
+  this provider."). A provider's password is write-only on its form, as an account's, and shown only by `revealSecret` (`StoredPassword`).
 - **Region and GEO Region.** A datacenter needs one of the two, or both. "GEO Region" (`GeoRegionField`) searches OpenStreetMap through the
   service on its button or Enter, never while typing (their usage policy), and keeps the chosen place's name and coordinates.
 - **The map** (`DatacenterMap`, Leaflet, under the list) has a marker per datacenter with a GEO Region; its popup names its servers and opens

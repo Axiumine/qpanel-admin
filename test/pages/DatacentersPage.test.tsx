@@ -35,7 +35,7 @@ const operations = (calls: readonly { operationName: string }[]) =>
 describe('the datacenters page', () => {
   it('lists the datacenters, in the shell, and asks for the first page by name', async () => {
     const stub = stubPage({
-      Datacenters: datacentersPage([datacenter(1), datacenter(2, { provider: null, region: null })], 2)
+      Datacenters: datacentersPage([datacenter(1), datacenter(2, { providerName: null, region: null })], 2)
     })
     await renderRoute('/datacenters')
 
@@ -59,7 +59,7 @@ describe('the datacenters page', () => {
     stubPage({
       Datacenters: datacentersPage([
         datacenter(1, { geoRegion: { name: 'Falkenstein, Germany' } }),
-        datacenter(2, { provider: null, region: null })
+        datacenter(2, { providerName: null, region: null })
       ])
     })
     await renderRoute('/datacenters')

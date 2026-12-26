@@ -50,7 +50,7 @@ export const DatacenterDetailPage = () => {
   }
 
   const lines: readonly (readonly [string, ReactNode])[] = [
-    ['Provider', saved.provider ?? EMPTY_CELL],
+    ['Provider', saved.providerName ?? EMPTY_CELL],
     ['Region', saved.region ?? EMPTY_CELL],
     ['GEO Region', saved.geoRegion ? `${saved.geoRegion.name} (${coordinatesOf(saved.geoRegion)})` : EMPTY_CELL],
     // A blank note is no note: a dash, which is not written in italic.

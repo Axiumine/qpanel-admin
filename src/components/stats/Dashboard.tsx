@@ -24,6 +24,7 @@ const PASSWORD_OWNER: Record<SecretPurpose, string> = {
   SSH_IDENTITY_PRIVATE_KEY: 'Shared identity private keys',
   SSH_IDENTITY_PASSPHRASE: 'Shared identity passphrases',
   SSH_IDENTITY_PIN: 'Shared identity PINs',
+  DATACENTER_PROVIDER_PASSWORD: 'Datacenter provider passwords',
   SERVICE_CREDENTIAL_SECRET: 'Service credentials'
 }
 

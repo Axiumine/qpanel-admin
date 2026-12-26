@@ -196,7 +196,7 @@ describe('the GEO Region of the datacenter form', () => {
 
     await screen.findByRole('region', { name: 'Servers' })
     expect(stub.calls[1]?.variables).toStrictEqual({
-      input: { name: 'Home', provider: null, region: null, geoRegion: geoPlace(1), notes: null }
+      input: { name: 'Home', idDatacenterProvider: null, region: null, geoRegion: geoPlace(1), notes: null }
     })
   })
 

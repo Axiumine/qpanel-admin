@@ -1,13 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactElement } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { useQuery } from 'urql'
 
+import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
+import { DatacenterProviderOptionsDocument } from '@/api/operations/adminResource/datacenterProviderOptions'
 import { GeoRegionField } from '@/components/datacenters/GeoRegionField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { FormError } from '@/components/ui/FormError'
 import { IconButton } from '@/components/ui/IconButton'
+import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { PROVIDER_OPTIONS_UNAVAILABLE } from '@/datacenters/providerMessages'
 import type { DatacenterFormInput, DatacenterFormValues } from '@/datacenters/schemas'
 import { datacenterSchema } from '@/datacenters/schemas'
 import { useSaveFailure } from '@/lib/useSaveFailure'
@@ -15,6 +20,8 @@ import { useSaveFailure } from '@/lib/useSaveFailure'
 export interface DatacenterFormProps {
   /** What the form starts with: the datacenter being edited, or the empty form of a new one. */
   initial: DatacenterFormInput
+  /** The provider the datacenter has: offered before the list is read, and when the list does not reach it. */
+  currentProvider: { readonly id: string; readonly name: string } | null
   submitLabel: string
   /** The link that leaves the form, holding its icon: back to where the form was opened from. */
   cancel: ReactElement
@@ -23,8 +30,16 @@ export interface DatacenterFormProps {
 }
 
 /** The datacenter form, for a new datacenter and for an existing one: a name, who runs it, where it is (a region, a GEO Region or both), a note. */
-export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: DatacenterFormProps) => {
+export const DatacenterForm = ({ initial, currentProvider, submitLabel, cancel, onSave }: DatacenterFormProps) => {
   const [failure, setFailure] = useSaveFailure()
+  const [{ data, error }] = useQuery({
+    query: DatacenterProviderOptionsDocument,
+    context: CTX_ADMIN_RESOURCE,
+    requestPolicy: 'network-only'
+  })
+  const listed = data?.datacenterProviders.items ?? []
+  const providers =
+    currentProvider === null || listed.some(({ id }) => id === currentProvider.id) ? listed : [currentProvider, ...listed]
 
   const {
     register,
@@ -51,13 +66,19 @@ export const DatacenterForm = ({ initial, submitLabel, cancel, onSave }: Datacen
       <div className="field-grid">
         {failure === null ? null : <FormError message={failure} />}
         <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
-        <TextField
+        <SelectField
           label="Provider"
-          autoComplete="off"
-          hint="Optional. Who runs it: Hetzner, OVH, the agency itself."
-          error={errors.provider?.message}
-          {...register('provider')}
-        />
+          hint="Optional. The list is kept in Settings."
+          error={error === undefined ? undefined : PROVIDER_OPTIONS_UNAVAILABLE}
+          {...register('idDatacenterProvider')}
+        >
+          <option value="">None</option>
+          {providers.map((provider) => (
+            <option key={provider.id} value={provider.id}>
+              {provider.name}
+            </option>
+          ))}
+        </SelectField>
         <TextField
           label="Region"
           autoComplete="off"

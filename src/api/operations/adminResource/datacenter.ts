@@ -6,7 +6,8 @@ export const DatacenterDocument = graphql(`
     datacenter(id: $id) {
       id
       name
-      provider
+      idDatacenterProvider
+      providerName
       region
       geoRegion {
         name

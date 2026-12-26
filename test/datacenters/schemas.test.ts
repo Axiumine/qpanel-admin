@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { datacenterToFormInput, EMPTY_DATACENTER } from '@/datacenters/form'
-import {
-  DATACENTER_NAME_MAX,
-  DATACENTER_PROVIDER_MAX,
-  DATACENTER_REGION_MAX,
-  datacenterSchema,
-  REGION_REQUIRED
-} from '@/datacenters/schemas'
+import { DATACENTER_NAME_MAX, DATACENTER_REGION_MAX, datacenterSchema, REGION_REQUIRED } from '@/datacenters/schemas'
 
 const place = { name: 'Falkenstein, Germany', latitude: 50.4779, longitude: 12.3713 }
 
@@ -21,24 +15,24 @@ const issuesOf = (result: { error?: { issues: readonly { path: readonly Property
 describe('datacenterSchema', () => {
   it('turns a form into what createDatacenter takes: every text trimmed, a blank one as null', () => {
     expect(
-      datacenter({ name: '  Hetzner FSN1  ', provider: '  Hetzner  ', region: '  fsn1  ', notes: '  rack 3  ' }).data
+      datacenter({ name: '  Hetzner FSN1  ', idDatacenterProvider: 'prov-1', region: '  fsn1  ', notes: '  rack 3  ' }).data
     ).toEqual({
       name: 'Hetzner FSN1',
-      provider: 'Hetzner',
+      idDatacenterProvider: 'prov-1',
       region: 'fsn1',
       geoRegion: null,
       notes: 'rack 3'
     })
     expect(datacenter({ region: 'r' }).data).toEqual({
       name: 'Hetzner FSN1',
-      provider: null,
+      idDatacenterProvider: null,
       region: 'r',
       geoRegion: null,
       notes: null
     })
-    expect(datacenter({ provider: '   ', region: '\t', geoRegion: place, notes: '\n' }).data).toEqual({
+    expect(datacenter({ idDatacenterProvider: '', region: '\t', geoRegion: place, notes: '\n' }).data).toEqual({
       name: 'Hetzner FSN1',
-      provider: null,
+      idDatacenterProvider: null,
       region: null,
       geoRegion: place,
       notes: null
@@ -69,7 +63,6 @@ describe('datacenterSchema', () => {
   })
 
   it.each([
-    ['provider', DATACENTER_PROVIDER_MAX],
     ['region', DATACENTER_REGION_MAX],
     ['notes', 10_000]
   ])('takes the %s up to %i characters and refuses one more', (field, max) => {
@@ -82,29 +75,31 @@ describe('datacenterSchema', () => {
 
 describe('the datacenter form values', () => {
   it('starts empty', () => {
-    expect(EMPTY_DATACENTER).toEqual({ name: '', provider: '', region: '', geoRegion: null, notes: '' })
+    expect(EMPTY_DATACENTER).toEqual({ name: '', idDatacenterProvider: '', region: '', geoRegion: null, notes: '' })
   })
 
   it('puts a saved datacenter in the form, a blank where a field is null or absent', () => {
     expect(
-      datacenterToFormInput({ name: 'Home', provider: 'The agency', region: 'Milan', geoRegion: place, notes: 'Rack 3' })
+      datacenterToFormInput({ name: 'Home', idDatacenterProvider: 'prov-1', region: 'Milan', geoRegion: place, notes: 'Rack 3' })
     ).toEqual({
       name: 'Home',
-      provider: 'The agency',
+      idDatacenterProvider: 'prov-1',
       region: 'Milan',
       geoRegion: place,
       notes: 'Rack 3'
     })
-    expect(datacenterToFormInput({ name: 'Home', provider: null, region: null, geoRegion: null, notes: null })).toEqual({
+    expect(
+      datacenterToFormInput({ name: 'Home', idDatacenterProvider: null, region: null, geoRegion: null, notes: null })
+    ).toEqual({
       name: 'Home',
-      provider: '',
+      idDatacenterProvider: '',
       region: '',
       geoRegion: null,
       notes: ''
     })
     expect(datacenterToFormInput({ name: 'Home' })).toEqual({
       name: 'Home',
-      provider: '',
+      idDatacenterProvider: '',
       region: '',
       geoRegion: null,
       notes: ''
