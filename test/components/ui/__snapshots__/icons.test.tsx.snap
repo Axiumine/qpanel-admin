@@ -257,6 +257,35 @@ exports[`icons > draws IconCpu 1`] = `
 </div>
 `;
 
+exports[`icons > draws IconDisk 1`] = `
+<div>
+  <svg
+    aria-hidden="true"
+    class="size-4"
+    fill="none"
+    focusable="false"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.75"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M2 12h20"
+    />
+    <path
+      d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"
+    />
+    <path
+      d="M6 16h.01"
+    />
+    <path
+      d="M10 16h.01"
+    />
+  </svg>
+</div>
+`;
+
 exports[`icons > draws IconDownload 1`] = `
 <div>
   <svg

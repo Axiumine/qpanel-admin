@@ -269,11 +269,11 @@ describe('the server info of a server page', () => {
   const card = () => screen.getByRole('region', { name: 'Server info' })
   const lines = () => [...card().querySelectorAll('dt')].map((term) => [term.textContent, term.nextSibling?.textContent])
 
-  it('puts an icon before the CPUs, the RAM and the monthly price alone', async () => {
+  it('puts an icon before the CPUs, the RAM, the disks and the monthly price alone', async () => {
     await page(SAVED)
 
     const withIcon = [...card().querySelectorAll('dt')].filter((term) => term.querySelector('svg') !== null)
-    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Monthly price'])
+    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Disks', 'Monthly price'])
   })
 
   it('writes what is known, with the picture of the ISO image', async () => {

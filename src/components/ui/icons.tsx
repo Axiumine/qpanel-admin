@@ -398,3 +398,13 @@ export const IconSwap = () => (
     <path d="M4 17h16" />
   </svg>
 )
+
+/** Disks: a hard drive. */
+export const IconDisk = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M2 12h20" />
+    <path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z" />
+    <path d="M6 16h.01" />
+    <path d="M10 16h.01" />
+  </svg>
+)
