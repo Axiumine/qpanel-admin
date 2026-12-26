@@ -61,7 +61,9 @@ describe('the map in the card of a datacenter', () => {
     expect(map()).toHaveClass('datacenter-site-map', 'aspect-square', 'md:w-80')
     expect(map().parentElement).toBe(screen.getByRole('region', { name: 'Details' }))
     expect(map().parentElement).not.toHaveClass('p-6')
-    expect(marker().title).toBe('Datacenter 1')
+    await waitFor(() => {
+      expect(marker()).toHaveAttribute('title', 'Datacenter 1')
+    })
 
     fireEvent.click(marker())
 
@@ -130,7 +132,7 @@ describe('the map in the card of a datacenter', () => {
   })
 
   it('shows the place alone where no country is', async () => {
-    await open({ geoRegion: { name: 'Ocean', latitude: 0, longitude: -30 } })
+    await open({ geoRegion: { name: 'Ocean', latitude: 30, longitude: -45 } })
 
     expect(card().getByText(/Ocean/)).toBeInTheDocument()
     expect(card().queryByRole('img', { name: /Flag of/ })).not.toBeInTheDocument()
