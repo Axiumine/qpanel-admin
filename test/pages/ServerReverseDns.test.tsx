@@ -92,6 +92,8 @@ describe('the reverse DNS of a server', () => {
 
     const field = (address: string) => screen.getByLabelText(`Reverse DNS of ${address}`)
 
+    // A third address, which has no name at all.
+    fill('Public IPv4', '203.0.113.5 203.0.113.6 203.0.113.7')
     fill('Reverse DNS of 203.0.113.6', 'mail')
     // Nothing is said while it is typed: the save says it.
     expect(field('203.0.113.6')).toBeValid()
@@ -102,6 +104,7 @@ describe('the reverse DNS of a server', () => {
     })
     expect(field('203.0.113.6')).toBeInvalid()
     expect(field('203.0.113.5')).toBeValid()
+    expect(field('203.0.113.7')).toBeValid()
     expect(field('2001:db8::/64')).toBeValid()
     expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(0)
 

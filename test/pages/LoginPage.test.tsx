@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ENDPOINT } from '@/api/endpoints'
@@ -133,6 +133,17 @@ describe('the login page', () => {
       stubGraphQL({ SetupStatus: setupStatus(true) })
       await renderRoute('/login?signout=unconfirmed', SIGNED_OUT)
       await screen.findByLabelText('Email')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(NOTICE, { normalizeWhitespace: false })
+    })
+
+    it('says so when the address comes to say it with the form already up', async () => {
+      stubGraphQL({ SetupStatus: setupStatus(true) })
+      const { router } = await renderRoute('/login', SIGNED_OUT)
+      await screen.findByLabelText('Email')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      await act(() => router.navigate({ to: '/login', search: { signout: 'unconfirmed' } }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(NOTICE, { normalizeWhitespace: false })
     })

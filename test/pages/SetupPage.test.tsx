@@ -376,6 +376,8 @@ describe('the setup page', () => {
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent(message)
       expect(alert).not.toHaveTextContent(/dev team|offline/i)
+      // None of these names a field: the token is not marked.
+      expect(screen.getByLabelText('Setup token')).toBeValid()
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
     })
 
