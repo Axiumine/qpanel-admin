@@ -508,11 +508,12 @@ describe('the server info of a server page', () => {
   const card = () => screen.getByRole('region', { name: 'Server info' })
   const lines = () => [...card().querySelectorAll('dt')].map((term) => [term.textContent, term.nextSibling?.textContent])
 
-  it('puts an icon before the CPUs, the RAM, the disks, the GPUs and the monthly price alone', async () => {
-    await page(SAVED)
+  it('puts an icon before the CPUs, the RAM, the disks, each RAID group, the GPUs and the monthly price alone', async () => {
+    const disk = { sizeGb: 512, technology: 'NVME' }
+    await page({ ...SAVED, raidGroups: [{ kind: 'HARDWARE', level: 'RAID1', disks: [disk, disk] }] })
 
     const withIcon = [...card().querySelectorAll('dt')].filter((term) => term.querySelector('svg') !== null)
-    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Disks', 'GPUs', 'Monthly price'])
+    expect(withIcon.map((term) => term.textContent)).toEqual(['CPUs', 'RAM', 'Disks', 'RAID group 1', 'GPUs', 'Monthly price'])
   })
 
   it('writes what is known, with the picture of the ISO image', async () => {
