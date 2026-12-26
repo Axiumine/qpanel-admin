@@ -1300,6 +1300,27 @@ describe('the edit instance page', () => {
     return { stub, ...rendered }
   }
 
+  it('does not save a blank IP on a server that has lost its addresses: it says so on the IP', async () => {
+    const sentence = 'This server has no IP address: write one.'
+    const bare = node(1, {
+      idServer: 'srv-2',
+      serverName: 'web-2',
+      addresses: [{ host: 'web-2', port: 5432, customHost: null, customPort: null }]
+    })
+    const { stub, router } = await openEdit({ DbInstance: instanceDetail(1, { nodes: [bare] }), UpdateDbInstance: updated })
+    await waitFor(() => {
+      expect(screen.getByLabelText('Node 1 host')).toHaveAccessibleDescription(sentence)
+    })
+
+    press('Save instance')
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Node 1 IP')).toHaveAccessibleDescription(sentence)
+    })
+    expect(stub.calls.map((call) => call.operationName)).not.toContain('UpdateDbInstance')
+    expect(router.state.location.pathname).toBe('/instances/ins-1/edit')
+  })
+
   // Forty-nine nodes come with the instance: adding them one at a time redraws the growing form each time.
   it('adds at most 50 nodes', async () => {
     await openEdit({ DbInstance: saved({ nodes: Array.from({ length: 49 }, (_, index) => node(index + 1)) }) })
