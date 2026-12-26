@@ -19,7 +19,7 @@ import { useSortedPaging } from '@/lists/useSortedPaging'
  */
 export const DatacenterInstances = ({ idDatacenter }: { idDatacenter: string }) => {
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DbInstanceSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DbInstancesDocument,
     variables: {
       idDatacenter,
@@ -41,6 +41,7 @@ export const DatacenterInstances = ({ idDatacenter }: { idDatacenter: string }) 
         <LoadFailure
           message={INSTANCES_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

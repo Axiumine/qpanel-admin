@@ -68,7 +68,7 @@ export const DatacentersPage = () => {
   const [search, setSearch] = useState('')
   const logoOf = useProviderLogos()
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DatacenterSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DatacentersDocument,
     variables: {
       search: search === '' ? null : search,
@@ -82,7 +82,7 @@ export const DatacentersPage = () => {
   })
 
   // The map shows every datacenter with a GEO Region, whatever the table is showing, and the view it was left at.
-  const [{ data: mapData, error: mapError }, reexecuteMap] = useQuery({
+  const [{ data: mapData, error: mapError, fetching: mapFetching }, reexecuteMap] = useQuery({
     query: DatacenterMapDocument,
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
@@ -195,6 +195,7 @@ export const DatacentersPage = () => {
         <LoadFailure
           message={DATACENTERS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
@@ -231,6 +232,7 @@ export const DatacentersPage = () => {
               }
         }
         error={mapError}
+        busy={mapFetching}
         onRetry={reloadMap}
       />
     </div>

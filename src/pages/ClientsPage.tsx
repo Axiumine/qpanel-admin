@@ -110,7 +110,7 @@ export const ClientsPage = () => {
     includeArchived: includeArchived || columnFilter?.archived === true
   }
 
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: ClientsDocument,
     variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -170,6 +170,7 @@ export const ClientsPage = () => {
         <LoadFailure
           message={CLIENTS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

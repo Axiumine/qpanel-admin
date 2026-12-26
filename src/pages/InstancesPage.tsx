@@ -38,7 +38,7 @@ export const InstancesPage = () => {
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DbInstanceSortField>()
   const datacenters = useDatacenterOptions()
 
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DbInstancesDocument,
     variables: {
       search: search === '' ? null : search,
@@ -129,6 +129,7 @@ export const InstancesPage = () => {
         <LoadFailure
           message={INSTANCES_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

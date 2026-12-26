@@ -102,4 +102,29 @@ describe('DeleteButton', () => {
 
     expect(document.activeElement).toBe(document.body)
   })
+
+  // Another window or tab blurs the bin, which stays the focused element of the page: the admin has not moved.
+  it('still gives the focus to the heading when the window was changed before the answer', async () => {
+    const page = (there: boolean) => (
+      <main>
+        <h1>Things</h1>
+        {there ? <DeleteButton action="Delete thing" title="Delete?" description="It goes." onConfirm={vi.fn()} /> : null}
+      </main>
+    )
+    const { rerender } = render(page(true))
+    const bin = screen.getByRole('button', { name: 'Delete thing' })
+    press('Delete thing')
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete thing' }))
+    await waitFor(() => {
+      expect(document.activeElement).toBe(bin)
+    })
+    // What a browser fires then: `focusout`, with the focus of the page where it was.
+    fireEvent.focusOut(bin)
+
+    await act(async () => {
+      rerender(page(false))
+    })
+
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Things' }))
+  })
 })

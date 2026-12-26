@@ -94,7 +94,7 @@ describe('the map under the datacenters', () => {
     await renderInRouter(
       <UrqlProvider value={client}>
         <ToastContext value={toasts}>
-          <DatacenterMapSection map={{ view, locations: [] }} error={undefined} onRetry={vi.fn()} />
+          <DatacenterMapSection map={{ view, locations: [] }} error={undefined} busy={false} onRetry={vi.fn()} />
         </ToastContext>
       </UrqlProvider>
     )

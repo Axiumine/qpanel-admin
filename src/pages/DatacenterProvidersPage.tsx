@@ -73,7 +73,7 @@ export const DatacenterProvidersPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DatacenterProviderSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DatacenterProvidersDocument,
     variables: {
       search: search === '' ? null : search,
@@ -164,6 +164,7 @@ export const DatacenterProvidersPage = () => {
         <LoadFailure
           message={PROVIDERS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

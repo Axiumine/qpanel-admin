@@ -28,7 +28,7 @@ type Editor = { readonly kind: 'add' } | { readonly kind: 'edit'; readonly gpu: 
 export const GpusPage = () => {
   const client = useClient()
   const toasts = useToasts()
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: GpusDocument,
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
@@ -109,6 +109,7 @@ export const GpusPage = () => {
         <LoadFailure
           message={GPUS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

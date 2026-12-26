@@ -41,7 +41,7 @@ export const SshIdentitiesPage = () => {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
 
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: SshIdentitiesDocument,
     variables: { search: search === '' ? null : search, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -130,6 +130,7 @@ export const SshIdentitiesPage = () => {
         <LoadFailure
           message={SSH_IDENTITIES_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

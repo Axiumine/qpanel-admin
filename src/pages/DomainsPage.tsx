@@ -147,7 +147,7 @@ export const DomainsPage = () => {
     expiringWithinDays: expiringWithin
   }
 
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: DomainsDocument,
     variables: { ...filter, limit: PAGE_SIZE, offset: offsetOf(page) },
     context: CTX_ADMIN_RESOURCE,
@@ -236,6 +236,7 @@ export const DomainsPage = () => {
         <LoadFailure
           message={DOMAINS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
