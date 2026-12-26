@@ -8,6 +8,9 @@ export interface MapView {
 /** The whole world, until a view has been saved. */
 export const WORLD_VIEW: MapView = { latitude: 25, longitude: 10, zoom: 2 }
 
+/** The zoom the map of one datacenter opens at until a view has been saved: a town and its surroundings. */
+export const SITE_ZOOM = 12
+
 /** The deepest zoom level of OpenStreetMap's tiles, which is the deepest the service keeps. */
 export const MAP_ZOOM_MAX = 19
 

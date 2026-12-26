@@ -22,7 +22,13 @@ export const datacenterRows = (first: number, count: number) =>
 /** The answer of `datacenter`: one row with every field. */
 export const datacenterDetail = (number: number, overrides: Record<string, unknown> = {}) => ({
   data: {
-    datacenter: { ...datacenter(number), notes: `Notes ${String(number)}`, updatedAt: '2026-11-29T10:00:00.000Z', ...overrides }
+    datacenter: {
+      ...datacenter(number),
+      notes: `Notes ${String(number)}`,
+      mapView: null,
+      updatedAt: '2026-11-29T10:00:00.000Z',
+      ...overrides
+    }
   }
 })
 
@@ -89,6 +95,6 @@ export const datacenterProviderDetail = (number: number, overrides: Record<strin
 })
 
 /** The answer of `datacenterProviders` asked for the logos: the id and the logo of each. */
-export const providerLogosPage = (items: readonly { id: string; logoDataUrl: string | null }[]) => ({
+export const providerLogosPage = (items: readonly { id: string; logoDataUrl: string | null; color?: string | null }[]) => ({
   data: { datacenterProviders: { items } }
 })

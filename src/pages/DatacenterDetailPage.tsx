@@ -1,9 +1,10 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { lazy, type ReactNode, Suspense } from 'react'
 import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
+import { DatacenterSiteMap } from '@/components/datacenters/DatacenterSiteMap'
 import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { DetailsSection } from '@/components/ui/Details'
 import { FormError } from '@/components/ui/FormError'
@@ -14,14 +15,18 @@ import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { RecordDates } from '@/components/ui/RecordDates'
 import { datacenterLoadFailure } from '@/datacenters/messages'
-import { useProviderLogos } from '@/datacenters/useProviderLogos'
+import { useProviderLooks } from '@/datacenters/useProviderLogos'
 import { coordinatesOf, EMPTY_CELL } from '@/lib/format'
+
+/** Loaded when first shown, with the borders of the world it tells a country from. */
+const CountryFlag = lazy(async () => ({ default: (await import('@/components/datacenters/CountryFlag')).CountryFlag }))
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/datacenters/$id')
 
 /**
- * `/datacenters/$id`: one datacenter with every field, the way to edit it, and its servers (`DatacenterServers`: added, edited and
+ * `/datacenters/$id`: one datacenter with every field (its GEO Region after the flag of the country, its point on a map at the side
+ * of the card), the way to edit it, and its servers (`DatacenterServers`: added, edited and
  * deleted here). Always asked of the service (`network-only`). A row that is gone (`NOT_FOUND`) says so and shows nothing else.
  */
 export const DatacenterDetailPage = () => {
@@ -37,7 +42,7 @@ export const DatacenterDetailPage = () => {
     requestPolicy: 'network-only'
   })
   const saved = data?.datacenter
-  const logoOf = useProviderLogos()
+  const lookOf = useProviderLooks()
 
   if (saved === undefined) {
     return (
@@ -52,17 +57,31 @@ export const DatacenterDetailPage = () => {
     )
   }
 
+  const look = lookOf(saved.idDatacenterProvider)
+  const place = saved.geoRegion
   const lines: readonly (readonly [string, ReactNode])[] = [
     [
       'Provider',
       saved.providerName == null ? (
         EMPTY_CELL
       ) : (
-        <IconName key="provider" name={saved.providerName} iconDataUrl={logoOf(saved.idDatacenterProvider)} />
+        <IconName key="provider" name={saved.providerName} iconDataUrl={look?.logoDataUrl} />
       )
     ],
     ['Region', saved.region ?? EMPTY_CELL],
-    ['GEO Region', saved.geoRegion ? `${saved.geoRegion.name} (${coordinatesOf(saved.geoRegion)})` : EMPTY_CELL],
+    [
+      'GEO Region',
+      place ? (
+        <span key="geo" className="flow-root">
+          <Suspense fallback={null}>
+            <CountryFlag latitude={place.latitude} longitude={place.longitude} />
+          </Suspense>
+          {`${place.name} (${coordinatesOf(place)})`}
+        </span>
+      ) : (
+        EMPTY_CELL
+      )
+    ],
     // A blank note is no note: a dash, which is not written in italic.
     ['Notes', saved.notes ? <NoteText key="notes">{saved.notes}</NoteText> : EMPTY_CELL]
   ]
@@ -78,7 +97,26 @@ export const DatacenterDetailPage = () => {
         </IconButton>
       </div>
 
-      <DetailsSection title="Details" lines={lines} keepsLines />
+      <DetailsSection
+        title="Details"
+        lines={lines}
+        keepsLines
+        aside={
+          place ? (
+            // Keyed by the datacenter shown: the map reads the view it opens at once.
+            <DatacenterSiteMap
+              key={saved.id}
+              view={saved.mapView ?? null}
+              location={{
+                id: saved.id,
+                name: saved.name,
+                providerColor: look?.color,
+                geoRegion: place
+              }}
+            />
+          ) : null
+        }
+      />
 
       <DatacenterServers idDatacenter={id} />
 

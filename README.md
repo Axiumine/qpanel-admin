@@ -34,7 +34,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/domains/$id/edit` | Edit a domain | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row; under it, the map | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider (one of the list in Settings, or none), region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
-| `/datacenters/$id` | One datacenter: its fields, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
+| `/datacenters/$id` | One datacenter: its fields, its map, edit, and its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/servers/$id` | One server: its public, private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
 | `/ssh-identities` | SSH identities shared by several users: the list (search, paging) with how many users have each, add, edit, delete in place | the same guard as `/` |
@@ -493,7 +493,9 @@ passwords included, go with it; an application database that still uses it is `C
   it. After every move or zoom, once the map has rested half a second, the centre and zoom level are saved in the database, and the map opens
   there next time, on any machine. Tiles come from `VITE_MAP_TILE_URL`, OpenStreetMap's by default.
 - **A datacenter's page** (`DatacenterDetailPage`, `/datacenters/$id`) shows its fields (the note in italics), the button that edits it and its
-  servers. The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
+  servers. A datacenter with a GEO Region has, at the side of its card, a square map of its point (`DatacenterSiteMap`), zoomed and moved while
+  the pointer is on it; its centre and zoom level are saved per datacenter, and forgotten when the datacenter's coordinates change. The GEO
+  Region follows the flag of its country, told from the coordinates in the browser (`countryFlags.ts`: nothing is asked of a server). The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
   goes back to it.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
   A table (name with its note in italics, the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
