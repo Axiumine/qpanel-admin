@@ -139,6 +139,13 @@ exports[`the edit client page > reads the client named in the address and fills 
             admin@example.test
           </p>
           <button
+            aria-label="Note"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            type="button"
+          >
+            Note
+          </button>
+          <button
             aria-expanded="false"
             aria-haspopup="dialog"
             aria-label="Sign out everywhere"
@@ -984,6 +991,13 @@ exports[`the new client page > shows the empty form in four groups, inside the s
           >
             admin@example.test
           </p>
+          <button
+            aria-label="Note"
+            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+            type="button"
+          >
+            Note
+          </button>
           <button
             aria-expanded="false"
             aria-haspopup="dialog"

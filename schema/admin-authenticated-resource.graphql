@@ -13,7 +13,7 @@
 # identities, and their mutations, ADR-039 and ADR-043; knockServer), `serviceCredential` (Service.credentials and its three mutations), `dbInstance` (dbInstances, dbInstance, the three
 # mutations; nodes are part of the instance), `dbAccount` (DbInstance.accounts, createDbAccount, updateDbAccount, deleteDbAccount; the password is
 # written, never read) and `secret` (revealSecret, the one operation that answers a stored password) and `appDatabase` (appDatabaseUser, the application databases and their users, the subdomain links; DbInstance.appDatabases, AppDatabase.subdomains, Subdomain.databaseUsers, dbAccount and DbAccount.instance feed the connection panel);
-# `audit` (auditEvents, auditActions: the audit log, read only); `stats` (globalStats, clientStats, engineStats: counts and money, read only);
+# `audit` (auditEvents, auditActions: the audit log, read only); `pageNote` (pageNote, savePageNote: the note of a page); `stats` (globalStats, clientStats, engineStats: counts and money, read only);
 # every domain module still to come extends `Query` and `Mutation` here.
 #
 # ⚠️ A copy can drift. Before adding or changing an operation, read the resolver in the service repo and print its schema
@@ -221,6 +221,10 @@ type Query {
   The figures of one engine.
   """
   engineStats(engine: DbEngine!): EngineStats!
+  """
+  The note of a page, or null when it has none. page starts with / and is at most 512 characters. Errors: BAD_USER_INPUT.
+  """
+  pageNote(page: String!): PageNote
 }
 
 type Mutation {
@@ -582,6 +586,11 @@ type Mutation {
   Its secret goes with it. Answers true. Errors: NOT_FOUND.
   """
   deleteServiceCredential(id: ID!): Boolean!
+  """
+  Writes the note of a page, in place of the one it had. body is trimmed, at most 10000 characters: a blank body deletes the
+  note and answers null. page as in pageNote. Errors: BAD_USER_INPUT.
+  """
+  savePageNote(page: String!, body: String!): PageNote
 }
 
 """
@@ -3225,4 +3234,20 @@ input ServiceCredentialUpdateInput {
   username: String
   secret: String
   notes: String
+}
+
+"""
+The note the admin keeps on one page of the panel.
+"""
+type PageNote {
+  """
+  The page's path, as the address bar shows it without the query: /clients/<id>.
+  """
+  page: String!
+  body: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
 }

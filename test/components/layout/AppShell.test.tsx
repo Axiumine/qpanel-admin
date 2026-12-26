@@ -46,4 +46,11 @@ describe('AppShell', () => {
 
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass('font-semibold')
   })
+
+  it('offers the note of the page in the header', async () => {
+    stubGraphQL({ GlobalStats: { pending: true } })
+    await renderRoute('/')
+
+    expect(screen.getByRole('banner')).toContainElement(screen.getByRole('button', { name: 'Note' }))
+  })
 })

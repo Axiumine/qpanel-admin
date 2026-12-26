@@ -90,6 +90,7 @@ type Documents = {
     "\n  mutation LinkSubdomainDatabaseUser($idSubdomain: ID!, $idAppDatabaseUser: ID!) {\n    linkSubdomainDatabaseUser(idSubdomain: $idSubdomain, idAppDatabaseUser: $idAppDatabaseUser)\n  }\n": typeof types.LinkSubdomainDatabaseUserDocument,
     "\n  query Me {\n    me {\n      email\n    }\n  }\n": typeof types.MeDocument,
     "\n  query NodeServers($idDatacenter: ID!) {\n    servers(idDatacenter: $idDatacenter, sort: [{ field: NAME }], limit: 100) {\n      items {\n        id\n        name\n        privateIpv4\n        privateIpv6\n        publicIpv4\n        publicIpv6\n        floatingIps\n      }\n      total\n    }\n  }\n": typeof types.NodeServersDocument,
+    "\n  query PageNote($page: String!) {\n    pageNote(page: $page) {\n      page\n      body\n    }\n  }\n": typeof types.PageNoteDocument,
     "\n  query ProviderServers($idDatacenterProvider: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenterProvider: $idDatacenterProvider, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        idDatacenter\n        datacenterName\n        createdAt\n      }\n      total\n    }\n  }\n": typeof types.ProviderServersDocument,
     "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n": typeof types.RegistrarDocument,
     "\n  query RegistrarIcons {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      items {\n        id\n        iconDataUrl\n      }\n    }\n  }\n": typeof types.RegistrarIconsDocument,
@@ -99,6 +100,7 @@ type Documents = {
     "\n  mutation RevealSecret($id: ID!) {\n    revealSecret(id: $id)\n  }\n": typeof types.RevealSecretDocument,
     "\n  mutation SaveDatacenterDetailMapView($id: ID!, $view: DatacenterMapViewInput!) {\n    saveDatacenterDetailMapView(id: $id, view: $view)\n  }\n": typeof types.SaveDatacenterDetailMapViewDocument,
     "\n  mutation SaveDatacenterMapView($view: DatacenterMapViewInput!) {\n    saveDatacenterMapView(view: $view)\n  }\n": typeof types.SaveDatacenterMapViewDocument,
+    "\n  mutation SavePageNote($page: String!, $body: String!) {\n    savePageNote(page: $page, body: $body) {\n      page\n      body\n    }\n  }\n": typeof types.SavePageNoteDocument,
     "\n  query ServerHardware($id: ID!) {\n    server(id: $id) {\n      id\n      cpuCount\n      ramGb\n      disks {\n        sizeGb\n        technology\n      }\n      monthlyPriceCents\n      renewalMonths\n      isoImage {\n        id\n        name\n      }\n    }\n  }\n": typeof types.ServerHardwareDocument,
     "\n  query ServerOptions {\n    servers(sort: [{ field: DATACENTER_NAME }, { field: NAME }], limit: 100) {\n      items {\n        id\n        name\n        datacenterName\n      }\n      total\n    }\n  }\n": typeof types.ServerOptionsDocument,
     "\n  query Servers($idDatacenter: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenter: $idDatacenter, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        publicIpv4\n        publicIpv6\n        privateIpv4\n        privateIpv6\n        floatingIps\n        cpuCount\n        ramGb\n        disks {\n          sizeGb\n          technology\n        }\n        isoImage {\n          id\n          name\n          imageDataUrl\n        }\n        createdAt\n      }\n      total\n    }\n  }\n": typeof types.ServersDocument,
@@ -208,6 +210,7 @@ const documents: Documents = {
     "\n  mutation LinkSubdomainDatabaseUser($idSubdomain: ID!, $idAppDatabaseUser: ID!) {\n    linkSubdomainDatabaseUser(idSubdomain: $idSubdomain, idAppDatabaseUser: $idAppDatabaseUser)\n  }\n": types.LinkSubdomainDatabaseUserDocument,
     "\n  query Me {\n    me {\n      email\n    }\n  }\n": types.MeDocument,
     "\n  query NodeServers($idDatacenter: ID!) {\n    servers(idDatacenter: $idDatacenter, sort: [{ field: NAME }], limit: 100) {\n      items {\n        id\n        name\n        privateIpv4\n        privateIpv6\n        publicIpv4\n        publicIpv6\n        floatingIps\n      }\n      total\n    }\n  }\n": types.NodeServersDocument,
+    "\n  query PageNote($page: String!) {\n    pageNote(page: $page) {\n      page\n      body\n    }\n  }\n": types.PageNoteDocument,
     "\n  query ProviderServers($idDatacenterProvider: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenterProvider: $idDatacenterProvider, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        idDatacenter\n        datacenterName\n        createdAt\n      }\n      total\n    }\n  }\n": types.ProviderServersDocument,
     "\n  query Registrar($id: ID!) {\n    registrar(id: $id) {\n      id\n      name\n      websiteUrl\n      iconDataUrl\n    }\n  }\n": types.RegistrarDocument,
     "\n  query RegistrarIcons {\n    registrars(limit: 100, sort: [{ field: NAME, direction: ASC }]) {\n      items {\n        id\n        iconDataUrl\n      }\n    }\n  }\n": types.RegistrarIconsDocument,
@@ -217,6 +220,7 @@ const documents: Documents = {
     "\n  mutation RevealSecret($id: ID!) {\n    revealSecret(id: $id)\n  }\n": types.RevealSecretDocument,
     "\n  mutation SaveDatacenterDetailMapView($id: ID!, $view: DatacenterMapViewInput!) {\n    saveDatacenterDetailMapView(id: $id, view: $view)\n  }\n": types.SaveDatacenterDetailMapViewDocument,
     "\n  mutation SaveDatacenterMapView($view: DatacenterMapViewInput!) {\n    saveDatacenterMapView(view: $view)\n  }\n": types.SaveDatacenterMapViewDocument,
+    "\n  mutation SavePageNote($page: String!, $body: String!) {\n    savePageNote(page: $page, body: $body) {\n      page\n      body\n    }\n  }\n": types.SavePageNoteDocument,
     "\n  query ServerHardware($id: ID!) {\n    server(id: $id) {\n      id\n      cpuCount\n      ramGb\n      disks {\n        sizeGb\n        technology\n      }\n      monthlyPriceCents\n      renewalMonths\n      isoImage {\n        id\n        name\n      }\n    }\n  }\n": types.ServerHardwareDocument,
     "\n  query ServerOptions {\n    servers(sort: [{ field: DATACENTER_NAME }, { field: NAME }], limit: 100) {\n      items {\n        id\n        name\n        datacenterName\n      }\n      total\n    }\n  }\n": types.ServerOptionsDocument,
     "\n  query Servers($idDatacenter: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenter: $idDatacenter, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        publicIpv4\n        publicIpv6\n        privateIpv4\n        privateIpv6\n        floatingIps\n        cpuCount\n        ramGb\n        disks {\n          sizeGb\n          technology\n        }\n        isoImage {\n          id\n          name\n          imageDataUrl\n        }\n        createdAt\n      }\n      total\n    }\n  }\n": types.ServersDocument,
@@ -571,6 +575,10 @@ export function graphql(source: "\n  query NodeServers($idDatacenter: ID!) {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  query PageNote($page: String!) {\n    pageNote(page: $page) {\n      page\n      body\n    }\n  }\n"): (typeof documents)["\n  query PageNote($page: String!) {\n    pageNote(page: $page) {\n      page\n      body\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  query ProviderServers($idDatacenterProvider: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenterProvider: $idDatacenterProvider, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        idDatacenter\n        datacenterName\n        createdAt\n      }\n      total\n    }\n  }\n"): (typeof documents)["\n  query ProviderServers($idDatacenterProvider: ID!, $sort: [ServerSort!], $limit: Int, $offset: Int) {\n    servers(idDatacenterProvider: $idDatacenterProvider, sort: $sort, limit: $limit, offset: $offset) {\n      items {\n        id\n        name\n        notes\n        idDatacenter\n        datacenterName\n        createdAt\n      }\n      total\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -604,6 +612,10 @@ export function graphql(source: "\n  mutation SaveDatacenterDetailMapView($id: I
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation SaveDatacenterMapView($view: DatacenterMapViewInput!) {\n    saveDatacenterMapView(view: $view)\n  }\n"): (typeof documents)["\n  mutation SaveDatacenterMapView($view: DatacenterMapViewInput!) {\n    saveDatacenterMapView(view: $view)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SavePageNote($page: String!, $body: String!) {\n    savePageNote(page: $page, body: $body) {\n      page\n      body\n    }\n  }\n"): (typeof documents)["\n  mutation SavePageNote($page: String!, $body: String!) {\n    savePageNote(page: $page, body: $body) {\n      page\n      body\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

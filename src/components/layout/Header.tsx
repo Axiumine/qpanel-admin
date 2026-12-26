@@ -8,6 +8,8 @@ import { IconLogOut, IconMonitorX } from '@/components/ui/icons'
 interface HeaderProps {
   /** What opens the menu on a narrow window, at the start of the strip. */
   menu?: ReactNode
+  /** The button of the page's note, before the ways out. */
+  note?: ReactNode
   /** Ends this session. The button is disabled without it: a button that looks live and does nothing is worse. */
   onLogout?: () => void
   /**
@@ -25,7 +27,7 @@ interface HeaderProps {
  * The identity is shown when it is known. After a reload the session is restored from the refresh cookie, which says
  * that someone is signed in and not who, so the line is left out rather than filled with a placeholder.
  */
-export const Header = ({ menu, onLogout, onLogoutAll, pending = false }: HeaderProps) => {
+export const Header = ({ menu, note, onLogout, onLogoutAll, pending = false }: HeaderProps) => {
   const session = useSession()
 
   return (
@@ -39,6 +41,7 @@ export const Header = ({ menu, onLogout, onLogoutAll, pending = false }: HeaderP
           // A long address is cut short: the buttons beside it never leave the page.
           <p className="truncate text-sm text-ink-muted">{session.email}</p>
         )}
+        {note}
         {onLogoutAll === undefined ? (
           <IconButton label="Sign out everywhere" disabled>
             <IconMonitorX />

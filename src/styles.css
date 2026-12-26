@@ -190,3 +190,21 @@ input[data-masked-secret] {
     align-self: center;
   }
 }
+
+/*
+ * The writing area of a page note: the squared paper of a school exercise book. One square is one line of text high, and the
+ * horizontal lines run just under the baseline, so the words sit on them. `local` moves the squares with the text as it scrolls;
+ * no padding above, or the lines of text would fall between them.
+ */
+.squared-paper {
+  --square: 1.5rem;
+  --rule: color-mix(in srgb, var(--color-brand) 18%, transparent);
+
+  padding: 0 0.75rem;
+  line-height: var(--square);
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px), linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: var(--square) var(--square);
+  background-position: 0 1.125rem;
+  background-attachment: local;
+}

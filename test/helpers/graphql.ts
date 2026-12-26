@@ -54,7 +54,9 @@ const EMPTY_UNLESS_CONFIGURED: Readonly<Partial<Record<string, unknown>>> = {
   IsoImages: { isoImages: { total: 0, items: [] } },
   DatacenterProviderOptions: { datacenterProviders: { total: 0, items: [] } },
   DatacenterProviderLogos: { datacenterProviders: { items: [] } },
-  RegistrarIcons: { registrars: { items: [] } }
+  RegistrarIcons: { registrars: { items: [] } },
+  // The header of every signed-in page reads the page's note.
+  PageNote: { pageNote: null }
 }
 
 const headerOf = (init: RequestInit | undefined, name: string): string | null => {

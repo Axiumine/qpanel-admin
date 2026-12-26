@@ -5,6 +5,7 @@ import { DATABASE_NAME_NUL, DATABASE_NAME_REQUIRED } from '@/databases/schemas'
 import { GEO_SEARCH_EMPTY, GEO_SEARCH_TOO_FAST, GEO_SEARCH_UNAVAILABLE } from '@/datacenters/messages'
 import { CREDENTIAL_SECRET_MULTILINE, SECRET_MISSING, URL_MESSAGE } from '@/domains/credentialSchema'
 import * as isoImage from '@/isoImages/messages'
+import * as pageNote from '@/notes/messages'
 import { HOST_KEY_MESSAGE } from '@/ssh/schemas'
 
 /**
@@ -27,6 +28,12 @@ describe('the fixed sentences', () => {
     expect(GEO_SEARCH_TOO_FAST).toBe('One search a second: wait a moment and search again.')
     expect(GEO_SEARCH_UNAVAILABLE).toBe('The place search is not available. Try again in a moment.')
     expect(GEO_SEARCH_EMPTY).toBe('No place found.')
+  })
+
+  it('are the ones of the page notes', () => {
+    expect(pageNote.PAGE_NOTE_READ_UNAVAILABLE).toBe('Could not read the note. Close it and open it again.')
+    expect(pageNote.PAGE_NOTE_REFUSED).toBe('The note was refused: it takes at most 10000 characters.')
+    expect(pageNote.PAGE_NOTE_SAVE_UNAVAILABLE).toBe('Could not save the note. Try again in a moment.')
   })
 
   it('are the ones of the form rules', () => {
