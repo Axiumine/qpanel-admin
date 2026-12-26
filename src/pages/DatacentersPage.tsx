@@ -74,6 +74,8 @@ export const DatacentersPage = () => {
   const reloadMap = () => {
     reexecuteMap()
   }
+  // A refused query answers `data: null`: no map, and not a map without locations.
+  const map = mapData?.datacenterMap
 
   /** `refusal` says why the last delete was refused. One that worked is said in a toast. */
   const { refusal, remove } = useRowDelete<Row>(
@@ -187,11 +189,11 @@ export const DatacentersPage = () => {
 
       <DatacenterMapSection
         map={
-          mapData === undefined
+          map === undefined
             ? undefined
             : {
-                view: mapData.datacenterMap.view ?? null,
-                locations: mapData.datacenterMap.locations.map((location) => ({
+                view: map.view ?? null,
+                locations: map.locations.map((location) => ({
                   ...location,
                   providerLogoDataUrl: logoOf(location.idDatacenterProvider)
                 }))

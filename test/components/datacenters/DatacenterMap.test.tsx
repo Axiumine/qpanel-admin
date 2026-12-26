@@ -194,7 +194,7 @@ describe('DatacenterMap', () => {
 
     const [first, second] = fills()
     expect(first).toBe(second)
-    expect(first).toBe('conic-gradient(rgb(255, 0, 0) 0%, rgb(255, 0, 0) 50%, var(--color-brand) 50%, var(--color-brand) 100%)')
+    expect(first).toBe('conic-gradient(#ff0000 0% 50%, var(--color-brand) 50% 100%)')
   })
 
   it('leaves the markers of one spot alone when none has a color', () => {
