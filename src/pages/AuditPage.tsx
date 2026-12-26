@@ -28,7 +28,7 @@ export const AuditPage = () => {
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<AuditEventSortField>()
 
   const [actions] = useQuery({ query: AuditActionsDocument, context: CTX_ADMIN_RESOURCE, requestPolicy: 'network-only' })
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: AuditEventsDocument,
     variables: {
       filter: { ...filter, ...toFilterInput(AUDIT_COLUMN_FILTERS, applied) },
@@ -60,6 +60,7 @@ export const AuditPage = () => {
         <LoadFailure
           message={AUDIT_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

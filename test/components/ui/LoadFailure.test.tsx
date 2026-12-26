@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { IconRetry } from '@/components/ui/icons'
@@ -10,10 +10,10 @@ import { shownToasts } from '../../helpers/toasts'
 
 const WORDS = 'The things could not be read.'
 
-const page = (failed: boolean, onRetry = vi.fn(), cause: unknown = 'first') => (
+const page = (failed: boolean, onRetry = vi.fn(), cause: unknown = 'first', busy = false) => (
   <main>
     <h1>Things</h1>
-    {failed ? <LoadFailure message={WORDS} cause={cause} onRetry={onRetry} /> : <p>Read.</p>}
+    {failed ? <LoadFailure message={WORDS} cause={cause} busy={busy} onRetry={onRetry} /> : <p>Read.</p>}
   </main>
 )
 
@@ -33,6 +33,35 @@ describe('LoadFailure', () => {
     fireEvent.click(button())
 
     expect(onRetry.mock.calls).toEqual([[]])
+  })
+
+  it('says it is asking again, with a button that takes no second press and keeps the focus', async () => {
+    const onRetry = vi.fn()
+    const { rerender } = render(page(true, onRetry), { wrapper: ToastProvider })
+    // The line is there before it has words, so that they are read out as they come.
+    const line = within(screen.getByRole('main')).getByRole('status')
+    expect(line).toHaveTextContent(/^$/u)
+    expect(button()).not.toHaveAttribute('aria-disabled')
+    act(() => {
+      button().focus()
+    })
+
+    await act(async () => {
+      rerender(page(true, onRetry, 'first', true))
+    })
+
+    expect(line).toHaveTextContent('Trying again…')
+    expect(button()).toHaveAttribute('aria-disabled', 'true')
+    expect(button()).toHaveFocus()
+    fireEvent.click(button())
+    expect(onRetry).not.toHaveBeenCalled()
+
+    await act(async () => {
+      rerender(page(true, onRetry, 'second'))
+    })
+
+    expect(line).toHaveTextContent(/^$/u)
+    expect(button()).not.toHaveAttribute('aria-disabled')
   })
 
   it('gives the focus to the heading once the list is read', async () => {

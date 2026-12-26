@@ -35,7 +35,7 @@ const imageVariables = (change: IconChange) => ({ image: iconVariables(change).i
 export const IsoImageList = () => {
   const client = useClient()
   const toasts = useToasts()
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: IsoImagesDocument,
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
@@ -117,6 +117,7 @@ export const IsoImageList = () => {
         <LoadFailure
           message={ISO_IMAGES_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

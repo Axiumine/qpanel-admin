@@ -59,7 +59,7 @@ export const RegistrarsPage = () => {
   const client = useClient()
   const [search, setSearch] = useState('')
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<RegistrarSortField>()
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: RegistrarsDocument,
     variables: {
       search: search === '' ? null : search,
@@ -145,6 +145,7 @@ export const RegistrarsPage = () => {
         <LoadFailure
           message={REGISTRARS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

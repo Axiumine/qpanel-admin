@@ -193,6 +193,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   was a new component each time and lost the focus on its button. A cell function therefore holds no hook.
 - **A button that its own action takes off the page hands the focus on** (`useFocusHandover`): the bin of a delete and the "Try again" of
   `LoadFailure` give it to the heading of the nearest `section` or `main` that stays. A new list with deletes needs a heading in its section.
+  `disarm` ignores a blur that leaves the button focused (another window or tab): a test fires `focusOut` for it, `blur()` for a real one.
+- **`LoadFailure` takes `busy`** (the query's `fetching`): urql keeps the old error while it asks again, so nothing else says that it does.
 - **A page past the last one is left by `Pagination`** (it asks for the last page with rows), so every paged list draws it. A paged list says
   a failed read with `LoadFailure`, never a toast alone: a failed page change leaves no table and no pager.
 - **Every delete is a `DeleteButton`, every sortable table the service pages is a `PagedTable`**, and the delete of a row of a list

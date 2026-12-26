@@ -61,7 +61,7 @@ export const DatacenterProviderServersPage = () => {
     context: CTX_ADMIN_RESOURCE,
     requestPolicy: 'network-only'
   })
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: ProviderServersDocument,
     variables: {
       idDatacenterProvider: id,
@@ -125,6 +125,7 @@ export const DatacenterProviderServersPage = () => {
         <LoadFailure
           message={SERVERS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}

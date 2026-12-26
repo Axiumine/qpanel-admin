@@ -94,7 +94,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<ServerSortField>()
   const toasts = useToasts()
 
-  const [{ data, error }, reexecute] = useQuery({
+  const [{ data, error, fetching }, reexecute] = useQuery({
     query: ServersDocument,
     variables: {
       idDatacenter,
@@ -268,6 +268,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
         <LoadFailure
           message={SERVERS_LOAD_UNAVAILABLE}
           cause={error}
+          busy={fetching}
           onRetry={() => {
             reexecute()
           }}
