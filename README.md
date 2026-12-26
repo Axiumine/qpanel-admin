@@ -23,7 +23,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
 | `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password, logo, map color (only the name is required) | the same guard as `/` |
 | `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
-| `/settings/gpus` | GPU models: the list by name, add, rename and delete in place | the same guard as `/` |
+| `/settings/gpus` | GPU models: a table by name (sort and filter), add, rename and delete in place | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
@@ -92,7 +92,7 @@ session.
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
   form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), GPUs, monthly price (in EUR unless USD, GBP or CHF is chosen), renewal period and renewal date, all optional; the server's
   page shows them under *Server info*. *GPUs* (`src/pages/GpusPage.tsx`, `/settings/gpus`) is a tab of its own: the models a server can have,
-  each a name, added, renamed and deleted in place; one a server still has is not deleted. A server's form takes a row per model with how many of
+  each a name, in a table sorted and filtered by it, added, renamed and deleted in place; one a server still has is not deleted. A server's form takes a row per model with how many of
   it (1 to 64, 16 models at most, none twice), and *Server info* writes the model alone for one and `model × N` for more. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
   password fields after every answer.
   - *Change password* (`changePassword(currentPassword, newPassword)`): the current password, the new one and its repeat. The new one is held
@@ -217,7 +217,7 @@ with no sort are those of buttons (actions, details), whose headers are for a sc
 - **Lists** (the five `DataTable`s and the audit log, `useSortedPaging`) send `sort: [{ field, direction }]` in order, an empty list for the
   default. The service sorts, breaks ties and puts missing values last. Another sort goes back to page 1; a page turn, a search or a filter keeps
   the sort. A domain's "Time left" sorts by the expiry day, as "Expires" does: both headers show it, and "Expires" carries `aria-sort`.
-- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable` and `ServiceTable`;
+- **Tables that have all their rows** (`FigureTable`, which the nodes table and the statistics use, `AppDatabaseGrid`, `CredentialTable`, `ServiceTable` and `GpuTable`;
   `useSortedRows`) are sorted in the browser, by the value and not the text of the cell (money by its cents). Numbers, and the numbers inside a text, compare as numbers
   (`9.6` before `17.2`); text without regard to case; a value there is none of (a dash, "Unknown") comes last in both directions; a total stays at
   the bottom; a column of the databases grid goes by databases, then users; the password column of accounts and users by whether one is stored,
