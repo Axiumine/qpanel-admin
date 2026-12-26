@@ -15,7 +15,6 @@ import { IconMenu, IconX } from '@/components/ui/icons'
  */
 const SECTIONS = [
   { to: '/', label: 'Dashboard', prefixes: ['/', '/engines'] },
-  { to: '/registrars', label: 'Registrars', prefixes: ['/registrars'] },
   { to: '/clients', label: 'Clients', prefixes: ['/clients'] },
   { to: '/domains', label: 'Domains', prefixes: ['/domains'] },
   { to: '/datacenters', label: 'Datacenters', prefixes: ['/datacenters', '/servers'] },

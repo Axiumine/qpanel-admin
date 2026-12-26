@@ -52,7 +52,7 @@ beforeEach(() => {
 describe('the new registrar page', () => {
   it('shows the empty form, inside the shell, and asks the service for nothing', async () => {
     const stub = stubGraphQL({})
-    const { container } = await renderRoute('/registrars/new')
+    const { container } = await renderRoute('/settings/registrars/new')
 
     expect(screen.getByRole('heading', { level: 1, name: 'New registrar' })).toBeInTheDocument()
     expect(screen.getByLabelText('Name')).toHaveValue('')
@@ -64,8 +64,9 @@ describe('the new registrar page', () => {
     expect(screen.getByLabelText('Icon')).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp')
     expect(preview()).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove icon' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Registrars' })).toHaveClass('font-semibold')
-    expect(screen.getByRole('link', { name: 'Cancel registrar form' })).toHaveAttribute('href', '/registrars')
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Registrars' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Cancel registrar form' })).toHaveAttribute('href', '/settings/registrars')
     expect(stub.calls).toEqual([])
     expect(container).toMatchSnapshot()
     // The page is for typing: the first field has the focus.
@@ -77,7 +78,7 @@ describe('the new registrar page', () => {
   describe('before anything is sent', () => {
     it('asks for the name, and sends nothing', async () => {
       const stub = stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       press('Save new registrar')
 
@@ -88,7 +89,7 @@ describe('the new registrar page', () => {
 
     it('holds the name to 100 characters, and accepts exactly 100', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       fill('Name', 'n'.repeat(101))
       press('Save new registrar')
@@ -109,7 +110,7 @@ describe('the new registrar page', () => {
       ['a mail address', 'mailto:someone@example.test']
     ])('refuses a website that is %s', async (_label, address) => {
       const stub = stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       fill('Name', 'Gandi')
       fill('Website', address)
@@ -121,7 +122,7 @@ describe('the new registrar page', () => {
 
     it('holds the website to 2048 characters, and accepts exactly 2048', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
       const address = (length: number) => `https://example.test/${'p'.repeat(length - 'https://example.test/'.length)}`
 
       fill('Name', 'Gandi')
@@ -141,14 +142,14 @@ describe('the new registrar page', () => {
   describe('saving', () => {
     it('sends the name and the website, trimmed, and no icon key, then shows the list', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([registrar(9)]) })
-      const { router } = await renderRoute('/registrars/new')
+      const { router } = await renderRoute('/settings/registrars/new')
 
       fill('Name', '  Gandi  ')
       fill('Website', ' https://gandi.example.test ')
       press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })
-      expect(router.state.location.pathname).toBe('/registrars')
+      expect(router.state.location.pathname).toBe('/settings/registrars')
       expect(stub.calls[0]).toMatchObject({
         operationName: 'CreateRegistrar',
         url: ENDPOINT.adminResource,
@@ -159,7 +160,7 @@ describe('the new registrar page', () => {
 
     it('says "no website" with a null when the field is blank', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       fill('Name', 'Gandi')
       press('Save new registrar')
@@ -174,7 +175,7 @@ describe('the new registrar page', () => {
         release = resolve
       })
       stubGraphQL({ CreateRegistrar: { ...created, gate }, Registrars: registrarsPage([]) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       fill('Name', 'Gandi')
       press('Save new registrar')
@@ -193,21 +194,21 @@ describe('the new registrar page', () => {
       ['any other refusal', 'INTERNAL', REGISTRAR_SAVE_UNAVAILABLE]
     ])('says its own sentence for %s, and stays on the form', async (_label, code, sentence) => {
       stubGraphQL({ CreateRegistrar: refusedWithCode(code, 'a message of the service') })
-      const { router } = await renderRoute('/registrars/new')
+      const { router } = await renderRoute('/settings/registrars/new')
 
       fill('Name', 'Gandi')
       press('Save new registrar')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-      expect(router.state.location.pathname).toBe('/registrars/new')
+      expect(router.state.location.pathname).toBe('/settings/registrars/new')
       expect(screen.getByLabelText('Name')).toHaveValue('Gandi')
       expectSaveOn(screen.getByRole('button', { name: 'Save new registrar' }))
     })
 
     it('says its own sentence when the service cannot be reached', async () => {
       stubGraphQL({ CreateRegistrar: { networkError: 'offline' } })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       fill('Name', 'Gandi')
       press('Save new registrar')
@@ -220,7 +221,7 @@ describe('the new registrar page', () => {
         CreateRegistrar: [refusedWithCode('CONFLICT', 'x'), created],
         Registrars: registrarsPage([])
       })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       fill('Name', 'Gandi')
       press('Save new registrar')
@@ -235,7 +236,7 @@ describe('the new registrar page', () => {
   describe('the icon', () => {
     it('reads a chosen file, shows it, and sends it as a type and its bytes in base64', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
 
@@ -257,7 +258,7 @@ describe('the new registrar page', () => {
 
     it('empties the file input as soon as it has the file', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
       const input = screen.getByLabelText('Icon')
       const setValue = vi.fn()
       Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: setValue })
@@ -275,7 +276,7 @@ describe('the new registrar page', () => {
       ['image/webp', 'a WebP image']
     ])('accepts %s', async (type) => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [fileOf(type, 10)])
 
@@ -291,7 +292,7 @@ describe('the new registrar page', () => {
       ['a file of no known type', '']
     ])('refuses %s before reading it', async (_label, type) => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [fileOf(type, 10)])
 
@@ -302,7 +303,7 @@ describe('the new registrar page', () => {
 
     it('refuses a file over 128 KB and accepts one of exactly 128 KB', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [fileOf('image/png', ICON_MAX_BYTES + 1)])
       expect(await screen.findByText(ICON_TOO_LARGE)).toBeInTheDocument()
@@ -317,7 +318,7 @@ describe('the new registrar page', () => {
 
     it('keeps the icon chosen before when a later file is refused', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       await waitFor(() => {
@@ -334,7 +335,7 @@ describe('the new registrar page', () => {
       ['no list of files', null]
     ])('does nothing when the dialog is closed with %s', async (_label, files) => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', files)
 
@@ -345,7 +346,7 @@ describe('the new registrar page', () => {
     it('says so when the file cannot be read', async () => {
       stubGraphQL({})
       stubFailingFileReader()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
 
@@ -355,7 +356,7 @@ describe('the new registrar page', () => {
 
     it('removes a chosen icon, says so, and sends null', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       await waitFor(() => {
@@ -377,7 +378,7 @@ describe('the new registrar page', () => {
 
     it('takes the same file again after it was removed', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       await waitFor(() => {
@@ -394,7 +395,7 @@ describe('the new registrar page', () => {
 
     it('says beside the field that an image that is not square is cut', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       expect(screen.getByLabelText('Icon')).toHaveAccessibleDescription(
         'Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.'
@@ -405,7 +406,7 @@ describe('the new registrar page', () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
       const { image } = stubImage(30, 20)
       const canvas = stubCanvas({ encoded: new Blob([new Uint8Array([4, 5, 6])], { type: 'image/png' }) })
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
 
@@ -425,7 +426,7 @@ describe('the new registrar page', () => {
 
     it('refuses a square cut that is over 128 KB, and keeps the icon chosen before', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
       choose('Icon', [THREE_BYTES])
       await waitFor(() => {
         expect(preview()).toBeInTheDocument()
@@ -442,7 +443,7 @@ describe('the new registrar page', () => {
 
     it('says so when the file is not an image, and keeps the icon chosen before', async () => {
       stubGraphQL({})
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
       choose('Icon', [THREE_BYTES])
       await waitFor(() => {
         expect(preview()).toBeInTheDocument()
@@ -461,7 +462,7 @@ describe('the new registrar page', () => {
     it('cannot be saved until the file is ready', async () => {
       const stub = stubGraphQL({ CreateRegistrar: created, Registrars: registrarsPage([]) })
       const pending = stubPendingImages()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
       fill('Name', 'Gandi')
       expectSaveOn(button('Save new registrar'))
 
@@ -488,7 +489,7 @@ describe('the new registrar page', () => {
       stubGraphQL({})
       const pending = stubPendingImages()
       const reads = countFinishedReads()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       choose('Icon', [OTHER_BYTES])
@@ -510,7 +511,7 @@ describe('the new registrar page', () => {
       stubGraphQL({})
       const pending = stubPendingImages()
       const reads = countFinishedReads()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       choose('Icon', [OTHER_BYTES])
@@ -532,7 +533,7 @@ describe('the new registrar page', () => {
     it('says nothing of an earlier file that fails after a later one was chosen', async () => {
       stubGraphQL({})
       const pending = stubPendingImages()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       choose('Icon', [OTHER_BYTES])
@@ -547,7 +548,7 @@ describe('the new registrar page', () => {
       stubGraphQL({})
       const pending = stubPendingImages()
       const reads = countFinishedReads()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       choose('Icon', [fileOf('image/gif', 10)])
@@ -569,7 +570,7 @@ describe('the new registrar page', () => {
     ])('goes on when the dialog is opened again and closed with %s', async (_label, files) => {
       stubGraphQL({})
       const pending = stubPendingImages()
-      await renderRoute('/registrars/new')
+      await renderRoute('/settings/registrars/new')
 
       choose('Icon', [THREE_BYTES])
       choose('Icon', files)
@@ -592,7 +593,7 @@ describe('the edit registrar page', () => {
 
   it('reads the registrar named in the address and fills the form with it', async () => {
     const stub = stubGraphQL({ Registrar: saved({ iconDataUrl: ICON_DATA_URL }) })
-    const { container } = await renderRoute('/registrars/reg-1/edit')
+    const { container } = await renderRoute('/settings/registrars/reg-1/edit')
 
     expect(await screen.findByLabelText('Name')).toHaveValue('Gandi')
     expect(screen.getByRole('heading', { level: 1, name: 'Edit registrar' })).toBeInTheDocument()
@@ -612,12 +613,12 @@ describe('the edit registrar page', () => {
 
   it('asks the service again each time it is opened, so that the form never starts from a copy', async () => {
     const stub = stubGraphQL({ Registrar: saved(), Registrars: registrarsPage([]) })
-    const { router } = await renderRoute('/registrars/reg-1/edit')
+    const { router } = await renderRoute('/settings/registrars/reg-1/edit')
     await screen.findByLabelText('Name')
 
     fireEvent.click(screen.getByRole('link', { name: 'Registrars' }))
     await screen.findByRole('table', { name: 'Registrars' })
-    await router.navigate({ to: '/registrars/$id/edit', params: { id: 'reg-1' } })
+    await router.navigate({ to: '/settings/registrars/$id/edit', params: { id: 'reg-1' } })
     await screen.findByLabelText('Name')
 
     expect(stub.calls.filter((call) => call.operationName === 'Registrar')).toHaveLength(2)
@@ -625,7 +626,7 @@ describe('the edit registrar page', () => {
 
   it('starts with an empty website and no icon when the registrar has none', async () => {
     stubGraphQL({ Registrar: saved({ websiteUrl: null }) })
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
 
     expect(await screen.findByLabelText('Website')).toHaveValue('')
     expect(preview()).not.toBeInTheDocument()
@@ -633,7 +634,7 @@ describe('the edit registrar page', () => {
 
   it('says it is loading until the registrar is read', async () => {
     stubGraphQL({ Registrar: { pending: true } })
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the registrar…')
     expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
@@ -644,7 +645,7 @@ describe('the edit registrar page', () => {
     ['any other refusal', 'INTERNAL', REGISTRAR_LOAD_UNAVAILABLE]
   ])('says its own sentence for %s, and shows no form', async (_label, code, sentence) => {
     stubGraphQL({ Registrar: refusedWithCode(code, 'a message of the service') })
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -658,14 +659,14 @@ describe('the edit registrar page', () => {
       UpdateRegistrar: updated,
       Registrars: registrarsPage([registrar(1)])
     })
-    const { router } = await renderRoute('/registrars/reg-1/edit')
+    const { router } = await renderRoute('/settings/registrars/reg-1/edit')
 
     await screen.findByLabelText('Name')
     fill('Name', 'Gandi SAS')
     press('Save registrar')
 
     await screen.findByRole('table', { name: 'Registrars' })
-    expect(router.state.location.pathname).toBe('/registrars')
+    expect(router.state.location.pathname).toBe('/settings/registrars')
     const update = stub.calls.find((call) => call.operationName === 'UpdateRegistrar')
     expect(update).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
     expect(update?.variables).toStrictEqual({
@@ -676,7 +677,7 @@ describe('the edit registrar page', () => {
 
   it('clears the website with a null when the field is emptied', async () => {
     const stub = stubGraphQL({ Registrar: saved(), UpdateRegistrar: updated, Registrars: registrarsPage([]) })
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
 
     await screen.findByLabelText('Website')
     fill('Website', '')
@@ -693,7 +694,7 @@ describe('the edit registrar page', () => {
       UpdateRegistrar: updated,
       Registrars: registrarsPage([])
     })
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
 
     await screen.findByRole('button', { name: 'Remove icon' })
     fireEvent.click(screen.getByRole('button', { name: 'Remove icon' }))
@@ -714,7 +715,7 @@ describe('the edit registrar page', () => {
       UpdateRegistrar: updated,
       Registrars: registrarsPage([])
     })
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
 
     await screen.findByLabelText('Icon')
     choose('Icon', [THREE_BYTES])
@@ -739,7 +740,7 @@ describe('the edit registrar page', () => {
     })
     const pending = stubPendingImages()
     const reads = countFinishedReads()
-    await renderRoute('/registrars/reg-1/edit')
+    await renderRoute('/settings/registrars/reg-1/edit')
     await screen.findByLabelText('Icon')
 
     choose('Icon', [THREE_BYTES])
@@ -768,13 +769,13 @@ describe('the edit registrar page', () => {
     ['any other refusal', 'INTERNAL', REGISTRAR_SAVE_UNAVAILABLE]
   ])('says its own sentence for %s, and stays on the form', async (_label, code, sentence) => {
     stubGraphQL({ Registrar: saved(), UpdateRegistrar: refusedWithCode(code, 'a message of the service') })
-    const { router } = await renderRoute('/registrars/reg-1/edit')
+    const { router } = await renderRoute('/settings/registrars/reg-1/edit')
 
     await screen.findByLabelText('Name')
     press('Save registrar')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/registrars/reg-1/edit')
+    expect(router.state.location.pathname).toBe('/settings/registrars/reg-1/edit')
   })
 })

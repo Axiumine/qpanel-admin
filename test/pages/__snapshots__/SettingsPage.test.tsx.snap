@@ -28,14 +28,6 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
-            href="/registrars"
-          >
-            Registrars
-          </a>
-        </li>
-        <li>
-          <a
-            class="block rounded-box px-3 py-2 text-sm "
             href="/clients"
           >
             Clients
@@ -222,56 +214,220 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
         <div
           class="flex flex-col gap-6"
         >
-          <h1
-            class="text-2xl font-semibold"
+          <nav
+            aria-label="Settings sections"
+            class="flex flex-wrap gap-2 border-b border-line"
           >
-            Settings
-          </h1>
-          <div
-            class="card-grid"
-          >
-            <section
-              aria-labelledby=":id-0:"
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+            <a
+              aria-current="page"
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink active"
+              data-status="active"
+              href="/settings"
             >
-              <h2
-                class="text-lg font-semibold"
-                id=":id-0:"
+              General
+            </a>
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings/registrars"
+            >
+              Registrars
+            </a>
+          </nav>
+          <div
+            class="flex flex-col gap-6"
+          >
+            <h1
+              class="text-2xl font-semibold"
+            >
+              Settings
+            </h1>
+            <div
+              class="card-grid"
+            >
+              <section
+                aria-labelledby=":id-0:"
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
               >
-                Change password
-              </h2>
-              <form
-                class="flex flex-col gap-4"
-                novalidate=""
-              >
-                <div
-                  class="flex flex-col gap-1"
+                <h2
+                  class="text-lg font-semibold"
+                  id=":id-0:"
                 >
-                  <label
-                    class="text-sm font-medium"
-                    for=":id-1:"
-                  >
-                    Current password
-                  </label>
+                  Change password
+                </h2>
+                <form
+                  class="flex flex-col gap-4"
+                  novalidate=""
+                >
                   <div
-                    class="relative flex flex-col"
+                    class="flex flex-col gap-1"
                   >
-                    <input
-                      aria-invalid="false"
-                      autocapitalize="none"
-                      autocomplete="current-password"
-                      autocorrect="off"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
-                      id=":id-1:"
-                      name="currentPassword"
-                      spellcheck="false"
-                      type="password"
-                    />
+                    <label
+                      class="text-sm font-medium"
+                      for=":id-1:"
+                    >
+                      Current password
+                    </label>
+                    <div
+                      class="relative flex flex-col"
+                    >
+                      <input
+                        aria-invalid="false"
+                        autocapitalize="none"
+                        autocomplete="current-password"
+                        autocorrect="off"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        id=":id-1:"
+                        name="currentPassword"
+                        spellcheck="false"
+                        type="password"
+                      />
+                      <button
+                        aria-label="Show current password"
+                        class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                        data-state="closed"
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="flex flex-col gap-1"
+                  >
+                    <label
+                      class="text-sm font-medium"
+                      for=":id-2:"
+                    >
+                      New password
+                    </label>
+                    <div
+                      class="relative flex flex-col"
+                    >
+                      <input
+                        aria-describedby=":id-2:-message"
+                        aria-invalid="false"
+                        autocapitalize="none"
+                        autocomplete="new-password"
+                        autocorrect="off"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        id=":id-2:"
+                        name="newPassword"
+                        spellcheck="false"
+                        type="password"
+                      />
+                      <button
+                        aria-label="Show new password"
+                        class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                        data-state="closed"
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                    <p
+                      class="text-xs text-ink-muted"
+                      id=":id-2:-message"
+                    >
+                      At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+                    </p>
+                  </div>
+                  <div
+                    class="flex flex-col gap-1"
+                  >
+                    <label
+                      class="text-sm font-medium"
+                      for=":id-3:"
+                    >
+                      Repeat the new password
+                    </label>
+                    <div
+                      class="relative flex flex-col"
+                    >
+                      <input
+                        aria-invalid="false"
+                        autocapitalize="none"
+                        autocomplete="new-password"
+                        autocorrect="off"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        id=":id-3:"
+                        name="confirmPassword"
+                        spellcheck="false"
+                        type="password"
+                      />
+                      <button
+                        aria-label="Show repeated new password"
+                        class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                        data-state="closed"
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="flex justify-end"
+                  >
                     <button
-                      aria-label="Show current password"
-                      class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-                      data-state="closed"
-                      type="button"
+                      aria-label="Save new password"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                      type="submit"
                     >
                       <svg
                         aria-hidden="true"
@@ -285,44 +441,157 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                         viewBox="0 0 24 24"
                       >
                         <path
-                          d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                          d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
                         />
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="3"
+                        <path
+                          d="M17 21v-8H7v8"
+                        />
+                        <path
+                          d="M7 3v5h8"
                         />
                       </svg>
+                      Save
                     </button>
                   </div>
-                </div>
-                <div
-                  class="flex flex-col gap-1"
+                </form>
+              </section>
+              <section
+                aria-labelledby=":id-4:"
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <h2
+                  class="text-lg font-semibold"
+                  id=":id-4:"
                 >
-                  <label
-                    class="text-sm font-medium"
-                    for=":id-2:"
-                  >
-                    New password
-                  </label>
+                  Change email address
+                </h2>
+                <form
+                  class="flex flex-col gap-4"
+                  novalidate=""
+                >
                   <div
-                    class="relative flex flex-col"
+                    class="flex flex-col gap-1"
                   >
+                    <label
+                      class="text-sm font-medium"
+                      for=":id-5:"
+                    >
+                      New email address
+                    </label>
                     <input
-                      aria-describedby=":id-2:-message"
                       aria-invalid="false"
-                      autocapitalize="none"
-                      autocomplete="new-password"
-                      autocorrect="off"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
-                      id=":id-2:"
-                      name="newPassword"
-                      spellcheck="false"
-                      type="password"
+                      autocomplete="email"
+                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
+                      id=":id-5:"
+                      name="newEmail"
+                      type="email"
                     />
+                  </div>
+                  <div
+                    class="flex flex-col gap-1"
+                  >
+                    <label
+                      class="text-sm font-medium"
+                      for=":id-6:"
+                    >
+                      Current password
+                    </label>
+                    <div
+                      class="relative flex flex-col"
+                    >
+                      <input
+                        aria-invalid="false"
+                        autocapitalize="none"
+                        autocomplete="current-password"
+                        autocorrect="off"
+                        class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
+                        id=":id-6:"
+                        name="currentPassword"
+                        spellcheck="false"
+                        type="password"
+                      />
+                      <button
+                        aria-label="Show password for the email change"
+                        class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                        data-state="closed"
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="size-4"
+                          fill="none"
+                          focusable="false"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="flex justify-end"
+                  >
                     <button
-                      aria-label="Show new password"
-                      class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                      type="submit"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="size-4"
+                        fill="none"
+                        focusable="false"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        viewBox="0 0 24 24"
+                      >
+                        <rect
+                          height="14"
+                          rx="2"
+                          width="18"
+                          x="3"
+                          y="5"
+                        />
+                        <path
+                          d="m3 7 9 6 9-6"
+                        />
+                      </svg>
+                      Send link
+                    </button>
+                  </div>
+                </form>
+              </section>
+              <section
+                aria-labelledby=":id-7:"
+                class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
+              >
+                <h2
+                  class="text-lg font-semibold"
+                  id=":id-7:"
+                >
+                  ISO images
+                </h2>
+                <div
+                  class="flex flex-col gap-3"
+                >
+                  <div
+                    class="flex justify-end"
+                  >
+                    <button
+                      aria-label="Add ISO image"
+                      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
                       data-state="closed"
                       type="button"
                     >
@@ -338,276 +607,22 @@ exports[`the settings page > shows the two forms, inside the shell 1`] = `
                         viewBox="0 0 24 24"
                       >
                         <path
-                          d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                          d="M12 5v14"
                         />
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="3"
+                        <path
+                          d="M5 12h14"
                         />
                       </svg>
                     </button>
                   </div>
                   <p
-                    class="text-xs text-ink-muted"
-                    id=":id-2:-message"
+                    class="text-sm text-ink-muted"
                   >
-                    At least 12 characters, mixing three of: lower-case letters, upper-case letters, digits and symbols.
+                    No ISO images yet.
                   </p>
                 </div>
-                <div
-                  class="flex flex-col gap-1"
-                >
-                  <label
-                    class="text-sm font-medium"
-                    for=":id-3:"
-                  >
-                    Repeat the new password
-                  </label>
-                  <div
-                    class="relative flex flex-col"
-                  >
-                    <input
-                      aria-invalid="false"
-                      autocapitalize="none"
-                      autocomplete="new-password"
-                      autocorrect="off"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
-                      id=":id-3:"
-                      name="confirmPassword"
-                      spellcheck="false"
-                      type="password"
-                    />
-                    <button
-                      aria-label="Show repeated new password"
-                      class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-                      data-state="closed"
-                      type="button"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        class="size-4"
-                        fill="none"
-                        focusable="false"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="1.75"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
-                        />
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="3"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                <div
-                  class="flex justify-end"
-                >
-                  <button
-                    aria-label="Save new password"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                    type="submit"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="size-4"
-                      fill="none"
-                      focusable="false"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.75"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-                      />
-                      <path
-                        d="M17 21v-8H7v8"
-                      />
-                      <path
-                        d="M7 3v5h8"
-                      />
-                    </svg>
-                    Save
-                  </button>
-                </div>
-              </form>
-            </section>
-            <section
-              aria-labelledby=":id-4:"
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <h2
-                class="text-lg font-semibold"
-                id=":id-4:"
-              >
-                Change email address
-              </h2>
-              <form
-                class="flex flex-col gap-4"
-                novalidate=""
-              >
-                <div
-                  class="flex flex-col gap-1"
-                >
-                  <label
-                    class="text-sm font-medium"
-                    for=":id-5:"
-                  >
-                    New email address
-                  </label>
-                  <input
-                    aria-invalid="false"
-                    autocomplete="email"
-                    class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger"
-                    id=":id-5:"
-                    name="newEmail"
-                    type="email"
-                  />
-                </div>
-                <div
-                  class="flex flex-col gap-1"
-                >
-                  <label
-                    class="text-sm font-medium"
-                    for=":id-6:"
-                  >
-                    Current password
-                  </label>
-                  <div
-                    class="relative flex flex-col"
-                  >
-                    <input
-                      aria-invalid="false"
-                      autocapitalize="none"
-                      autocomplete="current-password"
-                      autocorrect="off"
-                      class="rounded-box border border-line bg-surface px-3 py-2 text-sm aria-invalid:border-danger pr-10"
-                      id=":id-6:"
-                      name="currentPassword"
-                      spellcheck="false"
-                      type="password"
-                    />
-                    <button
-                      aria-label="Show password for the email change"
-                      class="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-box px-3 text-ink-muted hover:text-ink"
-                      data-state="closed"
-                      type="button"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        class="size-4"
-                        fill="none"
-                        focusable="false"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="1.75"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
-                        />
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="3"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                <div
-                  class="flex justify-end"
-                >
-                  <button
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                    type="submit"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="size-4"
-                      fill="none"
-                      focusable="false"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.75"
-                      viewBox="0 0 24 24"
-                    >
-                      <rect
-                        height="14"
-                        rx="2"
-                        width="18"
-                        x="3"
-                        y="5"
-                      />
-                      <path
-                        d="m3 7 9 6 9-6"
-                      />
-                    </svg>
-                    Send link
-                  </button>
-                </div>
-              </form>
-            </section>
-            <section
-              aria-labelledby=":id-7:"
-              class="flex flex-col gap-4 rounded-box border border-line bg-surface p-6"
-            >
-              <h2
-                class="text-lg font-semibold"
-                id=":id-7:"
-              >
-                ISO images
-              </h2>
-              <div
-                class="flex flex-col gap-3"
-              >
-                <div
-                  class="flex justify-end"
-                >
-                  <button
-                    aria-label="Add ISO image"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-                    data-state="closed"
-                    type="button"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="size-4"
-                      fill="none"
-                      focusable="false"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.75"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M12 5v14"
-                      />
-                      <path
-                        d="M5 12h14"
-                      />
-                    </svg>
-                  </button>
-                </div>
-                <p
-                  class="text-sm text-ink-muted"
-                >
-                  No ISO images yet.
-                </p>
-              </div>
-            </section>
+              </section>
+            </div>
           </div>
         </div>
       </main>

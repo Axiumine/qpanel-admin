@@ -12,7 +12,7 @@ import type { RegistrarFormValues } from '@/registrars/schemas'
 
 const NEW_REGISTRAR = { name: '', websiteUrl: '', iconDataUrl: null } as const
 
-/** `/registrars/new`: a new registrar. Saving goes back to the list. */
+/** `/settings/registrars/new`: a new registrar. Saving goes back to the list. */
 export const RegistrarCreatePage = () => {
   const client = useClient()
   const router = useRouter()
@@ -24,7 +24,7 @@ export const RegistrarCreatePage = () => {
 
     if (result.data?.createRegistrar === undefined) return registrarSaveFailure(result.error)
 
-    await router.navigate({ to: '/registrars' })
+    await router.navigate({ to: '/settings/registrars' })
     return null
   }
 

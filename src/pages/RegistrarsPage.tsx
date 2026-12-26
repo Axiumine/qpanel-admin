@@ -41,7 +41,7 @@ const SORT_FIELDS: Readonly<Partial<Record<string, RegistrarSortField>>> = {
 }
 
 /**
- * `/registrars`: the registrars, a page at a time. Search, sort and page are the service's work (the table registers none of the
+ * `/settings/registrars`: the registrars, a page at a time. Search, sort and page are the service's work (the table registers none of the
  * features that would do them here), and any of the three starts again from the first page.
  *
  * The query always asks the service (`network-only`): a list drawn from the cache after a registrar was created, edited or deleted
@@ -89,7 +89,7 @@ export const RegistrarsPage = () => {
         return (
           <div className="flex gap-2">
             <IconButton asChild label={`Edit registrar ${row.name}`} tooltip="Edit registrar">
-              <Link to="/registrars/$id/edit" params={{ id: row.id }}>
+              <Link to="/settings/registrars/$id/edit" params={{ id: row.id }}>
                 <IconPen />
               </Link>
             </IconButton>
@@ -113,7 +113,7 @@ export const RegistrarsPage = () => {
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Registrars</h1>
         <IconButton asChild variant="primary" label="New registrar">
-          <Link to="/registrars/new">
+          <Link to="/settings/registrars/new">
             <IconPlus />
           </Link>
         </IconButton>

@@ -10,6 +10,7 @@ import type { GraphQLCall, GraphQLReply } from '../helpers/graphql'
 import { codedError, refusedBy, refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectPasswordToggle, expectSaveButton, expectSaveOff, expectWordButton } from '../helpers/icons'
 import { stubLocationAssign } from '../helpers/location'
+import { registrarsPage } from '../helpers/registrars'
 import { renderRoute } from '../helpers/render'
 import { findAnyToast, findToast, shownToasts } from '../helpers/toasts'
 
@@ -610,5 +611,47 @@ describe('an email change refused after the page was left', () => {
     release()
 
     expect(await screen.findByText(/^Earlier action not done. /)).toBeInTheDocument()
+  })
+})
+
+describe('the sections of the settings', () => {
+  const tabs = () => within(screen.getByRole('navigation', { name: 'Settings sections' }))
+  const tab = (name: string) => tabs().getByRole('link', { name })
+
+  it('are tabs, with the General one open on the settings themselves', async () => {
+    stubGraphQL({})
+    await renderRoute('/settings')
+
+    expect(
+      tabs()
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')])
+    ).toEqual([
+      ['General', '/settings'],
+      ['Registrars', '/settings/registrars']
+    ])
+    expect(tab('General')).toHaveAttribute('aria-current', 'page')
+    expect(tab('Registrars')).not.toHaveAttribute('aria-current')
+  })
+
+  it('lead to the registrars, and the sidebar stays on Settings', async () => {
+    stubGraphQL({ Registrars: registrarsPage([]) })
+    const { router } = await renderRoute('/settings')
+
+    fireEvent.click(tab('Registrars'))
+
+    await screen.findByRole('heading', { level: 1, name: 'Registrars' })
+    expect(router.state.location.pathname).toBe('/settings/registrars')
+    expect(tab('Registrars')).toHaveAttribute('aria-current', 'page')
+    expect(tab('General')).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
+  })
+
+  it('keep a section open on the pages below it', async () => {
+    stubGraphQL({})
+    await renderRoute('/settings/registrars/new')
+
+    expect(tab('Registrars')).toHaveAttribute('aria-current', 'page')
+    expect(tab('General')).not.toHaveAttribute('aria-current')
   })
 })

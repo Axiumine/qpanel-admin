@@ -13,10 +13,10 @@ import { registrarLoadFailure, registrarSaveFailure } from '@/registrars/message
 import type { RegistrarFormValues } from '@/registrars/schemas'
 
 /** The route of this page, for its params. */
-const route = getRouteApi('/app/registrars/$id/edit')
+const route = getRouteApi('/app/settings/registrars/$id/edit')
 
 /**
- * `/registrars/$id/edit`: one registrar, in the form. The form is built once the registrar has been read, because it starts from what
+ * `/settings/registrars/$id/edit`: one registrar, in the form. The form is built once the registrar has been read, because it starts from what
  * is saved; a row that is gone (`NOT_FOUND`) says so and offers no form.
  *
  * The query always asks the service (`network-only`): an edit form that started from a cached copy of what another tab has changed
@@ -40,7 +40,7 @@ export const RegistrarEditPage = () => {
 
     if (result.data?.updateRegistrar === undefined) return registrarSaveFailure(result.error)
 
-    await router.navigate({ to: '/registrars' })
+    await router.navigate({ to: '/settings/registrars' })
     return null
   }
 

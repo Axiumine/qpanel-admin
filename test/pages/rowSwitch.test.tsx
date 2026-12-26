@@ -56,7 +56,7 @@ const EDIT_PAGES: readonly EditPage[] = [
   },
   {
     label: 'registrar',
-    path: (number) => `/registrars/reg-${String(number)}/edit`,
+    path: (number) => `/settings/registrars/reg-${String(number)}/edit`,
     query: 'Registrar',
     answer: (number) => ({ data: { registrar: registrar(number, { name: NAME(number) }) } }),
     others: {},

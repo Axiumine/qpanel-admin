@@ -27,14 +27,6 @@ exports[`SideMenu > lights nothing when the path belongs to no section 1`] = `
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
           href="/clients"
         >
           Clients
@@ -120,14 +112,6 @@ exports[`SideMenu > lists the audit log before the settings, and lights it on it
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
           href="/clients"
         >
           Clients
@@ -186,7 +170,7 @@ exports[`SideMenu > lists the audit log before the settings, and lights it on it
 </div>
 `;
 
-exports[`SideMenu > lists the clients after the registrars, and lights them on their own pages only 1`] = `
+exports[`SideMenu > lists the clients after the dashboard, and lights them on their own pages only 1`] = `
 <div>
   <nav
     aria-label="Main menu"
@@ -208,14 +192,6 @@ exports[`SideMenu > lists the clients after the registrars, and lights them on t
           href="/"
         >
           Dashboard
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
         </a>
       </li>
       <li>
@@ -306,14 +282,6 @@ exports[`SideMenu > lists the datacenters after the domains, and lights them on 
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
           href="/clients"
         >
           Clients
@@ -394,14 +362,6 @@ exports[`SideMenu > lists the domains after the clients, and lights them on thei
           href="/"
         >
           Dashboard
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
         </a>
       </li>
       <li>
@@ -492,14 +452,6 @@ exports[`SideMenu > lists the instances after the datacenters, and lights them o
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
           href="/clients"
         >
           Clients
@@ -524,99 +476,6 @@ exports[`SideMenu > lists the instances after the datacenters, and lights them o
       <li>
         <a
           class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white"
-          href="/instances"
-        >
-          Instances
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/ssh-identities"
-        >
-          SSH identities
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/audit"
-        >
-          Audit log
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/settings"
-        >
-          Settings
-        </a>
-      </li>
-    </ul>
-  </nav>
-</div>
-`;
-
-exports[`SideMenu > lists the registrars below the dashboard, and lights them on their own pages only 1`] = `
-<div>
-  <nav
-    aria-label="Main menu"
-    class="flex h-full w-56 shrink-0 flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-ink max-md:hidden"
-  >
-    <p
-      class="mb-6 text-lg font-bold tracking-tight text-white"
-    >
-      qPanel
-    </p>
-    <ul
-      class="flex flex-col gap-1"
-    >
-      <li>
-        <a
-          aria-current="page"
-          class="block rounded-box px-3 py-2 text-sm  active"
-          data-status="active"
-          href="/"
-        >
-          Dashboard
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white"
-          href="/registrars"
-        >
-          Registrars
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/clients"
-        >
-          Clients
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/domains"
-        >
-          Domains
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/datacenters"
-        >
-          Datacenters
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
           href="/instances"
         >
           Instances
@@ -673,14 +532,6 @@ exports[`SideMenu > lists the sections and lights the one the admin is standing 
           href="/"
         >
           Dashboard
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
         </a>
       </li>
       <li>
@@ -766,14 +617,6 @@ exports[`SideMenu > lists the settings last, and lights them on their own path o
           href="/"
         >
           Dashboard
-        </a>
-      </li>
-      <li>
-        <a
-          class="block rounded-box px-3 py-2 text-sm "
-          href="/registrars"
-        >
-          Registrars
         </a>
       </li>
       <li>

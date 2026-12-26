@@ -27,16 +27,6 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
         </li>
         <li>
           <a
-            aria-current="page"
-            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
-            data-status="active"
-            href="/registrars"
-          >
-            Registrars
-          </a>
-        </li>
-        <li>
-          <a
             class="block rounded-box px-3 py-2 text-sm "
             href="/clients"
           >
@@ -85,7 +75,9 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
         </li>
         <li>
           <a
-            class="block rounded-box px-3 py-2 text-sm "
+            aria-current="page"
+            class="block rounded-box px-3 py-2 text-sm bg-sidebar-active font-semibold text-white active"
+            data-status="active"
             href="/settings"
           >
             Settings
@@ -220,439 +212,462 @@ exports[`the registrars page > lists the registrars, in the shell, and asks for 
         class="relative flex-1 overflow-auto p-6 max-md:p-4"
       >
         <div
-          class="flex flex-col gap-4"
+          class="flex flex-col gap-6"
         >
-          <div
-            class="flex items-center justify-between gap-4"
+          <nav
+            aria-label="Settings sections"
+            class="flex flex-wrap gap-2 border-b border-line"
           >
-            <h1
-              class="text-2xl font-semibold"
+            <a
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink"
+              href="/settings"
+            >
+              General
+            </a>
+            <a
+              aria-current="page"
+              class="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-muted aria-[current=page]:border-brand aria-[current=page]:text-ink active"
+              data-status="active"
+              href="/settings/registrars"
             >
               Registrars
-            </h1>
-            <a
-              aria-label="New registrar"
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-              data-state="closed"
-              href="/registrars/new"
-            >
-              <svg
-                aria-hidden="true"
-                class="size-4"
-                fill="none"
-                focusable="false"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.75"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M12 5v14"
-                />
-                <path
-                  d="M5 12h14"
-                />
-              </svg>
             </a>
-          </div>
-          <form
-            class="flex items-end gap-2"
-            role="search"
-          >
-            <div
-              class="flex flex-col gap-1"
-            >
-              <label
-                class="text-sm font-medium"
-                for=":id-0:"
-              >
-                Search registrars
-              </label>
-              <input
-                class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
-                id=":id-0:"
-                type="search"
-                value=""
-              />
-            </div>
-            <button
-              aria-label="Search registrars now"
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
-              data-state="closed"
-              type="submit"
-            >
-              <svg
-                aria-hidden="true"
-                class="size-4"
-                fill="none"
-                focusable="false"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.75"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="7"
-                />
-                <path
-                  d="m20 20-4-4"
-                />
-              </svg>
-            </button>
-          </form>
-          <div
-            class="@container overflow-x-auto rounded-box border border-line bg-surface"
-          >
-            <table
-              aria-label="Registrars"
-              class="stacked w-full text-left text-xs @3xl:text-sm"
-            >
-              <thead>
-                <tr>
-                  <th
-                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
-                    scope="col"
-                  >
-                    <button
-                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
-                      data-state="closed"
-                      type="button"
-                    >
-                      Name
-                      <span
-                        aria-hidden="true"
-                        class="text-ink-muted"
-                      >
-                        ↕
-                      </span>
-                    </button>
-                  </th>
-                  <th
-                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
-                    scope="col"
-                  >
-                    <button
-                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
-                      data-state="closed"
-                      type="button"
-                    >
-                      Website
-                      <span
-                        aria-hidden="true"
-                        class="text-ink-muted"
-                      >
-                        ↕
-                      </span>
-                    </button>
-                  </th>
-                  <th
-                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
-                    scope="col"
-                  >
-                    <button
-                      class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
-                      data-state="closed"
-                      type="button"
-                    >
-                      Created
-                      <span
-                        aria-hidden="true"
-                        class="text-ink-muted"
-                      >
-                        ↕
-                      </span>
-                    </button>
-                  </th>
-                  <th
-                    class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
-                    scope="col"
-                  >
-                    <span
-                      class="sr-only"
-                    >
-                      Actions
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  class="border-b border-line last:border-b-0"
-                >
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                    data-label="Name"
-                  >
-                    <span
-                      class="flex items-center gap-2"
-                    >
-                      <span
-                        class="flex size-8 shrink-0"
-                      >
-                        <img
-                          alt=""
-                          class="size-8 object-contain"
-                          src="data:image/png;base64,iVBORw0KGgo="
-                        />
-                      </span>
-                      Registrar 1
-                    </span>
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                    data-label="Website"
-                  >
-                    <a
-                      class="block max-w-40 truncate @3xl:max-w-80 text-brand underline"
-                      href="https://registrar-1.example.test/"
-                      rel="noopener noreferrer"
-                      target="_blank"
-                      title="https://registrar-1.example.test"
-                    >
-                      https://registrar-1.example.test
-                    </a>
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                    data-label="Created"
-                  >
-                    28/11/2026
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                  >
-                    <div
-                      class="flex gap-2"
-                    >
-                      <a
-                        aria-label="Edit registrar Registrar 1"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                        data-state="closed"
-                        href="/registrars/reg-1/edit"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="size-4"
-                          fill="none"
-                          focusable="false"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="1.75"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            d="M12 20h9"
-                          />
-                          <path
-                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-                          />
-                        </svg>
-                      </a>
-                      <button
-                        aria-expanded="false"
-                        aria-haspopup="dialog"
-                        aria-label="Delete registrar Registrar 1"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
-                        data-state="closed"
-                        type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="size-4"
-                          fill="none"
-                          focusable="false"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="1.75"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            d="M4 7h16"
-                          />
-                          <path
-                            d="M9 7V4h6v3"
-                          />
-                          <path
-                            d="m6 7 1 13h10l1-13"
-                          />
-                          <path
-                            d="M10 11v6"
-                          />
-                          <path
-                            d="M14 11v6"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                <tr
-                  class="border-b border-line last:border-b-0"
-                >
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                    data-label="Name"
-                  >
-                    <span
-                      class="flex items-center gap-2"
-                    >
-                      <span
-                        class="flex size-8 shrink-0"
-                      />
-                      Registrar 2
-                    </span>
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                    data-label="Website"
-                  >
-                    —
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                    data-label="Created"
-                  >
-                    28/11/2026
-                  </td>
-                  <td
-                    class="px-2 py-2 align-middle @3xl:px-3"
-                  >
-                    <div
-                      class="flex gap-2"
-                    >
-                      <a
-                        aria-label="Edit registrar Registrar 2"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                        data-state="closed"
-                        href="/registrars/reg-2/edit"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="size-4"
-                          fill="none"
-                          focusable="false"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="1.75"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            d="M12 20h9"
-                          />
-                          <path
-                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-                          />
-                        </svg>
-                      </a>
-                      <button
-                        aria-expanded="false"
-                        aria-haspopup="dialog"
-                        aria-label="Delete registrar Registrar 2"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
-                        data-state="closed"
-                        type="button"
-                      >
-                        <svg
-                          aria-hidden="true"
-                          class="size-4"
-                          fill="none"
-                          focusable="false"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="1.75"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            d="M4 7h16"
-                          />
-                          <path
-                            d="M9 7V4h6v3"
-                          />
-                          <path
-                            d="m6 7 1 13h10l1-13"
-                          />
-                          <path
-                            d="M10 11v6"
-                          />
-                          <path
-                            d="M14 11v6"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <nav
-            aria-label="Pagination"
-            class="flex items-center justify-between gap-4 text-sm"
-          >
-            <p
-              aria-live="polite"
-            >
-              1–2 of 2
-            </p>
-            <div
-              class="flex gap-2"
-            >
-              <button
-                aria-disabled="true"
-                aria-label="Previous page"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                data-state="closed"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="m15 18-6-6 6-6"
-                  />
-                </svg>
-              </button>
-              <button
-                aria-disabled="true"
-                aria-label="Next page"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
-                data-state="closed"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="size-4"
-                  fill="none"
-                  focusable="false"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.75"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="m9 18 6-6-6-6"
-                  />
-                </svg>
-              </button>
-            </div>
           </nav>
+          <div
+            class="flex flex-col gap-4"
+          >
+            <div
+              class="flex items-center justify-between gap-4"
+            >
+              <h1
+                class="text-2xl font-semibold"
+              >
+                Registrars
+              </h1>
+              <a
+                aria-label="New registrar"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                data-state="closed"
+                href="/settings/registrars/new"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 5v14"
+                  />
+                  <path
+                    d="M5 12h14"
+                  />
+                </svg>
+              </a>
+            </div>
+            <form
+              class="flex items-end gap-2"
+              role="search"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium"
+                  for=":id-0:"
+                >
+                  Search registrars
+                </label>
+                <input
+                  class="rounded-box border border-line bg-surface px-3 py-2 text-sm"
+                  id=":id-0:"
+                  type="search"
+                  value=""
+                />
+              </div>
+              <button
+                aria-label="Search registrars now"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-transparent bg-brand text-white hover:bg-brand-strong"
+                data-state="closed"
+                type="submit"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="size-4"
+                  fill="none"
+                  focusable="false"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="7"
+                  />
+                  <path
+                    d="m20 20-4-4"
+                  />
+                </svg>
+              </button>
+            </form>
+            <div
+              class="@container overflow-x-auto rounded-box border border-line bg-surface"
+            >
+              <table
+                aria-label="Registrars"
+                class="stacked w-full text-left text-xs @3xl:text-sm"
+              >
+                <thead>
+                  <tr>
+                    <th
+                      class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
+                      scope="col"
+                    >
+                      <button
+                        class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                        data-state="closed"
+                        type="button"
+                      >
+                        Name
+                        <span
+                          aria-hidden="true"
+                          class="text-ink-muted"
+                        >
+                          ↕
+                        </span>
+                      </button>
+                    </th>
+                    <th
+                      class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
+                      scope="col"
+                    >
+                      <button
+                        class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                        data-state="closed"
+                        type="button"
+                      >
+                        Website
+                        <span
+                          aria-hidden="true"
+                          class="text-ink-muted"
+                        >
+                          ↕
+                        </span>
+                      </button>
+                    </th>
+                    <th
+                      class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
+                      scope="col"
+                    >
+                      <button
+                        class="relative inline-flex cursor-pointer items-center gap-1 text-left font-semibold select-none"
+                        data-state="closed"
+                        type="button"
+                      >
+                        Created
+                        <span
+                          aria-hidden="true"
+                          class="text-ink-muted"
+                        >
+                          ↕
+                        </span>
+                      </button>
+                    </th>
+                    <th
+                      class="border-b border-line px-2 py-2 font-semibold @3xl:px-3"
+                      scope="col"
+                    >
+                      <span
+                        class="sr-only"
+                      >
+                        Actions
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    class="border-b border-line last:border-b-0"
+                  >
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                      data-label="Name"
+                    >
+                      <span
+                        class="flex items-center gap-2"
+                      >
+                        <span
+                          class="flex size-8 shrink-0"
+                        >
+                          <img
+                            alt=""
+                            class="size-8 object-contain"
+                            src="data:image/png;base64,iVBORw0KGgo="
+                          />
+                        </span>
+                        Registrar 1
+                      </span>
+                    </td>
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                      data-label="Website"
+                    >
+                      <a
+                        class="block max-w-40 truncate @3xl:max-w-80 text-brand underline"
+                        href="https://registrar-1.example.test/"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title="https://registrar-1.example.test"
+                      >
+                        https://registrar-1.example.test
+                      </a>
+                    </td>
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                      data-label="Created"
+                    >
+                      28/11/2026
+                    </td>
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                    >
+                      <div
+                        class="flex gap-2"
+                      >
+                        <a
+                          aria-label="Edit registrar Registrar 1"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          data-state="closed"
+                          href="/settings/registrars/reg-1/edit"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="size-4"
+                            fill="none"
+                            focusable="false"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M12 20h9"
+                            />
+                            <path
+                              d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                            />
+                          </svg>
+                        </a>
+                        <button
+                          aria-expanded="false"
+                          aria-haspopup="dialog"
+                          aria-label="Delete registrar Registrar 1"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                          data-state="closed"
+                          type="button"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="size-4"
+                            fill="none"
+                            focusable="false"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M4 7h16"
+                            />
+                            <path
+                              d="M9 7V4h6v3"
+                            />
+                            <path
+                              d="m6 7 1 13h10l1-13"
+                            />
+                            <path
+                              d="M10 11v6"
+                            />
+                            <path
+                              d="M14 11v6"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr
+                    class="border-b border-line last:border-b-0"
+                  >
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                      data-label="Name"
+                    >
+                      <span
+                        class="flex items-center gap-2"
+                      >
+                        <span
+                          class="flex size-8 shrink-0"
+                        />
+                        Registrar 2
+                      </span>
+                    </td>
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                      data-label="Website"
+                    >
+                      —
+                    </td>
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                      data-label="Created"
+                    >
+                      28/11/2026
+                    </td>
+                    <td
+                      class="px-2 py-2 align-middle @3xl:px-3"
+                    >
+                      <div
+                        class="flex gap-2"
+                      >
+                        <a
+                          aria-label="Edit registrar Registrar 2"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                          data-state="closed"
+                          href="/settings/registrars/reg-2/edit"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="size-4"
+                            fill="none"
+                            focusable="false"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M12 20h9"
+                            />
+                            <path
+                              d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                            />
+                          </svg>
+                        </a>
+                        <button
+                          aria-expanded="false"
+                          aria-haspopup="dialog"
+                          aria-label="Delete registrar Registrar 2"
+                          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-danger hover:bg-canvas"
+                          data-state="closed"
+                          type="button"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="size-4"
+                            fill="none"
+                            focusable="false"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.75"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M4 7h16"
+                            />
+                            <path
+                              d="M9 7V4h6v3"
+                            />
+                            <path
+                              d="m6 7 1 13h10l1-13"
+                            />
+                            <path
+                              d="M10 11v6"
+                            />
+                            <path
+                              d="M14 11v6"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <nav
+              aria-label="Pagination"
+              class="flex items-center justify-between gap-4 text-sm"
+            >
+              <p
+                aria-live="polite"
+              >
+                1–2 of 2
+              </p>
+              <div
+                class="flex gap-2"
+              >
+                <button
+                  aria-disabled="true"
+                  aria-label="Previous page"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                  data-state="closed"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    focusable="false"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="m15 18-6-6 6-6"
+                    />
+                  </svg>
+                </button>
+                <button
+                  aria-disabled="true"
+                  aria-label="Next page"
+                  class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-box size-9.5 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-canvas"
+                  data-state="closed"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    focusable="false"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="m9 18 6-6-6-6"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </nav>
+          </div>
         </div>
       </main>
     </div>

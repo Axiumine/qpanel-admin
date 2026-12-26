@@ -48,7 +48,7 @@ export const RegistrarForm = ({ initial, submitLabel, onSave }: RegistrarFormPro
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-box border border-line bg-surface p-6">
       <FormCorner>
         <IconButton asChild label="Cancel registrar form">
-          <Link to="/registrars">
+          <Link to="/settings/registrars">
             <IconX />
           </Link>
         </IconButton>

@@ -28,14 +28,6 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
         <li>
           <a
             class="block rounded-box px-3 py-2 text-sm "
-            href="/registrars"
-          >
-            Registrars
-          </a>
-        </li>
-        <li>
-          <a
-            class="block rounded-box px-3 py-2 text-sm "
             href="/clients"
           >
             Clients

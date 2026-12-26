@@ -193,7 +193,7 @@ const SettingsSection = ({ title, children }: { title: string; children: ReactNo
   )
 }
 
-/** The settings of the one admin: the password, the email address and the ISO images of the servers. */
+/** `/settings`, the General tab: the password and the email address of the one admin, and the ISO images of the servers. */
 export const SettingsPage = () => (
   <div className="flex flex-col gap-6">
     <h1 className="text-2xl font-semibold">Settings</h1>

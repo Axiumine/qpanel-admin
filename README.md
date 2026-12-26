@@ -16,10 +16,10 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/` | Dashboard, inside the app shell (sidebar, header, main): the figures of clients, domains, expiry, revenue, old passwords, database instances and application databases | restores the session from the refresh cookie first; with none, redirects to `/login?redirect=<where you were going>` |
 | `/login` | Log in: email, password, "keep me signed in for 30 days" | none; sends the visitor to `/setup` while `setupStatus` says there is no admin |
 | `/setup` | First-run setup: email, password typed twice, the setup token the service prints at boot | none; sends the visitor to `/login` once `setupStatus` says the admin exists |
-| `/settings` | Settings, inside the app shell and the sidebar: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
-| `/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
-| `/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
-| `/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
+| `/settings` | Settings, inside the app shell and the sidebar, under its tabs (*General*, *Registrars*). *General*: change the password, change the email address, keep the list of ISO images | the same guard as `/` |
+| `/settings/registrars` | Registrars: the list (search, sort, paging, icon thumbnails), edit and delete per row | the same guard as `/` |
+| `/settings/registrars/new` | New registrar: name, website, icon | the same guard as `/` |
+| `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
@@ -72,7 +72,9 @@ confirm button calls `logoutAll`.
   the call fails**: a logout the server could refuse would leave a person who asked to leave looking at a signed-in screen. Only a
   `true` answer confirms it; otherwise the page is `/login?signout=unconfirmed`, which says "The server did not confirm the sign-out,
   so a session may still be open. Log in and use "Sign out everywhere" to end every session."
-- **Settings** (`/settings`, `src/pages/SettingsPage.tsx`). *ISO images* (`src/components/isoImages/`): the images a server can be installed
+- **Settings** (`/settings`). Every page under it has the same tabs (`src/components/settings/SettingsLayout.tsx`): a new section is one row of its
+  `SECTIONS` table and its routes as children of `settingsRoute` (`src/router.tsx`). The sidebar keeps Settings lit on all of them. *General*
+  (`src/pages/SettingsPage.tsx`) is what follows. *ISO images* (`src/components/isoImages/`): the images a server can be installed
   from, each a name and an optional icon (as a registrar's), added, edited and deleted in place; one a server still names is not deleted. A server's
   form picks from them, beside its CPUs, RAM, disks (size and HDD, SATA or NVMe), monthly price and renewal period, all optional; the server's page
   shows them under *Server info*. And two forms, each sent with `client.mutation(...).toPromise()`, and each emptying its
@@ -151,7 +153,7 @@ that confirms in a popup, the one that saves a form (below, "Forms") and the two
 | Confirm new email address | check mark |
 | Send link (the email change, with the words) | envelope |
 
-**What keeps its words** is data or a label rather than an action: the side menu and a client's tabs (navigation), the sortable column headers
+**What keeps its words** is data or a label rather than an action: the side menu, the tabs of a client and of Settings (navigation), the sortable column headers
 (which have a tooltip all the same, §Sorting tables), the names
 in lists, trees, details and statistics that link to their page, the other links inside a sentence (a website, "Back to the dashboard", the setup page's
 "Go to the login page"), and the expiry filter's "30 days", "60 days", "90 days" and "Any time", which are the values of a choice.
@@ -270,7 +272,8 @@ connection panel's notes about the mask.
 
 ## Registrars
 
-The pages of `registrars`, `registrar`, `createRegistrar`, `updateRegistrar` and `deleteRegistrar` (the resource service, `src/modules/registrar/`).
+A tab of Settings (`/settings/registrars`), not a section of the sidebar. The pages of `registrars`, `registrar`, `createRegistrar`,
+`updateRegistrar` and `deleteRegistrar` (the resource service, `src/modules/registrar/`).
 
 - **The list** (`src/pages/RegistrarsPage.tsx`) is a TanStack Table (`src/components/ui/DataTable.tsx`) of one page of 25 rows. The table registers
   no feature: search, sort and paging are the service's work, and the page holds them in component state (`src/lists/`), so a list

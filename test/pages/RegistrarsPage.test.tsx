@@ -27,11 +27,12 @@ describe('the registrars page', () => {
     const stub = stubGraphQL({
       Registrars: registrarsPage([registrar(1, { iconDataUrl: ICON_DATA_URL }), registrar(2, { websiteUrl: null })], 2)
     })
-    const { container } = await renderRoute('/registrars')
+    const { container } = await renderRoute('/settings/registrars')
 
     await screen.findByRole('table', { name: 'Registrars' })
     expect(screen.getByRole('heading', { level: 1, name: 'Registrars' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Registrars' })).toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
+    expect(screen.getByRole('link', { name: 'Registrars' })).toHaveAttribute('aria-current', 'page')
     expect(names()).toEqual(['Registrar 1', 'Registrar 2'])
     expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
     expect(stub.calls).toHaveLength(1)
@@ -46,7 +47,7 @@ describe('the registrars page', () => {
 
   it('says it is loading until the first answer', async () => {
     stubGraphQL({ Registrars: { pending: true } })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Loading the registrars…')
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
@@ -54,7 +55,7 @@ describe('the registrars page', () => {
 
   it('shows the website as a link that opens apart, and a dash where there is none', async () => {
     stubGraphQL({ Registrars: registrarsPage([registrar(1), registrar(2, { websiteUrl: null })]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
     await screen.findByRole('table')
 
     const link = within(rowOf('Registrar 1')).getByRole('link', { name: 'https://registrar-1.example.test' })
@@ -78,7 +79,7 @@ describe('the registrars page', () => {
     'HTTPS://REGISTRAR.EXAMPLE.TEST'
   ])('shows %s as plain text unless it is a web address, and never as the href of a link', async (websiteUrl) => {
     stubGraphQL({ Registrars: registrarsPage([registrar(1, { websiteUrl })]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
     await screen.findByRole('table')
 
     const row = rowOf('Registrar 1')
@@ -92,7 +93,7 @@ describe('the registrars page', () => {
 
   it('shows the created day, and a thumbnail before the name where the registrar has an icon', async () => {
     stubGraphQL({ Registrars: registrarsPage([registrar(1, { iconDataUrl: ICON_DATA_URL }), registrar(2)]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
     await screen.findByRole('table')
 
     const [withIcon, without] = [rowOf('Registrar 1'), rowOf('Registrar 2')] as [HTMLElement, HTMLElement]
@@ -112,7 +113,7 @@ describe('the registrars page', () => {
 
   it('says so when nothing matches', async () => {
     stubGraphQL({ Registrars: registrarsPage([]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
 
     expect(await screen.findByText('No registrars found.')).toBeInTheDocument()
     expect(screen.getByText('0–0 of 0')).toBeInTheDocument()
@@ -120,7 +121,7 @@ describe('the registrars page', () => {
 
   it('says a fixed sentence when the list cannot be read, never the service text', async () => {
     stubGraphQL({ Registrars: refusedWithCode('INTERNAL', 'a message of the service') })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(REGISTRARS_LOAD_UNAVAILABLE)
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
@@ -130,17 +131,20 @@ describe('the registrars page', () => {
 
   it('links to the new registrar form and to the edit form of a row', async () => {
     stubGraphQL({ Registrars: registrarsPage([registrar(7)]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
     await screen.findByRole('table')
 
-    expect(screen.getByRole('link', { name: 'New registrar' })).toHaveAttribute('href', '/registrars/new')
+    expect(screen.getByRole('link', { name: 'New registrar' })).toHaveAttribute('href', '/settings/registrars/new')
     expectIconButton(screen.getByRole('link', { name: 'New registrar' }), 'New registrar', IconPlus, 'primary')
-    expect(screen.getByRole('link', { name: 'Edit registrar Registrar 7' })).toHaveAttribute('href', '/registrars/reg-7/edit')
+    expect(screen.getByRole('link', { name: 'Edit registrar Registrar 7' })).toHaveAttribute(
+      'href',
+      '/settings/registrars/reg-7/edit'
+    )
   })
 
   it('offers the actions of a row as icons: a link to edit it and a button to delete it', async () => {
     stubGraphQL({ Registrars: registrarsPage([registrar(7)]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
     await screen.findByRole('table')
 
     expectIconButton(screen.getByRole('link', { name: 'Edit registrar Registrar 7' }), 'Edit registrar', IconPen)
@@ -149,7 +153,7 @@ describe('the registrars page', () => {
 
   it('asks the service again each time it is opened', async () => {
     const stub = stubGraphQL({ Registrars: registrarsPage([registrar(1)]) })
-    await renderRoute('/registrars')
+    await renderRoute('/settings/registrars')
     await screen.findByRole('table')
 
     fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
@@ -170,7 +174,7 @@ describe('the registrars page', () => {
           registrarsPage(registrarRows(1, 25), 60)
         ]
       })
-      await renderRoute('/registrars')
+      await renderRoute('/settings/registrars')
       await screen.findByRole('table')
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
       expect(await screen.findByText('26–50 of 60')).toBeInTheDocument()
@@ -201,7 +205,7 @@ describe('the registrars page', () => {
     table,
     open: async (total) => {
       const stub = stubGraphQL({ Registrars: registrarsPage(registrarRows(1, 25), total) })
-      await renderRoute('/registrars')
+      await renderRoute('/settings/registrars')
       await screen.findByRole('table')
 
       return stub
@@ -220,7 +224,7 @@ describe('the registrars page', () => {
       operation: 'Registrars',
       open: async (pages) => {
         const stub = stubGraphQL({ Registrars: pages.map(([first, count]) => registrarsPage(registrarRows(first, count), 60)) })
-        await renderRoute('/registrars')
+        await renderRoute('/settings/registrars')
         await screen.findByRole('table')
 
         return stub
@@ -231,7 +235,7 @@ describe('the registrars page', () => {
   describe('deleting', () => {
     const open = async (replies: Parameters<typeof stubGraphQL>[0]) => {
       const stub = stubGraphQL({ Registrars: registrarsPage([registrar(1), registrar(2)]), ...replies })
-      await renderRoute('/registrars')
+      await renderRoute('/settings/registrars')
       await screen.findByRole('table')
       fireEvent.click(screen.getByRole('button', { name: 'Delete registrar Registrar 1' }))
 
