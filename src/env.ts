@@ -21,6 +21,8 @@ export interface AppEnv {
   readonly sentryDsn: string
   /** The environment a report is filed under. */
   readonly sentryEnvironment: string
+  /** The tag of the installed release, `v1.2.3`, shown beside the app's name. Empty when the build was given none. */
+  readonly appVersion: string
 }
 
 /** OpenStreetMap's tile server. A browser loads its images from there, so nginx's `img-src` names it too. */
@@ -28,6 +30,13 @@ export const DEFAULT_MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.
 
 /** An empty string is treated as absent: dotenv writes `KEY=` for "unset", and so does the template. */
 const value = (raw: string | undefined, fallback: string): string => (raw === undefined || raw === '' ? fallback : raw)
+
+/**
+ * A release tag, as the parent repo's `ops/deploy/deploy.sh` takes one (`v1.2.3`, `v1.2.3-rc.1`), and nothing else: a branch, a
+ * commit or what `git describe` says between two tags is no installed version, so it reads as empty.
+ */
+const releaseTag = (raw: string | undefined): string =>
+  raw?.match(/^v\d+\.\d+\.\d+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$/)?.[0] ?? ''
 
 export const readEnv = (source: ImportMetaEnv): AppEnv => ({
   publicAuthorization: value(source.VITE_GRAPHQL_ENDPOINT_PUBLIC_AUTHORIZATION, DEFAULT_ENDPOINTS.publicAuthorization),
@@ -39,7 +48,8 @@ export const readEnv = (source: ImportMetaEnv): AppEnv => ({
   logout: value(source.VITE_GRAPHQL_ENDPOINT_LOGOUT, DEFAULT_ENDPOINTS.logout),
   mapTileUrl: value(source.VITE_MAP_TILE_URL, DEFAULT_MAP_TILE_URL),
   sentryDsn: value(source.VITE_SENTRY_DSN, ''),
-  sentryEnvironment: value(source.VITE_SENTRY_ENVIRONMENT, 'development')
+  sentryEnvironment: value(source.VITE_SENTRY_ENVIRONMENT, 'development'),
+  appVersion: releaseTag(source.VITE_APP_VERSION)
 })
 
 export const env: AppEnv = readEnv(import.meta.env)
