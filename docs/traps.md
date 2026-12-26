@@ -196,6 +196,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   page is `useRowDelete`. A page about one record ends with `RecordDates` and draws its values with `DetailsSection`.
 - ⚠️ **A field drawn by a child is registered by the form** (`BillingFields` takes `register('price')`, not `register`): a child registers
   after all of its form, and a refused send focuses the first refused field in the order of registration.
+- ⚠️ **Every table has a row of filters in its `thead`** (`FilterRow`): in a test the body rows start at `getAllByRole('row').slice(2)`, and
+  `rowsOf` leaves the filter row out. The choices of a filter say their words by the `label` attribute, so a table holds no text but its own.
+  A column of a list needs its entry in the page's `FILTERS` as well as in `SORT_FIELDS`.
 - ⚠️ **A table says its columns twice**: the header, and `data-label` on each body cell, which is all the stacked layout of a narrow box shows
   (`table.stacked` in `src/styles.css`, unlayered so that it wins over the utilities). A new table takes the class, the attribute and an `@container`
   parent. jsdom has no layout: check widths in a browser at 390, 500 and 1280 px.
