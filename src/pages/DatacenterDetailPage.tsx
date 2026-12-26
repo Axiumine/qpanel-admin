@@ -110,7 +110,7 @@ export const DatacenterDetailPage = () => {
               location={{
                 id: saved.id,
                 name: saved.name,
-                providerColor: look?.color,
+                providerColor: look?.color ?? null,
                 geoRegion: place
               }}
             />

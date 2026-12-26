@@ -31,7 +31,7 @@ export interface DatacenterMapProps {
   className?: string
 }
 
-type MapCallbacks = Pick<DatacenterMapProps, 'onViewChange' | 'onOpen'>
+type MapCallbacks = Pick<DatacenterMapProps, 'onViewChange'> & { readonly onOpen: DatacenterMapProps['onOpen'] }
 
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
