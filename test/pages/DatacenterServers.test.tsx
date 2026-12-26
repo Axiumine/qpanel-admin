@@ -71,6 +71,16 @@ const confirmDelete = async () => {
 
 describe('the servers of a datacenter', () => {
   describe('what they show', () => {
+    it('shows the CPUs, the RAM, the first disk and what all the disks hold together', async () => {
+      const disks = [
+        { sizeGb: 512, technology: 'NVME' },
+        { sizeGb: 4000, technology: 'HDD' }
+      ]
+      await open({ Servers: serversPage([serverRow(1, { cpuCount: 8, ramGb: 2048, disks })]) })
+
+      expect(cells()).toEqual([['server-1', '8', '2,048 GB', '512 GB NVMe4,512 GB total', '28/11/2026', '']])
+    })
+
     it('shows the picture of the ISO image before the name of a server that has one', async () => {
       const isoImage = { id: 'iso-1', name: 'Debian 13', imageDataUrl: 'data:image/png;base64,AA==' }
       await open({ Servers: serversPage([serverRow(1, { isoImage }), serverRow(2)]) })
@@ -87,10 +97,10 @@ describe('the servers of a datacenter', () => {
       await findTable()
 
       expect(section().getByRole('heading', { level: 2, name: 'Servers' })).toBeInTheDocument()
-      expect(columnsOf(table())).toEqual(['Name', 'Created', 'Actions'])
+      expect(columnsOf(table())).toEqual(['Name', 'CPUs', 'RAM', 'Disks', 'Created', 'Actions'])
       expect(cells()).toEqual([
-        ['server-1Rack 3.', '28/11/2026', ''],
-        ['server-2', '29/11/2026', '']
+        ['server-1Rack 3.', '—', '—', '—', '28/11/2026', ''],
+        ['server-2', '—', '—', '—', '29/11/2026', '']
       ])
       expect(section().getByText('Rack 3.')).toHaveClass('italic')
       expect(within(table()).getByText('server-2').parentElement?.children).toHaveLength(1)
@@ -400,7 +410,7 @@ describe('the servers of a datacenter', () => {
       press('Save server')
 
       await waitFor(() => {
-        expect(cells()).toEqual([['renamed', '28/11/2026', '']])
+        expect(cells()).toEqual([['renamed', '—', '—', '—', '28/11/2026', '']])
       })
       expect(screen.queryByLabelText('Server name')).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'UpdateServer')[0]).toMatchObject({

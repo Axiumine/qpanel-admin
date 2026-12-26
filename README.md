@@ -499,7 +499,7 @@ passwords included, go with it; an application database that still uses it is `C
   Region follows the flag of its country, told from the coordinates in the browser (`countryFlags.ts`: nothing is asked of a server). The list reaches it from the name and from the row's "Add or manage servers" button; a new datacenter opens on it, and the edit form
   goes back to it.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
-  A table (name, with the picture of its ISO image before it and its note in italics under it, and the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
+  A table (name, with the picture of its ISO image before it and its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that
   another server is reached through, cannot be deleted. The name and the key button of a row open the server's page
   ([SSH access](#ssh-access-of-a-server)). That page edits the server too: a pen beside its name opens the same form. Sentences:

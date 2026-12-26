@@ -20,13 +20,14 @@ import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { PagedTable } from '@/components/ui/PagedTable'
 import { focusFirstField } from '@/lib/focusFirstField'
-import { dayOf } from '@/lib/format'
+import { dayOf, EMPTY_CELL, formatNumber } from '@/lib/format'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 import type { ServerAddresses } from '@/servers/addresses'
 import { EMPTY_SERVER } from '@/servers/form'
+import { diskText, type Hardware } from '@/servers/hardware'
 import { serverCreateFailure, serverDeleteFailure, SERVERS_LOAD_UNAVAILABLE, serverUpdateFailure } from '@/servers/messages'
 import type { ServerFormValues } from '@/servers/schemas'
 
@@ -34,11 +35,30 @@ interface Row extends ServerAddresses {
   readonly id: string
   readonly name: string
   readonly notes?: string | null
+  readonly cpuCount?: number | null
+  readonly ramGb?: number | null
+  readonly disks: Hardware['disks']
   readonly isoImage?: { readonly name: string; readonly imageDataUrl?: string | null } | null
   readonly createdAt: string
 }
 
 const column = columnHelper<Row>()
+
+/** The first disk of a server, and under it what all of its disks hold together. */
+const DisksCell = ({ disks }: { disks: Row['disks'] }) => {
+  const [first] = disks
+
+  if (first === undefined) return EMPTY_CELL
+
+  const total = disks.reduce((sum, { sizeGb }) => sum + sizeGb, 0)
+
+  return (
+    <div className="flex flex-col">
+      <span>{diskText(first)}</span>
+      <span className="text-xs text-ink-muted">{`${formatNumber(total)} GB total`}</span>
+    </div>
+  )
+}
 
 /** What each column sorts servers by, by column id. The actions have no sort. */
 const SORT_FIELDS: Readonly<Partial<Record<string, ServerSortField>>> = {
@@ -124,6 +144,23 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
         )
       }
     }),
+    column.accessor('cpuCount', {
+      header: 'CPUs',
+      cell: (info) => {
+        const cpus = info.getValue()
+
+        return cpus == null ? EMPTY_CELL : formatNumber(cpus)
+      }
+    }),
+    column.accessor('ramGb', {
+      header: 'RAM',
+      cell: (info) => {
+        const ram = info.getValue()
+
+        return ram == null ? EMPTY_CELL : `${formatNumber(ram)} GB`
+      }
+    }),
+    column.accessor('disks', { header: 'Disks', cell: (info) => <DisksCell disks={info.getValue()} /> }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
     column.display({
       id: 'actions',

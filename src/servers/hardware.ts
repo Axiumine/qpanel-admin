@@ -106,17 +106,17 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   idIsoImage: server.isoImage?.id ?? ''
 })
 
+/** One disk as a person reads it: its size and its technology. */
+export const diskText = ({ sizeGb, technology }: Hardware['disks'][number]): string =>
+  `${formatNumber(sizeGb)} GB ${DISK_TECHNOLOGY_LABEL[technology]}`
+
 /** The hardware as a person reads it, a line for each item that is known. */
 export const hardwareLines = (server: Hardware): [string, string][] => {
   const lines: [string, string][] = []
 
   if (server.cpuCount != null) lines.push(['CPUs', formatNumber(server.cpuCount)])
   if (server.ramGb != null) lines.push(['RAM', `${formatNumber(server.ramGb)} GB`])
-  if (server.disks.length > 0)
-    lines.push([
-      'Disks',
-      server.disks.map(({ sizeGb, technology }) => `${formatNumber(sizeGb)} GB ${DISK_TECHNOLOGY_LABEL[technology]}`).join(', ')
-    ])
+  if (server.disks.length > 0) lines.push(['Disks', server.disks.map(diskText).join(', ')])
   if (server.monthlyPriceCents != null) lines.push(['Monthly price', formatEur(server.monthlyPriceCents)])
   if (server.renewalMonths != null) lines.push(['Renewal', renewalText(server.renewalMonths)])
 
