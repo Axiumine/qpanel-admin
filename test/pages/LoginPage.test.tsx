@@ -134,7 +134,7 @@ describe('the login page', () => {
       await renderRoute('/login?signout=unconfirmed', SIGNED_OUT)
       await screen.findByLabelText('Email')
 
-      expect(screen.getByRole('alert')).toHaveTextContent(NOTICE, { normalizeWhitespace: false })
+      expect(await screen.findByRole('alert')).toHaveTextContent(NOTICE, { normalizeWhitespace: false })
     })
 
     // The address is input: nothing of it is ever shown, and any other value says nothing.

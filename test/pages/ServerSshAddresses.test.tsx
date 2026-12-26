@@ -260,7 +260,7 @@ describe('the host keys of a server', () => {
   it('says when they cannot be written', async () => {
     await open({ sshHostKeys: [sshHostKey(1, { publicKey: 'two\nlines' })] })
 
-    expect(screen.getByRole('alert')).toHaveTextContent(SSH_KNOWN_HOSTS_UNAVAILABLE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SSH_KNOWN_HOSTS_UNAVAILABLE)
     expect(known()).not.toBeInTheDocument()
   })
 

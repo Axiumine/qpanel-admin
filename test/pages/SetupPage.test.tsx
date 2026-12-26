@@ -415,7 +415,7 @@ describe('the setup page', () => {
 
       fillIn({ 'Setup token': 'the wrong one' })
       press('Save the admin account')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
 
       fill('Password', PASSWORD)
       fill('Repeat the password', PASSWORD)

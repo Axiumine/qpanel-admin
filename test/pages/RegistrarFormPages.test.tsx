@@ -227,7 +227,7 @@ describe('the new registrar page', () => {
 
       fill('Name', 'Gandi')
       press('Save new registrar')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new registrar')
 
       await screen.findByRole('table', { name: 'Registrars' })

@@ -117,7 +117,7 @@ describe('the knock qPanel sends', () => {
     press(OPEN)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
-    expect(toastItems()).toHaveLength(0)
+    expect(toastItems()).toHaveLength(1)
     expectOn(button(OPEN))
   })
 
@@ -127,7 +127,7 @@ describe('the knock qPanel sends', () => {
     press(OPEN)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(KNOCK_UNAVAILABLE)
-    expect(toastItems()).toHaveLength(0)
+    expect(toastItems()).toHaveLength(1)
     expectOn(button(OPEN))
   })
 

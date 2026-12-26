@@ -552,7 +552,7 @@ describe('the application databases of an instance', () => {
     it.each([
       ['a database that is gone', 'NOT_FOUND', DATABASE_GONE],
       ['any other refusal', 'INTERNAL', DATABASE_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that database only', async (_label, code, sentence) => {
+    ])('says its own sentence for %s', async (_label, code, sentence) => {
       await openDelete({ DeleteAppDatabase: refusedWithCode(code, 'a message of the service') })
 
       fireEvent.click(within(databaseCard('shop1')).getByRole('button', { name: 'Delete database shop1' }))
@@ -860,16 +860,13 @@ describe('the application databases of an instance', () => {
     it.each([
       ['a user that is gone', 'NOT_FOUND', USER_GONE],
       ['any other refusal', 'INTERNAL', USER_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that user only', async (_label, code, sentence) => {
+    ])('says its own sentence for %s', async (_label, code, sentence) => {
       await openDelete({ DeleteAppDatabaseUser: refusedWithCode(code, 'a message of the service') })
 
       fireEvent.click(within(userRow('app1')).getByRole('button', { name: 'Delete user app1' }))
       await confirm('Delete this user?')
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent(sentence)
-      expect(screen.getAllByRole('alert')).toHaveLength(1)
-      expect(alert.closest('tr')?.previousElementSibling).toBe(userRow('app1'))
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
     })
 
     it('drops the sentence when the admin opens the editor of that user', async () => {

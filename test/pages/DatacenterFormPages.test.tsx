@@ -176,7 +176,7 @@ describe('the new datacenter page', () => {
       fill('Name', 'Home')
       fill('Region', 'fsn1')
       press('Save new datacenter')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new datacenter')
 
       await screen.findByRole('region', { name: 'Servers' })

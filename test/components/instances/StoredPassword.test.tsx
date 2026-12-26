@@ -205,7 +205,7 @@ describe('StoredPassword', () => {
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
       expect(written()).toBe(MASK)
       expectOn(button('Show password of app'))
-      expect(shownToasts()).toStrictEqual([])
+      expect(shownToasts()).toStrictEqual([[sentence, 'error']])
     })
 
     it('says the rate limit in the words of the brief', async () => {
@@ -370,7 +370,6 @@ describe('StoredPassword', () => {
       expect(clipboard.written).toEqual([])
       expect(clipboard.writeText).not.toHaveBeenCalled()
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(written()).toBe(MASK)
     })
 

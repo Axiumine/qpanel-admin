@@ -389,7 +389,7 @@ describe('the datacenters page', () => {
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(shownToasts()).toStrictEqual([])
+      expect(shownToasts()).toStrictEqual([[sentence, 'error']])
     })
 
     it('replaces an earlier failure with the success that follows it', async () => {

@@ -41,6 +41,7 @@ const SetupForm = () => {
 
   const submit = handleSubmit(async ({ email, password, setupToken }) => {
     report(null)
+    setAdminExists(false)
 
     // As on the login form: `toPromise()`, so the access token in the answer never sits in a hook's state.
     const result = await client

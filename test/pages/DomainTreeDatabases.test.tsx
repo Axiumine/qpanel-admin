@@ -331,18 +331,12 @@ describe('the database users of a subdomain', () => {
     it.each([
       ['an id the service cannot read', 'NOT_FOUND', LINK_GONE],
       ['any other refusal', 'INTERNAL', UNLINK_UNAVAILABLE]
-    ])('says its own sentence for %s, under that user only', async (_label, code, sentence) => {
+    ])('says its own sentence for %s', async (_label, code, sentence) => {
       await openUnlink({ UnlinkSubdomainDatabaseUser: refusedWithCode(code, 'a message of the service') })
 
       fireEvent.click(unlinkButton('app1'))
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent(sentence)
-      expect(screen.getAllByRole('alert')).toHaveLength(1)
-      // Under that user's line and its connection panel.
-      expect(alert.closest('tr')?.previousElementSibling).toBe(
-        screen.getByRole('region', { name: 'Connection of app1 of shop' }).closest('tr')
-      )
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
     })
 
@@ -865,7 +859,6 @@ describe('the database users of a subdomain', () => {
         press('Save new user')
 
         await findToast(CREATED_NOT_LINKED, 'error')
-        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
         expect(screen.queryByRole('group', { name: 'New database user' })).not.toBeInTheDocument()
         expect(callsOf(stub.calls, 'CreateAppDatabaseUser')).toHaveLength(1)

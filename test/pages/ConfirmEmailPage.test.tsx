@@ -227,8 +227,8 @@ describe('the confirm-email page', () => {
       )
       expect(screen.getByRole('alert')).not.toHaveTextContent('Ref 4F2A')
       expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
-      expect(screen.queryByRole('button')).not.toBeInTheDocument()
-      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: (name) => name !== 'Close notification' })).not.toBeInTheDocument()
+      expect(screen.queryByText(/Checking|Loading/u)).not.toBeInTheDocument()
       expect(container).toMatchSnapshot()
       expectIconButton(screen.getByRole('link', { name: 'Go to the login page' }), 'Go to the login page', IconLogIn, 'primary')
     })
@@ -306,9 +306,11 @@ describe('the confirm-email page', () => {
       const stub = stubGraphQL({})
       await renderRoute(path, SIGNED_OUT)
 
-      expect(screen.getByRole('alert')).toHaveTextContent('This link is invalid or has expired. Ask for a new one in Settings.')
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'This link is invalid or has expired. Ask for a new one in Settings.'
+      )
       expect(screen.getByRole('link', { name: 'Go to the login page' })).toHaveAttribute('href', '/login')
-      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: (name) => name !== 'Close notification' })).not.toBeInTheDocument()
       expect(stub.calls).toEqual([])
     })
   })

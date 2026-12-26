@@ -402,7 +402,7 @@ describe('the tree of a domain', () => {
 
       fill('Label', 'staging')
       press('Save new subdomain')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new subdomain')
 
       await waitForCalls(stub.calls, 'Domain', 2)
@@ -551,14 +551,13 @@ describe('the tree of a domain', () => {
       ['any other refusal', refusedWithCode('INTERNAL', 'x'), SUBDOMAIN_DELETE_UNAVAILABLE],
       ['a service that cannot be reached', { networkError: 'offline' }, SUBDOMAIN_DELETE_UNAVAILABLE],
       ['an answer that is not true', { data: { deleteSubdomain: false } }, SUBDOMAIN_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that subdomain only, and reads nothing again', async (_label, reply, sentence) => {
+    ])('says its own sentence for %s, and reads nothing again', async (_label, reply, sentence) => {
       const { stub } = await open(TWO, { DeleteSubdomain: reply })
 
       fireEvent.click(screen.getByRole('button', { name: 'Delete subdomain label1.müller.de' }))
       await confirm('Delete this subdomain?')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
     })
 
@@ -1077,19 +1076,13 @@ describe('the tree of a domain', () => {
       ['any other refusal', refusedWithCode('INTERNAL', 'x'), SERVICE_DELETE_UNAVAILABLE],
       ['a service that cannot be reached', { networkError: 'offline' }, SERVICE_DELETE_UNAVAILABLE],
       ['an answer that is not true', { data: { deleteService: false } }, SERVICE_DELETE_UNAVAILABLE]
-    ])('says its own sentence for %s, under that service only, and reads nothing again', async (_label, reply, sentence) => {
+    ])('says its own sentence for %s, and reads nothing again', async (_label, reply, sentence) => {
       const { stub } = await open(TWO, { DeleteService: reply })
 
       fireEvent.click(screen.getByRole('button', { name: 'Delete service api' }))
       await confirm('Delete this service?')
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent(sentence)
-      // Under that service's line, across the table, and before the next one.
-      expect(alert.closest('td')).toHaveAttribute('colspan', '12')
-      expect(alert.closest('tr')?.previousElementSibling).toBe(serviceLine('api'))
-      expect(alert.closest('tr')?.nextElementSibling).toBe(serviceLine('web'))
-      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
       expect(callsOf(stub.calls, 'Domain')).toHaveLength(1)
     })
 

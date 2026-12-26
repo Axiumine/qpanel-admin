@@ -446,8 +446,7 @@ describe('the client page', () => {
         fill('New note', 'Called back')
         press('Save new note')
 
-        const form = within(screen.getByRole('region', { name: 'Notes' }))
-        expect(await form.findByRole('alert')).toHaveTextContent(sentence)
+        expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
         expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
         expect(screen.getByLabelText('New note')).toHaveValue('Called back')
         expect(callsOf(stub.calls, 'Client')).toHaveLength(1)

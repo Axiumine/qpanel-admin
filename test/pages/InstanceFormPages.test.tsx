@@ -769,6 +769,10 @@ describe('the new instance page', () => {
       expect(add()).not.toBeInTheDocument()
 
       press('Save new instance')
+      // The button is held while the form is judged.
+      await waitFor(() => {
+        expectSaveOn(screen.getByRole('button', { name: 'Save new instance' }))
+      })
       fireEvent.click(screen.getByRole('button', { name: 'Remove node 2' }))
       expect(nodes()).not.toHaveAttribute('data-invalid')
       press('Save new instance')
@@ -1322,7 +1326,7 @@ describe('the new instance page', () => {
       await fillValid()
 
       press('Save new instance')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new instance')
 
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
@@ -1388,6 +1392,10 @@ describe('the edit instance page', () => {
     expect(screen.queryByRole('button', { name: 'Add node' })).not.toBeInTheDocument()
 
     press('Save instance')
+    // The button is held while the form is judged.
+    await waitFor(() => {
+      expectSaveOn(screen.getByRole('button', { name: 'Save instance' }))
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Remove node 2' }))
     press('Save instance')
 
@@ -1691,8 +1699,10 @@ describe('the edit instance page', () => {
         noRoleChoice(1)
       })
       noRoleChoice(2)
+      // Standalone has one node: the second goes before the save.
+      fireEvent.click(screen.getByRole('button', { name: 'Remove node 2' }))
       await save()
-      expect(rolesSent(stub)).toEqual([null, null])
+      expect(rolesSent(stub)).toEqual([null])
     })
 
     it('stays on offer, alone, on a layout with no role, on the node that was saved with it', async () => {

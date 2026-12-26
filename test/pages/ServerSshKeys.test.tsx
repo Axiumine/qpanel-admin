@@ -206,7 +206,8 @@ describe('a stored secret of a key', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
 
     press('Copy PIN of yubikey of user-1')
-    await findToast(nothingCopied(sentence), 'error')
+    // The toast of the refused reveal is still up beside it: an error stays until it is closed.
+    await findErrorToast(nothingCopied(sentence))
     expect(clipboard.written).toEqual([])
     expect(screen.queryByText(/a message of the service/)).not.toBeInTheDocument()
   })

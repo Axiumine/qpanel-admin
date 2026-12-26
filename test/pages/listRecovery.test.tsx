@@ -115,7 +115,10 @@ describe.each(LISTS)('the list of %s', (_name, { path, operation, rows, others, 
     press('Try again')
 
     expect(await screen.findByText('26–50 of 26')).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The toast goes with the line, a moment after the rows are drawn.
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
     expect(callsOf(stub.calls, operation).map((call) => call.variables.offset)).toEqual([0, 25, 25])
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByRole('heading', { name: heading }))

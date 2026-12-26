@@ -78,7 +78,7 @@ describe('the servers of a datacenter provider', () => {
     await renderRoute(PATH)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Loading/u)).not.toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 

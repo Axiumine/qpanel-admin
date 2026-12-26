@@ -373,7 +373,7 @@ describe('the new domain page', () => {
 
       await fillNew()
       press('Save new domain')
-      await screen.findByRole('alert')
+      await screen.findAllByRole('alert')
       press('Save new domain')
 
       await waitFor(() => {
