@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { CONFIRM_EMAIL_PATH } from '@/auth/confirmEmail'
 import { AppShell } from '@/components/layout/AppShell'
 import { RootLayout } from '@/components/layout/RootLayout'
+import { SettingsLayout } from '@/components/settings/SettingsLayout'
 import { AuditPage } from '@/pages/AuditPage'
 import { ClientCreatePage } from '@/pages/ClientCreatePage'
 import { ClientDetailPage } from '@/pages/ClientDetailPage'
@@ -134,17 +135,19 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
   })
 
   const homeRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: HomePage })
-  const settingsRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings', component: SettingsPage })
+  // Everything under `/settings` is a child of this one, which draws the tabs (`SettingsLayout`).
+  const settingsRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings', component: SettingsLayout })
+  const settingsGeneralRoute = createRoute({ getParentRoute: () => settingsRoute, path: '/', component: SettingsPage })
   const auditRoute = createRoute({ getParentRoute: () => appRoute, path: '/audit', component: AuditPage })
 
-  const registrarsRoute = createRoute({ getParentRoute: () => appRoute, path: '/registrars', component: RegistrarsPage })
+  const registrarsRoute = createRoute({ getParentRoute: () => settingsRoute, path: '/registrars', component: RegistrarsPage })
   const registrarCreateRoute = createRoute({
-    getParentRoute: () => appRoute,
+    getParentRoute: () => settingsRoute,
     path: '/registrars/new',
     component: RegistrarCreatePage
   })
   const registrarEditRoute = createRoute({
-    getParentRoute: () => appRoute,
+    getParentRoute: () => settingsRoute,
     path: '/registrars/$id/edit',
     component: RegistrarEditPage
   })
@@ -213,11 +216,8 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
     confirmEmailRoute,
     appRoute.addChildren([
       homeRoute,
-      settingsRoute,
+      settingsRoute.addChildren([settingsGeneralRoute, registrarsRoute, registrarCreateRoute, registrarEditRoute]),
       auditRoute,
-      registrarsRoute,
-      registrarCreateRoute,
-      registrarEditRoute,
       clientsRoute,
       clientCreateRoute,
       clientDetailRoute,

@@ -8,17 +8,7 @@ import { IconMenu, IconX } from '@/components/ui/icons'
 import { expectIconButton } from '../../helpers/icons'
 import { renderInRouter } from '../../helpers/routerOf'
 
-const SECTION_NAMES = [
-  'Dashboard',
-  'Registrars',
-  'Clients',
-  'Domains',
-  'Datacenters',
-  'Instances',
-  'SSH identities',
-  'Audit log',
-  'Settings'
-]
+const SECTION_NAMES = ['Dashboard', 'Clients', 'Domains', 'Datacenters', 'Instances', 'SSH identities', 'Audit log', 'Settings']
 
 const trigger = () => screen.getByRole('button', { name: 'Open menu', hidden: true })
 const drawer = () => screen.queryByRole('dialog', { name: 'Menu' })

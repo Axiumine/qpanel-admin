@@ -271,13 +271,13 @@ describe('the datacenters page', () => {
     })
 
     it('goes on saying so on the page the admin goes to next', async () => {
-      await open({ DeleteDatacenter: { data: { deleteDatacenter: true } }, Registrars: { pending: true } })
+      await open({ DeleteDatacenter: { data: { deleteDatacenter: true } } })
       fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete datacenter' }))
       await findToast('Deleted Datacenter 1.')
 
-      fireEvent.click(screen.getByRole('link', { name: 'Registrars' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
 
-      expect(await screen.findByRole('heading', { level: 1, name: 'Registrars' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
       expect(shownToasts()).toStrictEqual([['Deleted Datacenter 1.', 'notice']])
     })
 

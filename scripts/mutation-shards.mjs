@@ -51,6 +51,7 @@ export const SHARDS = {
     'src/auth/',
     'src/components/audit/',
     'src/components/layout/',
+    'src/components/settings/',
     'src/components/stats/',
     'src/components/ui/',
     'src/export/',

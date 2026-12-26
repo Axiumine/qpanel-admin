@@ -34,7 +34,7 @@ const LISTS: readonly (readonly [string, List])[] = [
   [
     'registrars',
     {
-      path: '/registrars',
+      path: '/settings/registrars',
       operation: 'Registrars',
       rows: registrarsPage(registrarRows(1, 25), 26),
       others: {},
@@ -140,7 +140,7 @@ const DELETING: readonly (readonly [string, Deleting])[] = [
   [
     'registrars',
     {
-      path: '/registrars',
+      path: '/settings/registrars',
       operation: 'Registrars',
       mutation: 'DeleteRegistrar',
       others: {},
