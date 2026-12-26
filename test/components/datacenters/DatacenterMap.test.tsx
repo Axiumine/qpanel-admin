@@ -59,6 +59,18 @@ describe('DatacenterMap', () => {
     expect(tile.referrerPolicy).toBe('origin')
   })
 
+  it('takes the focus in place on a press, so that a map partly out of view does not jump under the pointer', () => {
+    open({ locations: [mapLocation(1)] })
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+
+    fireEvent.mouseDown(markers()[0] as HTMLElement)
+
+    // Once, without scrolling: Leaflet's own focus, which would scroll, finds the map focused already.
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+    expect(focus.mock.contexts).toEqual([screen.getByRole('application')])
+    focus.mockRestore()
+  })
+
   it('opens at the whole world when no view was saved, and saves nothing by opening', () => {
     const { onViewChange, unmount } = open()
 
