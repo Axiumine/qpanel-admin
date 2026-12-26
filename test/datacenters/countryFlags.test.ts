@@ -23,7 +23,7 @@ describe('flagAt', () => {
   })
 
   it('has no flag at sea', () => {
-    expect(flagAt(0, -30)).toBeUndefined()
+    expect(flagAt(30, -45)).toBeUndefined()
   })
 
   it('has no flag for a territory that none was drawn for', () => {
