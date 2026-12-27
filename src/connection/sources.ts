@@ -13,6 +13,7 @@ interface AccountConnection {
 /** An application database user as `appDatabaseUser(id)` answers it for a connection panel. */
 interface UserConnection {
   readonly username: string
+  readonly authDatabase: string | null
   readonly hostPattern: string | null
   readonly roles: readonly string[]
   readonly secretId: string | null
@@ -32,10 +33,10 @@ export const accountSource = (account: AccountConnection): ConnectionSource => (
   secretId: account.secretId
 })
 
-/** An application database user connects to its database, and has no authentication database of its own. */
+/** An application database user connects to its database, with the authentication database it has. */
 export const userSource = (user: UserConnection): ConnectionSource => ({
   instance: user.appDatabase.instance,
   database: user.appDatabase.name,
-  user: { username: user.username, hostPattern: user.hostPattern, authDatabase: null, roles: user.roles },
+  user: { username: user.username, hostPattern: user.hostPattern, authDatabase: user.authDatabase, roles: user.roles },
   secretId: user.secretId
 })

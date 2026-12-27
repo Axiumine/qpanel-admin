@@ -223,10 +223,11 @@ describe('the application databases of an instance', () => {
       expect(row.getByText('The shop.')).toHaveClass('italic')
     })
 
-    it('shows no authentication database for a MongoDB user, which has none', async () => {
-      await open({ engine: 'MONGODB', appDatabases: [SHOP] })
+    it('shows the authentication database of a MongoDB user', async () => {
+      await open({ engine: 'MONGODB', appDatabases: [appDatabase(1, [appUser(1, { authDatabase: 'admin' })])] })
 
-      expect(columnsOf(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password', 'Actions'])
+      expect(columnsOf(usersOf('shop1'))).toEqual(['User', 'Roles', 'Password', 'Authentication database', 'Actions'])
+      expect(cellsOf(userRow('app1'))).toEqual(['app1', '—', MASK, 'admin', ''])
     })
 
     it('sorts the users of one database, and leaves those of another as they came', async () => {
@@ -626,9 +627,9 @@ describe('the application databases of an instance', () => {
       expect(databaseCard('shop1').lastElementChild).toBe(screen.getByLabelText('Username').closest('form'))
     })
 
-    it('has no authentication database, not even for MongoDB, and the host part of a MySQL instance only', async () => {
+    it('asks for the authentication database of a MongoDB instance, and the host part of a MySQL one only', async () => {
       await openAdd({ engine: 'MONGODB' })
-      expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Authentication database')).toHaveValue('')
       expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
     })
 
@@ -665,22 +666,22 @@ describe('the application databases of an instance', () => {
       expect(stub.calls).toHaveLength(1)
     })
 
-    it('sends the user without a password key and without an authentication database, then shows the instance as it is now', async () => {
+    it('sends the user with its authentication database and without a password key, then shows the instance as it is now', async () => {
       const { stub } = await openAdd(
         { engine: 'MONGODB' },
         { CreateAppDatabaseUser: { data: { createAppDatabaseUser: { id: 'usr-9' } } } }
       )
       fill('Username', ' reports ')
+      fill('Authentication database', ' admin ')
 
       press('Save new user')
 
       await waitForCalls(stub.calls, 'CreateAppDatabaseUser')
       const { variables } = callsOf(stub.calls, 'CreateAppDatabaseUser')[0] as GraphQLCall
       expect(variables).toEqual({
-        input: { idAppDatabase: 'db-1', username: 'reports', hostPattern: null, notes: null, roles: [] }
+        input: { idAppDatabase: 'db-1', username: 'reports', authDatabase: 'admin', hostPattern: null, notes: null, roles: [] }
       })
       expect(Object.keys(variables.input as Record<string, unknown>)).not.toContain('password')
-      expect(Object.keys(variables.input as Record<string, unknown>)).not.toContain('authDatabase')
       await waitForCalls(stub.calls, 'DbInstance', 2)
       await waitFor(() => {
         expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
@@ -705,6 +706,7 @@ describe('the application databases of an instance', () => {
         input: {
           idAppDatabase: 'db-1',
           username: 'app',
+          authDatabase: null,
           hostPattern: '10.0.%',
           notes: 'for the shop',
           roles: ['SELECT'],
@@ -760,7 +762,7 @@ describe('the application databases of an instance', () => {
       expect(screen.queryByRole('button', { name: 'Show password of app1' })).not.toBeInTheDocument()
     })
 
-    it('keeps the stored password by sending no password key, and sends no authentication database', async () => {
+    it('keeps the stored password by sending no password key, and clears a blank authentication database', async () => {
       const { stub } = await openEdit(
         { UpdateAppDatabaseUser: { data: { updateAppDatabaseUser: { id: 'usr-1' } } } },
         { engine: 'MONGODB' }
@@ -772,7 +774,7 @@ describe('the application databases of an instance', () => {
       await waitForCalls(stub.calls, 'UpdateAppDatabaseUser')
       expect(callsOf(stub.calls, 'UpdateAppDatabaseUser')[0]?.variables).toEqual({
         id: 'usr-1',
-        input: { username: 'app-renamed', hostPattern: null, notes: null, roles: [] }
+        input: { username: 'app-renamed', authDatabase: null, hostPattern: null, notes: null, roles: [] }
       })
       await waitForCalls(stub.calls, 'DbInstance', 2)
     })

@@ -40,6 +40,7 @@ export const userConnectionReply = (
     appDatabaseUser: {
       id: 'usr-1',
       username: 'app',
+      authDatabase: null,
       hostPattern: null,
       roles: [],
       secretId: 'sec-1',

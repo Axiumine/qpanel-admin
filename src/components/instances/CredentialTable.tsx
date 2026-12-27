@@ -28,7 +28,7 @@ export interface ListedCredential {
 
 /** A management account or an application database user with everything its form edits. */
 export interface Credential extends ListedCredential {
-  /** MongoDB's authSource: a management account's only. */
+  /** MongoDB's authSource. */
   readonly authDatabase?: string | null
   readonly hostPattern: string | null
   readonly hasPassword: boolean
