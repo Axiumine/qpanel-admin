@@ -1,13 +1,8 @@
 import { iso1A2Code } from '@rapideditor/country-coder'
 
-/** Every flag of `flag-icons` as a file of the app's own, by its path. Never inlined: only the flag on screen is downloaded. */
-const FLAGS = import.meta.glob<string>('/node_modules/flag-icons/flags/4x3/*.svg', {
-  eager: true,
-  import: 'default',
-  query: '?url&no-inline'
-})
+import { FLAG_FILES } from '../../assets/countryFlagFiles'
 
-const COUNTRY_NAMES = new Intl.DisplayNames(['en'], { type: 'region' })
+const COUNTRY_NAMES = new Intl.DisplayNames('en', { type: 'region' })
 
 export interface CountryFlagImage {
   readonly country: string
@@ -23,7 +18,7 @@ export const flagAt = (latitude: number, longitude: number): CountryFlagImage | 
 
   if (code === null) return undefined
 
-  const src = FLAGS[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`]
+  const src = FLAG_FILES[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`]
 
   return src === undefined ? undefined : { country: COUNTRY_NAMES.of(code) as string, src }
 }

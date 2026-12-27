@@ -71,6 +71,18 @@ describe('DatacenterMap', () => {
     focus.mockRestore()
   })
 
+  it('stops listening for a press once it is gone', () => {
+    const { unmount } = open()
+    const box = screen.getByRole('application')
+    unmount()
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+
+    fireEvent.mouseDown(box)
+
+    expect(focus).not.toHaveBeenCalled()
+    focus.mockRestore()
+  })
+
   it('opens at the whole world when no view was saved, and saves nothing by opening', () => {
     const { onViewChange, unmount } = open()
 
@@ -169,6 +181,14 @@ describe('DatacenterMap', () => {
     expect(link.querySelector('img')).toBeNull()
     expect(screen.getByText('No servers')).toBeInTheDocument()
     expect((link.parentElement as HTMLElement).children).toHaveLength(3)
+  })
+
+  it('says no servers of a datacenter that comes with no list of them', () => {
+    open({ locations: [mapLocation(1, { servers: undefined })] })
+
+    fireEvent.click(markers()[0] as HTMLElement)
+
+    expect(screen.getByText('No servers')).toBeInTheDocument()
   })
 
   it('puts the logo of the provider before its name, when there is one', () => {

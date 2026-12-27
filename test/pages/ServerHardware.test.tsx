@@ -368,6 +368,16 @@ describe('the RAID groups in the form of a server', () => {
     expect(screen.queryByRole('button', { name: 'Add disk to group 1' })).not.toBeInTheDocument()
   })
 
+  it('offers a new group while its two disks still fit', async () => {
+    const disks = Array.from({ length: 62 }, () => ({ sizeGb: 1, technology: 'HDD' }))
+    await open({ ServerHardware: serverHardware(1, { raidGroups: [{ kind: 'HARDWARE', level: 'RAID0', disks }] }) })
+    await edit()
+
+    press('Add RAID group')
+
+    expect(screen.getByLabelText('Group 2 disk 2 size (GB)')).toBeInTheDocument()
+  })
+
   it('takes no more than 16 groups', async () => {
     const raidGroups = Array.from({ length: 15 }, () => ({ kind: 'SOFTWARE', level: 'RAID1', disks: [nvme, nvme] }))
     await open({ ServerHardware: serverHardware(1, { raidGroups }) })

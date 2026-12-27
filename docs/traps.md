@@ -23,6 +23,7 @@ The reference project is the blueprint's `marketplace-admin`; when `CLAUDE.md` i
 
 ```
 public/                  served as it is: the favicon, the logo of the parent repo (docs/images/logo.svg); redraw both files if it changes
+assets/                  build-time file lists that the mutation run cannot load (countryFlagFiles: a Vite glob), nothing else
 src/main.tsx             mounting only (router, client, providers); test/main.test.tsx runs it with what it connects mocked
 src/router.tsx           the route tree, built in a factory (createAppRouteTree) so a mutant re-executes it
 src/env.ts               the VITE_ endpoint paths, read once
@@ -281,6 +282,9 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 - ⚠️ **A new directory of `src/` needs a part** (`scripts/mutation-shards.mjs`), or `test/scripts/mutationShards.test.ts` fails: CI mutates only the
   parts. The jobs of the matrix come from that file, so a new part needs no edit of `gates.yml`. ⚠️ The `gates` job must keep `if: always()`: a
   required check that is skipped counts as passed. A survivor shows in the job of its part only.
+- ⚠️ **No `import.meta.glob` in `src/`**: Vite takes literals alone there, and Stryker rewrites every literal of a file it mutates, so the
+  module does not load in its part's run (v0.3.1: the flag's lazy import took the datacenter page down and the `machines` part never ran).
+  The call lives in `assets/countryFlagFiles.ts`, which holds nothing else; `test/scripts/mutationShards.test.ts` keeps `src/` free of it.
 - ⚠️ **The mutation run leaves `test/property/` out** (`vitest.mutation.config.ts`): random inputs must not decide whether a mutant is killed, so a line that only a property reaches is a survivor. Kill it with a unit test.
 - ⚠️ Reproduce a survivor by applying the mutant to the source by hand and running the gate's own suite,
   `CI=true TZ=UTC yarn vitest run --config vitest.mutation.config.ts --bail=1`. Pass no `--update` argument, not even `--update=false`:

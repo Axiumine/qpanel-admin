@@ -23,7 +23,7 @@ import globals from 'globals'
  * Ignoring the directory patches that one case; scoping is what makes the next one impossible, because a path that
  * matches no `files` glob is never linted whether or not anyone thought to ignore it.
  */
-const SOURCES = ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}']
+const SOURCES = ['assets/*.ts', 'src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}']
 const CONFIG_ROOT = ['*.{ts,js,mjs}', 'scripts/*.mjs']
 
 /**

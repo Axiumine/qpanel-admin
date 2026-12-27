@@ -14,7 +14,8 @@ export interface MapLocation {
   readonly providerColor?: string | null
   readonly providerLogoDataUrl?: string | null | undefined
   readonly geoRegion: { readonly name: string; readonly latitude: number; readonly longitude: number }
-  readonly servers: readonly string[]
+  /** The names a popup lists. A map with no popup is given none. */
+  readonly servers?: readonly string[]
 }
 
 export interface DatacenterMapProps {
@@ -73,7 +74,7 @@ const popupOf = (location: MapLocation, onOpen: (id: string) => void): HTMLEleme
     }
   }
 
-  line(location.servers.length === 0 ? 'No servers' : `Servers: ${location.servers.join(', ')}`)
+  line(location.servers?.length ? `Servers: ${location.servers.join(', ')}` : 'No servers')
 
   return box
 }

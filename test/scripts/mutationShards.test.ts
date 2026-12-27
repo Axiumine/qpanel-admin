@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { globSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -47,6 +47,15 @@ describe('the mutation shards', () => {
       'src/b.tsx is in no mutation shard.',
       'src/gone/ of the mutation shard two holds no file.'
     ])
+  })
+
+  // Vite takes literals alone there and Stryker rewrites every literal of a file it mutates: see assets/countryFlagFiles.ts.
+  it('mutate no file with a Vite glob import, which would not load in the run of its shard', () => {
+    const globbing = sourceFiles(ROOT).filter((file) =>
+      /import\.meta\.glob\s*[<(]/u.test(readFileSync(join(ROOT, file), 'utf8'))
+    )
+
+    expect(globbing).toEqual([])
   })
 
   it('refuse a shard that does not exist, which would mutate nothing and pass', () => {

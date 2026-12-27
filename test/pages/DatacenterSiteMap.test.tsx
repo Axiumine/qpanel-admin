@@ -1,12 +1,16 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import L from 'leaflet'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { Provider as UrqlProvider } from 'urql'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { setAccessToken } from '@/api/tokenStore'
+import { DatacenterSiteMap } from '@/components/datacenters/DatacenterSiteMap'
 import { MAP_VIEW_SAVE_UNAVAILABLE } from '@/datacenters/messages'
+import { ToastContext } from '@/lib/toasts'
 
 import { datacenterDetail, providerLogosPage } from '../helpers/datacenters'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
-import { renderRoute } from '../helpers/render'
+import { clientWithSpy, renderRoute } from '../helpers/render'
 import { serversPage } from '../helpers/servers'
 import { findToast, shownToasts } from '../helpers/toasts'
 
@@ -30,13 +34,14 @@ const open = async (overrides: Record<string, unknown> = {}, replies: GraphQLRep
 const card = () => within(screen.getByRole('region', { name: 'Details' }))
 const map = () => screen.getByRole('application', { name: 'Map of Datacenter 1' })
 const marker = () => document.querySelector<HTMLElement>('.datacenter-marker') as HTMLElement
-const zoomIn = () => fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+/** Waits for the button: the map is made by an effect, which may run after the page is found. */
+const zoomIn = async () => fireEvent.click(await screen.findByRole('button', { name: 'Zoom in' }))
 const savesOf = (calls: readonly { operationName: string; variables: unknown }[]) =>
   calls.filter((call) => call.operationName === 'SaveDatacenterDetailMapView')
 
 /** Zooms in once and answers what was sent for it. */
 const sentAfterZoom = async (calls: readonly { operationName: string; variables: unknown }[]) => {
-  zoomIn()
+  await zoomIn()
   await waitFor(() => {
     expect(savesOf(calls)).toHaveLength(1)
   })
@@ -61,11 +66,13 @@ describe('the map in the card of a datacenter', () => {
     expect(map()).toHaveClass('datacenter-site-map', 'aspect-square', 'md:w-80')
     expect(map().parentElement).toBe(screen.getByRole('region', { name: 'Details' }))
     expect(map().parentElement).not.toHaveClass('p-6')
+    // The flag, with the borders of the world behind it, is the last thing the card loads.
+    await card().findByRole('img', { name: 'Flag of Italy' }, { timeout: 10_000 })
+    // Found and pressed in one step: a marker seen by a wait may be gone again by the line after it.
     await waitFor(() => {
       expect(marker()).toHaveAttribute('title', 'Datacenter 1')
+      fireEvent.click(marker())
     })
-
-    fireEvent.click(marker())
 
     expect(card().queryByRole('link', { name: 'Datacenter 1' })).not.toBeInTheDocument()
   })
@@ -106,9 +113,32 @@ describe('the map in the card of a datacenter', () => {
   ])('says so when saving the view %s', async (_label, reply) => {
     await open({}, { SaveDatacenterDetailMapView: reply })
 
-    zoomIn()
+    await zoomIn()
 
     await findToast(MAP_VIEW_SAVE_UNAVAILABLE, 'error')
+  })
+
+  it('says a save that failed on the channel of the map, so that a later one takes its place', async () => {
+    stubGraphQL({ SaveDatacenterDetailMapView: refusedWithCode('INTERNAL', 'x') })
+    setAccessToken('tok-1')
+    const toasts = { show: vi.fn(() => 1), dismiss: vi.fn() }
+    render(
+      <UrqlProvider value={clientWithSpy().client}>
+        <ToastContext value={toasts}>
+          <DatacenterSiteMap location={{ id: 'dc-1', name: 'Datacenter 1', geoRegion: rome }} view={null} />
+        </ToastContext>
+      </UrqlProvider>
+    )
+
+    await zoomIn()
+
+    await waitFor(() => {
+      expect(toasts.show).toHaveBeenCalledExactlyOnceWith({
+        message: 'Could not save the map view. Move the map to try again.',
+        tone: 'error',
+        channel: 'datacenter-map'
+      })
+    })
   })
 
   it('has no map, and keeps its padding, for a datacenter with no GEO Region', async () => {

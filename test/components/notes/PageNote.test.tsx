@@ -1,12 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Provider as UrqlProvider } from 'urql'
 import { describe, expect, it, vi } from 'vitest'
 
 import { setAccessToken } from '@/api/tokenStore'
 import { PageNote } from '@/components/notes/PageNote'
 import { ToastProvider } from '@/components/ui/ToastProvider'
+import { CTX_PAGE_NOTE } from '@/notes/context'
 import { PAGE_NOTE_READ_UNAVAILABLE, PAGE_NOTE_REFUSED, PAGE_NOTE_SAVE_UNAVAILABLE } from '@/notes/messages'
 
+import { held } from '../../helpers/graphql'
 import { expectOff, expectOn } from '../../helpers/icons'
 import { clientWithSpy } from '../../helpers/render'
 
@@ -19,11 +21,15 @@ interface Service {
   refuses: { read?: string; save?: string }
   /** A save answers once this has settled. */
   gate?: Promise<void>
+  /** A read of a page named here answers once its gate has settled. */
+  readonly holds: Map<string, Promise<void>>
+  /** A read answers with no data at all, and no error. */
+  empty?: boolean
 }
 
 /** The two note operations over a map, answering by page: the queue of replies of `stubGraphQL` cannot. */
 const notesService = (notes: Record<string, string> = {}): Service => {
-  const service: Service = { notes: new Map(Object.entries(notes)), saves: [], refuses: {} }
+  const service: Service = { notes: new Map(Object.entries(notes)), saves: [], refuses: {}, holds: new Map() }
 
   vi.stubGlobal('fetch', async (_input: unknown, init: RequestInit) => {
     const { operationName, variables } = JSON.parse(String(init.body)) as {
@@ -35,6 +41,8 @@ const notesService = (notes: Record<string, string> = {}): Service => {
     if (saving) {
       service.saves.push(variables)
       await service.gate
+    } else {
+      await service.holds.get(variables.page)
     }
 
     const code = saving ? service.refuses.save : service.refuses.read
@@ -43,6 +51,8 @@ const notesService = (notes: Record<string, string> = {}): Service => {
     if (code !== undefined) {
       return new Response(JSON.stringify({ data: null, errors: [{ message: 'no', extensions: { code } }] }), { headers })
     }
+
+    if (!saving && service.empty === true) return new Response(JSON.stringify({ data: null }), { headers })
 
     if (saving) {
       if (variables.body.trim() === '') service.notes.delete(variables.page)
@@ -82,6 +92,8 @@ const closeButton = () => screen.getByRole('button', { name: 'Close without savi
 const read = (body: string) => waitFor(() => expect(field()).toHaveValue(body))
 const writable = () => waitFor(() => expect(field()).not.toHaveAttribute('readonly'))
 const write = (value: string) => fireEvent.change(field(), { target: { value } })
+/** Lets an answer that was let go reach the app. */
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 describe('the note of a page', () => {
   it('has no dot on a page with no note', async () => {
@@ -122,6 +134,7 @@ describe('the note of a page', () => {
     show()
     fireEvent.click(noteButton())
     await writable()
+    expect(field()).toHaveValue('')
     write('ring Monday')
     fireEvent.click(saveButton())
 
@@ -280,7 +293,8 @@ describe('the note of a page', () => {
     fireEvent.click(noteButton())
     const corner = screen.getByTitle('Drag to resize')
 
-    fireEvent.pointerDown(corner, { clientX: 1000, clientY: 350 })
+    // The press is kept from the browser, which would otherwise select the text under the pointer.
+    expect(fireEvent.pointerDown(corner, { clientX: 1000, clientY: 350 })).toBe(false)
     fireEvent.pointerMove(window, { clientX: 990, clientY: 400 })
     expect(popup()).toHaveStyle({ width: '350px', height: '338px' })
 
@@ -289,5 +303,133 @@ describe('the note of a page', () => {
     fireEvent.pointerMove(window, { clientX: 0, clientY: 0 })
     expect(popup()).toHaveStyle({ width: '240px', height: '160px' })
     fireEvent.pointerUp(window)
+  })
+
+  it('is narrower on a narrow window, with the same margin at both sides', () => {
+    vi.stubGlobal('innerWidth', 300)
+    notesService()
+    show()
+    fireEvent.click(noteButton())
+
+    expect(popup()).toHaveStyle({ left: '8px', width: '284px' })
+  })
+
+  it('stays where it is when its button is pressed again', () => {
+    notesService()
+    show()
+    fireEvent.click(noteButton())
+    vi.stubGlobal('innerWidth', 500)
+    fireEvent.click(noteButton())
+
+    expect(popup()).toHaveStyle({ left: '656px', top: '64px' })
+  })
+
+  it('reads the note anew at each opening, whatever was read before', async () => {
+    const service = notesService({ '/clients': 'call back' })
+    show()
+    await screen.findByTestId('note-dot')
+    service.notes.set('/clients', 'called back')
+    fireEvent.click(noteButton())
+
+    await read('called back')
+  })
+
+  it('reads an answer with no data as no note', async () => {
+    const service = notesService({ '/clients': 'call back' })
+    service.empty = true
+    show()
+    fireEvent.click(noteButton())
+
+    await writable()
+    expect(field()).toHaveValue('')
+  })
+
+  it('shows nothing, and takes no text, until the note of the page is read', async () => {
+    const service = notesService({ '/clients': 'of the clients', '/domains': 'of the domains' })
+    const domains = held()
+    service.holds.set('/domains', domains.gate)
+    const { go } = show()
+    fireEvent.click(noteButton())
+
+    expect(field()).toHaveValue('')
+    expect(field()).toHaveAttribute('readonly')
+    await read('of the clients')
+
+    go('/domains')
+    expect(field()).toHaveValue('')
+    expect(field()).toHaveAttribute('readonly')
+    expectOff(saveButton())
+
+    domains.release()
+    await read('of the domains')
+    expectOn(saveButton())
+  })
+
+  it('drops the answer for a page the admin has left', async () => {
+    const service = notesService({ '/clients': 'of the clients', '/domains': 'of the domains' })
+    const clients = held()
+    service.holds.set('/clients', clients.gate)
+    const { go } = show()
+    fireEvent.click(noteButton())
+    go('/domains')
+    await read('of the domains')
+
+    clients.release()
+    await settle()
+
+    expect(field()).toHaveValue('of the domains')
+    expect(field()).not.toHaveAttribute('readonly')
+  })
+
+  it('no longer says a note could not be read once it was', async () => {
+    const service = notesService({ '/clients': 'call back', '/domains': 'of the domains' })
+    service.refuses = { read: 'INTERNAL_SERVER_ERROR' }
+    const { go } = show()
+    fireEvent.click(noteButton())
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read the note. Close it and open it again.')
+
+    service.refuses = {}
+    go('/domains')
+    await read('of the domains')
+    go('/clients')
+    await read('call back')
+
+    expect(screen.queryByText(PAGE_NOTE_READ_UNAVAILABLE)).not.toBeInTheDocument()
+  })
+
+  it('takes the sentence of a refused save away as the next one works', async () => {
+    const service = notesService()
+    service.refuses = { save: 'INTERNAL_SERVER_ERROR' }
+    show()
+    fireEvent.click(noteButton())
+    await writable()
+    write('ring')
+    fireEvent.click(saveButton())
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save the note. Try again in a moment.')
+
+    service.refuses = {}
+    fireEvent.click(saveButton())
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('opens on the page shown after it was closed with text typed in it', async () => {
+    notesService({ '/clients': 'a', '/domains': 'b' })
+    const { go } = show()
+    fireEvent.click(noteButton())
+    await read('a')
+    write('ax')
+    fireEvent.click(closeButton())
+    go('/domains')
+    fireEvent.click(noteButton())
+
+    await read('b')
+    expect(popup()).toHaveTextContent('Note /domains')
+  })
+
+  // A page with no note answers `null`, which names no type: without this name urql would keep that answer.
+  it('names the type of a note to urql by hand', () => {
+    expect(CTX_PAGE_NOTE.additionalTypenames).toStrictEqual(['PageNote'])
   })
 })
