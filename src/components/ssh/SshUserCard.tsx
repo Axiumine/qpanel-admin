@@ -30,7 +30,7 @@ interface SshUserCardProps {
 }
 
 /**
- * One SSH user of a server: the ways they log in, each with its stored secrets and note, their keys, the shared identities linked to them,
+ * One SSH user of a server: their account's password, shell and notes, the ways they log in, each with its stored secrets and note, their keys, the shared identities linked to them,
  * and the commands that log them in, which open and close with their button. Editing gives the card to the form, which drops a revealed value with it.
  */
 export const SshUserCard = ({
@@ -54,6 +54,7 @@ export const SshUserCard = ({
       {editing ? (
         <SshUserForm
           initial={sshUserToFormInput(user)}
+          hasPassword={Boolean(user.passwordSecretId)}
           initialWays={sshUserToWays(user)}
           submitLabel="Save SSH user"
           onSave={onSave}
@@ -98,6 +99,23 @@ export const SshUserCard = ({
                 user={user}
               />
             </section>
+          ) : null}
+          {user.passwordSecretId ? (
+            <div>
+              <p className="text-xs text-ink-muted">Password</p>
+              <StoredPassword secretId={user.passwordSecretId} owner={user.username} />
+            </div>
+          ) : null}
+          {user.shell ? (
+            <div>
+              <p className="text-xs text-ink-muted">Shell</p>
+              <p className="font-mono text-sm break-all">{user.shell}</p>
+            </div>
+          ) : null}
+          {user.notes ? (
+            <p className="text-sm">
+              <NoteText>{user.notes}</NoteText>
+            </p>
           ) : null}
           <div className="flex flex-col gap-2">
             <p className="text-xs text-ink-muted">Ways to log in (any one)</p>

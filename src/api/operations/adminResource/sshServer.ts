@@ -98,6 +98,9 @@ export const SshServerDocument = graphql(`
       sshUsers {
         id
         username
+        shell
+        notes
+        passwordSecretId
         logins {
           id
           methods
