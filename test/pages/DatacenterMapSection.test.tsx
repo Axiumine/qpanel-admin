@@ -61,7 +61,10 @@ describe('the map under the datacenters', () => {
     expect(table.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
     expect(screen.getByRole('heading', { level: 2, name: 'Map' })).toBeInTheDocument()
     expect(screen.queryByText('Loading the map…')).not.toBeInTheDocument()
-    expect(marker().title).toBe('Datacenter 1')
+    // The box of the map is there one render before its markers.
+    await waitFor(() => {
+      expect(marker()).toHaveAttribute('title', 'Datacenter 1')
+    })
 
     await zoomIn()
 
@@ -113,13 +116,12 @@ describe('the map under the datacenters', () => {
   it('opens a datacenter from its marker', async () => {
     const { router } = await open({ Datacenter: datacenterDetail(1), Servers: serversPage([]) })
     await screen.findByRole('application', { name: 'Datacenter map' })
-    // The box of the map is there one render before its markers.
+    // The box of the map is there one render before its markers. Found and pressed in one step: a marker seen by a wait may be
+    // gone again by the line after it.
     await waitFor(() => {
-      expect(marker()).not.toBeNull()
+      fireEvent.click(marker())
     })
-
-    fireEvent.click(marker())
-    fireEvent.click(within(screen.getByRole('application')).getByRole('link', { name: 'Datacenter 1' }))
+    fireEvent.click(await within(screen.getByRole('application')).findByRole('link', { name: 'Datacenter 1' }))
 
     expect(await screen.findByRole('region', { name: 'Servers' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/datacenters/dc-1')
