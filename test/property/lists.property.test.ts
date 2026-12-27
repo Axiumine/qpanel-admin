@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { expiryOf } from '@/domains/expiry'
@@ -26,8 +26,8 @@ const rows = fc.array(row, { maxLength: 12 })
 const valueOf = (item: Record<Field, SortValue>, field: Field): SortValue => item[field]
 
 describe('presses on the headers', () => {
-  it('never put a column twice in the sort, and a plain press leaves one at most', () => {
-    fc.assert(
+  it('never put a column twice in the sort, and a plain press leaves one at most', async () => {
+    await fc.assert(
       fc.property(presses, fc.constantFrom(...FIELDS), (list, field) => {
         const sort = sortOf(list)
 
@@ -37,8 +37,8 @@ describe('presses on the headers', () => {
     )
   })
 
-  it('come back to the default order after three plain ones on a column not yet sorted', () => {
-    fc.assert(
+  it('come back to the default order after three plain ones on a column not yet sorted', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...FIELDS), (field) => {
         expect(nextSort(nextSort(nextSort([], field, false), field, false), field, false)).toEqual([])
       })
@@ -47,8 +47,8 @@ describe('presses on the headers', () => {
 })
 
 describe('sorted rows', () => {
-  it('are the same rows in a new list, sorted once and for all', () => {
-    fc.assert(
+  it('are the same rows in a new list, sorted once and for all', async () => {
+    await fc.assert(
       fc.property(rows, presses, (list, pressed) => {
         const before = [...list]
         const sort = sortOf(pressed)
@@ -64,8 +64,8 @@ describe('sorted rows', () => {
     )
   })
 
-  it('put missing values last in either direction, and numbers by size', () => {
-    fc.assert(
+  it('put missing values last in either direction, and numbers by size', async () => {
+    await fc.assert(
       fc.property(rows, fc.constantFrom('ASC' as const, 'DESC' as const), (list, direction) => {
         const sizes = sortRows(list, [{ field: 'size' as const, direction }], valueOf).map((item) => item.size)
         const present = sizes.filter((size) => size !== null)
@@ -76,8 +76,8 @@ describe('sorted rows', () => {
     )
   })
 
-  it('keep the order they came in where every key finds them equal', () => {
-    fc.assert(
+  it('keep the order they came in where every key finds them equal', async () => {
+    await fc.assert(
       fc.property(rows, presses, (list, pressed) => {
         const numbered = list.map((item, index) => ({ ...item, name: null, port: null, size: null, index }))
         const sorted = sortRows(numbered, sortOf(pressed), (item, field) => item[field])
@@ -89,8 +89,8 @@ describe('sorted rows', () => {
 })
 
 describe('pages', () => {
-  it('cover every row of a list once, with a next page exactly while rows remain', () => {
-    fc.assert(
+  it('cover every row of a list once, with a next page exactly while rows remain', async () => {
+    await fc.assert(
       fc.property(fc.nat(2000), (total) => {
         let page = 1
         let covered = 0
@@ -115,10 +115,10 @@ describe('pages', () => {
 describe('the expiry badge', () => {
   const RANK = { ok: 0, soon: 1, expired: 2 }
 
-  it('is never louder for a domain with more days left', () => {
+  it('is never louder for a domain with more days left', async () => {
     const days = fc.integer({ min: -400, max: 400 })
 
-    fc.assert(
+    await fc.assert(
       fc.property(days, days, (first, second) => {
         const [fewer, more] = [Math.min(first, second), Math.max(first, second)]
 

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { serviceAddress } from '@/domains/address'
@@ -15,8 +15,8 @@ const expectStoredName = (name: string): void => {
 }
 
 describe('domain names', () => {
-  it('are null or a name of valid labels, which reads as itself again', () => {
-    fc.assert(
+  it('are null or a name of valid labels, which reads as itself again', async () => {
+    await fc.assert(
       fc.property(typedName, (typed) => {
         const name = normalizeDomainName(typed)
 
@@ -30,8 +30,8 @@ describe('domain names', () => {
     )
   })
 
-  it('that are plain ASCII are taken in any case and with a final dot', () => {
-    fc.assert(
+  it('that are plain ASCII are taken in any case and with a final dot', async () => {
+    await fc.assert(
       fc.property(domainName, (name) => {
         expect(normalizeDomainName(name)).toBe(name)
         expect(normalizeDomainName(`${name.toUpperCase()}.`)).toBe(name)
@@ -39,8 +39,8 @@ describe('domain names', () => {
     )
   })
 
-  it('give subdomain labels that are the domain itself, null, or fit under it and read as themselves again', () => {
-    fc.assert(
+  it('give subdomain labels that are the domain itself, null, or fit under it and read as themselves again', async () => {
+    await fc.assert(
       fc.property(fc.oneof(typedName, label, fc.constant('@')), domainName, (typed, domain) => {
         const read = normalizeSubdomainLabel(typed, domain)
 
@@ -61,8 +61,8 @@ describe('hosts', () => {
     hostName.map((host) => host.toUpperCase())
   )
 
-  it('of a server are null or lower case with nothing of an address bar, and read as themselves again', () => {
-    fc.assert(
+  it('of a server are null or lower case with nothing of an address bar, and read as themselves again', async () => {
+    await fc.assert(
       fc.property(typed, (text) => {
         const host = normalizeHost(text)
 
@@ -76,8 +76,8 @@ describe('hosts', () => {
     )
   })
 
-  it('of a service are localhost or an IP address, each also a server host', () => {
-    fc.assert(
+  it('of a service are localhost or an IP address, each also a server host', async () => {
+    await fc.assert(
       fc.property(fc.oneof(typed, fc.constant('LocalHost')), (text) => {
         const host = normalizeServiceHost(text)
 
@@ -91,8 +91,8 @@ describe('hosts', () => {
     )
   })
 
-  it('take every IP address and every ASCII name', () => {
-    fc.assert(
+  it('take every IP address and every ASCII name', async () => {
+    await fc.assert(
       fc.property(ipv4, ipv6, domainName, (four, six, name) => {
         expect(normalizeServiceHost(four)).toBe(four)
         expect(normalizeServiceHost(six.toUpperCase())).toBe(six)
@@ -101,8 +101,8 @@ describe('hosts', () => {
     )
   })
 
-  it('with a port make an address that tells the two apart again', () => {
-    fc.assert(
+  it('with a port make an address that tells the two apart again', async () => {
+    await fc.assert(
       fc.property(fc.oneof(ipv6, domainName), port, (host, number) => {
         const address = serviceAddress({ host, port: number })!
         const colon = address.lastIndexOf(':')
@@ -116,10 +116,10 @@ describe('hosts', () => {
 })
 
 describe('typed values', () => {
-  it('make a calendar date only of a real day written YYYY-MM-DD', () => {
+  it('make a calendar date only of a real day written YYYY-MM-DD', async () => {
     const days = fc.date({ min: new Date('1000-01-01'), max: new Date('9999-12-31'), noInvalidDate: true })
 
-    fc.assert(
+    await fc.assert(
       fc.property(days, fc.string(), (day, junk) => {
         expect(isCalendarDate(day.toISOString().slice(0, 10))).toBe(true)
         if (isCalendarDate(junk)) expect(junk).toMatch(/^\d{4}-\d{2}-\d{2}$/u)
@@ -127,10 +127,10 @@ describe('typed values', () => {
     )
   })
 
-  it('make a whole number only of digits within the bounds', () => {
+  it('make a whole number only of digits within the bounds', async () => {
     const typed = fc.oneof(fc.string(), fc.nat().map(String), fc.constantFrom('1e3', '-1', '+1', '1.5', ' 7', '0x10', '007'))
 
-    fc.assert(
+    await fc.assert(
       fc.property(typed, fc.nat(1000), fc.nat(100_000), (text, min, span) => {
         const value = wholeNumberBetween(text, min, min + span)
 

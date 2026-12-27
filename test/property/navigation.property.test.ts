@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { safeRedirect } from '@/auth/safeRedirect'
@@ -43,8 +43,8 @@ const candidates = fc.oneof(
 )
 
 describe('safeRedirect', () => {
-  it('always answers a path of this origin that is not a sign-in page, and answers it again unchanged', () => {
-    fc.assert(
+  it('always answers a path of this origin that is not a sign-in page, and answers it again unchanged', async () => {
+    await fc.assert(
       fc.property(candidates, (candidate) => {
         const path = safeRedirect(candidate)
         const url = new URL(path, ORIGIN)
@@ -82,10 +82,10 @@ const searches = fc
   .map(([others, known]): Record<string, unknown> => ({ ...others, ...known }))
 
 describe('the search parameters of the public pages', () => {
-  it('of the sign-in page keep a text to go back to and the one known flag, and nothing else', () => {
+  it('of the sign-in page keep a text to go back to and the one known flag, and nothing else', async () => {
     const parse = parserOf('/login')
 
-    fc.assert(
+    await fc.assert(
       fc.property(searches, (search) => {
         const read = parse(search)
 
@@ -97,10 +97,10 @@ describe('the search parameters of the public pages', () => {
     )
   })
 
-  it('of the mailed link keep a token that is a text with something in it, as it is, or none', () => {
+  it('of the mailed link keep a token that is a text with something in it, as it is, or none', async () => {
     const parse = parserOf('/confirm-email')
 
-    fc.assert(
+    await fc.assert(
       fc.property(searches, (search) => {
         const read = parse(search)
 
@@ -113,8 +113,8 @@ describe('the search parameters of the public pages', () => {
 })
 
 describe('a choice read from a text', () => {
-  it('is one of the known names or the empty answer', () => {
-    fc.assert(
+  it('is one of the known names or the empty answer', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.constantFrom(...ENGINES, ...ENVIRONMENTS, 'postgres', '__proto__')), (text) => {
         expect(['', ...ENGINES]).toContain(engineOf(text))
         expect(['', ...ENVIRONMENTS]).toContain(environmentOf(text))

@@ -1,5 +1,5 @@
 import type { ErrorEvent } from '@sentry/react'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { withholdText } from '@/reporting/withholdText'
@@ -62,8 +62,8 @@ const event = fc.record(
 )
 
 describe('an error report', () => {
-  it('carries no text of the event it is built from, wherever the text was', () => {
-    fc.assert(
+  it('carries no text of the event it is built from, wherever the text was', async () => {
+    await fc.assert(
       fc.property(event, (built) => {
         const sent = withholdText(built as unknown as ErrorEvent)
 
@@ -74,8 +74,8 @@ describe('an error report', () => {
     )
   })
 
-  it('drops a frame whose file a message of the report names', () => {
-    fc.assert(
+  it('drops a frame whose file a message of the report names', async () => {
+    await fc.assert(
       fc.property(fc.stringMatching(/^[a-z0-9]{1,20}$/u), fc.string(), (path, around) => {
         const file = `${ORIGIN}/${path}`
         const sent = withholdText({

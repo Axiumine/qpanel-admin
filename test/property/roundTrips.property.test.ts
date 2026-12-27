@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { toAuditFilter } from '@/audit/filter'
@@ -44,7 +44,7 @@ const savedName = fc.oneof(
 )
 
 describe('a saved row put back in its form and saved again', () => {
-  it('keeps a domain, whatever readable form its name has', () => {
+  it('keeps a domain, whatever readable form its name has', async () => {
     const domain = fc.record({
       name: savedName,
       unicodeName: typedName,
@@ -60,7 +60,7 @@ describe('a saved row put back in its form and saved again', () => {
       notes: orNull(trimmed(20))
     })
 
-    fc.assert(
+    await fc.assert(
       fc.property(localeTags, domain, (locale, saved) => {
         stubLocale(locale)
         const { unicodeName: _shown, ...kept } = saved
@@ -71,7 +71,7 @@ describe('a saved row put back in its form and saved again', () => {
     )
   })
 
-  it('keeps a service', () => {
+  it('keeps a service', async () => {
     const where = fc.oneof(
       // On no server: a port or not, no host.
       fc.record({ idServer: fc.constant(null), host: fc.constant(null), port: orNull(port) }),
@@ -99,7 +99,7 @@ describe('a saved row put back in its form and saved again', () => {
       )
     })
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         localeTags,
         trimmed(100),
@@ -117,7 +117,7 @@ describe('a saved row put back in its form and saved again', () => {
     )
   })
 
-  it('keeps a database instance, its parameters and their types included', () => {
+  it('keeps a database instance, its parameters and their types included', async () => {
     const params = fc.dictionary(
       fc.stringMatching(/^[A-Za-z][A-Za-z0-9_]{0,10}$/u),
       fc.oneof(fc.string({ maxLength: 20 }), fc.double({ noNaN: true, noDefaultInfinity: true }), fc.boolean()),
@@ -153,7 +153,7 @@ describe('a saved row put back in its form and saved again', () => {
       )
     )
 
-    fc.assert(
+    await fc.assert(
       fc.property(instance, (saved) => {
         const read = instanceSchema.parse(instanceToFormInput(saved))
 
@@ -171,7 +171,7 @@ describe('a saved row put back in its form and saved again', () => {
     )
   })
 
-  it('keeps an SSH endpoint', () => {
+  it('keeps an SSH endpoint', async () => {
     const knockPort = fc.record({ port, protocol: fc.constantFrom('TCP' as const, 'UDP' as const) }, plain)
     const knocking = fc.record({
       knockSequence: fc.array(knockPort, { minLength: 1, maxLength: 4 }),
@@ -181,7 +181,7 @@ describe('a saved row put back in its form and saved again', () => {
     })
     const silent = fc.constant({ knockSequence: [], knockCloseSequence: [], knockDelayMs: null, knockOpenSeconds: null })
 
-    fc.assert(
+    await fc.assert(
       fc.property(hostName, port, orNull(trimmed(20)), fc.oneof(knocking, silent), (host, number, idJumpUser, knocks) => {
         const saved = { host, port: number, idJumpUser, ...knocks }
 
@@ -190,7 +190,7 @@ describe('a saved row put back in its form and saved again', () => {
     )
   })
 
-  it('keeps a client as the form first normalised it', () => {
+  it('keeps a client as the form first normalised it', async () => {
     const iban = fc.constantFrom('', 'it60 x054 2811 1010 0000 0123 456', 'GB82WEST12345698765432')
     const email = fc.oneof(
       fc.constant(''),
@@ -213,7 +213,7 @@ describe('a saved row put back in its form and saved again', () => {
       )
     )
 
-    fc.assert(
+    await fc.assert(
       fc.property(input, (typed) => {
         const first = clientSchema.safeParse(typed)
 
@@ -227,11 +227,11 @@ describe('a saved row put back in its form and saved again', () => {
 })
 
 describe('the audit filter', () => {
-  it('sends trimmed texts, null for a blank one, and is stable', () => {
+  it('sends trimmed texts, null for a blank one, and is stable', async () => {
     const text = fc.oneof(fc.string(), fc.constantFrom('', '   ', ' admin\t'))
     const draft = fc.record({ actions: fc.array(fc.string()), entityType: text, entityId: text, from: text, to: text })
 
-    fc.assert(
+    await fc.assert(
       fc.property(draft, (typed) => {
         const filter = toAuditFilter(typed)
 

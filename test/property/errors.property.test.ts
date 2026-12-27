@@ -1,5 +1,5 @@
 import { CombinedError } from '@urql/core'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { GraphQLError } from 'graphql'
 import { describe, expect, it } from 'vitest'
 
@@ -44,8 +44,8 @@ const errors = fc
   }))
 
 describe('reading a service error', () => {
-  it('never throws, and answers values of the documented types for any payload', () => {
-    fc.assert(
+  it('never throws, and answers values of the documented types for any payload', async () => {
+    await fc.assert(
       fc.property(errors, ({ error }) => {
         expect(['number', 'undefined']).toContain(typeof statusOf(error))
         expect(['string', 'undefined']).toContain(typeof codeOf(error))
@@ -57,8 +57,8 @@ describe('reading a service error', () => {
     )
   })
 
-  it('lets a real response status win over what the body says', () => {
-    fc.assert(
+  it('lets a real response status win over what the body says', async () => {
+    await fc.assert(
       fc.property(errors, statuses, ({ error }, status) => {
         error.response = { status }
 
@@ -68,8 +68,8 @@ describe('reading a service error', () => {
     )
   })
 
-  it('never ends a session for a rate limit, a server fault or a wrong setup token with no code', () => {
-    fc.assert(
+  it('never ends a session for a rate limit, a server fault or a wrong setup token with no code', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(HTTP.forbidden, HTTP.tooManyRequests, 500, 502, 503, 504), fc.string(), (status, message) => {
         const error = new CombinedError({ graphQLErrors: [new GraphQLError(message)], response: { status } })
 

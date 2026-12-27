@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { countOf, dayOf, formatNumber, momentOf } from '@/lib/format'
@@ -19,13 +19,13 @@ const two = (value: number): string => String(value).padStart(2, '0')
 const ukDay = (date: Date): string => `${two(date.getUTCDate())}/${two(date.getUTCMonth() + 1)}/${String(date.getUTCFullYear())}`
 
 describe('locales', () => {
-  it('keeps, in order, only tags Intl can take, whatever the browser reports', () => {
+  it('keeps, in order, only tags Intl can take, whatever the browser reports', async () => {
     const tags = fc.oneof(
       fc.string(),
       fc.constantFrom('en-US@posix', 'it-IT', 'de-CH', 'C', '*', 'en_US', 'ar-EG', 'zh-u-nu-han')
     )
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(tags, { maxLength: 5 }), fc.integer(), (reported, value) => {
         stubLocale(...reported)
         const usable = locales()
@@ -38,8 +38,8 @@ describe('locales', () => {
 })
 
 describe('dates', () => {
-  it('write the UTC day and time of the instant, digit for digit', () => {
-    fc.assert(
+  it('write the UTC day and time of the instant, digit for digit', async () => {
+    await fc.assert(
       fc.property(moments, (date) => {
         const iso = date.toISOString()
         const time = `${two(date.getUTCHours())}:${two(date.getUTCMinutes())}:${two(date.getUTCSeconds())}`
@@ -53,8 +53,8 @@ describe('dates', () => {
 })
 
 describe('quantities', () => {
-  it('lose nothing but the group separators', () => {
-    fc.assert(
+  it('lose nothing but the group separators', async () => {
+    await fc.assert(
       fc.property(fc.maxSafeInteger(), fc.constantFrom(['en-GB', ','], ['it-IT', '.']), (value, [locale, group]) => {
         stubLocale(locale!)
 
@@ -63,8 +63,8 @@ describe('quantities', () => {
     )
   })
 
-  it('count a thing in the singular for one alone', () => {
-    fc.assert(
+  it('count a thing in the singular for one alone', async () => {
+    await fc.assert(
       fc.property(fc.nat(), (count) => {
         const words = countOf(count, 'day')
 
@@ -81,8 +81,8 @@ describe('optional texts', () => {
     fc.array(fc.constantFrom(' ', '\t', '\n', ' ', 'a', 'é'), { maxLength: 30 }).map((parts) => parts.join(''))
   )
 
-  it('are the trimmed text or null, never a blank, refused only past the cap, and stable when read again', () => {
-    fc.assert(
+  it('are the trimmed text or null, never a blank, refused only past the cap, and stable when read again', async () => {
+    await fc.assert(
       fc.property(texts, fc.integer({ min: 0, max: 20 }), (text, max) => {
         const schema = optionalText(max)
         const read = schema.safeParse(text)

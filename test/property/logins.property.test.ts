@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -26,8 +26,8 @@ const built = fc
 const action = fc.oneof(fc.constant(null), fc.nat(10))
 
 describe('the ways to log in, as the buttons make them', () => {
-  it('are never refused for a step too many or a method asked twice', () => {
-    fc.assert(
+  it('are never refused for a step too many or a method asked twice', async () => {
+    await fc.assert(
       fc.property(built, (steps) => {
         const problem = loginsProblem([steps])
 
@@ -36,8 +36,8 @@ describe('the ways to log in, as the buttons make them', () => {
     )
   })
 
-  it('keep a key of their own whatever is added and removed, and never pass the limit', () => {
-    fc.assert(
+  it('keep a key of their own whatever is added and removed, and never pass the limit', async () => {
+    await fc.assert(
       fc.property(fc.array(action, { maxLength: 30 }), (actions) => {
         const ways = actions.reduce<readonly WayDraft[]>((now, key) => {
           if (key !== null) return removeWay(now, key)
@@ -51,8 +51,8 @@ describe('the ways to log in, as the buttons make them', () => {
     )
   })
 
-  it('move a step up by swapping two, which a second move undoes', () => {
-    fc.assert(
+  it('move a step up by swapping two, which a second move undoes', async () => {
+    await fc.assert(
       fc.property(fc.array(method, { minLength: 2, maxLength: 4 }), fc.nat(), (steps, position) => {
         const at = 1 + (position % (steps.length - 1))
         const moved = moveStepUp(steps, at)
@@ -65,8 +65,8 @@ describe('the ways to log in, as the buttons make them', () => {
     )
   })
 
-  it('are said as one sentence with one step after another', () => {
-    fc.assert(
+  it('are said as one sentence with one step after another', async () => {
+    await fc.assert(
       fc.property(fc.array(method, { minLength: 1, maxLength: 4 }), (steps) => {
         const sentence = describeLogin(steps)
 

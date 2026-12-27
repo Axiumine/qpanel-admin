@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { type ConnectionSource, describeConnection } from '@/connection/describe'
@@ -42,8 +42,8 @@ const source = (host: fc.Arbitrary<string>, name: fc.Arbitrary<string>, fewest =
 const plainName = fc.stringMatching(/^[a-z][a-z0-9_]{0,10}$/u)
 
 describe('connection outputs', () => {
-  it('are null or a list with an id each, and never throw, whatever the service answers', () => {
-    fc.assert(
+  it('are null or a list with an id each, and never throw, whatever the service answers', async () => {
+    await fc.assert(
       fc.property(source(fc.oneof(hostName, typedName), fc.oneof(plainName, fc.string({ unit: 'binary' }))), (answered) => {
         const description = describeConnection(answered)
         const outputs = connectionOutputs(description, null)
@@ -60,10 +60,10 @@ describe('connection outputs', () => {
     )
   })
 
-  it('are the same list masked and revealed, with the password only where one is said to be', () => {
+  it('are the same list masked and revealed, with the password only where one is said to be', async () => {
     const password = fc.stringMatching(/^[A-Za-z0-9]{8}$/u).map((text) => `Qzx9${text}`)
 
-    fc.assert(
+    await fc.assert(
       fc.property(source(hostName, plainName, 1), password, (answered, revealedWith) => {
         const description = describeConnection(answered)
         const masked = connectionOutputs(description, null)
