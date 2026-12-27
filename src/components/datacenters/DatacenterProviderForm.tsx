@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { passwordVariables } from '@/accounts/schemas'
+import { StoredPassword } from '@/components/instances/StoredPassword'
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
@@ -35,8 +36,11 @@ export interface DatacenterProviderFormProps {
     readonly logoDataUrl: string | null
     readonly color: string | null
   }
-  /** Whether the provider being edited has a password stored: only then is there one to remove. */
-  hasPassword: boolean
+  /**
+   * The stored password of the provider being edited, as `revealSecret` takes it, or `null` for none: only with one is there one to
+   * show, copy or remove.
+   */
+  secretId: string | null
   submitLabel: string
   /** Saves the provider and answers why it could not (a sentence for a toast), or `null` when it worked. */
   onSave: (values: DatacenterProviderSaveValues) => Promise<string | null>
@@ -46,10 +50,11 @@ export interface DatacenterProviderFormProps {
  * The datacenter provider form, for a new provider and for an existing one: a name, and optionally a website, a username, a
  * password, a logo (as a registrar's icon) and a color for the map.
  *
- * ⚠️ **The password is write-only**, as an account's is: the field starts empty, empty means "no change", "Remove password" removes
- * the stored one, and after each attempt the field is emptied.
+ * ⚠️ **The password field is write-only**, as an account's is: it starts empty, empty means "no change", "Remove password" removes
+ * the stored one, and after each attempt the field is emptied. The stored one is shown above the field, masked, and only
+ * `revealSecret` reads it.
  */
-export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSave }: DatacenterProviderFormProps) => {
+export const DatacenterProviderForm = ({ initial, secretId, submitLabel, onSave }: DatacenterProviderFormProps) => {
   const [removing, setRemoving] = useState(false)
   const { icon, error: logoError, preparing, choose, remove: removeLogo } = useIconChoice()
 
@@ -115,23 +120,31 @@ export const DatacenterProviderForm = ({ initial, hasPassword, submitLabel, onSa
           error={errors.username?.message}
           {...register('username')}
         />
-        <RemovableSecret noun="password" stored={hasPassword} removing={removing} onRemoving={setRemoving}>
-          {(remove) => (
-            <PasswordField
-              label="Password"
-              subject="provider password"
-              stored
-              hint={
-                hasPassword
-                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
-                  : 'Optional. It is stored encrypted and can be revealed later.'
-              }
-              error={errors.password?.message}
-              beside={remove}
-              {...register('password')}
-            />
+        <div className="flex flex-col gap-2">
+          {secretId === null ? null : (
+            <div>
+              <span className="text-xs text-ink-muted">Stored password</span>
+              <StoredPassword secretId={secretId} owner={initial.name} />
+            </div>
           )}
-        </RemovableSecret>
+          <RemovableSecret noun="password" stored={secretId !== null} removing={removing} onRemoving={setRemoving}>
+            {(remove) => (
+              <PasswordField
+                label="Password"
+                subject="provider password"
+                stored
+                hint={
+                  secretId === null
+                    ? 'Optional. It is stored encrypted and can be revealed later.'
+                    : 'A password is stored. Leave this empty to keep it, or type a new one.'
+                }
+                error={errors.password?.message}
+                beside={remove}
+                {...register('password')}
+              />
+            )}
+          </RemovableSecret>
+        </div>
         <IconField
           noun="Logo"
           icon={icon}
