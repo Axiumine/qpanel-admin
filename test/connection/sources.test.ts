@@ -51,10 +51,11 @@ describe('accountSource', () => {
 })
 
 describe('userSource', () => {
-  it('is an application user: connects to its database, with no authentication database of its own', () => {
+  it('is an application user: connects to its database, with the authentication database it has', () => {
     expect(
       userSource({
         username: 'app',
+        authDatabase: 'admin',
         hostPattern: '10.0.%',
         roles: ['SELECT'],
         secretId: 'sec-2',
@@ -63,7 +64,7 @@ describe('userSource', () => {
     ).toEqual({
       instance,
       database: 'shop',
-      user: { username: 'app', hostPattern: '10.0.%', authDatabase: null, roles: ['SELECT'] },
+      user: { username: 'app', hostPattern: '10.0.%', authDatabase: 'admin', roles: ['SELECT'] },
       secretId: 'sec-2'
     })
   })
@@ -72,6 +73,7 @@ describe('userSource', () => {
     const answered = {
       id: 'usr-1',
       username: 'app',
+      authDatabase: null,
       hostPattern: null,
       roles: [],
       secretId: null,

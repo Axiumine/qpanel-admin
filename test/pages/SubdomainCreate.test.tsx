@@ -731,6 +731,7 @@ describe('the form of a new subdomain', () => {
             {
               idAppDatabase: 'db-2',
               username: 'editor',
+              authDatabase: null,
               hostPattern: null,
               roles: [],
               password: FAKE_PASSWORD,
@@ -739,6 +740,7 @@ describe('the form of a new subdomain', () => {
             {
               newDatabase: { idDbInstance: 'ins-1', name: 'catalog' },
               username: 'owner',
+              authDatabase: null,
               hostPattern: null,
               roles: [],
               notes: null

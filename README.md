@@ -692,7 +692,7 @@ Deleting a database says its users, their passwords and their subdomain links go
   everywhere. A Redis Cluster has database `0` only: the form of a new database starts with it, says why, and takes nothing else, and a rename takes
   only `0` too (a database saved there under another index stays until it is renamed). A name the instance already has is `CONFLICT` ("A database with
   this name already exists on the instance.").
-- **A user** is a management account without the authentication database (`AccountForm variant="user"`: the key is not even sent): username, roles,
+- **A user** has the fields of a management account (`AccountForm variant="user"`): username, authentication database (MongoDB), roles,
   host part (MySQL), write-only password, notes. Each database lists its users in a table of its own, the same as the accounts'
   (`CredentialTable`, `credentialColumns`).
 - **The connection panel** (`useConnectionDisclosure`: a "Show connection" button on every line of accounts and users, on the instance page and in a
