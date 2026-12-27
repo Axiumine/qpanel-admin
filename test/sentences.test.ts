@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CLIENT_FIELD_GROUPS } from '@/clients/fields'
 import { DATABASE_NAME_NUL, DATABASE_NAME_REQUIRED } from '@/databases/schemas'
 import { GEO_SEARCH_EMPTY, GEO_SEARCH_TOO_FAST, GEO_SEARCH_UNAVAILABLE } from '@/datacenters/messages'
+import * as provider from '@/datacenters/providerMessages'
 import { CREDENTIAL_SECRET_MULTILINE, SECRET_MISSING, URL_MESSAGE } from '@/domains/credentialSchema'
 import * as gpu from '@/gpus/messages'
 import * as isoImage from '@/isoImages/messages'
@@ -40,6 +41,20 @@ describe('the fixed sentences', () => {
     expect(GEO_SEARCH_TOO_FAST).toBe('One search a second: wait a moment and search again.')
     expect(GEO_SEARCH_UNAVAILABLE).toBe('The place search is not available. Try again in a moment.')
     expect(GEO_SEARCH_EMPTY).toBe('No place found.')
+  })
+
+  it('are the ones of the datacenter providers', () => {
+    expect(provider.PROVIDERS_LOAD_UNAVAILABLE).toBe('Could not load the datacenter providers. Try again in a moment.')
+    expect(provider.PROVIDER_LOAD_UNAVAILABLE).toBe('Could not load the datacenter provider. Try again in a moment.')
+    expect(provider.PROVIDER_GONE).toBe('This datacenter provider no longer exists. Reload the page.')
+    expect(provider.PROVIDER_REFUSED).toBe(
+      'The datacenter provider was not saved: a value was refused. Check the fields and save again.'
+    )
+    expect(provider.PROVIDER_NAME_TAKEN).toBe('A datacenter provider with this name already exists. Choose another name.')
+    expect(provider.PROVIDER_SAVE_UNAVAILABLE).toBe('Could not save the datacenter provider. Try again in a moment.')
+    expect(provider.PROVIDER_IN_USE).toBe('A datacenter still uses this provider. Give it another provider first.')
+    expect(provider.PROVIDER_DELETE_UNAVAILABLE).toBe('Could not delete the datacenter provider. Try again in a moment.')
+    expect(provider.PROVIDER_OPTIONS_UNAVAILABLE).toBe('Could not load the providers to choose from. Try again in a moment.')
   })
 
   it('are the ones of the page notes', () => {

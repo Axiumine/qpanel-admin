@@ -162,6 +162,8 @@ describe('CredentialTable', () => {
 
     expect(table.parentElement).toHaveClass('@container', 'overflow-x-auto')
     expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass(...edge)
+    // The empty cell over the buttons, in the row of the filters, stays with them.
+    expect(screen.getByLabelText('Filter User').closest('tr')?.lastElementChild).toHaveClass(...edge, 'border-b')
     expect(credentialRow('app1').lastElementChild).toHaveClass(...edge)
     expect(credentialRow('app1').firstElementChild).not.toHaveClass('sticky')
   })

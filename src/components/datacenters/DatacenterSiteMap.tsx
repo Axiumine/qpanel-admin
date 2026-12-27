@@ -38,7 +38,7 @@ export const DatacenterSiteMap = ({ location, view }: DatacenterSiteMapProps) =>
       label={`Map of ${location.name}`}
       className="datacenter-site-map isolate aspect-square w-full border-t border-line md:aspect-auto md:min-h-80 md:w-80 md:shrink-0 md:border-t-0 md:border-l"
       initialView={view ?? { latitude, longitude, zoom: SITE_ZOOM }}
-      locations={[{ ...location, servers: [] }]}
+      locations={[location]}
       onViewChange={(next) => void save(next)}
     />
   )

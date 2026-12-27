@@ -125,12 +125,10 @@ export const rowPasses = (kind: RowFilterKind, value: SortValue, typed: FilterVa
   if (kind === 'text') {
     const term = textOf(typed).trim().toLowerCase()
 
-    return (
-      term === '' ||
-      String(value ?? '')
-        .toLowerCase()
-        .includes(term)
-    )
+    // A blank term is in every text, the empty one of a row with no value included.
+    return String(value ?? '')
+      .toLowerCase()
+      .includes(term)
   }
 
   if (kind === 'choice') {
