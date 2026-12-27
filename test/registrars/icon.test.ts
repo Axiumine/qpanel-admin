@@ -15,24 +15,24 @@ import {
 import { fileOf, stubCanvas, stubFailingFileReader, stubImage } from '../helpers/files'
 
 describe('the limits of an icon', () => {
-  it('are the three formats the service reads, and 128 KB', () => {
-    expect(ICON_MIME_TYPES).toEqual(['image/png', 'image/jpeg', 'image/webp'])
+  it('are the four formats the service reads, and 128 KB', () => {
+    expect(ICON_MIME_TYPES).toEqual(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])
     expect(ICON_MAX_BYTES).toBe(131_072)
   })
 
   it('have a sentence each', () => {
-    expect(ICON_WRONG_TYPE).toBe('The icon must be a PNG, JPEG or WebP image.')
+    expect(ICON_WRONG_TYPE).toBe('The icon must be a PNG, JPEG, WebP or SVG image.')
     expect(ICON_TOO_LARGE).toBe('The icon must be 128 KB or smaller.')
     expect(ICON_UNREADABLE).toBe('The icon could not be read. Choose the file again.')
   })
 })
 
 describe('iconProblem', () => {
-  it.each(['image/png', 'image/jpeg', 'image/webp'])('accepts %s', (type) => {
+  it.each(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])('accepts %s', (type) => {
     expect(iconProblem({ type, size: 1 })).toBeNull()
   })
 
-  it.each(['image/svg+xml', 'image/gif', 'image/avif', 'application/pdf', 'text/plain', '', 'IMAGE/PNG', 'image/png '])(
+  it.each(['image/svg', 'image/gif', 'image/avif', 'application/pdf', 'text/plain', '', 'IMAGE/PNG', 'image/png '])(
     'refuses the type "%s"',
     (type) => {
       expect(iconProblem({ type, size: 1 })).toBe(ICON_WRONG_TYPE)
@@ -89,6 +89,20 @@ describe('prepareIcon', () => {
     await expect(prepareIcon(new File([new Uint8Array([1, 2, 3])], 'icon', { type: 'image/jpeg' }))).resolves.toStrictEqual({
       icon: { mime: 'image/jpeg', base64: 'AQID' }
     })
+  })
+
+  it('answers an SVG as it was chosen', async () => {
+    const file = new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'logo.svg', { type: 'image/svg+xml' })
+
+    await expect(prepareIcon(file)).resolves.toStrictEqual({
+      icon: { mime: 'image/svg+xml', base64: 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=' }
+    })
+  })
+
+  it('says it could not read an SVG that is not one', async () => {
+    const file = new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' })
+
+    await expect(prepareIcon(file)).resolves.toStrictEqual({ problem: ICON_UNREADABLE })
   })
 
   it('answers the cut image of one that is not square, with the type the browser produced', async () => {
