@@ -40,8 +40,8 @@ export const IconField = ({ icon, saved, error, onChoose, onRemove, noun = 'Icon
       <TextField
         label={noun}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
-        hint="Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre."
+        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        hint="Optional. PNG, JPEG, WebP or SVG, at most 128 KB. A PNG, JPEG or WebP that is not square is cut to a square at its centre."
         // The reasons a file is refused are written for an icon.
         error={error?.replace('The icon', `The ${called}`)}
         onChange={(event) => void onChoose(event)}

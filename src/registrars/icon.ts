@@ -2,13 +2,16 @@ import type { IconInput } from '@gql/adminResource/graphql'
 
 import { squareIcon } from '@/registrars/squareIcon'
 
-/** What the service accepts as an icon: the three formats a browser draws in an `<img>` that cannot carry script. SVG is not one of them. */
-export const ICON_MIME_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp']
+/**
+ * What the service accepts as an icon: the four formats a browser draws in an `<img>`. ⚠️ An SVG can carry script, which an `<img>`
+ * does not run: draw an icon through nothing else.
+ */
+export const ICON_MIME_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
 
 /** The most an icon may weigh, in bytes, as the service's `registrar_icon_size_limit` says (128 KB). */
 export const ICON_MAX_BYTES = 131_072
 
-export const ICON_WRONG_TYPE = 'The icon must be a PNG, JPEG or WebP image.'
+export const ICON_WRONG_TYPE = 'The icon must be a PNG, JPEG, WebP or SVG image.'
 export const ICON_TOO_LARGE = 'The icon must be 128 KB or smaller.'
 export const ICON_UNREADABLE = 'The icon could not be read. Choose the file again.'
 
