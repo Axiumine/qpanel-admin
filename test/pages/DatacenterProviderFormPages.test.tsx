@@ -147,13 +147,30 @@ describe('the edit datacenter provider page', () => {
 
   it('starts with empty fields where there is no website or username', async () => {
     stubGraphQL({
-      DatacenterProvider: datacenterProviderDetail(1, { websiteUrl: null, username: null, hasPassword: false })
+      DatacenterProvider: datacenterProviderDetail(1, { websiteUrl: null, username: null, secretId: null })
     })
     await renderRoute(EDIT)
 
     expect(await screen.findByLabelText('Website')).toHaveValue('')
     expect(screen.getByLabelText('Username')).toHaveValue('')
     expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Password of Provider 1' })).not.toBeInTheDocument()
+  })
+
+  it('reveals the stored password without saving, and leaves the field empty', async () => {
+    const stub = stubGraphQL({
+      DatacenterProvider: datacenterProviderDetail(1),
+      RevealSecret: { data: { revealSecret: FAKE } }
+    })
+    await renderRoute(EDIT)
+    await screen.findByLabelText('Name')
+
+    press('Show password of Provider 1')
+
+    expect(await screen.findByText(FAKE)).toBeInTheDocument()
+    expect(screen.getByLabelText('Password')).toHaveValue('')
+    expect(stub.calls.map((call) => call.operationName)).toEqual(['DatacenterProvider', 'RevealSecret'])
+    expect(stub.calls[1]).toMatchObject({ variables: { id: 'secret-1' } })
   })
 
   it('leaves the stored password alone when none is typed', async () => {

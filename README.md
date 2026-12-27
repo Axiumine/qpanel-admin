@@ -22,7 +22,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/settings/registrars/$id/edit` | Edit a registrar | the same guard as `/` |
 | `/settings/datacenter-providers` | Datacenter providers: the list (search, sort, paging), the stored password masked until revealed, edit and delete per row | the same guard as `/` |
 | `/settings/datacenter-providers/new` | New datacenter provider: name, website, username, password, logo, map color (only the name is required) | the same guard as `/` |
-| `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider; an empty password keeps the stored one | the same guard as `/` |
+| `/settings/datacenter-providers/$id/edit` | Edit a datacenter provider: the stored password masked until revealed; an empty password field keeps it | the same guard as `/` |
 | `/settings/gpus` | GPU models: a table by name (sort and filter), add, rename and delete in place | the same guard as `/` |
 | `/clients` | Clients: the list (search, sort, paging, "Show archived") | the same guard as `/` |
 | `/clients/new` | New client: identity, address, contacts, billing | the same guard as `/` |
