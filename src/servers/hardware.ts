@@ -264,9 +264,12 @@ export const allDisks = ({ disks, raidGroups }: Pick<Hardware, 'disks' | 'raidGr
 /** The disks of a list on one line. */
 const disksText = (disks: Hardware['disks']): string => disks.map(diskText).join(', ')
 
-/** The hardware as a person reads it, a line for each item that is known. */
-export const hardwareLines = (server: Hardware): [string, string][] => {
-  const lines: [string, string][] = []
+/** A label and what it is, as a person reads them. */
+type Line = [label: string, value: string]
+
+/** The machine itself, a line for each item that is known. */
+const machineLines = (server: Hardware): Line[] => {
+  const lines: Line[] = []
 
   if (server.cpuCount != null) lines.push(['CPUs', formatNumber(server.cpuCount)])
   if (server.ramGb != null) lines.push(['RAM', `${formatNumber(server.ramGb)} GB`])
@@ -278,11 +281,27 @@ export const hardwareLines = (server: Hardware): [string, string][] => {
       'GPUs',
       server.gpus.map(({ name, quantity }) => (quantity > 1 ? `${name} × ${formatNumber(quantity)}` : name)).join(', ')
     ])
+
+  return lines
+}
+
+/** What the machine costs and when it renews. A monthly price says by itself that it renews every month. */
+const costLines = (server: Hardware): Line[] => {
+  const lines: Line[] = []
+  const priced = server.monthlyPriceCents != null
+
   if (server.monthlyPriceCents != null)
     lines.push(['Monthly price', formatMoney(server.monthlyPriceCents, server.monthlyPriceCurrency)])
-  if (server.renewalMonths != null) lines.push(['Renewal', renewalText(server.renewalMonths)])
+  if (server.renewalMonths != null && !(priced && server.renewalMonths === 1))
+    lines.push(['Renewal', renewalText(server.renewalMonths)])
   if (server.renewalDate != null) lines.push(['Renewal date', dayOf(server.renewalDate)])
   if (server.nextRenewalOn != null) lines.push(['Next renewal', dayOf(server.nextRenewalOn)])
 
   return lines
 }
+
+/** The hardware as a person reads it: the machine, then its cost. */
+export const hardwareLines = (server: Hardware): { machine: Line[]; cost: Line[] } => ({
+  machine: machineLines(server),
+  cost: costLines(server)
+})

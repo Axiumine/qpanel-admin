@@ -1,4 +1,4 @@
-/** What takes typed text: a textarea, and an input that is not a box to tick or a file chooser. */
+/** What takes typed text: a textarea, and an input that is not a switch, a radio button or a file chooser. */
 const TEXT_FIELDS = 'textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])'
 
 /**

@@ -4,10 +4,10 @@ import { useForm, useWatch } from 'react-hook-form'
 
 import { BillingFields } from '@/components/domains/BillingFields'
 import { ServerSelect } from '@/components/domains/ServerSelect'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import type { Option } from '@/domains/options'
@@ -33,7 +33,7 @@ interface ServiceFormProps {
 /**
  * The form of a service, for a new one and for an existing one: its name, where it listens (a server, a host and a port, a host only on
  * a server, and one whenever a server has a port), where it is opened, its version and its repository, and what it is billed. The price, how often it is invoiced and the days to pay are one
- * group that is all there or not at all: the box "Billed on its own" says which, and the three fields are there only while it is ticked.
+ * group that is all there or not at all: the switch "Billed on its own" says which, and the three fields are there only while it is on.
  */
 export const ServiceForm = ({
   ref,
@@ -103,7 +103,7 @@ export const ServiceForm = ({
           error={errors.repositoryUrl?.message}
           {...register('repositoryUrl')}
         />
-        <CheckboxField label="Billed on its own" {...register('invoiced')} />
+        <SwitchField label="Billed on its own" {...register('invoiced')} />
         {invoiced ? (
           <BillingFields
             price={register('price')}

@@ -342,7 +342,8 @@ exports[`the clients page > lists the clients, in the shell, and asks for the fi
               class="flex items-center gap-2 text-sm"
             >
               <input
-                class="size-4 accent-brand"
+                class="switch"
+                role="switch"
                 type="checkbox"
               />
               Show archived

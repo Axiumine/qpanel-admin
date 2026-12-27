@@ -163,7 +163,7 @@ export type ParamFormInput = z.input<typeof paramSchema>
 /**
  * The instance form. Every cross-field rule is judged together once each field is fine on its own: the topology against the engine, the
  * replica set or master name and the SRV host (each read only where the layout has it, `null` otherwise, whatever a hidden field
- * holds), and the parameters (no key twice, at most 4096 bytes). `environments` holds at least one, in the order of the checkboxes.
+ * holds), and the parameters (no key twice, at most 4096 bytes). `environments` holds at least one, in the order of the switches.
  *
  * `servers` is read at each check, not when the schema is built: the form fills it as the pickers' lists arrive.
  */

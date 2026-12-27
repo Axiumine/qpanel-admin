@@ -1,11 +1,11 @@
 import type { UseFieldArrayReturn } from 'react-hook-form'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FieldRowAction } from '@/components/ui/FieldRowAction'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus, IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextField } from '@/components/ui/TextField'
 import { defaultParamValue, EMPTY_PARAM } from '@/instances/form'
 import type { InstanceFormInput, InstanceFormValues } from '@/instances/schemas'
@@ -75,8 +75,8 @@ const ParamRow = ({ index, onRemove }: ParamRowProps) => {
 const PARTIAL_REVOKES = 'partialRevokes'
 
 /**
- * The box of `partialRevokes`. It is a view on the rows, not a field of its own: ticked, the parameters hold the key with "Yes";
- * unticked, they do not hold it, which is the default.
+ * The switch of `partialRevokes`. It is a view on the rows, not a field of its own: on, the parameters hold the key with "Yes";
+ * off, they do not hold it, which is the default.
  */
 const PartialRevokes = ({ params }: { params: UseFieldArrayReturn<InstanceFormInput, 'params'> }) => {
   const { control } = useFormContext<InstanceFormInput, unknown, InstanceFormValues>()
@@ -95,7 +95,7 @@ const PartialRevokes = ({ params }: { params: UseFieldArrayReturn<InstanceFormIn
 
   return (
     <div className="flex flex-col gap-1">
-      <CheckboxField
+      <SwitchField
         label="MySQL partial revokes"
         checked={ticked}
         onChange={(event) => {
@@ -103,8 +103,8 @@ const PartialRevokes = ({ params }: { params: UseFieldArrayReturn<InstanceFormIn
         }}
       />
       <p className="text-xs text-ink-muted">
-        Tick it when the server runs with partial_revokes on: the generated GRANT statements then keep _ and % in a database name
-        as they are.
+        Turn it on when the server runs with partial_revokes on: the generated GRANT statements then keep _ and % in a database
+        name as they are.
       </p>
     </div>
   )

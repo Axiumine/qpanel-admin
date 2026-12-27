@@ -4,9 +4,9 @@ import { useState } from 'react'
 import type { AuditDraft } from '@/audit/filter'
 import { AUDIT_ENTITY_ID_MAX, AUDIT_ENTITY_TYPE_MAX, EMPTY_AUDIT_DRAFT, isReversedRange, toAuditFilter } from '@/audit/filter'
 import { AUDIT_RANGE_REVERSED } from '@/audit/messages'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconFilter, IconFilterOff } from '@/components/ui/icons'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextField } from '@/components/ui/TextField'
 
 interface AuditFilterFormProps {
@@ -51,7 +51,7 @@ export const AuditFilterForm = ({ actions, onApply }: AuditFilterFormProps) => {
       <fieldset className="flex flex-wrap gap-x-4 gap-y-2">
         <legend className="mb-2 text-sm font-medium">Actions</legend>
         {actions.map((action) => (
-          <CheckboxField
+          <SwitchField
             key={action}
             label={action}
             checked={draft.actions.includes(action)}

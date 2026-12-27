@@ -15,9 +15,9 @@ import { setSession } from '@/auth/session'
 import { loginFailureMessage, SIGN_OUT_UNCONFIRMED } from '@/auth/signInMessages'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/Button'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { IconLogIn } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextField } from '@/components/ui/TextField'
 import { useToasts } from '@/lib/toasts'
 import { useErrorToast } from '@/lib/useErrorToast'
@@ -80,7 +80,7 @@ const LoginForm = () => {
         error={errors.password?.message}
         {...register('password')}
       />
-      <CheckboxField label="Keep me signed in for 30 days" {...register('rememberMe')} />
+      <SwitchField label="Keep me signed in for 30 days" {...register('rememberMe')} />
       <div className="flex justify-end">
         <Button type="submit" disabled={isSubmitting}>
           <IconLogIn />

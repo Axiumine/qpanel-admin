@@ -235,7 +235,7 @@ describe('ConnectionOutputs', () => {
 
       await findToast(COPIED)
       expect(writeText).toHaveBeenCalledExactlyOnceWith(
-        `mongodb+srv://app:${FAKE_PASSWORD}@cluster0.example.test/shop?replicaSet=rs0&authSource=shop`
+        `mongodb+srv://app:${FAKE_PASSWORD}@cluster0.example.test/shop?replicaSet=rs0&authSource=shop&tls=false`
       )
     })
   })

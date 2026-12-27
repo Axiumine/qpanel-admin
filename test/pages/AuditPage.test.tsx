@@ -32,7 +32,7 @@ const open = async (replies: GraphQLReplies = {}) => {
   const stub = stubGraphQL({ AuditEvents: auditPage(auditEvents(9, 2)), AuditActions: auditActions(), ...replies })
   const rendered = await renderRoute('/audit')
   await screen.findByRole('table', { name: 'Audit log events' })
-  await screen.findByRole('checkbox', { name: 'secret_revealed' })
+  await screen.findByRole('switch', { name: 'secret_revealed' })
 
   return { stub, ...rendered }
 }
@@ -118,7 +118,7 @@ describe('the audit log page', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(AUDIT_ACTIONS_UNAVAILABLE)
     expect(await screen.findByRole('table', { name: 'Audit log events' })).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })
 
   it('offers no action while the service has not listed them', async () => {
@@ -127,7 +127,7 @@ describe('the audit log page', () => {
 
     await screen.findByRole('table', { name: 'Audit log events' })
     expect(screen.getByRole('group', { name: 'Actions' })).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })
 
   it('keeps the hidden text of a header inside the area the table scrolls in', async () => {
@@ -139,7 +139,7 @@ describe('the audit log page', () => {
   it('offers each action of the service, none chosen', async () => {
     await open({ AuditActions: auditActions('admin_setup', 'password_changed', 'secret_revealed') })
 
-    const boxes = within(screen.getByRole('group', { name: 'Actions' })).getAllByRole('checkbox')
+    const boxes = within(screen.getByRole('group', { name: 'Actions' })).getAllByRole('switch')
     expect(boxes.map((box) => box.closest('label')?.textContent)).toEqual(['admin_setup', 'password_changed', 'secret_revealed'])
     for (const box of boxes) expect(box).not.toBeChecked()
   })
