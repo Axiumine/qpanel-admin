@@ -618,12 +618,15 @@ describe('the server info of a server page', () => {
 
     expect(lines()).toEqual([['ISO image', 'Debian 13']])
     expect(card().querySelector('img')).toBeNull()
+    // No empty row for a machine of which nothing is known.
+    expect(card().querySelectorAll('dl')).toHaveLength(1)
   })
 
   it('writes no ISO image for a server with none', async () => {
     await page({ cpuCount: 2 })
 
     expect(lines()).toEqual([['CPUs', '2']])
+    expect(card().querySelectorAll('dl')).toHaveLength(1)
   })
 
   it('shows no card when nothing is known', async () => {

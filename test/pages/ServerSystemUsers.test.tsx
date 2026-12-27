@@ -80,6 +80,7 @@ describe('adding a system user', () => {
     press('Add system user')
     expect(screen.getByRole('group', { name: 'New system user' })).toBeInTheDocument()
     expect(field('Shell')).toHaveAttribute('placeholder', '/bin/bash, /bin/sh')
+    expect(field('Password')).toHaveAccessibleDescription('Optional. It is stored encrypted and can be revealed later.')
     expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
 
     fill('Username', ' www-data ')
