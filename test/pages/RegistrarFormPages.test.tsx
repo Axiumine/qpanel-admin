@@ -62,7 +62,7 @@ describe('the new registrar page', () => {
     // Its button looks like one.
     expect(screen.getByLabelText('Icon')).toHaveClass('file:border', 'file:cursor-pointer')
     expect(screen.getByLabelText('Name')).not.toHaveClass('file:border')
-    expect(screen.getByLabelText('Icon')).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp')
+    expect(screen.getByLabelText('Icon')).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp,image/svg+xml')
     expect(preview()).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove icon' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('font-semibold')
@@ -288,7 +288,6 @@ describe('the new registrar page', () => {
     })
 
     it.each([
-      ['an SVG', 'image/svg+xml'],
       ['a GIF', 'image/gif'],
       ['a document', 'application/pdf'],
       ['a file of no known type', '']
@@ -400,7 +399,7 @@ describe('the new registrar page', () => {
       await renderRoute('/settings/registrars/new')
 
       expect(screen.getByLabelText('Icon')).toHaveAccessibleDescription(
-        'Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.'
+        'Optional. PNG, JPEG, WebP or SVG, at most 128 KB. A PNG, JPEG or WebP that is not square is cut to a square at its centre.'
       )
     })
 
