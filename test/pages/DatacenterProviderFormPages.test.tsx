@@ -278,6 +278,37 @@ describe('the logo and the color of a datacenter provider', () => {
     ])
   })
 
+  it('keeps the color box and the hex code in step, and refuses a code that is no color', async () => {
+    const stub = stubGraphQL({ CreateDatacenterProvider: created, ...list })
+    await renderRoute(NEW)
+    fill('Name', 'OVH')
+    tick('Own color on the map')
+    const box = () => screen.getByLabelText('Map color')
+    const code = () => screen.getByLabelText('Hex code')
+    expect(code()).toHaveValue('#2563eb')
+
+    fill('Map color', '#00ff00')
+    expect(code()).toHaveValue('#00ff00')
+    fill('Hex code', 'nope')
+    expect(box()).toHaveValue('#2563eb')
+    saveNew()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a hex color, such as #2563eb.')
+    expect(stub.calls).toEqual([])
+
+    fill('Map color', '#112233')
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+    fill('Hex code', 'FF8800')
+    expect(box()).toHaveValue('#ff8800')
+    saveNew()
+
+    await screen.findByRole('heading', { level: 1, name: 'Datacenter providers' })
+    expect(sent(stub.calls, 'CreateDatacenterProvider')).toEqual([
+      { name: 'OVH', websiteUrl: null, username: null, color: '#ff8800' }
+    ])
+  })
+
   it('cannot be saved until the chosen logo is ready', async () => {
     const stub = stubGraphQL({ CreateDatacenterProvider: created, ...list })
     const pending = stubPendingImages()

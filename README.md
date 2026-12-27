@@ -529,7 +529,7 @@ passwords included, go with it; an application database that still uses it is `C
   It lists the first 100 by name and always the saved one. A provider a datacenter names cannot be deleted ("A datacenter still uses
   this provider."). A provider's password is write-only on its form, as an account's, and shown only by `revealSecret` (`StoredPassword`).
   A provider may have a **logo**, chosen as a registrar's icon is (the same checks and square cut), shown beside its name in the
-  lists, on a datacenter's page and in the map's popup (`useProviderLogos`); and a **color** (a box, then a color input) that paints
+  lists, on a datacenter's page and in the map's popup (`useProviderLogos`); and a **color** (a box, then a color input and a "Hex code" field that takes a pasted `#rrggbb` or `#rgb`, `#` optional) that paints
   its datacenters' points on the map. Datacenters on the very same coordinates hide one another, so each of their points shows every
   color of that spot, in equal slices; a datacenter with no color counts there as the map's own color.
 - **Region and GEO Region.** A datacenter needs one of the two, or both. "GEO Region" (`GeoRegionField`) searches OpenStreetMap through the
