@@ -23,7 +23,15 @@ import {
 import { serverSchema } from '@/servers/schemas'
 
 const WHOLE = 'Enter a whole number, 1 or more.'
-const NO_ADDRESS_TYPED = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '', reverseDns: {} }
+const NO_ADDRESS_TYPED = {
+  publicIpv4: '',
+  publicIpv6: '',
+  privateIpv4: '',
+  privateIpv6: '',
+  floatingIps: '',
+  reverseDns: {},
+  createdOn: ''
+}
 const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [], publicReverseDns: [] }
 
 /** A form with a name, and `overrides` for what is said of the machine. */
@@ -78,7 +86,8 @@ describe('the hardware of the server form', () => {
       monthlyPriceCurrency: 'EUR',
       renewalMonths: null,
       renewalDate: null,
-      idIsoImage: null
+      idIsoImage: null,
+      createdOn: null
     })
   })
 

@@ -85,9 +85,18 @@ const NO_HARDWARE = {
   monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
   renewalDate: null,
-  idIsoImage: null
+  idIsoImage: null,
+  createdOn: null
 }
-const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: '', floatingIps: '', reverseDns: {} }
+const NO_TEXT = {
+  publicIpv4: '',
+  publicIpv6: '',
+  privateIpv4: '',
+  privateIpv6: '',
+  floatingIps: '',
+  reverseDns: {},
+  createdOn: ''
+}
 const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [], publicReverseDns: [] }
 
 /** What the schema says of a server whose only filled fields are these. */
@@ -108,6 +117,11 @@ describe('serverSchema', () => {
       ...NO_ADDRESS,
       ...NO_HARDWARE
     })
+  })
+
+  it('takes a creation date that exists, and no other', () => {
+    expect(parsed({ createdOn: '2028-02-29' }).data).toMatchObject({ createdOn: '2028-02-29' })
+    expect(issuesOf(parsed({ createdOn: '2027-02-29' }))).toEqual([['createdOn', 'Enter a real date, YYYY-MM-DD.']])
   })
 
   it('asks for the name, 100 characters at most', () => {
@@ -226,6 +240,7 @@ describe('the server form', () => {
       serverToFormInput({
         name: 'web-1',
         notes: 'Rack 3.',
+        createdAt: '2024-05-01T23:59:59.999Z',
         ...NO_ADDRESS,
         disks: [],
         raidGroups: [],
@@ -246,10 +261,19 @@ describe('the server form', () => {
       privateIpv6: 'fd00::1\nfd00::2',
       floatingIps: '203.0.113.9\n2001:db8::9',
       reverseDns: {},
+      createdOn: '2024-05-01',
       ...EMPTY_HARDWARE
     })
-    const saved = { name: 'web-1', ...NO_ADDRESS, disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' as const }
-    const blank = { name: 'web-1', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE }
+    const saved = {
+      name: 'web-1',
+      createdAt: '2026-11-28T09:30:00.000Z',
+      ...NO_ADDRESS,
+      disks: [],
+      raidGroups: [],
+      gpus: [],
+      monthlyPriceCurrency: 'EUR' as const
+    }
+    const blank = { name: 'web-1', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE, createdOn: '2026-11-28' }
 
     expect(serverToFormInput({ ...saved, notes: null })).toEqual(blank)
     expect(serverToFormInput(saved)).toEqual(blank)

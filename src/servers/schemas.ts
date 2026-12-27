@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeDomainName, normalizeServiceHost } from '@/domains/dns'
 import { optionalText } from '@/lib/optional'
-import { hardwareShape } from '@/servers/hardware'
+import { hardwareShape, optionalDayField } from '@/servers/hardware'
 
 /** The longest server name, as the service holds it (its `SERVER_NAME_MAX`). */
 export const SERVER_NAME_MAX = 100
@@ -87,6 +87,8 @@ export const serverSchema = z
       .min(1, 'Enter the server name.')
       .max(SERVER_NAME_MAX, `The name is at most ${String(SERVER_NAME_MAX)} characters.`),
     notes: optionalText(NOTE_BODY_MAX),
+    /** The day the server was created; blank leaves it to the service (today for a new one, unchanged otherwise). */
+    createdOn: optionalDayField,
     publicIpv4: ipv4List,
     publicIpv6: publicIpv6List,
     privateIpv4: ipv4List,
