@@ -38,7 +38,8 @@ const NOTHING = {
   monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
   renewalDate: null,
-  idIsoImage: null
+  idIsoImage: null,
+  createdOn: null
 }
 
 const TWO = serversPage([serverRow(1, { notes: 'Rack 3.' }), serverRow(2, { createdAt: '2026-11-29T09:30:00.000Z' })])
@@ -411,9 +412,23 @@ describe('the servers of a datacenter', () => {
           privateIpv4: ['10.0.0.5'],
           privateIpv6: ['fd00::1'],
           floatingIps: ['2001:db8::9'],
-          ...NOTHING
+          ...NOTHING,
+          createdOn: '2026-11-28'
         }
       })
+    })
+
+    it('starts on the day the server was created, and sends the one typed', async () => {
+      const { stub } = await open({ UpdateServer: { data: { updateServer: { id: 'srv-1' } } } })
+      await findTable()
+      pressHere('Edit server server-1')
+
+      expect(await screen.findByLabelText('Creation date')).toHaveValue('2026-11-28')
+      fill('Creation date', '2020-01-31')
+      press('Save server')
+
+      await waitForCalls(stub.calls, 'UpdateServer', 1)
+      expect(callsOf(stub.calls, 'UpdateServer')[0]?.variables).toMatchObject({ input: { createdOn: '2020-01-31' } })
     })
 
     it('says beside the field why an address list is refused, and sends nothing', async () => {
@@ -502,7 +517,8 @@ describe('the servers of a datacenter', () => {
           privateIpv4: [],
           privateIpv6: [],
           floatingIps: [],
-          ...NOTHING
+          ...NOTHING,
+          createdOn: '2026-11-28'
         }
       })
     })

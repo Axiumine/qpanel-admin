@@ -10,6 +10,17 @@ export const PROVIDER_WEBSITE_URL_MAX = 2048
 /** What the color input starts on when a provider is given a color: the map's own (`--color-brand`). */
 export const PROVIDER_COLOR_DEFAULT = '#2563eb'
 
+/** A hex color as it is pasted: six digits or three, with or without the `#`. */
+const HEX_COLOR = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i
+
+/** The `#rrggbb` form of a typed or pasted hex color, or `null` when the text is not one. */
+export const hexColor = (text: string): string | null => {
+  const digits = HEX_COLOR.exec(text.trim())?.[1]
+  if (digits === undefined) return null
+  const long = digits.length === 3 ? [...digits].map((digit) => digit + digit).join('') : digits
+  return `#${long.toLowerCase()}`
+}
+
 /**
  * The datacenter provider form, rule for rule what the service reads (its `src/modules/datacenterProvider/input.mts`): only the
  * name is required; the website and the username trimmed, a blank one is `null` (which an update reads as "clear it").
@@ -38,11 +49,16 @@ const fields = z.object({
   color: z.string()
 })
 
-/** `color` comes out as the color, or `null` for none, which `updateDatacenterProvider` reads as "clear it". */
-export const datacenterProviderSchema = fields.transform(({ ownColor, color, ...values }) => ({
-  ...values,
-  color: ownColor ? color : null
-}))
+/** `color` comes out as `#rrggbb`, or `null` for none, which `updateDatacenterProvider` reads as "clear it". */
+export const datacenterProviderSchema = fields.transform(({ ownColor, color, ...values }, context) => {
+  if (!ownColor) return { ...values, color: null }
+  const hex = hexColor(color)
+  if (hex === null) {
+    context.addIssue({ code: 'custom', path: ['color'], message: 'Enter a hex color, such as #2563eb.' })
+    return z.NEVER
+  }
+  return { ...values, color: hex }
+})
 
 export type DatacenterProviderFormInput = z.input<typeof datacenterProviderSchema>
 export type DatacenterProviderFormValues = z.output<typeof datacenterProviderSchema>
