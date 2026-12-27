@@ -115,6 +115,8 @@ export const ServerDetailPage = () => {
         </div>
       ) : null}
 
+      <ServerHardwareCard server={server} />
+
       <div className="card-grid wide-editor">
         {/* A group with no address says nothing; in one that has some, the other family says it has none. */}
         {SERVER_ADDRESS_GROUPS.filter(({ lists }) => lists.some(([list]) => server[list].length > 0)).map(({ title, lists }) => (
@@ -129,8 +131,6 @@ export const ServerDetailPage = () => {
             ])}
           />
         ))}
-        <ServerHardwareCard server={server} />
-
         <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
         {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}
         {server.sshEndpoint == null ? null : (

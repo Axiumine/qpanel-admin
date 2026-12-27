@@ -226,30 +226,44 @@ describe('the currency of the price', () => {
     expect(parse({ monthlyPriceCurrency: 'JPY' }).success).toBe(false)
     const bare = { disks: [], raidGroups: [], gpus: [] }
     expect(hardwareToFormInput({ ...bare, monthlyPriceCurrency: 'GBP' }).monthlyPriceCurrency).toBe('GBP')
-    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 1250, monthlyPriceCurrency: 'GBP' })).toEqual(
-      [['Monthly price', '£12.50']]
-    )
+    expect(
+      hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 1250, monthlyPriceCurrency: 'GBP' }).cost
+    ).toEqual([['Monthly price', '£12.50']])
   })
 })
 
 describe('hardwareLines', () => {
-  it('writes a line for each item that is known, the disks in their order', () => {
-    expect(hardwareLines(SAVED)).toEqual([
-      ['CPUs', '16'],
-      ['RAM', '64 GB'],
-      ['Disks', '512 GB NVMe, 4,000 GB HDD, 960 GB SATA'],
-      ['GPUs', 'RTX 4090 × 2, A100'],
-      ['Monthly price', '€49.50'],
-      ['Renewal', 'Every 12 months'],
-      ['Renewal date', dayOf('2026-01-31')]
-    ])
+  it('writes a line for each item that is known, the disks in their order, the cost apart', () => {
+    expect(hardwareLines(SAVED)).toEqual({
+      machine: [
+        ['CPUs', '16'],
+        ['RAM', '64 GB'],
+        ['Disks', '512 GB NVMe, 4,000 GB HDD, 960 GB SATA'],
+        ['GPUs', 'RTX 4090 × 2, A100']
+      ],
+      cost: [
+        ['Monthly price', '€49.50'],
+        ['Renewal', 'Every 12 months'],
+        ['Renewal date', dayOf('2026-01-31')]
+      ]
+    })
+  })
+
+  it('writes no renewal of every month beside a monthly price, and writes it when there is none', () => {
+    const monthly = { disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' as const, renewalMonths: 1 }
+
+    expect(hardwareLines({ ...monthly, monthlyPriceCents: 1250 }).cost).toEqual([['Monthly price', '€12.50']])
+    expect(hardwareLines(monthly).cost).toEqual([['Renewal', 'Every month']])
   })
 
   it('writes a price of nothing, and nothing when nothing is known', () => {
-    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' })).toEqual([
-      ['Monthly price', '€0.00']
-    ])
-    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' })).toEqual([])
+    expect(
+      hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' }).cost
+    ).toEqual([['Monthly price', '€0.00']])
+    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' })).toEqual({
+      machine: [],
+      cost: []
+    })
     expect(
       hardwareLines({
         cpuCount: null,
@@ -261,13 +275,13 @@ describe('hardwareLines', () => {
         monthlyPriceCurrency: 'EUR',
         renewalMonths: null
       })
-    ).toEqual([])
+    ).toEqual({ machine: [], cost: [] })
   })
 
   it('writes the next renewal after the day it is counted from', () => {
     const renewing = { disks: [], raidGroups: [], gpus: [], renewalDate: '2026-01-31', nextRenewalOn: '2026-12-31' }
 
-    expect(hardwareLines({ ...renewing, monthlyPriceCurrency: 'EUR' })).toEqual([
+    expect(hardwareLines({ ...renewing, monthlyPriceCurrency: 'EUR' }).cost).toEqual([
       ['Renewal date', dayOf('2026-01-31')],
       ['Next renewal', dayOf('2026-12-31')]
     ])
@@ -332,7 +346,7 @@ describe('the RAID groups of a server', () => {
       { kind: 'SOFTWARE', level: 'RAID1', disks: [disk, disk] },
       { kind: 'HARDWARE', level: 'RAID0', disks: [{ sizeGb: '4000', technology: 'HDD' }] }
     ])
-    expect(hardwareLines(saved)).toEqual([
+    expect(hardwareLines(saved).machine).toEqual([
       ['Disks', '960 GB SATA'],
       ['RAID group 1', 'Software RAID 1: 512 GB NVMe, 512 GB NVMe'],
       ['RAID group 2', 'Hardware RAID 0: 4,000 GB HDD']
