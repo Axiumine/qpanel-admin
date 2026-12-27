@@ -37,14 +37,23 @@ set -euo pipefail
 # Whether a push changes documentation only (ADR-085). Sourced before the `cd`, while a relative hook path still resolves.
 # shellcheck source=docs-only.sh
 . "$(dirname "${BASH_SOURCE[0]}")/docs-only.sh"
+# No version tag on a commit the full-app test has not seen (parent ADR-104).
+# shellcheck source=tag-pinned.sh
+. "$(dirname "${BASH_SOURCE[0]}")/tag-pinned.sh"
 
 cd "$(git rev-parse --show-toplevel)"
 
-# git hands a pre-push hook one line per pushed ref on stdin, and this is the one place that reads them. Gate 1
-# alone runs when every line moves a branch from the commit the remote has to one that differs in documentation only. A
+# git hands a pre-push hook one line per pushed ref on stdin, and this is the one place that reads them. A run by hand has
+# none.
+PUSHED=''
+[ -t 0 ] || PUSHED="$(cat)"
+
+qpanel_tag_pinned "${2:-}" "$PUSHED" || exit 1
+
+# Gate 1 alone runs when every line moves a branch from the commit the remote has to one that differs in documentation only. A
 # tag, a new or deleted branch, a forced push, an error or a run by hand: every gate.
 DOCS_ONLY=''
-if qpanel_push_docs_only; then
+if [ -n "$PUSHED" ] && qpanel_push_docs_only <<< "$PUSHED"; then
 	DOCS_ONLY=1
 fi
 
