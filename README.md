@@ -38,7 +38,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/datacenters/$id` | One datacenter: its fields, its map, edit, its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) and its database instances | the same guard as `/` |
 | `/datacenters/$id/edit` | Edit a datacenter | the same guard as `/` |
 | `/datacenter-providers/$id/servers` | The servers of every datacenter of one provider, read only (sort, filter, paging); opened from the provider's name in the list of datacenters | the same guard as `/` |
-| `/servers/$id` | One server: its public (an IPv6 one with or without a prefix length, `/64`), private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its SSH users with their account password, shell and notes, their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
+| `/servers/$id` | One server: its public (an IPv6 one with or without a prefix length, `/64`), private and floating IP addresses, its SSH address (port knocking, jump host), its other addresses, its host keys, its system users with their password, shell and notes, its SSH users with their ways to log in, passwords, keys, shared identities and ready-to-copy commands | the same guard as `/` |
 | `/ssh-identities` | SSH identities shared by several users: the list (search, paging) with how many users have each, add, edit, delete in place | the same guard as `/` |
 | `/instances` | Database instances: the list (search, sort, paging, engine, environment and datacenter filters) | the same guard as `/` |
 | `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
@@ -659,7 +659,10 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
   user's card, where the password's line stands for a way that asks a password or stores one. A saved way is sent with its id, which is what keeps its secrets: a secret left empty stays, the trash beside it sends
   `null`, and a way left out of the list is deleted with what it stores. What is typed in each way is checked by `sshWaySchema`
   (`readWays`, `SshUserForm`), and the problems show under the fields of that way.
-- **Users and keys** (`SshUsers`, `SshUserCard`, `SshKeys`): any number of users, each with an optional account password, shell (`/bin/bash`, `/bin/sh`) and note, and any number of keys (key file, security key
+- **System users** (`SystemUsers`, `SystemUserCard`, `SystemUserForm`): the accounts of the server's operating system, a list apart from
+  the SSH users, each with an optional password, shell (`/bin/bash`, `/bin/sh`) and notes. One form at a time; the password is
+  write-only and behaves as every stored one.
+- **Users and keys** (`SshUsers`, `SshUserCard`, `SshKeys`): any number of users, each with any number of keys (key file, security key
   or passkey, certificate). One form at a time in each list; a user's keys stay in reach while its form is open.
 - **Secrets** (a way's password and one-time code secret; a key's private key, passphrase and PIN) behave as every stored password: masked,
   revealed or copied by `revealSecret` alone (`StoredSecret`, `useSecretReveal`), write-only in the forms, emptied after every attempt, and

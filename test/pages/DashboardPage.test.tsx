@@ -144,7 +144,8 @@ describe('the dashboard', () => {
       'SSH_IDENTITY_PASSPHRASE',
       'SSH_IDENTITY_PIN',
       'SERVICE_CREDENTIAL_SECRET',
-      'DATACENTER_PROVIDER_PASSWORD'
+      'DATACENTER_PROVIDER_PASSWORD',
+      'SYSTEM_USER_PASSWORD'
     ]
     await open({
       GlobalStats: globalStats({
@@ -168,7 +169,8 @@ describe('the dashboard', () => {
       'Shared identity passphrases',
       'Shared identity PINs',
       'Service credentials',
-      'Datacenter provider passwords'
+      'Datacenter provider passwords',
+      'System users'
     ])
   })
 

@@ -95,12 +95,16 @@ export const SshServerDocument = graphql(`
         keyType
         fingerprint
       }
-      sshUsers {
+      systemUsers {
         id
         username
         shell
         notes
         passwordSecretId
+      }
+      sshUsers {
+        id
+        username
         logins {
           id
           methods

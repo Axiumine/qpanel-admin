@@ -635,6 +635,21 @@ type Mutation {
   note and answers null. page as in pageNote. Errors: BAD_USER_INPUT.
   """
   savePageNote(page: String!, body: String!): PageNote
+
+  """
+  Errors: NOT_FOUND (no such server), BAD_USER_INPUT, CONFLICT (the username is taken on the server).
+  """
+  createSystemUser(input: SystemUserInput!): SystemUser!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the username is taken on the server).
+  """
+  updateSystemUser(id: ID!, input: SystemUserUpdateInput!): SystemUser!
+
+  """
+  Its password goes with it. Answers true. Errors: NOT_FOUND.
+  """
+  deleteSystemUser(id: ID!): Boolean!
 }
 
 """
@@ -706,6 +721,7 @@ enum SecretPurpose {
   SSH_IDENTITY_PASSPHRASE
   SSH_IDENTITY_PIN
   DATACENTER_PROVIDER_PASSWORD
+  SYSTEM_USER_PASSWORD
 }
 
 """
@@ -2109,6 +2125,11 @@ type Server {
   Its SSH users, by username ignoring case.
   """
   sshUsers: [SshUser!]!
+
+  """
+  Its system users, by username ignoring case.
+  """
+  systemUsers: [SystemUser!]!
 }
 
 type ServerReverseDns {
@@ -2584,18 +2605,6 @@ type SshUser {
   identities: [SshIdentity!]!
 
   """
-  The shell the account runs (/bin/bash), or null.
-  """
-  shell: String
-  notes: String
-
-  """
-  The account's own password (console, su, sudo), besides those of its ways to log in.
-  """
-  hasPassword: Boolean!
-  passwordSecretId: ID
-
-  """
   ISO 8601, UTC.
   """
   createdAt: String!
@@ -2796,31 +2805,23 @@ input SshLoginUpdateInput {
 
 """
 A new SSH user. username is 1 to 128 letters, digits and _ . @ \ $ -, starting with a letter, a digit or _. logins is 1 to 8
-ways, no way twice. keys is up to 16 keys made with the user: all or nothing. shell, one line of at most 255 characters,
-password, the account's own, and notes are optional.
+ways, no way twice. keys is up to 16 keys made with the user: all or nothing.
 """
 input SshUserInput {
   idServer: ID!
   username: String!
   logins: [SshLoginInput!]!
   keys: [SshKeyInput!]
-  shell: String
-  password: String
-  notes: String
 }
 
 """
-A patch: a field left out is unchanged; username and logins take no null, and null removes the shell, password or notes. logins
-is the whole list, in order, with the rules of
+A patch: a field left out is unchanged; username and logins take no null. logins is the whole list, in order, with the rules of
 SshUserInput: a way of the user it does not name is deleted, secrets included. An id that is not a way of this user, or that
 is named twice, is BAD_USER_INPUT.
 """
 input SshUserUpdateInput {
   username: String
   logins: [SshLoginUpdateInput!]
-  shell: String
-  password: String
-  notes: String
 }
 
 """
@@ -3629,4 +3630,57 @@ type PageNote {
   ISO 8601, UTC.
   """
   updatedAt: String!
+}
+
+"""
+An account of a server's operating system. A server's system users are a list of their own, apart from its SSH users.
+"""
+type SystemUser {
+  id: ID!
+  idServer: ID!
+  username: String!
+
+  """
+  The shell the account runs (/bin/bash), or null.
+  """
+  shell: String
+  notes: String
+  hasPassword: Boolean!
+
+  """
+  What revealSecret takes, or null with no password. No operation answers the password itself.
+  """
+  passwordSecretId: ID
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+A new system user. username is 1 to 128 letters, digits and _ . @ \\ $ -, starting with a letter, a digit or _. shell, one line
+of at most 255 characters, password and notes are optional.
+"""
+input SystemUserInput {
+  idServer: ID!
+  username: String!
+  shell: String
+  password: String
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged; username takes no null, and null removes the shell, password or notes.
+"""
+input SystemUserUpdateInput {
+  username: String
+  shell: String
+  password: String
+  notes: String
 }

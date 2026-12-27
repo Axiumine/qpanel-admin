@@ -5,12 +5,9 @@ import { useForm } from 'react-hook-form'
 
 import type { WayProblems } from '@/components/ssh/LoginsEditor'
 import { LoginsEditor } from '@/components/ssh/LoginsEditor'
-import { RemovableSecret } from '@/components/ssh/RemovableSecret'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
-import { PasswordField } from '@/components/ui/PasswordField'
-import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import type { WayDraft } from '@/ssh/logins'
@@ -31,18 +28,12 @@ export interface SshWaySaveValues {
 /** What the form hands over to save. */
 export interface SshUserSaveValues {
   readonly username: string
-  readonly shell: string | null
-  readonly notes: string | null
-  /** The account's password, only when it changes. */
-  readonly password?: string | null
   readonly logins: SshWaySaveValues[]
 }
 
 interface SshUserFormProps {
   /** What the form starts with: the user being edited, or an empty one. */
   initial: SshUserFormInput
-  /** Whether an account password is stored: only then is there one to remove. */
-  hasPassword?: boolean
   /** The ways the user logs in, with what each stores. Never a secret. */
   initialWays: readonly WayDraft[]
   submitLabel: string
@@ -80,15 +71,14 @@ const readWays = (ways: readonly WayDraft[]) => {
 }
 
 /**
- * The form of an SSH user, for a new one and for an existing one: the name, the account's password, shell and notes, each optional, and the
- * ways to log in, each with its own password, one-time code secret and note.
+ * The form of an SSH user, for a new one and for an existing one: the name, and the ways to log in, each with its own password, one-time
+ * code secret and note.
  *
  * ⚠️ **The secrets are write-only.** A field starts empty and is never filled from the service: empty means "no change", a typed value
  * replaces the stored one, and the remove button removes it. After each attempt the fields are emptied.
  */
-export const SshUserForm = ({ initial, hasPassword = false, initialWays, submitLabel, onSave, onCancel }: SshUserFormProps) => {
+export const SshUserForm = ({ initial, initialWays, submitLabel, onSave, onCancel }: SshUserFormProps) => {
   const [ways, setWays] = useState(initialWays)
-  const [removingPassword, setRemovingPassword] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [problems, setProblems] = useState<ReadonlyMap<number, WayProblems>>(new Map())
 
@@ -96,7 +86,6 @@ export const SshUserForm = ({ initial, hasPassword = false, initialWays, submitL
     register,
     handleSubmit,
     setError,
-    resetField,
     formState: { errors, isSubmitting }
   } = useForm<SshUserFormInput, unknown, SshUserFormValues>({
     resolver: zodResolver(sshUserSchema),
@@ -108,7 +97,7 @@ export const SshUserForm = ({ initial, hasPassword = false, initialWays, submitL
     })
   )
 
-  const submit = handleSubmit(async ({ username, password, shell, notes }) => {
+  const submit = handleSubmit(async ({ username }) => {
     const refused = loginsProblem(ways.map((way) => way.steps))
     const read = readWays(ways)
 
@@ -117,15 +106,8 @@ export const SshUserForm = ({ initial, hasPassword = false, initialWays, submitL
 
     if (refused !== null || read.problems.size > 0) return
 
-    const refusal = await onSave({
-      username,
-      shell,
-      notes,
-      ...secretVariables('password', password, removingPassword),
-      logins: read.values
-    })
+    const refusal = await onSave({ username, logins: read.values })
 
-    resetField('password')
     setWays((typed) => typed.map((way) => ({ ...way, password: '', otp: '' })))
     report(refusal)
   })
@@ -139,36 +121,6 @@ export const SshUserForm = ({ initial, hasPassword = false, initialWays, submitL
       </FormCorner>
       <div className="field-grid">
         <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
-        <RemovableSecret
-          noun="account password"
-          stored={hasPassword}
-          removing={removingPassword}
-          onRemoving={setRemovingPassword}
-        >
-          {(remove) => (
-            <PasswordField
-              label="Password"
-              subject="account password"
-              stored
-              hint={
-                hasPassword
-                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
-                  : "Optional: the account's own password. It is stored encrypted and can be revealed later."
-              }
-              error={errors.password?.message}
-              beside={remove}
-              {...register('password')}
-            />
-          )}
-        </RemovableSecret>
-        <TextField
-          label="Shell"
-          placeholder="/bin/bash, /bin/sh"
-          autoComplete="off"
-          error={errors.shell?.message}
-          {...register('shell')}
-        />
-        <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
         <LoginsEditor
           ways={ways}
           problem={problem}

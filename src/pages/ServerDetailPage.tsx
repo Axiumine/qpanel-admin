@@ -11,6 +11,7 @@ import { SshAddressesCard } from '@/components/ssh/SshAddressesCard'
 import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
 import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
+import { SystemUsers } from '@/components/systemUsers/SystemUsers'
 import { DetailsSection } from '@/components/ui/Details'
 import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
@@ -31,8 +32,8 @@ const GROUP_ICONS = { 'Public IPs': <IconGlobe />, 'Private IPs': <IconShield />
 
 /**
  * `/servers/$id`: one server, edited here (`ServerEditForm`, the form of its datacenter's page), its IP addresses and how it is reached over SSH: the SSH address, the knock and the route (`SshEndpointCard`), its other
- * addresses (`SshAddressesCard`), its host keys (`SshHostKeysCard`), and the users who log in with their secrets, keys and commands
- * (`SshUsers`). Always asked of the service (`network-only`), and asked again after every
+ * addresses (`SshAddressesCard`), its host keys (`SshHostKeysCard`), the accounts of its operating system (`SystemUsers`), and the
+ * users who log in with their secrets, keys and commands (`SshUsers`). Always asked of the service (`network-only`), and asked again after every
  * change. A server that is gone (`NOT_FOUND`) says so and shows nothing else.
  */
 export const ServerDetailPage = () => {
@@ -143,6 +144,7 @@ export const ServerDetailPage = () => {
           onChanged={reload}
         />
       </div>
+      <SystemUsers server={server} onChanged={reload} />
       <SshUsers server={server} onChanged={reload} />
     </div>
   )
