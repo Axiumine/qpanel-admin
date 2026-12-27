@@ -1,13 +1,14 @@
 import { graphql } from '@gql/adminResource'
 
 /**
- * The hardware and the reverse DNS names an edit form starts with. The list does not carry them: they are asked for one server,
- * when that one is edited.
+ * The hardware, the reverse DNS names and the creation time an edit form starts with. A list does not carry them all: they are
+ * asked for one server, when that one is edited.
  */
 export const ServerHardwareDocument = graphql(`
   query ServerHardware($id: ID!) {
     server(id: $id) {
       id
+      createdAt
       publicReverseDns {
         address
         name

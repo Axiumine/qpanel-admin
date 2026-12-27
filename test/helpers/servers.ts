@@ -35,6 +35,7 @@ export const serverHardware = (number = 1, overrides: Record<string, unknown> = 
   data: {
     server: {
       id: `srv-${String(number)}`,
+      createdAt: '2026-11-28T09:30:00.000Z',
       publicReverseDns: [],
       cpuCount: null,
       ramGb: null,
