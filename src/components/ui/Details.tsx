@@ -5,11 +5,17 @@ interface DetailListProps {
   lines: readonly (readonly [label: string, value: ReactNode, icon?: ReactNode])[]
   /** Whether a value keeps its line breaks and its spaces, as a note does. */
   keepsLines?: boolean
+  /** Whether the values sit side by side, each as wide as it needs, and not in equal columns. */
+  inRow?: boolean
 }
 
 /** Values with their labels, in as many columns as there is room for. */
-export const DetailList = ({ lines, keepsLines = false }: DetailListProps) => (
-  <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3">
+export const DetailList = ({ lines, keepsLines = false, inRow = false }: DetailListProps) => (
+  <dl
+    className={
+      inRow ? 'flex flex-wrap gap-x-8 gap-y-3' : 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-3'
+    }
+  >
     {lines.map(([label, value, icon]) => (
       <div key={label} className={icon ? 'relative pl-8' : undefined}>
         <dt className="text-xs text-ink-muted">

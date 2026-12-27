@@ -591,6 +591,21 @@ describe('the server info of a server page', () => {
     expect(card().querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,AA==')
   })
 
+  it('puts the machine in a row of its own, apart from the rest', async () => {
+    await page(SAVED)
+
+    const [machine, rest] = [...card().querySelectorAll('dl')]
+    expect(machine).toHaveClass('flex', 'flex-wrap')
+    expect([...(machine?.querySelectorAll('dt') ?? [])].map((term) => term.textContent)).toEqual([
+      'CPUs',
+      'RAM',
+      'Disks',
+      'GPUs'
+    ])
+    expect(rest).toHaveClass('grid')
+    expect(rest?.querySelector('dt')?.textContent).toBe('Monthly price')
+  })
+
   it('writes a line for each RAID group', async () => {
     const nvme = { sizeGb: 512, technology: 'NVME' }
     await page({ raidGroups: [{ kind: 'HARDWARE', level: 'RAID10', disks: [nvme, nvme, nvme, nvme] }] })
