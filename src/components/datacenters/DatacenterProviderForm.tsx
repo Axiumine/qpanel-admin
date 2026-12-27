@@ -16,7 +16,7 @@ import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import { PROVIDER_NAME_TAKEN } from '@/datacenters/providerMessages'
 import type { DatacenterProviderFormInput, DatacenterProviderFormValues } from '@/datacenters/providerSchemas'
-import { datacenterProviderSchema, PROVIDER_COLOR_DEFAULT } from '@/datacenters/providerSchemas'
+import { datacenterProviderSchema, hexColor, PROVIDER_COLOR_DEFAULT } from '@/datacenters/providerSchemas'
 import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import { iconVariables } from '@/registrars/iconChange'
 import { useIconChoice } from '@/registrars/useIconChoice'
@@ -63,6 +63,7 @@ export const DatacenterProviderForm = ({ initial, secretId, submitLabel, onSave 
     handleSubmit,
     setError,
     resetField,
+    setValue,
     control,
     formState: { errors, isSubmitting }
   } = useForm<DatacenterProviderFormInput, unknown, DatacenterProviderFormValues>({
@@ -82,6 +83,7 @@ export const DatacenterProviderForm = ({ initial, secretId, submitLabel, onSave 
     })
   )
   const ownColor = useWatch({ control, name: 'ownColor' })
+  const color = useWatch({ control, name: 'color' })
 
   const submit = handleSubmit(async ({ password, ...values }) => {
     const { icon: logo } = iconVariables(icon)
@@ -154,10 +156,25 @@ export const DatacenterProviderForm = ({ initial, secretId, submitLabel, onSave 
         <div className="flex flex-col gap-2">
           <CheckboxField label="Own color on the map" {...register('ownColor')} />
           {ownColor ? (
-            <label className="flex items-center gap-2 text-sm">
-              Map color
-              <input type="color" className="h-9 w-16 rounded-box border border-line bg-surface p-1" {...register('color')} />
-            </label>
+            <div className="flex items-start gap-2">
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Map color
+                <input
+                  type="color"
+                  className="h-9 w-16 rounded-box border border-line bg-surface p-1"
+                  // A color input takes `#rrggbb` only: it shows the default while the text beside it is not a color.
+                  value={hexColor(color) ?? PROVIDER_COLOR_DEFAULT}
+                  onChange={(event) => setValue('color', event.target.value, { shouldValidate: true })}
+                />
+              </label>
+              <TextField
+                label="Hex code"
+                autoComplete="off"
+                spellCheck={false}
+                error={errors.color?.message}
+                {...register('color')}
+              />
+            </div>
           ) : null}
         </div>
       </div>

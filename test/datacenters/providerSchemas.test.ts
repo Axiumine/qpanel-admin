@@ -36,7 +36,25 @@ describe('datacenterProviderSchema', () => {
   it('has a color only when the provider has its own', () => {
     expect(provider().data?.color).toBeNull()
     expect(provider({ ownColor: true, color: '#ff8800' }).data?.color).toBe('#ff8800')
+    expect(provider({ color: 'not a color' }).data?.color).toBeNull()
   })
+
+  it.each([
+    ['#FF8800', '#ff8800'],
+    ['ff8800', '#ff8800'],
+    ['  #ff8800  ', '#ff8800'],
+    ['#f80', '#ff8800'],
+    ['F80', '#ff8800']
+  ])('takes the pasted hex color %j as %s', (typed, color) => {
+    expect(provider({ ownColor: true, color: typed }).data?.color).toBe(color)
+  })
+
+  it.each(['', '#', '#ff88', '#ff880', '#ff88000', '##ff8800', 'x#ff8800', '#ff8800x', '#gg8800', 'rgb(255, 136, 0)'])(
+    'refuses %j as a color',
+    (typed) => {
+      expect(sentencesOf(provider({ ownColor: true, color: typed }))).toEqual(['Enter a hex color, such as #2563eb.'])
+    }
+  )
 
   it.each([
     ['a blank name', { name: ' ' }, 'Enter the provider name.'],
