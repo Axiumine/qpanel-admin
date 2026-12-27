@@ -61,8 +61,45 @@ body {
   padding: 0.5rem;
 }
 
-/* A checkbox draws no border of its own: an outline does it. */
-input[type='checkbox'][aria-invalid='true'] {
+/*
+ * A switch is a checkbox drawn as a track with a thumb: the keyboard, the click and the form stay the native ones, and `role="switch"`
+ * names it. The thumb is a background image, because not every browser draws a pseudo-element on an input.
+ */
+input[role='switch'] {
+  appearance: none;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle closest-side, #ffffff 75%, transparent 80%) left / 1.25rem 1.25rem no-repeat
+    var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    background-position 150ms,
+    background-color 150ms;
+}
+
+input[role='switch']:checked {
+  background-position: right;
+  background-color: var(--color-brand);
+}
+
+input[role='switch']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The forced colours of a high contrast theme would hide the thumb: the browser's own box is drawn there. */
+@media (forced-colors: active) {
+  input[role='switch'] {
+    appearance: auto;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* A switch keeps its own ground when it is refused: an outline says it. */
+input[role='switch'][aria-invalid='true'] {
   outline: 2px solid var(--color-danger);
   outline-offset: 1px;
 }

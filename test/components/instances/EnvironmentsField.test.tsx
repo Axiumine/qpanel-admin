@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 
 const group = () => screen.getByRole('group', { name: 'Environments' })
-const boxes = () => within(group()).getAllByRole('checkbox') as HTMLInputElement[]
+const boxes = () => within(group()).getAllByRole('switch') as HTMLInputElement[]
 
 describe('EnvironmentsField', () => {
-  it('is a group named "Environments" with a checkbox for each environment, in order, each named by its label', () => {
+  it('is a group named "Environments" with a switch for each environment, in order, each named by its label', () => {
     render(<EnvironmentsField name="environments" />)
 
     expect(boxes().map((box) => [box.name, box.value])).toEqual([

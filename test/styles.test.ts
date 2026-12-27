@@ -12,7 +12,7 @@ describe('the look of a refused field', () => {
   border: 1px solid var(--color-danger);
   background-color: var(--color-invalid);
 }`)
-    expect(css).toContain(`input[type='checkbox'][aria-invalid='true'] {
+    expect(css).toContain(`input[role='switch'][aria-invalid='true'] {
   outline: 2px solid var(--color-danger);`)
   })
 

@@ -186,7 +186,7 @@ describe('useConnectionDisclosure', () => {
       expect(stub.calls).toHaveLength(1)
       expect(stub.calls[0]).toMatchObject({ operationName: 'DbAccountConnection', variables: { id: 'acc-3' } })
       expect(within(panel).getAllByRole('code')[0]?.textContent).toBe(
-        `mongodb://root:${MASK}@db1.example.test/?authSource=admin`
+        `mongodb://root:${MASK}@db1.example.test/?authSource=admin&tls=false`
       )
     })
 

@@ -7,12 +7,12 @@ import { useForm, useWatch } from 'react-hook-form'
 import { passwordVariables } from '@/accounts/schemas'
 import { StoredPassword } from '@/components/instances/StoredPassword'
 import { RemovableSecret } from '@/components/ssh/RemovableSecret'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconField } from '@/components/ui/IconField'
 import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextField } from '@/components/ui/TextField'
 import { PROVIDER_NAME_TAKEN } from '@/datacenters/providerMessages'
 import type { DatacenterProviderFormInput, DatacenterProviderFormValues } from '@/datacenters/providerSchemas'
@@ -154,7 +154,7 @@ export const DatacenterProviderForm = ({ initial, secretId, submitLabel, onSave 
           onRemove={removeLogo}
         />
         <div className="flex flex-col gap-2">
-          <CheckboxField label="Own color on the map" {...register('ownColor')} />
+          <SwitchField label="Own color on the map" {...register('ownColor')} />
           {ownColor ? (
             <div className="flex items-start gap-2">
               <label className="flex flex-col gap-1 text-sm font-medium">

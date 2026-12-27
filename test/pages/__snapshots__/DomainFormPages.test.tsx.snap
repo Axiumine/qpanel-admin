@@ -489,8 +489,9 @@ exports[`the edit domain page > reads the domain named in the address and fills 
                 class="flex items-center gap-2 text-sm"
               >
                 <input
-                  class="size-4 accent-brand"
+                  class="switch"
                   name="autoRenew"
+                  role="switch"
                   type="checkbox"
                 />
                 Renews automatically
@@ -1041,8 +1042,9 @@ exports[`the new domain page > shows the form with the service defaults, inside 
                 class="flex items-center gap-2 text-sm"
               >
                 <input
-                  class="size-4 accent-brand"
+                  class="switch"
                   name="autoRenew"
+                  role="switch"
                   type="checkbox"
                 />
                 Renews automatically

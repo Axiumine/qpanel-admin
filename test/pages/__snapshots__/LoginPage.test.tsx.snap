@@ -124,8 +124,9 @@ exports[`the login page > when the fields are not filled in > says what is missi
         class="flex items-center gap-2 text-sm"
       >
         <input
-          class="size-4 accent-brand"
+          class="switch"
           name="rememberMe"
+          role="switch"
           type="checkbox"
         />
         Keep me signed in for 30 days
@@ -254,8 +255,9 @@ exports[`the login page > when the service refuses > says one sentence for a wro
         class="flex items-center gap-2 text-sm"
       >
         <input
-          class="size-4 accent-brand"
+          class="switch"
           name="rememberMe"
+          role="switch"
           type="checkbox"
         />
         Keep me signed in for 30 days
@@ -384,8 +386,9 @@ exports[`the login page > with an admin account > shows the form 1`] = `
         class="flex items-center gap-2 text-sm"
       >
         <input
-          class="size-4 accent-brand"
+          class="switch"
           name="rememberMe"
+          role="switch"
           type="checkbox"
         />
         Keep me signed in for 30 days

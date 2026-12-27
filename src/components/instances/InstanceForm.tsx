@@ -7,12 +7,12 @@ import { EnvironmentsField } from '@/components/instances/EnvironmentsField'
 import { NodeFields } from '@/components/instances/NodeFields'
 import type { ListedServer, SavedServer } from '@/components/instances/NodeServerFields'
 import { ParamFields } from '@/components/instances/ParamFields'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { ContentError } from '@/components/ui/ErrorToast'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { Loading } from '@/components/ui/Loading'
 import { SelectField } from '@/components/ui/SelectField'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { DATACENTER_OPTIONS_UNAVAILABLE } from '@/datacenters/messages'
@@ -196,7 +196,7 @@ const Fields = ({
               />
             )}
             <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
-            <CheckboxField label="Uses TLS" {...register('tls')} />
+            <SwitchField label="Uses TLS" {...register('tls')} />
             {hasSrvHost(engine) ? (
               <TextField
                 label="SRV host"

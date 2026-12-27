@@ -7,7 +7,6 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { ClientExportDocument } from '@/api/operations/adminResource/clientExport'
 import { ClientsDocument } from '@/api/operations/adminResource/clients'
 import { CLIENTS_LOAD_UNAVAILABLE } from '@/clients/messages'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
 import { IconButton } from '@/components/ui/IconButton'
@@ -17,6 +16,7 @@ import { Loading } from '@/components/ui/Loading'
 import { OneLine } from '@/components/ui/OneLine'
 import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { clientsCsv } from '@/export/clients'
 import { saveCsv, wholeAnswer } from '@/export/saveCsv'
 import { dayOf, EMPTY_CELL } from '@/lib/format'
@@ -156,7 +156,7 @@ export const ClientsPage = () => {
             setPage(1)
           }}
         />
-        <CheckboxField
+        <SwitchField
           label="Show archived"
           checked={includeArchived}
           onChange={(event) => {

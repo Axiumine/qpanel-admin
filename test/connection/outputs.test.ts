@@ -93,8 +93,10 @@ describe('connectionOutputs of an instance with an SRV host', () => {
     expect(textOf('mongodb.env.srv', { tls: true })).not.toContain('db1.example.test')
   })
 
-  it('asks for no TLS through the nodes where the instance uses none', () => {
-    expect(textOf('mongodb.uri', { tls: false })).toBe(`mongodb://app:${MASK}@${HOSTS}/shop?replicaSet=rs0&authSource=shop`)
+  it('says tls=false through the nodes where the instance uses no TLS', () => {
+    expect(textOf('mongodb.uri', { tls: false })).toBe(
+      `mongodb://app:${MASK}@${HOSTS}/shop?replicaSet=rs0&authSource=shop&tls=false`
+    )
     expect(textOf('mongodb.mongosh-flags', { tls: false })).not.toContain('--tls')
     expect(textOf('mongodb.env', { tls: false })).not.toContain('MONGODB_TLS')
   })
