@@ -41,11 +41,13 @@ export const SHARDS = {
     'src/components/instances/',
     'src/components/servers/',
     'src/components/ssh/',
+    'src/components/systemUsers/',
     'src/connection/',
     'src/datacenters/',
     'src/instances/',
     'src/servers/',
-    'src/ssh/'
+    'src/ssh/',
+    'src/systemUsers/'
   ],
   core: [
     'src/api/',
