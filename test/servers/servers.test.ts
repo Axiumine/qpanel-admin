@@ -91,7 +91,7 @@ const NO_TEXT = { publicIpv4: '', publicIpv6: '', privateIpv4: '', privateIpv6: 
 const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv6: [], floatingIps: [], publicReverseDns: [] }
 
 /** What the schema says of a server whose only filled fields are these. */
-const parsed = (fields: Record<string, string>) =>
+const parsed = (fields: Record<string, string | Record<string, string>>) =>
   serverSchema.safeParse({ name: 'web', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE, ...fields })
 
 describe('serverSchema', () => {
