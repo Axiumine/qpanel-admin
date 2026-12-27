@@ -678,6 +678,9 @@ describe('the account of an SSH user', () => {
   it('is optional in a new user, and sent as typed', async () => {
     const { stub } = await open({ SshServer: sshServer(), CreateSshUser: { data: { createSshUser: { id: 'usr-3' } } } })
     press('Add SSH user')
+    expect(field('Password')).toHaveAccessibleDescription(
+      "Optional: the account's own password. It is stored encrypted and can be revealed later."
+    )
     expect(field('Shell')).toHaveAttribute('placeholder', '/bin/bash, /bin/sh')
     expect(queryButton('Remove account password')).not.toBeInTheDocument()
 
