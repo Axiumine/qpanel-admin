@@ -65,17 +65,11 @@ describe('the form of a user', () => {
   const UNTYPED = { password: '', otp: '', removingPassword: false, removingOtp: false }
 
   it('starts empty', () => {
-    expect(EMPTY_SSH_USER).toStrictEqual({ username: '', password: '', shell: '', notes: '' })
+    expect(EMPTY_SSH_USER).toStrictEqual({ username: '' })
   })
 
   it('holds the name of a saved one', () => {
-    expect(sshUserToFormInput(saved)).toStrictEqual({ username: 'user-1', password: '', shell: '', notes: '' })
-    expect(sshUserToFormInput({ ...saved, shell: '/bin/sh', notes: 'n' })).toStrictEqual({
-      username: 'user-1',
-      password: '',
-      shell: '/bin/sh',
-      notes: 'n'
-    })
+    expect(sshUserToFormInput(saved)).toStrictEqual({ username: 'user-1' })
   })
 
   it('holds the ways of a saved one in order, each under a key of its own, with its note and what it stores, never a secret', () => {

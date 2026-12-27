@@ -15,6 +15,7 @@ import { instanceSchemaFor, PARAMS_MAX_BYTES } from '@/instances/schemas'
 import { registrarSchema } from '@/registrars/schemas'
 import { serverSchema } from '@/servers/schemas'
 import { endpointSchema, secretVariables, sshKeySchema, sshUserSchema, sshWaySchema } from '@/ssh/schemas'
+import { systemUserSchema } from '@/systemUsers/schemas'
 
 /** The schema of a form whose pickers have listed no server. */
 const instanceSchema = instanceSchemaFor(new Map())
@@ -155,8 +156,9 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
       knockCloseSequence: rows(knock)
     })
   ],
-  ['SSH user', sshUserSchema, form(['username', 'password', 'shell', 'notes'])],
+  ['SSH user', sshUserSchema, form(['username'])],
   ['SSH way', sshWaySchema, form(['password', 'otp', 'notes'])],
+  ['system user', systemUserSchema, form(['username', 'password', 'shell', 'notes'])],
   [
     'SSH key',
     sshKeySchema,

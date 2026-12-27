@@ -25,7 +25,8 @@ const PASSWORD_OWNER: Record<SecretPurpose, string> = {
   SSH_IDENTITY_PASSPHRASE: 'Shared identity passphrases',
   SSH_IDENTITY_PIN: 'Shared identity PINs',
   DATACENTER_PROVIDER_PASSWORD: 'Datacenter provider passwords',
-  SERVICE_CREDENTIAL_SECRET: 'Service credentials'
+  SERVICE_CREDENTIAL_SECRET: 'Service credentials',
+  SYSTEM_USER_PASSWORD: 'System users'
 }
 
 /** The name of the last line of the old passwords, the sum of the others. */

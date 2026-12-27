@@ -23,8 +23,6 @@ export const SSH_KEY_LABEL_MAX = 100
 export const SSH_KEY_LOCATION_MAX = 512
 export const SSH_PUBLIC_KEY_MAX = 16_384
 export const SSH_DEFAULT_PORT = 22
-/** The longest shell of an SSH user. */
-export const SSH_SHELL_MAX = 255
 /** The longest host key the service keeps: its type and base64, without the comment. */
 export const SSH_HOST_KEY_MAX = 2048
 /** How many other addresses a server has at most, and the longest label of one. */
@@ -51,9 +49,6 @@ const CERTIFICATE_LINE = /^[a-z0-9-]+-cert-v01@openssh\.com /u
 // No control character, no `"`, and not read as an option.
 const KEY_LOCATION = /^[^-\p{Cc}"][^\p{Cc}"]*$/u
 
-// A path or a name on one line: no control character.
-const SHELL = /^\P{Cc}*$/u
-
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 export const HOST_MESSAGE = 'Enter a host name or an IP address, with no user, port or scheme.'
 export const DELAY_MESSAGE = `Enter milliseconds from 0 to ${String(KNOCK_MAX_DELAY_MS)}, or leave it empty.`
@@ -65,7 +60,6 @@ export const LOCATION_MESSAGE = 'One line with no quote, not starting with -.'
 export const HOST_KEY_MESSAGE = 'Paste one public key line: its type and its base64, as in ssh_host_ed25519_key.pub.'
 export const HOST_KEY_TOO_LONG = `The key, without its comment, is at most ${String(SSH_HOST_KEY_MAX)} characters.`
 export const SECRET_TOO_LONG = 'This is at most 64 KB.'
-export const SHELL_MESSAGE = 'One line with no control character.'
 
 /** A port typed as text, as a number. `blank` is what an empty field means, when it means anything. */
 const portText = (blank?: number) =>
@@ -179,12 +173,20 @@ const fitsASecret = (text: string) => new TextEncoder().encode(text).length <= P
 /** A secret as typed: kept exactly, and empty means "no change". */
 const secretText = z.string().refine(fitsASecret, SECRET_TOO_LONG)
 
+/** The user form. The ways to log in are not fields of it: the form keeps them as a list of its own, checked by `sshWaySchema`. */
+export const sshUserSchema = z.object({
+  username: z.string().trim().refine(isSshUsername, USERNAME_MESSAGE)
+})
+
 /** What is typed for one way to log in. */
 export const sshWaySchema = z.object({
   password: secretText,
   otp: secretText,
   notes: optionalText(NOTE_BODY_MAX)
 })
+
+export type SshUserFormInput = z.input<typeof sshUserSchema>
+export type SshUserFormValues = z.output<typeof sshUserSchema>
 
 /** An optional line of at most `max` characters that `pattern` takes; a blank one is `null`. */
 const optionalLine = (max: number, pattern: RegExp, message: string) =>
@@ -197,20 +199,6 @@ const optionalLine = (max: number, pattern: RegExp, message: string) =>
       message
     )
     .transform(blankToNull)
-
-/**
- * The user form: the name and what is kept of the account itself. The ways to log in are not fields of it: the form keeps them as a list
- * of its own, checked by `sshWaySchema`.
- */
-export const sshUserSchema = z.object({
-  username: z.string().trim().refine(isSshUsername, USERNAME_MESSAGE),
-  password: secretText,
-  shell: optionalLine(SSH_SHELL_MAX, SHELL, SHELL_MESSAGE),
-  notes: optionalText(NOTE_BODY_MAX)
-})
-
-export type SshUserFormInput = z.input<typeof sshUserSchema>
-export type SshUserFormValues = z.output<typeof sshUserSchema>
 
 export const sshKeySchema = z.object({
   kind: z.enum(KEY_KINDS),

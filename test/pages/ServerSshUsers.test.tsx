@@ -336,8 +336,6 @@ describe('the ways to log in, in the form', () => {
       input: {
         idServer: 'srv-1',
         username: 'ada',
-        shell: null,
-        notes: null,
         logins: [
           { methods: ['PASSWORD'], notes: 'Second.', password: PASSWORD, otp: OTP },
           { methods: ['KEYBOARD_INTERACTIVE'], notes: 'Third.' },
@@ -554,7 +552,7 @@ describe('adding an SSH user', () => {
 
     // No way has an id, and no secret is named.
     expect(await sent(stub.calls, 'CreateSshUser')).toStrictEqual({
-      input: { idServer: 'srv-1', username: 'ada', shell: null, notes: null, logins: [{ methods: ['PUBLICKEY'], notes: null }] }
+      input: { idServer: 'srv-1', username: 'ada', logins: [{ methods: ['PUBLICKEY'], notes: null }] }
     })
     expect(await screen.findByRole('article', { name: 'SSH user user-3' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
@@ -575,8 +573,6 @@ describe('adding an SSH user', () => {
       input: {
         idServer: 'srv-1',
         username: 'ada',
-        shell: null,
-        notes: null,
         logins: [
           { methods: ['PUBLICKEY'], notes: 'n', otp: OTP },
           { methods: ['PASSWORD'], notes: null, password: ` ${PASSWORD} ` }
@@ -641,8 +637,6 @@ describe('adding an SSH user', () => {
       input: {
         idServer: 'srv-1',
         username: 'ada',
-        shell: null,
-        notes: null,
         logins: [
           { methods: ['PUBLICKEY'], notes: 'First.' },
           { methods: ['PASSWORD'], notes: 'Second.' }
@@ -659,90 +653,6 @@ describe('adding an SSH user', () => {
 
     expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
     expect(callsOf(stub.calls, 'CreateSshUser')).toHaveLength(0)
-  })
-})
-
-describe('the account of an SSH user', () => {
-  const ACCOUNT = sshUser(1, { shell: '/bin/bash', notes: 'Deploys the sites.', passwordSecretId: 'sec-9' })
-
-  it('is on the card: the stored password masked, the shell and the notes', async () => {
-    await open({ SshServer: withUsers([ACCOUNT, sshUser(2)]) })
-
-    expect(card('user-1').getByRole('group', { name: 'Password of user-1' })).toBeInTheDocument()
-    expect(card('user-1').getByText('/bin/bash')).toBeInTheDocument()
-    expect(card('user-1').getByText('Deploys the sites.')).toBeInTheDocument()
-    expect(card('user-2').queryByRole('group', { name: 'Password of user-2' })).not.toBeInTheDocument()
-    expect(card('user-2').queryByText('Shell')).not.toBeInTheDocument()
-  })
-
-  it('is optional in a new user, and sent as typed', async () => {
-    const { stub } = await open({ SshServer: sshServer(), CreateSshUser: { data: { createSshUser: { id: 'usr-3' } } } })
-    press('Add SSH user')
-    expect(field('Password')).toHaveAccessibleDescription(
-      "Optional: the account's own password. It is stored encrypted and can be revealed later."
-    )
-    expect(field('Shell')).toHaveAttribute('placeholder', '/bin/bash, /bin/sh')
-    expect(queryButton('Remove account password')).not.toBeInTheDocument()
-
-    fill('Username', 'ada')
-    fill('Password', PASSWORD)
-    fill('Shell', ' /bin/sh ')
-    fill('Notes', 'Deploys the sites.')
-    press('Save new SSH user')
-
-    expect(await sent(stub.calls, 'CreateSshUser')).toStrictEqual({
-      input: {
-        idServer: 'srv-1',
-        username: 'ada',
-        shell: '/bin/sh',
-        notes: 'Deploys the sites.',
-        password: PASSWORD,
-        logins: [{ methods: ['PUBLICKEY'], notes: null }]
-      }
-    })
-  })
-
-  it('is edited with the password left empty to keep it, or removed, which can be taken back', async () => {
-    const { stub } = await open({ SshServer: withUsers([ACCOUNT]), UpdateSshUser: { data: { updateSshUser: { id: 'usr-1' } } } })
-    press('Edit SSH user user-1')
-    expect(field('Password')).toHaveValue('')
-    expect(field('Password')).toHaveAccessibleDescription(
-      'A password is stored. Leave this empty to keep it, or type a new one.'
-    )
-    expect(field('Shell')).toHaveValue('/bin/bash')
-    expect(field('Notes')).toHaveValue('Deploys the sites.')
-
-    press('Remove account password')
-    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
-    press('Keep account password')
-    press('Remove account password')
-    fill('Shell', '')
-    fill('Notes', '')
-    press('Save SSH user')
-
-    expect(await sent(stub.calls, 'UpdateSshUser')).toStrictEqual({
-      id: 'usr-1',
-      input: {
-        username: 'user-1',
-        shell: null,
-        notes: null,
-        password: null,
-        logins: [{ id: 'way-1', methods: ['PUBLICKEY'], notes: null }]
-      }
-    })
-  })
-
-  it('empties the typed password after a refusal', async () => {
-    await open({ SshServer: sshServer(), CreateSshUser: refusedWithCode('INTERNAL', 'x') })
-    press('Add SSH user')
-    fill('Username', 'ada')
-    fill('Password', PASSWORD)
-
-    press('Save new SSH user')
-
-    await findErrorToast(SSH_USER_SAVE_UNAVAILABLE)
-    expect(field('Password')).toHaveValue('')
-    expect(field('Username')).toHaveValue('ada')
   })
 })
 
@@ -811,7 +721,7 @@ describe('editing an SSH user', () => {
 
     expect(await sent(stub.calls, 'UpdateSshUser')).toStrictEqual({
       id: 'usr-1',
-      input: { username: 'renamed', shell: null, notes: null, logins: [FIRST, SECOND] }
+      input: { username: 'renamed', logins: [FIRST, SECOND] }
     })
     expect(await screen.findByRole('article', { name: 'SSH user renamed' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
@@ -828,8 +738,6 @@ describe('editing an SSH user', () => {
       id: 'usr-1',
       input: {
         username: 'user-1',
-        shell: null,
-        notes: null,
         logins: [
           { ...FIRST, notes: null, otp: OTP },
           { ...SECOND, password: PASSWORD }
@@ -851,8 +759,6 @@ describe('editing an SSH user', () => {
       id: 'usr-1',
       input: {
         username: 'user-1',
-        shell: null,
-        notes: null,
         logins: [
           { ...SECOND, methods: ['PASSWORD', 'KEYBOARD_INTERACTIVE'] },
           { methods: ['PUBLICKEY'], notes: null }
@@ -899,8 +805,6 @@ describe('editing an SSH user', () => {
       id: 'usr-1',
       input: {
         username: 'user-1',
-        shell: null,
-        notes: null,
         logins: [
           { ...FIRST, otp: null },
           { ...SECOND, password: null, otp: 'typed, removed and kept' }
@@ -919,7 +823,7 @@ describe('editing an SSH user', () => {
     press('Save SSH user')
     expect(await sent(stub.calls, 'UpdateSshUser')).toStrictEqual({
       id: 'usr-1',
-      input: { username: 'user-1', shell: null, notes: null, logins: [{ ...SECOND, password: null }] }
+      input: { username: 'user-1', logins: [{ ...SECOND, password: null }] }
     })
   })
 
@@ -942,7 +846,7 @@ describe('editing an SSH user', () => {
     })
     expect(callsOf(stub.calls, 'UpdateSshUser')[1]?.variables).toStrictEqual({
       id: 'usr-1',
-      input: { username: 'user-1', shell: null, notes: null, logins: [FIRST, { ...SECOND, password: null }] }
+      input: { username: 'user-1', logins: [FIRST, { ...SECOND, password: null }] }
     })
   })
 

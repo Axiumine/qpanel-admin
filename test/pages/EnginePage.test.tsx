@@ -185,7 +185,7 @@ describe('the engine page', () => {
     await renderRoute(`/engines/${slug}`)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Engine' })).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent(NO_SUCH_ENGINE)
+    expect(await screen.findByRole('alert')).toHaveTextContent(NO_SUCH_ENGINE)
     expect(screen.getByRole('link', { name: 'Back to the dashboard' })).toHaveAttribute('href', '/')
     expect(screen.queryByText(/Loading/u)).not.toBeInTheDocument()
     expect(stub.calls).toEqual([])
