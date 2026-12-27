@@ -135,8 +135,8 @@ const monthlyPriceField = z.string().transform((text, context) => {
   return cents
 })
 
-/** The day a server renews, as a date field holds it; blank for none. */
-const renewalDateField = z.string().transform((date, context) => {
+/** A day as a date field holds it; blank for none. */
+export const optionalDayField = z.string().transform((date, context) => {
   if (date === '') return null
 
   if (!isCalendarDate(date)) {
@@ -174,7 +174,7 @@ export const hardwareShape = {
   monthlyPrice: monthlyPriceField,
   monthlyPriceCurrency: z.enum(CURRENCIES),
   renewalMonths: z.enum(['', ...RENEWAL_MONTHS]).transform((text) => (text === '' ? null : Number(text))),
-  renewalDate: renewalDateField,
+  renewalDate: optionalDayField,
   idIsoImage: z.string().transform((id) => (id === '' ? null : id))
 }
 
