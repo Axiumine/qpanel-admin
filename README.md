@@ -334,7 +334,7 @@ A tab of Settings (`/settings/registrars`), not a section of the sidebar. The pa
   or SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
   input is emptied. The service checks again, from the bytes. The button of the file input is drawn as a button (`TextField`).
 - **SVG.** An SVG is sent as chosen, never cut, after `DOMParser` has read it as an `svg` document. ⚠️ It can carry script: an icon is
-  drawn through an `<img>` only, which runs none (parent ADR-103).
+  drawn through an `<img>` only, which runs none (parent ADR-105).
 - **A square icon.** A PNG, JPEG or WebP that is not square is cut, before it is read, to the centred square whose side is its shorter one (whole pixels,
   no scaling; `src/registrars/squareIcon.ts`, `createImageBitmap` and a canvas). A square one is sent byte for byte as chosen. A cut one keeps its
   type and its transparency (JPEG and WebP at quality 0.92), is sent as the type the browser really produced (PNG where it cannot encode WebP), and
