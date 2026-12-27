@@ -711,13 +711,13 @@ describe('the database users of a subdomain', () => {
         return rendered
       }
 
-      it('asks for a username, roles, a password and notes, with no authentication database', async () => {
+      it('asks for a username, an authentication database, roles, a password and notes of a MongoDB user', async () => {
         await openUser({}, instanceDatabases(3, 'MONGODB', [SHOP]), 'ins-3')
 
         expect(screen.getByLabelText('Username')).toHaveValue('')
         expect(screen.getByLabelText('Password')).toHaveValue('')
         expect(screen.getByLabelText('Notes')).toHaveValue('')
-        expect(screen.queryByLabelText('Authentication database')).not.toBeInTheDocument()
+        expect(screen.getByLabelText('Authentication database')).toHaveValue('')
         expect(screen.queryByLabelText('Host part')).not.toBeInTheDocument()
         expectSaveButton(screen.getByRole('button', { name: 'Save new user' }), 'Save new user')
         expect(screen.queryByRole('button', { name: 'Cancel user form' })).not.toBeInTheDocument()
@@ -779,6 +779,7 @@ describe('the database users of a subdomain', () => {
             input: {
               idAppDatabase: 'db-1',
               username: 'fresh',
+              authDatabase: null,
               hostPattern: null,
               notes: null,
               roles: [],
@@ -786,9 +787,6 @@ describe('the database users of a subdomain', () => {
             }
           }
         })
-        expect(Object.keys(callsOf(stub.calls, 'CreateAppDatabaseUser')[0]?.variables.input as object)).not.toContain(
-          'authDatabase'
-        )
         expect(callsOf(stub.calls, 'LinkSubdomainDatabaseUser')[0]?.variables).toEqual({
           idSubdomain: 'sub-1',
           idAppDatabaseUser: 'usr-7'

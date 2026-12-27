@@ -64,6 +64,7 @@ export const DbInstanceDocument = graphql(`
           id
           idAppDatabase
           username
+          authDatabase
           hostPattern
           roles
           hasPassword

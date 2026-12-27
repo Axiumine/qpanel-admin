@@ -207,7 +207,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   kind="user"
                   rows={database.users}
                   nameOf={(user) => user.username}
-                  columns={credentialColumns(instance.engine, 'user')}
+                  columns={credentialColumns(instance.engine)}
                   editor={(user) =>
                     editor?.kind === 'editUser' && editor.id === user.id ? (
                       <AccountForm

@@ -1,4 +1,3 @@
-import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
 import type { Credential, CredentialColumn } from '@/components/instances/CredentialTable'
 import { OneLine } from '@/components/ui/OneLine'
 import type { EngineName } from '@/instances/engines'
@@ -16,16 +15,14 @@ const textColumn = (header: string, textOf: (credential: Credential) => string |
 })
 
 /**
- * What the table of an instance's credentials has beyond what every table of them does: MongoDB's authentication database, which only a
- * management account has, and MySQL's host part. The other engines have neither.
+ * What the table of an instance's credentials has beyond what every table of them does: MongoDB's authentication database and MySQL's
+ * host part, for management accounts and application database users alike. The other engines have neither.
  */
-export const credentialColumns = (engine: EngineName, kind: CredentialKind): CredentialColumn<Credential>[] => {
-  const authDatabase = textColumn('Authentication database', (credential) => credential.authDatabase ?? null)
-  const hostPart = textColumn('Host part', (credential) => credential.hostPattern)
-  const own: Record<CredentialKind, Partial<Record<EngineName, CredentialColumn<Credential>[]>>> = {
-    account: { MONGODB: [authDatabase], MYSQL: [hostPart] },
-    user: { MYSQL: [hostPart] }
+export const credentialColumns = (engine: EngineName): CredentialColumn<Credential>[] => {
+  const own: Partial<Record<EngineName, CredentialColumn<Credential>[]>> = {
+    MONGODB: [textColumn('Authentication database', (credential) => credential.authDatabase ?? null)],
+    MYSQL: [textColumn('Host part', (credential) => credential.hostPattern)]
   }
 
-  return own[kind][engine] ?? []
+  return own[engine] ?? []
 }

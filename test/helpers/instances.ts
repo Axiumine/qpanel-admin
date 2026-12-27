@@ -90,6 +90,7 @@ export const appUser = (number: number, overrides: Record<string, unknown> = {})
   id: `usr-${String(number)}`,
   idAppDatabase: 'db-1',
   username: `app${String(number)}`,
+  authDatabase: null,
   hostPattern: null,
   roles: [],
   hasPassword: true,

@@ -110,7 +110,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
           kind="account"
           rows={accounts}
           nameOf={(account) => account.username}
-          columns={credentialColumns(instance.engine, 'account')}
+          columns={credentialColumns(instance.engine)}
           editor={(account) =>
             editor?.kind === 'edit' && editor.id === account.id ? (
               <AccountForm
