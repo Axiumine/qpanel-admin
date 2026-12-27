@@ -56,7 +56,7 @@ export const DatacenterProviderEditPage = () => {
             logoDataUrl: saved.logoDataUrl ?? null,
             color: saved.color ?? null
           }}
-          hasPassword={saved.hasPassword}
+          secretId={saved.secretId ?? null}
           submitLabel="Save datacenter provider"
           onSave={save}
         />
