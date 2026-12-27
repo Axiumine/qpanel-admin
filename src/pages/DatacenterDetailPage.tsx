@@ -1,10 +1,11 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { Fragment, lazy, type ReactNode, Suspense } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { useQuery } from 'urql'
 
 import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { DatacenterDocument } from '@/api/operations/adminResource/datacenter'
 import { DatacenterSiteMap } from '@/components/datacenters/DatacenterSiteMap'
+import { GeoPlaceName } from '@/components/datacenters/GeoPlaceName'
 import { DatacenterInstances } from '@/components/instances/DatacenterInstances'
 import { DatacenterServers } from '@/components/servers/DatacenterServers'
 import { DetailsSection } from '@/components/ui/Details'
@@ -18,9 +19,6 @@ import { RecordDates } from '@/components/ui/RecordDates'
 import { datacenterLoadFailure } from '@/datacenters/messages'
 import { useProviderLooks } from '@/datacenters/useProviderLogos'
 import { EMPTY_CELL } from '@/lib/format'
-
-/** Loaded when first shown, with the borders of the world it tells a country from. */
-const CountryFlag = lazy(async () => ({ default: (await import('@/components/datacenters/CountryFlag')).CountryFlag }))
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/datacenters/$id')
@@ -70,19 +68,7 @@ export const DatacenterDetailPage = () => {
       )
     ],
     ['Region', saved.region ?? EMPTY_CELL],
-    [
-      'GEO Region',
-      place ? (
-        <span key="geo" className="flow-root">
-          <Suspense fallback={null}>
-            <CountryFlag latitude={place.latitude} longitude={place.longitude} />
-          </Suspense>
-          {place.name}
-        </span>
-      ) : (
-        EMPTY_CELL
-      )
-    ],
+    ['GEO Region', place ? <GeoPlaceName key="geo" place={place} /> : EMPTY_CELL],
     // A blank note is no note: a dash, which is not written in italic.
     ['Notes', saved.notes ? <NoteText key="notes">{saved.notes}</NoteText> : EMPTY_CELL]
   ]

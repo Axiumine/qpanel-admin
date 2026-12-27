@@ -534,6 +534,7 @@ passwords included, go with it; an application database that still uses it is `C
   color of that spot, in equal slices; a datacenter with no color counts there as the map's own color.
 - **Region and GEO Region.** A datacenter needs one of the two, or both. "GEO Region" (`GeoRegionField`) searches OpenStreetMap through the
   service on its button or Enter, never while typing (their usage policy), and keeps the chosen place's name and coordinates.
+- **The flag.** The list and the datacenter's page show the flag of the country before the GEO Region's name (`GeoPlaceName`).
 - **The map** (`DatacenterMap`, Leaflet, under the list) has a marker per datacenter with a GEO Region; its popup names its servers and opens
   it. After every move or zoom, once the map has rested half a second, the centre and zoom level are saved in the database, and the map opens
   there next time, on any machine. Tiles come from `VITE_MAP_TILE_URL`, OpenStreetMap's by default.

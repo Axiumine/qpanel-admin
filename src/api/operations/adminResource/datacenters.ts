@@ -18,6 +18,8 @@ export const DatacentersDocument = graphql(`
         region
         geoRegion {
           name
+          latitude
+          longitude
         }
         createdAt
       }
