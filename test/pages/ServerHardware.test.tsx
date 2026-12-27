@@ -137,7 +137,8 @@ describe('the hardware in the form of a server', () => {
         monthlyPriceCurrency: 'USD',
         renewalMonths: 6,
         renewalDate: '2027-01-31',
-        idIsoImage: 'iso-1'
+        idIsoImage: 'iso-1',
+        createdOn: null
       }
     })
   })
