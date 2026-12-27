@@ -17,12 +17,8 @@ import { USER_NAME_TAKEN } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
-/**
- * What the form hands over to save: the credential's fields, its roles, and a `password` only when it is to change. The authentication
- * database is a management account's: the form of an application database user hands over no `authDatabase` key at all.
- */
-export type AccountSaveValues = Omit<AccountFormValues, 'password' | 'authDatabase'> & {
-  readonly authDatabase?: string | null
+/** What the form hands over to save: the credential's fields, its roles, and a `password` only when it is to change. */
+export type AccountSaveValues = Omit<AccountFormValues, 'password'> & {
   readonly roles: string[]
   readonly password?: string | null
 }
@@ -30,7 +26,7 @@ export type AccountSaveValues = Omit<AccountFormValues, 'password' | 'authDataba
 interface AccountFormProps {
   /**
    * Whose form it is: a management account of an instance (`account`) or an application database user (`user`). They are the same
-   * credential but for MongoDB's authentication database, which only an account has.
+   * credential: the two differ by the names of the form's cross and password field.
    */
   variant: 'account' | 'user'
   /** The engine of the instance: it decides which of the authentication database and the host part the form has. */
@@ -90,10 +86,9 @@ export const AccountForm = ({
     })
   )
 
-  const submit = handleSubmit(async ({ password, authDatabase, ...values }) => {
+  const submit = handleSubmit(async ({ password, ...values }) => {
     const refusal = await onSave({
       ...values,
-      ...(variant === 'account' ? { authDatabase } : {}),
       roles: [...roles],
       ...passwordVariables(password, removing)
     })
@@ -113,7 +108,7 @@ export const AccountForm = ({
       )}
       <div className="field-grid">
         <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
-        {variant === 'account' && engine === 'MONGODB' ? (
+        {engine === 'MONGODB' ? (
           <TextField
             label="Authentication database"
             autoComplete="off"

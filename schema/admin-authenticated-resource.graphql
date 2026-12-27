@@ -1,8 +1,8 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-22 by the delivery of the
-# second wave (service fields and the port knock) and pasted below the header.
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-27 and formatted by Prettier; the
+# header stays.
 # Today the service has eighteen modules: `session`, `account` (me, changePassword, confirmPassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
@@ -193,8 +193,7 @@ type Query {
 
   """
   A page of database instances. search matches the name, the version, the replica set name, the SRV host and, of any node, a host
-  written for it and its server's name and addresses,
-  anywhere in them, ignoring case (% and _ match themselves). engine keeps exactly that engine; environment keeps every instance
+  written for it and its server's name and addresses, anywhere in them, ignoring case (% and _ match themselves). engine keeps exactly that engine; environment keeps every instance
   that serves that environment, alone or among others; idDatacenter keeps the instances that have a node in that datacenter. sort
   defaults to NAME ASC; limit is 1 to 100; ties are broken by id, so pages are stable. Errors: BAD_USER_INPUT.
   """
@@ -249,6 +248,7 @@ type Query {
   The figures of one engine.
   """
   engineStats(engine: DbEngine!): EngineStats!
+
   """
   The note of a page, or null when it has none. page starts with / and is at most 512 characters. Errors: BAD_USER_INPUT.
   """
@@ -371,7 +371,7 @@ type Mutation {
   deleteDatacenterProvider(id: ID!): Boolean!
 
   """
-  Errors: BAD_USER_INPUT (a field is refused), CONFLICT (the name is taken).
+  Errors: BAD_USER_INPUT (a field is refused, no such provider), CONFLICT (the name is taken).
   """
   createDatacenter(input: DatacenterInput!): Datacenter!
 
@@ -629,6 +629,7 @@ type Mutation {
   Its secret goes with it. Answers true. Errors: NOT_FOUND.
   """
   deleteServiceCredential(id: ID!): Boolean!
+
   """
   Writes the note of a page, in place of the one it had. body is trimmed, at most 10000 characters: a blank body deletes the
   note and answers null. page as in pageNote. Errors: BAD_USER_INPUT.
@@ -739,6 +740,16 @@ enum DiskTechnology {
 }
 
 """
+The currency of a server's monthly price.
+"""
+enum Currency {
+  EUR
+  USD
+  GBP
+  CHF
+}
+
+"""
 Who runs a RAID group: a controller (HARDWARE) or the operating system (SOFTWARE).
 """
 enum RaidKind {
@@ -757,16 +768,6 @@ enum RaidLevel {
   RAID10
   RAID50
   RAID60
-}
-
-"""
-The currency of a server's monthly price.
-"""
-enum Currency {
-  EUR
-  USD
-  GBP
-  CHF
 }
 
 """
@@ -800,7 +801,8 @@ enum DbEngine {
 
 """
 How a database instance is laid out. Which ones an engine has is the instance's rule (MongoDB: STANDALONE, REPLICA_SET, SHARDED;
-Redis: STANDALONE, REPLICA_SET, CLUSTER, SENTINEL; PostgreSQL and MySQL: STANDALONE, REPLICA_SET, CLUSTER).
+Redis: STANDALONE, REPLICA_SET, CLUSTER, SENTINEL; PostgreSQL and MySQL: STANDALONE, REPLICA_SET, CLUSTER). A STANDALONE
+instance has exactly one node.
 """
 enum DbTopology {
   STANDALONE
@@ -1534,6 +1536,7 @@ input SubdomainNewDatabaseUserInput {
   idAppDatabase: ID
   newDatabase: SubdomainNewDatabaseInput
   username: String!
+  authDatabase: String
   hostPattern: String
   roles: [String!]
   password: String
@@ -1966,8 +1969,8 @@ input DatacenterInput {
 }
 
 """
-What updateDatacenter changes. A field that is absent stays as it is; provider, region, geoRegion and notes accept null (or, for a
-text, a blank one) to clear the value, but a datacenter keeps a region or a geoRegion.
+What updateDatacenter changes. A field that is absent stays as it is; idDatacenterProvider, region, geoRegion and notes accept null
+(or, for a text, a blank one) to clear the value, but a datacenter keeps a region or a geoRegion.
 """
 input DatacenterUpdateInput {
   name: String
@@ -2026,11 +2029,6 @@ type Server {
   floatingIps: [String!]!
 
   """
-  One entry per model, in the order they were given. Empty for none.
-  """
-  gpus: [ServerGpu!]!
-
-  """
   At least 1, or null when not known, like ramGb.
   """
   cpuCount: Int
@@ -2045,6 +2043,11 @@ type Server {
   The RAID groups, in the order they were given, each with its own disks. Empty for none.
   """
   raidGroups: [ServerRaidGroup!]!
+
+  """
+  One entry per model, in the order they were given. Empty for none.
+  """
+  gpus: [ServerGpu!]!
 
   """
   What a month of the server costs, in hundredths of monthlyPriceCurrency.
@@ -2197,11 +2200,10 @@ BAD_USER_INPUT), but for an entry of publicIpv6, which may carry a prefix length
 same, of either family; left out or null for none.
 cpuCount and ramGb are at least 1, monthlyPriceCents at least 0 and in hundredths of monthlyPriceCurrency (EUR when left
 out or null), renewalMonths 1, 2, 4, 6, 12, 24, 36 or 48; disks, those in no RAID group, takes up to 64, each of at least
-1 GB; gpus takes up to 16
-models, none twice, each with a quantity of 1 to 64 and an idGpu that names a GPU model (else BAD_USER_INPUT); renewalDate
-is a YYYY-MM-DD date that exists; idIsoImage names an ISO image (else BAD_USER_INPUT). raidGroups takes up to 16, with up to 64 disks among them, each group with at least the
-disks of its level: 2 for RAID0 and RAID1, 3 for RAID5, 4 for RAID6 and RAID10, 6 for RAID50, 8 for RAID60 (else
-BAD_USER_INPUT). Each is left out or null for none.
+1 GB; renewalDate is a YYYY-MM-DD date that exists; idIsoImage names an ISO image (else BAD_USER_INPUT). raidGroups takes
+up to 16, with up to 64 disks among them, each group with at least the disks of its level: 2 for RAID0 and RAID1, 3 for
+RAID5, 4 for RAID6 and RAID10, 6 for RAID50, 8 for RAID60; gpus takes up to 16 models, none twice, each with a quantity of
+1 to 64 and an idGpu that names a GPU model (else BAD_USER_INPUT). Each is left out or null for none.
 publicReverseDns takes the reverse DNS names, one per address at most, each address one of publicIpv4 or publicIpv6 of the
 server and each name a domain name, else BAD_USER_INPUT. A name goes with its address when the address leaves its list.
 createdOn is the day the server was created, a YYYY-MM-DD date that exists (else BAD_USER_INPUT): createdAt is on that day,
@@ -2975,7 +2977,7 @@ input DbInstanceNodeInput {
 A new instance. The topology must be one the engine has (MONGODB: STANDALONE, REPLICA_SET, SHARDED; REDIS: STANDALONE,
 REPLICA_SET, CLUSTER, SENTINEL; POSTGRES and MYSQL: STANDALONE, REPLICA_SET, CLUSTER). replicaSetName goes with a MONGODB
 REPLICA_SET (the set's name) or a REDIS SENTINEL (the master's name) and with nothing else. srvHost goes with MONGODB and with
-no other engine. nodes has 1 to 50 entries. params is a flat object: keys a letter followed by up to 63 letters, digits or
+no other engine. nodes has 1 to 50 entries, and exactly 1 when the topology is STANDALONE, whatever the engine. params is a flat object: keys a letter followed by up to 63 letters, digits or
 underscores, values strings, numbers or booleans, 4096 bytes of JSON at most. environments has at least one entry and names none
 twice; any order is taken and the enum's order is stored. A field left out takes the column's default: tls false, params {}. tls
 and params take no null.
@@ -3020,7 +3022,9 @@ version, replicaSetName, srvHost and notes accept null to clear the value. envir
 (at least one entry, none twice; null and an empty list are refused). nodes, when present, replaces the whole list (1 to 50
 entries). The topology, the replica set name and the SRV host are checked as they would be after the update: moving a MongoDB
 replica set or a Redis Sentinel setup to another topology needs replicaSetName: null in the same call, and an instance of
-another engine than MongoDB that has an SRV host stored needs srvHost: null.
+another engine than MongoDB that has an SRV host stored needs srvHost: null. A STANDALONE instance has exactly one node, also
+checked as the instance would be after the update: the stored nodes count when nodes is absent, so a stored STANDALONE instance
+with several nodes refuses every update until a call gives it one node or another topology.
 """
 input DbInstanceUpdateInput {
   name: String
@@ -3180,6 +3184,11 @@ type AppDatabaseUser {
   username: String!
 
   """
+  MongoDB's authSource: the database the user authenticates against. Null when none is stored, and for the other engines.
+  """
+  authDatabase: String
+
+  """
   MySQL's host part ('%' by default). Null for the other engines.
   """
   hostPattern: String
@@ -3237,15 +3246,16 @@ input AppDatabaseUpdateInput {
 }
 
 """
-A new application database user: the same fields as a management account but the authDatabase. username is 1 to 128 characters and
-unique on the database. hostPattern (up to 255 characters of letters, digits and . - _ : / %) is for MYSQL instances, where it defaults
-to '%', and must be null for the others. roles is up to 100 entries of 1 to 500 characters each, free entries allowed; left out it is
-empty. password is written, never read: left out or null, the user has none; a string is stored encrypted (1 byte to 64 KB, kept
-exactly as typed, no trimming).
+A new application database user: the same fields as a management account. username is 1 to 128 characters and unique on the
+database. authDatabase (up to 64 characters) is for MONGODB instances and must be null for the others. hostPattern (up to 255
+characters of letters, digits and . - _ : / %) is for MYSQL instances, where it defaults to '%', and must be null for the others.
+roles is up to 100 entries of 1 to 500 characters each, free entries allowed; left out it is empty. password is written, never read:
+left out or null, the user has none; a string is stored encrypted (1 byte to 64 KB, kept exactly as typed, no trimming).
 """
 input AppDatabaseUserInput {
   idAppDatabase: ID!
   username: String!
+  authDatabase: String
   hostPattern: String
   roles: [String!]
   password: String
@@ -3253,12 +3263,13 @@ input AppDatabaseUserInput {
 }
 
 """
-What updateAppDatabaseUser changes. A user stays in its database. A field that is absent stays as it is; hostPattern (a MySQL user takes
-'%') and notes accept null (or a blank text) to clear the value; username and roles take no null. password: absent leaves the stored
-password alone, null removes it, a string replaces it (or stores the first one).
+What updateAppDatabaseUser changes. A user stays in its database. A field that is absent stays as it is; authDatabase, hostPattern (a
+MySQL user takes '%') and notes accept null (or a blank text) to clear the value; username and roles take no null. password: absent
+leaves the stored password alone, null removes it, a string replaces it (or stores the first one).
 """
 input AppDatabaseUserUpdateInput {
   username: String
+  authDatabase: String
   hostPattern: String
   roles: [String!]
   password: String

@@ -9,6 +9,7 @@ export const AppDatabaseUserConnectionDocument = graphql(`
     appDatabaseUser(id: $id) {
       id
       username
+      authDatabase
       hostPattern
       roles
       secretId

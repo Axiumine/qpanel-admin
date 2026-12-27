@@ -26,7 +26,7 @@ export interface ConnectionNode {
 
 /**
  * Who connects and where, as the service answers it: a management account (`database` is `null`: it connects to the instance) or an
- * application database user (`database` is the name of its database, `authDatabase` is `null`). `secretId` is what `revealSecret`
+ * application database user (`database` is the name of its database). `secretId` is what `revealSecret`
  * takes, or `null` when no password is stored. Never a password.
  */
 export interface ConnectionSource {
