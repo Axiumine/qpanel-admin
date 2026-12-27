@@ -303,6 +303,7 @@ describe('the logo and the color of a datacenter provider', () => {
     const box = () => screen.getByLabelText('Map color')
     const code = () => screen.getByLabelText('Hex code')
     expect(code()).toHaveValue('#2563eb')
+    expect(code()).toHaveAttribute('spellcheck', 'false')
 
     fill('Map color', '#00ff00')
     expect(code()).toHaveValue('#00ff00')

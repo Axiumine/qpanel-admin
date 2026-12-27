@@ -56,6 +56,10 @@ describe('datacenterProviderSchema', () => {
     }
   )
 
+  it('refuses a color as a custom issue of the color field', () => {
+    expect(provider({ ownColor: true, color: 'nope' }).error?.issues).toMatchObject([{ code: 'custom', path: ['color'] }])
+  })
+
   it.each([
     ['a blank name', { name: ' ' }, 'Enter the provider name.'],
     ['a name over 100 characters', { name: 'x'.repeat(101) }, 'The name is at most 100 characters.'],
