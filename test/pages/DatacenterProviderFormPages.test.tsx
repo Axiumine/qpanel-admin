@@ -351,9 +351,9 @@ describe('the logo and the color of a datacenter provider', () => {
     stubGraphQL({})
     await renderRoute(NEW)
 
-    choose(new File(['x'], 'logo.svg', { type: 'image/svg+xml' }))
+    choose(new File(['x'], 'logo.gif', { type: 'image/gif' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The logo must be a PNG, JPEG or WebP image.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('The logo must be a PNG, JPEG, WebP or SVG image.')
   })
 
   it('shows the saved logo and color, and removes each when asked', async () => {
