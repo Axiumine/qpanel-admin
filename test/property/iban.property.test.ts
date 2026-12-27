@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { normalizeIban } from '@/clients/iban'
@@ -11,8 +11,8 @@ const iban = fc.tuple(fc.stringMatching(/^[A-Z]{2}$/u), fc.stringMatching(/^[A-Z
 })
 
 describe('IBANs', () => {
-  it('are taken with any spacing and case, and kept without spaces in upper case', () => {
-    fc.assert(
+  it('are taken with any spacing and case, and kept without spaces in upper case', async () => {
+    await fc.assert(
       fc.property(iban, fc.nat(33), (value, at) => {
         const spaced = `${value.slice(0, at)} ${value.slice(at).toLowerCase()} `
 
@@ -21,8 +21,8 @@ describe('IBANs', () => {
     )
   })
 
-  it('are refused with any one digit or letter mistyped for another of its kind', () => {
-    fc.assert(
+  it('are refused with any one digit or letter mistyped for another of its kind', async () => {
+    await fc.assert(
       fc.property(iban, fc.nat(), fc.integer({ min: 1, max: 9 }), (value, position, step) => {
         const at = position % value.length
         const kind = /\d/u.test(value[at]!) ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -33,8 +33,8 @@ describe('IBANs', () => {
     )
   })
 
-  it('are null or the compact upper case form for any text', () => {
-    fc.assert(
+  it('are null or the compact upper case form for any text', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary', maxLength: 50 }), (text) => {
         const read = normalizeIban(text)
 

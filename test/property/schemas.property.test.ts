@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
 
@@ -167,8 +167,8 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
 ]
 
 describe('every form', () => {
-  it.each(FORMS)('%s never throws and never quotes what was typed in an error', (_name, schema, input) => {
-    fc.assert(
+  it.each(FORMS)('%s never throws and never quotes what was typed in an error', async (_name, schema, input) => {
+    await fc.assert(
       fc.property(input, (values) => {
         const read = schema.safeParse(values)
 
@@ -184,7 +184,7 @@ const wholeOrJunk = fc.oneof(fc.integer({ min: -1, max: 70_000 }).map(String), f
 const hostOrJunk = optional(fc.oneof(fc.ipV4(), fc.ipV6(), fc.constantFrom('LOCALHOST', 'db1', 'a b')))
 
 describe('what a form accepts', () => {
-  it('of a service is whole: a billing group of three or none, a server for a host, a host for a port on a server', () => {
+  it('of a service is whole: a billing group of three or none, a server for a host, a host for a port on a server', async () => {
     const input = fc.record({
       name: fc.constant('web'),
       idServer: optional(fc.constant('server-1')),
@@ -197,7 +197,7 @@ describe('what a form accepts', () => {
       paymentTermsDays: wholeOrJunk
     })
 
-    fc.assert(
+    await fc.assert(
       fc.property(input, (values) => {
         const read = serviceSchema.safeParse(values)
 
@@ -218,7 +218,7 @@ describe('what a form accepts', () => {
     )
   })
 
-  it('of an instance fits its engine, and keeps only what its layout has', () => {
+  it('of an instance fits its engine, and keeps only what its layout has', async () => {
     const input = fc.record({
       engine: fc.constantFrom(...ENGINES),
       name: fc.constant('main'),
@@ -240,7 +240,7 @@ describe('what a form accepts', () => {
       nodes: fc.constant([{ idDatacenter: 'dc-1', idServer: 'srv-1', addresses: [{ host: 'db1', port: '5432' }], nodeRole: '' }])
     })
 
-    fc.assert(
+    await fc.assert(
       fc.property(input, (values) => {
         const read = instanceSchema.safeParse(values)
 
@@ -258,7 +258,7 @@ describe('what a form accepts', () => {
     )
   })
 
-  it('of an SSH endpoint has no close sequence, pause or open time without a knock', () => {
+  it('of an SSH endpoint has no close sequence, pause or open time without a knock', async () => {
     const input = fc.record({
       host: fc.constantFrom('db1', '10.0.0.1'),
       port: wholeOrJunk,
@@ -272,7 +272,7 @@ describe('what a form accepts', () => {
       idJumpUser: fc.constant('')
     })
 
-    fc.assert(
+    await fc.assert(
       fc.property(input, (values) => {
         const read = endpointSchema.safeParse(values)
 
@@ -283,8 +283,8 @@ describe('what a form accepts', () => {
     )
   })
 
-  it('of an account keeps the password exactly, and the fields of other engines null', () => {
-    fc.assert(
+  it('of an account keeps the password exactly, and the fields of other engines null', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...ENGINES), fc.string({ unit: 'binary' }), (engine, password) => {
         const read = accountSchema(engine).parse({
           username: 'app',
@@ -303,8 +303,8 @@ describe('what a form accepts', () => {
 })
 
 describe('a secret field', () => {
-  it('says remove, the new value, or nothing at all, and never an empty secret', () => {
-    fc.assert(
+  it('says remove, the new value, or nothing at all, and never an empty secret', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary' }), fc.boolean(), (value, removing) => {
         const expected = removing ? { password: null } : value === '' ? {} : { password: value }
 

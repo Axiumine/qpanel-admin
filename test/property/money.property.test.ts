@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { INVOICE_FREQUENCIES } from '@/domains/frequency'
@@ -25,8 +25,8 @@ const priceLike = fc
   .map(([before, first, groups, decimals]) => [before, first, ...groups.flat(), ...decimals].join(''))
 
 describe('a price field', () => {
-  it('reads back exactly the cents it was filled with, in every locale', () => {
-    fc.assert(
+  it('reads back exactly the cents it was filled with, in every locale', async () => {
+    await fc.assert(
       fc.property(localeTags, cents, (locale, value) => {
         stubLocale(locale)
 
@@ -37,8 +37,8 @@ describe('a price field', () => {
     )
   })
 
-  it('answers whole cents the column holds, or null, for any text', () => {
-    fc.assert(
+  it('answers whole cents the column holds, or null, for any text', async () => {
+    await fc.assert(
       fc.property(
         localeTags,
         // Whole numbers of euro up to past the most the column holds, besides.
@@ -60,8 +60,8 @@ describe('a price field', () => {
     )
   })
 
-  it('takes no sign, currency symbol or third decimal', () => {
-    fc.assert(
+  it('takes no sign, currency symbol or third decimal', async () => {
+    await fc.assert(
       fc.property(cents, fc.constantFrom('-', '+', '€', '$'), fc.integer({ min: 0, max: 9 }), (value, mark, digit) => {
         const typed = centsToEuros(value)
 
@@ -74,10 +74,10 @@ describe('a price field', () => {
 })
 
 describe('the billing line of a service', () => {
-  it('is there exactly when the price, the frequency and the terms all are', () => {
+  it('is there exactly when the price, the frequency and the terms all are', async () => {
     const field = <Value>(values: fc.Arbitrary<Value>) => fc.option(values, { nil: null })
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         field(cents),
         field(fc.constantFrom(...INVOICE_FREQUENCIES)),
