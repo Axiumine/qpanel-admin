@@ -71,6 +71,7 @@ describe('the hardware in the form of a server', () => {
     await waitFor(() => {
       expect(options('ISO image')).toEqual(['None', 'image-1', 'image-2'])
     })
+    expect(screen.getByLabelText('ISO image')).toHaveAccessibleDescription('The list is kept in Settings.')
     expect(options('Disk 1 technology')).toEqual(['HDD', 'SATA', 'NVMe'])
     expect(screen.getByLabelText('Disk 1 technology')).toHaveValue('NVME')
     expect(screen.getByLabelText('Disk 1 size (GB)')).toHaveValue('')
@@ -356,6 +357,25 @@ describe('the RAID groups in the form of a server', () => {
     expect(callsOf(stub.calls, 'UpdateServer')).toHaveLength(0)
   })
 
+  it('starts a new group with two disks of no size, and says so on each disk, not on the level', async () => {
+    const stub = await open()
+    press('Add server')
+    fill('Server name', 'db-1')
+
+    press('Add RAID group')
+
+    expect(screen.getByLabelText('Group 1 disk 1 size (GB)')).toHaveValue('')
+    expect(screen.getByLabelText('Group 1 disk 2 size (GB)')).toHaveValue('')
+    press('Save new server')
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Group 1 disk 2 size (GB)')).toHaveAccessibleDescription('Enter a whole number, 1 or more.')
+    })
+    expect(screen.getByLabelText('Group 1 disk 1 size (GB)')).toHaveAccessibleDescription('Enter a whole number, 1 or more.')
+    expect(screen.getByLabelText('Group 1 level')).toBeValid()
+    expect(callsOf(stub.calls, 'CreateServer')).toHaveLength(0)
+  })
+
   it('takes no more than 64 disks among the groups', async () => {
     const disks = Array.from({ length: 63 }, () => ({ sizeGb: 1, technology: 'HDD' }))
     await open({ ServerHardware: serverHardware(1, { raidGroups: [{ kind: 'HARDWARE', level: 'RAID0', disks }] }) })
@@ -412,6 +432,32 @@ describe('the GPUs in the form of a server', () => {
     expect(callsOf(stub.calls, 'CreateServer')[0]?.variables).toMatchObject({
       input: { gpus: [{ idGpu: 'gpu-2', quantity: 4 }] }
     })
+  })
+
+  it('says each refusal of a row on its own field, and nothing on the others, and sends nothing', async () => {
+    const stub = await open()
+    press('Add server')
+    fill('Server name', 'db-1')
+    press('Add GPU')
+    await waitFor(() => {
+      expect(options('GPU 1 model')).toHaveLength(3)
+    })
+    press('Add GPU')
+    press('Add GPU')
+
+    // The first row is complete, the second has a wrong quantity alone, the third a missing model alone.
+    fill('GPU 1 model', 'gpu-1')
+    fill('GPU 2 model', 'gpu-2')
+    fill('GPU 2 quantity', '0')
+    press('Save new server')
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('GPU 2 quantity')).toHaveAccessibleDescription('Enter a whole number from 1 to 64.')
+    })
+    expect(screen.getByLabelText('GPU 3 model')).toHaveAccessibleDescription('Choose a GPU model.')
+    for (const label of ['GPU 1 model', 'GPU 1 quantity', 'GPU 2 model', 'GPU 3 quantity'])
+      expect(screen.getByLabelText(label)).toBeValid()
+    expect(callsOf(stub.calls, 'CreateServer')).toHaveLength(0)
   })
 
   it('starts on what is saved, and sends it again', async () => {

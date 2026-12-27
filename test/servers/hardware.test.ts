@@ -298,6 +298,7 @@ describe('the RAID groups of a server', () => {
     expect(issuesOf({ raidGroups: [group(level, least - 1)] })).toEqual([
       ['raidGroups.0.level', `${RAID_LEVEL_LABEL[level]} takes at least ${String(least)} disks.`]
     ])
+    expect(parse({ raidGroups: [group(level, least - 1)] }).error?.issues.map((issue) => issue.code)).toEqual(['custom'])
   })
 
   it('go to the form and to the lines of a server, after its other disks', () => {

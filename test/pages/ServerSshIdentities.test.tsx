@@ -12,6 +12,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton, expectOff, expectOn } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { linkedIdentity, sshIdentity, sshIdentityPage, sshServer, sshUser } from '../helpers/ssh'
+import { shownToasts } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -155,7 +156,10 @@ describe('the shared identities of an SSH user', () => {
     expect(callsOf(stub.calls, 'SshServer')).toHaveLength(1)
 
     press('Link identity to user-1')
-    expect(section().queryByText(sentence)).not.toBeInTheDocument()
+    // The toasts are outside the section: ask for them, not for the sentence inside it.
+    await waitFor(() => {
+      expect(shownToasts()).toStrictEqual([])
+    })
   })
 
   it('forgets a refusal once a change works', async () => {

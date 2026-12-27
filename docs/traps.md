@@ -293,6 +293,8 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   code restructured so it does not exist.
 - ⚠️ **A test that compares a sentence with the constant it came from kills no mutant of the constant** (both are emptied together): assert the words
   themselves once, as `SearchPicker.test.tsx` and `ExportPages.test.tsx` do.
+- ⚠️ **A toast is outside the card or section that raised it**: `section().queryByText(sentence)` finds no toast ever, so its "gone"
+  assertion kills nothing. Ask `shownToasts()`.
 - **Mutants Phase 8's push found, and what kills them**: a form with nothing refused has a test that says "no alert";
   a loading line and an "empty" line each get a test that the loaded page shows neither; a `network-only` picker
   (`useDatacenterOptions`) is killed by counting its calls over a leave-and-come-back; every `code: 'custom'` of `instanceSchema` is asserted in

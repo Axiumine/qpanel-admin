@@ -521,9 +521,18 @@ describe('the issues the rules raise', () => {
         ]
       }
     ],
-    ['parameters over 4096 bytes', { params: [{ key: 'k', type: 'text', value: 'x'.repeat(4096) }] }]
+    ['parameters over 4096 bytes', { params: [{ key: 'k', type: 'text', value: 'x'.repeat(4096) }] }],
+    ['a standalone instance with two nodes', { nodes: [NODE, NODE] }]
   ])('are custom issues for %s', (_label, overrides) => {
     expect(codesOf(instance(overrides))).toEqual(['custom'])
+  })
+
+  it('are custom issues for a blank IP of a server with no address', () => {
+    const none = { privateIpv4: [], privateIpv6: [], publicIpv4: [], publicIpv6: [], floatingIps: [] }
+    const schema = instanceSchemaFor(new Map([['srv-1', none]]))
+    const nodes = [{ ...NODE, addresses: [{ host: '', port: '' }] }]
+
+    expect(codesOf(schema.safeParse({ ...VALID, nodes }))).toEqual(['custom'])
   })
 
   it('are custom issues for an address listed twice', () => {
