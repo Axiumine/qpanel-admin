@@ -8,6 +8,7 @@ import { DatacenterMapDocument } from '@/api/operations/adminResource/datacenter
 import { DatacentersDocument } from '@/api/operations/adminResource/datacenters'
 import { DeleteDatacenterDocument } from '@/api/operations/adminResource/deleteDatacenter'
 import { DatacenterMapSection } from '@/components/datacenters/DatacenterMapSection'
+import { GeoPlaceName } from '@/components/datacenters/GeoPlaceName'
 import { columnHelper } from '@/components/ui/DataTable'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { IconButton } from '@/components/ui/IconButton'
@@ -32,7 +33,7 @@ interface Row {
   readonly idDatacenterProvider?: string | null
   readonly providerName?: string | null
   readonly region?: string | null
-  readonly geoRegion?: { readonly name: string } | null
+  readonly geoRegion?: { readonly name: string; readonly latitude: number; readonly longitude: number } | null
   readonly createdAt: string
 }
 
@@ -137,7 +138,14 @@ export const DatacentersPage = () => {
       }
     }),
     column.accessor('region', { header: 'Region', cell: (info) => info.getValue() ?? EMPTY_CELL }),
-    column.accessor('geoRegion', { header: 'GEO Region', cell: (info) => info.getValue()?.name ?? EMPTY_CELL }),
+    column.accessor('geoRegion', {
+      header: 'GEO Region',
+      cell: (info) => {
+        const place = info.getValue()
+
+        return place ? <GeoPlaceName place={place} /> : EMPTY_CELL
+      }
+    }),
     column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
     column.display({
       id: 'actions',

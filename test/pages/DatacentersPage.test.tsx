@@ -67,7 +67,7 @@ describe('the datacenters page', () => {
   it('shows the provider, the region and the created day, and a dash where there is none', async () => {
     stubPage({
       Datacenters: datacentersPage([
-        datacenter(1, { geoRegion: { name: 'Falkenstein, Germany' } }),
+        datacenter(1, { geoRegion: { name: 'Falkenstein, Germany', latitude: 50.4779, longitude: 12.3713 } }),
         datacenter(2, { providerName: null, region: null })
       ])
     })
@@ -87,6 +87,23 @@ describe('the datacenters page', () => {
         .slice(1, 4)
         .map((cell) => cell.textContent)
     ).toEqual(['—', '—', '—'])
+  })
+
+  it('shows the flag of the country before the name of the GEO Region', async () => {
+    stubPage({
+      Datacenters: datacentersPage([
+        datacenter(1, { geoRegion: { name: 'Roma, Italia', latitude: 41.9028, longitude: 12.4964 } })
+      ])
+    })
+    await renderRoute('/datacenters')
+    await screen.findByRole('table')
+
+    // The first load of the borders of the world takes a moment.
+    const flag = await within(rowOf('Datacenter 1')).findByRole('img', { name: 'Flag of Italy' }, { timeout: 10_000 })
+
+    expect(flag.parentElement).toHaveClass('flow-root')
+    expect(flag.parentElement?.firstElementChild).toBe(flag)
+    expect(flag.parentElement).toHaveTextContent('Roma, Italia')
   })
 
   it('shows the logo of a provider beside its name', async () => {
