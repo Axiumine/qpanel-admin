@@ -1,9 +1,11 @@
 # The gates of this package, run on GitHub: lint and types of the .githooks/ hooks again, on a second machine, and the
 # SAST, the advisories and the tests, which run here only (owner, 2026-12-22).
 #
-# The gates are four jobs: `checks` (every gate but mutation), `mutation` (one job for each part of src/, parts in
-# scripts/mutation-shards.mjs, run two at a time) and `gates`, which only reads how the others ended
-# and is the one a pull request waits for. A part added there is a job here with no edit of this file.
+# The gates are four jobs: `checks` (every gate but mutation), `qodana` (a tag only), `mutation` (one job for each part of
+# src/, parts in scripts/mutation-shards.mjs, run two at a time; a tag only) and `gates`, which only reads how the others
+# ended and is the one a pull request waits for. A part added there is a job here with no edit of this file.
+# On a `v*` tag the order is `checks`, then `qodana`, then `mutation` (parent ADR-101): mutation testing starts only once
+# Qodana passed.
 #
 # ⚠️ Every job runs on the owner's self-hosted runners and never on a GitHub-hosted image:
 # `runs-on: [self-hosted, Linux, X64]`. One exception: `approval`, which only echoes, runs on
@@ -302,9 +304,11 @@ jobs:
   # ⚠️ The score asked of each part is the same 100 (stryker.config.mjs), and every test is there for every part.
   mutation:
     name: mutation (${{ matrix.shard }})
-    needs: checks
+    needs: [checks, qodana]
     # Not `success()`: it is false when a job earlier in the chain was skipped, and `approval` is skipped on a push.
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.mutation != 'none' }}
+    # Parts are planned on a tag alone, and a tag starts them only once Qodana passed (parent ADR-101). A Qodana that failed or
+    # was skipped leaves this job skipped with parts planned, which the `gates` job below counts as a failure.
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.mutation != 'none' && needs.qodana.result == 'success' }}
     # Dependabot pull requests run on the CI runners outside the LAN (label dependabot-ci).
     runs-on: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 'dependabot-ci' || fromJSON('["self-hosted","Linux","X64"]') }}
     # ⚠️ 720: an exceeded `timeout-minutes` reports as `cancelled`, never as `failure`, which
@@ -367,10 +371,10 @@ jobs:
         run: yarn test:mutation:ci
 
   # The required check: passes only when every job before it did what it had to. A skipped `mutation` is right only when
-  # `checks` said there was nothing to mutate.
+  # `checks` said there was nothing to mutate. On a tag `qodana` must have passed: a skipped one is a failure.
   gates:
     name: gates
-    needs: [approval, checks, mutation]
+    needs: [approval, checks, qodana, mutation]
     if: ${{ always() }}
     # Dependabot pull requests run on the CI runners outside the LAN (label dependabot-ci).
     runs-on: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 'dependabot-ci' || fromJSON('["self-hosted","Linux","X64"]') }}
@@ -382,25 +386,28 @@ jobs:
           CHECKS: ${{ needs.checks.result }}
           MUTATION: ${{ needs.mutation.result }}
           PLANNED: ${{ needs.checks.outputs.mutation }}
+          QODANA: ${{ needs.qodana.result }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: |
-          echo "approval=$APPROVAL checks=$CHECKS mutation=$MUTATION planned=$PLANNED"
+          echo "approval=$APPROVAL checks=$CHECKS tag=$TAG qodana=$QODANA mutation=$MUTATION planned=$PLANNED"
           [ "$APPROVAL" = success ] || [ "$APPROVAL" = skipped ]
           [ "$CHECKS" = success ]
+          [ "$TAG" != true ] || [ "$QODANA" = success ]
           [ "$MUTATION" = success ] || { [ "$MUTATION" = skipped ] && [ "$PLANNED" = none ]; }
 
   # ---------------------------------------------------------------------------------------
   # Qodana runs once per release, here, and nowhere else (parent ADR-057): inspections, SAST, license audit and the coverage
-  # thresholds of qodana.yaml. A tag `v*` reaches it after the gates. A separate job, because it holds the `id-token`: it runs no
-  # package code (no test, no script: `yarn install` runs none), so a dependency cannot ask for the token. QODANA_TOKEN is read
-  # from the owner's Infisical with the job's GitHub OIDC token, as the project's machine identity (read-only on `dev`), whose
-  # trust names the tags of the repositories of this organization. The coverage report is the one the pull request run of this
-  # tree kept (parent ADR-096).
+  # thresholds of qodana.yaml. A tag `v*` reaches it after `checks`, and `mutation` waits for it (ADR-101). A separate job,
+  # because it holds the `id-token`: it runs no package code (no test, no script: `yarn install` runs none), so a dependency
+  # cannot ask for the token. QODANA_TOKEN is read from the owner's Infisical with the job's GitHub OIDC token, as the project's
+  # machine identity (read-only on `dev`), whose trust names the tags of the repositories of this organization. The coverage
+  # report is the one the pull request run of this tree kept (parent ADR-096).
   # ---------------------------------------------------------------------------------------
   qodana:
     name: qodana
-    needs: [checks, gates]
+    needs: checks
     # Not `success()`: it is false when a job earlier in the chain was skipped, and `approval` is skipped on a tag.
-    if: ${{ !cancelled() && needs.gates.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ !cancelled() && needs.checks.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 60
     permissions:
