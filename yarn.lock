@@ -37,14 +37,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@axiumine/qpanel-common@npm:^0.31.0":
-  version: 0.31.0
-  resolution: "@axiumine/qpanel-common@npm:0.31.0"
+"@axiumine/qpanel-common@npm:^0.35.1":
+  version: 0.35.1
+  resolution: "@axiumine/qpanel-common@npm:0.35.1"
   dependencies:
     "@types/pg": "npm:^8.23.1"
     kysely: "npm:^0.29.9"
     pg: "npm:^8.23.1"
-  checksum: 10c0/14ebd4032845255d230778ae989474fabc6b78f5715df73503f841b9c8372c825ac14ff4d63e450554128678211ab2bd19c0e223b11154a210d9e663e80fa136
+  checksum: 10c0/692b617cbf9f23cd9fcee736ae73fe32db0e4c3394074aeff4a3027a96ef7594da4b0cc8d43bad73a56c3f7e739f06bc830607b45bc83359eb9efcf31f701140
   languageName: node
   linkType: hard
 
@@ -6151,7 +6151,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "qpanel-admin@workspace:."
   dependencies:
-    "@axiumine/qpanel-common": "npm:^0.31.0"
+    "@axiumine/qpanel-common": "npm:^0.35.1"
     "@eslint/js": "npm:^10.0.1"
     "@graphql-codegen/cli": "npm:^8.0.0"
     "@graphql-codegen/client-preset": "npm:^7.0.0"
