@@ -19,7 +19,7 @@ import {
   serverUpdateFailure
 } from '@/servers/messages'
 import { serverLabel } from '@/servers/options'
-import { SERVER_ADDRESSES_MAX, SERVER_NAME_MAX, serverSchema } from '@/servers/schemas'
+import { publicAddresses, SERVER_ADDRESSES_MAX, SERVER_NAME_MAX, serverSchema } from '@/servers/schemas'
 
 const coded = (code: string) =>
   new CombinedError({ graphQLErrors: [new GraphQLError('a message of the service', { extensions: { code } })] })
@@ -192,12 +192,27 @@ describe('serverSchema', () => {
     expect(issuesOf(parsed({ [list]: text }))).toEqual([[list, message]])
   })
 
+  it('raises a reverse DNS name that is not a host name as a custom issue of the reverse DNS', () => {
+    const { error } = parsed({ publicIpv4: '203.0.113.5', reverseDns: { '203.0.113.5': 'mail' } })
+
+    expect(error?.issues.map(({ code, path }) => [code, path])).toEqual([['custom', ['reverseDns']]])
+  })
+
   it('takes 32 addresses in a list and no more', () => {
     const many = (count: number) => Array.from({ length: count }, (_, n) => `10.0.0.${String(n)}`).join('\n')
 
     expect(SERVER_ADDRESSES_MAX).toBe(32)
     expect(parsed({ privateIpv4: many(32) }).success).toBe(true)
     expect(issuesOf(parsed({ privateIpv4: many(33) }))).toEqual([['privateIpv4', 'Enter at most 32 addresses.']])
+  })
+})
+
+describe('publicAddresses', () => {
+  it('lists each public address typed so far once, and nothing that is not one', () => {
+    const ipv4 = '203.0.113.5 nonsense 2001:db8::9 203.0.113.5'
+    const ipv6 = '2001:db8::/64 2001:db8::/200 nonsense 203.0.113.6 2001:DB8::1'
+
+    expect(publicAddresses(ipv4, ipv6)).toEqual(['203.0.113.5', '2001:db8::/64', '2001:db8::1'])
   })
 })
 

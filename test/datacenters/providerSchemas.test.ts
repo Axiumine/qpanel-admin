@@ -25,6 +25,14 @@ describe('datacenterProviderSchema', () => {
     expect(sentencesOf(provider({ password: `x${'é'.repeat(32_768)}` }))).toEqual(['The password is at most 64 KB.'])
   })
 
+  it('sends the name and the website without the blanks around them, and no website for blanks alone', () => {
+    expect(provider({ name: '  OVH  ', websiteUrl: '  https://ovh.example  ' }).data).toMatchObject({
+      name: 'OVH',
+      websiteUrl: 'https://ovh.example'
+    })
+    expect(provider({ websiteUrl: '   ' }).data?.websiteUrl).toBeNull()
+  })
+
   it('has a color only when the provider has its own', () => {
     expect(provider().data?.color).toBeNull()
     expect(provider({ ownColor: true, color: '#ff8800' }).data?.color).toBe('#ff8800')

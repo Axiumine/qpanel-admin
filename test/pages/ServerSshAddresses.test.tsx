@@ -23,7 +23,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectDeleteAnswers, expectIconButton, expectOff, expectOn, expectSaveButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { sshAddress, sshEndpoint, sshHostKey, sshServer, sshUser } from '../helpers/ssh'
-import { findErrorToast, findToast } from '../helpers/toasts'
+import { findErrorToast, findToast, shownToasts } from '../helpers/toasts'
 
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 
@@ -342,7 +342,10 @@ describe('the host keys of a server', () => {
     })
 
     press('Add host key')
-    expect(hostKeys().queryByText(sentence)).not.toBeInTheDocument()
+    // The toasts are outside the card: ask for them, not for the sentence inside it.
+    await waitFor(() => {
+      expect(shownToasts()).toStrictEqual([])
+    })
   })
 
   it('forgets a refused delete once one works', async () => {

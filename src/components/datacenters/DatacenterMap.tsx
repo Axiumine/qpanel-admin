@@ -198,7 +198,8 @@ export const DatacenterMap = ({
         title: location.name
       }).addTo(layer)
 
-      if (opens) marker.bindPopup(popupOf(location, (id) => callbacks.current.onOpen?.(id)))
+      // A popup is bound only while there is an `onOpen`: once it goes, the markers are drawn again without one.
+      if (opens) marker.bindPopup(popupOf(location, (id) => (callbacks.current.onOpen as (id: string) => void)(id)))
 
       // Set on the element, not written as markup: the marker's class draws the dot, and this only repaints it.
       const dot = marker.getElement() as HTMLElement

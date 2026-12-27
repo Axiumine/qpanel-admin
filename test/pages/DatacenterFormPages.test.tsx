@@ -320,7 +320,7 @@ describe('the provider of the datacenter form', () => {
       ['Provider 7', 'prov-7']
     ])
     expect(screen.getByLabelText('Provider')).toHaveValue('')
-    expect(screen.getByText('Optional. The list is kept in Settings.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Provider')).toHaveAccessibleDescription('Optional. The list is kept in Settings.')
     expect(stub.calls[0]).toMatchObject({ operationName: 'DatacenterProviderOptions', url: ENDPOINT.adminResource })
   })
 
@@ -367,6 +367,10 @@ describe('the provider of the datacenter form', () => {
     await renderRoute('/datacenters/new')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(PROVIDER_OPTIONS_UNAVAILABLE)
+    // Under the picker too, which is where the admin looks for what is missing from it.
+    expect(screen.getByLabelText('Provider')).toHaveAccessibleDescription(
+      'Could not load the providers to choose from. Try again in a moment.'
+    )
     expect(choices()).toEqual([['None', '']])
   })
 })
