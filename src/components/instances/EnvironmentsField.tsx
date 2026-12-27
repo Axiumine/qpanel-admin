@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { useId } from 'react'
 
-import { CheckboxField } from '@/components/ui/CheckboxField'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { ENVIRONMENT_LABEL, ENVIRONMENTS } from '@/domains/environment'
 
 export interface EnvironmentsFieldProps extends Omit<ComponentProps<'input'>, 'type' | 'value'> {
@@ -10,8 +10,8 @@ export interface EnvironmentsFieldProps extends Omit<ComponentProps<'input'>, 't
 }
 
 /**
- * The environments an instance serves: a checkbox for each, in a group named by its legend. Spread `register('environments')` on it:
- * the boxes share the name, and react-hook-form reads the ticked ones as a list, in their order.
+ * The environments an instance serves: a switch for each, in a group named by its legend. Spread `register('environments')` on it:
+ * the switches share the name, and react-hook-form reads the ones that are on as a list, in their order.
  */
 export const EnvironmentsField = ({ error, ...input }: EnvironmentsFieldProps) => {
   const messageId = useId()
@@ -20,7 +20,7 @@ export const EnvironmentsField = ({ error, ...input }: EnvironmentsFieldProps) =
     <fieldset aria-describedby={messageId} className="flex flex-col gap-2" data-invalid={error === undefined ? undefined : ''}>
       <legend className="mb-1 text-sm font-medium">Environments</legend>
       {ENVIRONMENTS.map((name) => (
-        <CheckboxField key={name} {...input} label={ENVIRONMENT_LABEL[name]} value={name} aria-invalid={error !== undefined} />
+        <SwitchField key={name} {...input} label={ENVIRONMENT_LABEL[name]} value={name} aria-invalid={error !== undefined} />
       ))}
       <p
         id={messageId}

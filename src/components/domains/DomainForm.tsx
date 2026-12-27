@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { useController, useForm } from 'react-hook-form'
 
 import { BillingFields } from '@/components/domains/BillingFields'
-import { CheckboxField } from '@/components/ui/CheckboxField'
 import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { SearchPicker } from '@/components/ui/SearchPicker'
+import { SwitchField } from '@/components/ui/SwitchField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
 import { DOMAIN_EXISTS } from '@/domains/messages'
@@ -111,7 +111,7 @@ export const DomainForm = ({ initial, current, submitLabel, cancel, onSave }: Do
           paymentTermsDays={register('paymentTermsDays')}
           errors={errors}
         />
-        <CheckboxField label="Renews automatically" {...register('autoRenew')} />
+        <SwitchField label="Renews automatically" {...register('autoRenew')} />
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />

@@ -15,9 +15,9 @@ const choose = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-const box = () => screen.getByRole('checkbox', { name: 'MySQL partial revokes' })
+const box = () => screen.getByRole('switch', { name: 'MySQL partial revokes' })
 const noBox = () => {
-  expect(screen.queryByRole('checkbox', { name: 'MySQL partial revokes' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('switch', { name: 'MySQL partial revokes' })).not.toBeInTheDocument()
 }
 const rows = () => screen.queryAllByRole('group', { name: /^Parameter \d+$/u })
 const addParam = () => {
@@ -56,7 +56,7 @@ describe('the partial revokes box of a MySQL instance', () => {
     choose('Engine', 'MYSQL')
 
     expect(box()).not.toBeChecked()
-    expect(screen.getByText(/^Tick it when the server runs with partial_revokes on/u)).toBeInTheDocument()
+    expect(screen.getByText(/^Turn it on when the server runs with partial_revokes on/u)).toBeInTheDocument()
     expect(rows()).toEqual([])
   })
 

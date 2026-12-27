@@ -430,8 +430,8 @@ search, sort or filter starts again from the first page.
   repository an http or https URL with no user name or password, an ssh URL with no password, or `git@host:path`. The services table has
   a column for each; an http or https address with no user name is a link that opens in a new tab (`WebLink`), to the address as the URL parser spells
   it; anything else is text.
-- **A service's billing** is one group: the box "Billed on its own" decides, and the price, how often and the days to pay are in the form only while
-  it is ticked. Unticked, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; ticked, all three are checked
+- **A service's billing** is one group: the switch "Billed on its own" decides, and the price, how often and the days to pay are in the form only
+  while it is on. Off, the three are sent as `null` (which clears them on an edit), whatever the hidden fields hold; on, all three are checked
   and sent. The service answers `BAD_USER_INPUT` for a partial group, which the form cannot make.
 - **Errors** are one fixed sentence per code (`src/domains/messages.ts`), never the service's text; `CONFLICT` is "A domain with this name already
   exists.". A `NOT_FOUND` on creating a subdomain or a service means its parent is gone, and says so.
@@ -558,8 +558,8 @@ passwords included, go with it; an application database that still uses it is `C
 - **The instance list** has a "Datacenter" column: the names of the datacenters of the instance's nodes, each once, in the order of the nodes,
   with commas between them (`datacentersOf`, `src/instances/labels.ts`), each a link to the datacenter's page. They are told apart by id, so two
   datacenters that share a name are named twice. A long list wraps inside its column.
-- **MySQL partial revokes** is a box above the parameters of a MySQL instance. Ticked, the parameters hold `partialRevokes` as the boolean "Yes",
-  which is what the connection strings read; unticked they do not hold it.
+- **MySQL partial revokes** is a switch above the parameters of a MySQL instance. On, the parameters hold `partialRevokes` as the boolean "Yes",
+  which is what the connection strings read; off, they do not hold it.
 - **A Redis instance that moves to "Redis Cluster"** while it has databases under an index other than `0` gets a warning that names them: a cluster
   has database `0` only. The save is not stopped, and the service does not refuse it either.
 - **The instance form** keeps the engine fixed after the instance is created (the edit page shows it and sends no `engine`). The topologies on offer are
@@ -576,7 +576,7 @@ passwords included, go with it; an application database that still uses it is `C
 - **The name** (`replicaSetName`) exists for a MongoDB replica set ("Replica set name") and for Redis Sentinel ("Master name": the name the Sentinels
   know the master by, `mymaster` in the connection outputs when empty). **The SRV host** is MongoDB's. Anywhere else the field is not shown, on the form
   or on the instance page, and is sent as `null`, whatever a hidden field holds.
-- **The environments** are four checkboxes (`EnvironmentsField`): an instance serves one or more of them, and a new one starts with none ticked, so one
+- **The environments** are four switches (`EnvironmentsField`): an instance serves one or more of them, and a new one starts with none on, so one
   has to be chosen ("Choose at least one environment."). They are sent in the order of the form. The list and the instance page name every environment of
   an instance, and the list's environment filter keeps each instance that serves the one chosen. In the statistics, "Shared" counts the databases and users
   of the instances that serve more than one environment.
@@ -711,7 +711,7 @@ Deleting a database says its users, their passwords and their subdomain links go
   The choice lasts while the panel is open, and is there only where it changes an output (`hasNodeChoice`).
 - **A MongoDB SRV host** (`src/connection/outputs.ts`). The library writes `mongodb+srv` alone for an instance that has one, so the SPA asks it twice.
   The connection through the nodes is always shown, first, exactly as for an instance with no SRV host (`mongodb://`, `tls=true` and `MONGODB_TLS`
-  when the instance uses TLS, `mongosh` with `--host`). When an SRV host is saved, what the library writes with it follows in each group, each
+  when the instance uses TLS, `tls=false` when it does not, `mongosh` with `--host`). When an SRV host is saved, what the library writes with it follows in each group, each
   output labelled "(SRV)"; one whose text is already shown (the create script) is not listed again. One reveal puts the password in both. If the
   library can write only one of the two, that one is shown.
 - **The outputs.** Every output is shown grouped by kind (connection strings, commands, environment variables, code, create

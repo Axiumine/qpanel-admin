@@ -6,7 +6,7 @@ export const fill = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-/** Ticks or unticks the checkbox with this label. */
+/** Turns the switch with this label on or off. */
 export const tick = (label: string): void => {
   fireEvent.click(screen.getByLabelText(label))
 }

@@ -154,7 +154,7 @@ describe('the new instance page', () => {
     expect(optionsOf('Engine')).toEqual(['MongoDB', 'Redis', 'PostgreSQL', 'MySQL'])
     expect(
       within(screen.getByRole('group', { name: 'Environments' }))
-        .getAllByRole('checkbox')
+        .getAllByRole('switch')
         .map((box) => box.closest('label')?.textContent)
     ).toEqual(ENVIRONMENT_NAMES)
     expect(optionsOf('Topology')).toEqual(['Standalone', 'Primary with standbys', 'High-availability cluster'])
