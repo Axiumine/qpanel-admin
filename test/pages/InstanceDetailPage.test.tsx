@@ -154,6 +154,20 @@ describe('the instance page', () => {
       '10.0.0.1:5432, [2001:db8::1]:6000',
       '—'
     ])
+    expect(within(cells[5] as HTMLElement).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('links the datacenter and the server of each node to their pages', async () => {
+    await open({ nodes: [node(1), node(2)] })
+
+    const links = within(screen.getByRole('table', { name: 'Instance nodes' })).getAllByRole('link')
+
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Datacenter 1', '/datacenters/dc-1'],
+      ['server-1', '/servers/srv-1'],
+      ['Datacenter 2', '/datacenters/dc-2'],
+      ['server-2', '/servers/srv-2']
+    ])
   })
 
   describe('sorting the nodes', () => {

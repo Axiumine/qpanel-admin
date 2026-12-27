@@ -104,7 +104,8 @@ describe('the confirm-email page', () => {
       const replace = vi.spyOn(history, 'replace')
       await openLink(undefined, { history })
 
-      expect(screen.getByRole('alert')).toBeInTheDocument()
+      // The toast is drawn by an effect, after the page: a loaded runner can get here first.
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
       expect(replace).not.toHaveBeenCalled()
     })
 

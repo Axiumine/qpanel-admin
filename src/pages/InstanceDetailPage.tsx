@@ -30,7 +30,8 @@ const route = getRouteApi('/app/instances/$id')
 /**
  * `/instances/$id`: one database instance with every field, its nodes, its parameters, its management accounts and its application
  * databases, and what can be done to it: edit, delete. Always asked of the service (`network-only`). The table of the nodes can be
- * sorted; unsorted it is the saved order, which is also the one the connection panels write.
+ * sorted; unsorted it is the saved order, which is also the one the connection panels write. Each node's datacenter and server are links
+ * to their pages.
  *
  * The delete is asked first, and says what goes with the instance: its nodes and its accounts, passwords included. An application database
  * that still uses the instance refuses it (`CONFLICT`). Below the details hang the accounts (`InstanceAccounts`) and the databases with
@@ -137,8 +138,23 @@ export const InstanceDetailPage = () => {
             rows={saved.nodes.map((node) => ({
               key: node.id,
               cells: [
-                { value: node.datacenterName },
-                { value: node.serverName ?? null },
+                {
+                  value: node.datacenterName,
+                  content: (
+                    <Link to="/datacenters/$id" params={{ id: node.idDatacenter }} className="text-brand underline">
+                      {node.datacenterName}
+                    </Link>
+                  )
+                },
+                {
+                  value: node.serverName ?? null,
+                  // A node that names no server has nothing to link to: the dash.
+                  content: node.idServer ? (
+                    <Link to="/servers/$id" params={{ id: node.idServer }} className="text-brand underline">
+                      {node.serverName}
+                    </Link>
+                  ) : null
+                },
                 { value: addressesText(node.addresses) },
                 // A node without a role has no value: a dash in the cell, and the last place in a sort.
                 { value: (node.nodeRole && nodeRoleText(saved.engine, node.nodeRole)) || null }
