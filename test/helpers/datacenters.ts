@@ -86,7 +86,7 @@ export const datacenterProviderDetail = (number: number, overrides: Record<strin
       name: `Provider ${String(number)}`,
       websiteUrl: `https://provider-${String(number)}.example`,
       username: `user-${String(number)}`,
-      hasPassword: true,
+      secretId: `secret-${String(number)}`,
       logoDataUrl: null,
       color: null,
       ...overrides

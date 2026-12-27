@@ -26,12 +26,7 @@ export const DatacenterProviderCreatePage = () => {
   return (
     <div ref={focusFirstField} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">New datacenter provider</h1>
-      <DatacenterProviderForm
-        initial={NEW_PROVIDER}
-        hasPassword={false}
-        submitLabel="Save new datacenter provider"
-        onSave={save}
-      />
+      <DatacenterProviderForm initial={NEW_PROVIDER} secretId={null} submitLabel="Save new datacenter provider" onSave={save} />
     </div>
   )
 }
