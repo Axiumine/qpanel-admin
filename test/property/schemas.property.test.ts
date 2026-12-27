@@ -155,7 +155,7 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
       knockCloseSequence: rows(knock)
     })
   ],
-  ['SSH user', sshUserSchema, form(['username'])],
+  ['SSH user', sshUserSchema, form(['username', 'password', 'shell', 'notes'])],
   ['SSH way', sshWaySchema, form(['password', 'otp', 'notes'])],
   [
     'SSH key',

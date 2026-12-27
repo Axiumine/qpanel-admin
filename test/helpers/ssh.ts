@@ -57,6 +57,9 @@ export const sshLogin = (number: number, overrides: Record<string, unknown> = {}
 export const sshUser = (number: number, overrides: Record<string, unknown> = {}) => ({
   id: `usr-${String(number)}`,
   username: `user-${String(number)}`,
+  shell: null,
+  notes: null,
+  passwordSecretId: null,
   logins: [sshLogin(1)],
   keys: [],
   identities: [],

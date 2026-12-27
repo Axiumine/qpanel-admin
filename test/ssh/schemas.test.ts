@@ -18,6 +18,7 @@ import {
   PUBLIC_KEY_MESSAGE,
   SECRET_TOO_LONG,
   secretVariables,
+  SHELL_MESSAGE,
   SSH_ADDRESS_LABEL_MAX,
   SSH_ADDRESSES_MAX,
   SSH_DEFAULT_PORT,
@@ -153,12 +154,33 @@ describe('the endpoint form', () => {
 })
 
 describe('the user form', () => {
-  const user = (username: string) => sshUserSchema.safeParse({ username })
+  const user = (username: string, typed: Record<string, string> = {}) =>
+    sshUserSchema.safeParse({ username, password: '', shell: '', notes: '', ...typed })
 
   it('reads the name trimmed, and nothing of the ways to log in, which are not fields of it', () => {
-    expect(sshUserSchema.safeParse({ username: ' CORP\\ada$ ', password: 'p', otp: 'o', notes: 'n' }).data).toStrictEqual({
-      username: 'CORP\\ada$'
+    expect(user(' CORP\\ada$ ', { otp: 'o' }).data).toStrictEqual({
+      username: 'CORP\\ada$',
+      password: '',
+      shell: null,
+      notes: null
     })
+  })
+
+  it('reads the shell and the notes trimmed, and the password exactly as typed', () => {
+    expect(user('ada', { password: ' p ', shell: ' /bin/bash ', notes: ' n ' }).data).toStrictEqual({
+      username: 'ada',
+      password: ' p ',
+      shell: '/bin/bash',
+      notes: 'n'
+    })
+  })
+
+  it.each([
+    ['a shell that is too long', 'shell', 'a'.repeat(256), 'Use at most 255 characters.'],
+    ['a shell with a control character', 'shell', '/bin/\u0001sh', SHELL_MESSAGE],
+    ['a password over 64 KB', 'password', 'a'.repeat(65_537), SECRET_TOO_LONG]
+  ])('refuses %s', (_label, name, text, message) => {
+    expect(issuesOf(user('ada', { [name]: text }))).toStrictEqual([[name, message]])
   })
 
   it.each(['', '-a', 'a b', 'a'.repeat(129)])('refuses the name %j', (username) => {

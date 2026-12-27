@@ -19,10 +19,15 @@ export const endpointToFormInput = (endpoint: SshEndpoint | null): EndpointFormI
 })
 
 /** The form of a user who does not exist yet. */
-export const EMPTY_SSH_USER: SshUserFormInput = { username: '' }
+export const EMPTY_SSH_USER: SshUserFormInput = { username: '', password: '', shell: '', notes: '' }
 
-/** What a saved user puts in the form's fields. */
-export const sshUserToFormInput = (user: SshUser): SshUserFormInput => ({ username: user.username })
+/** What a saved user puts in the form's fields. ⚠️ Never the password: no operation answers one. */
+export const sshUserToFormInput = (user: SshUser): SshUserFormInput => ({
+  ...EMPTY_SSH_USER,
+  username: user.username,
+  shell: user.shell ?? '',
+  notes: user.notes ?? ''
+})
 
 /** The ways of a saved user as the form edits them. ⚠️ Never a secret: no operation answers one. */
 export const sshUserToWays = (user: SshUser): readonly WayDraft[] =>
