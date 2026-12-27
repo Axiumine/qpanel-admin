@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ICON_CUT_FAILED, ICON_CUT_QUALITY, squareIcon } from '@/registrars/squareIcon'
+import { ICON_CUT_FAILED, ICON_CUT_QUALITY, ICON_SVG_FAILED, squareIcon } from '@/registrars/squareIcon'
 
 import { fileOf, stubCanvas, stubImage } from '../helpers/files'
 
@@ -10,6 +10,7 @@ describe('the constants of a cut image', () => {
   it('encode at 0.92 and say what failed', () => {
     expect(ICON_CUT_QUALITY).toBe(0.92)
     expect(ICON_CUT_FAILED).toBe('The browser could not cut the image.')
+    expect(ICON_SVG_FAILED).toBe('The file is not an SVG image a browser can draw.')
   })
 })
 
@@ -103,5 +104,31 @@ describe('squareIcon', () => {
     vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('not an image')))
 
     await expect(squareIcon(fileOf('image/png', 3))).rejects.toMatchObject({ message: 'not an image' })
+  })
+})
+
+describe('squareIcon of an SVG', () => {
+  const svgFile = (text: string) => new File([text], 'logo.svg', { type: 'image/svg+xml' })
+  const NS = 'http://www.w3.org/2000/svg'
+
+  it('answers the file itself, whatever its shape, decoded and drawn by nobody', async () => {
+    const { decode } = stubImage(30, 20)
+    const canvas = stubCanvas({ encoded: CUT })
+    const file = svgFile(`<?xml version="1.0"?><svg xmlns="${NS}" width="30" height="20"/>`)
+
+    await expect(squareIcon(file)).resolves.toBe(file)
+
+    expect(decode).not.toHaveBeenCalled()
+    expect(canvas.getContext).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['text that is no XML', 'nope'],
+    ['a file that is not well formed', `<svg xmlns="${NS}"><g></svg>`],
+    ['an svg with no namespace', '<svg/>'],
+    ['another element of the SVG namespace', `<g xmlns="${NS}"/>`],
+    ['a parser error left inside the root, as some browsers do', `<svg xmlns="${NS}"><parsererror/></svg>`]
+  ])('refuses %s', async (_label, text) => {
+    await expect(squareIcon(svgFile(text))).rejects.toThrow(ICON_SVG_FAILED)
   })
 })

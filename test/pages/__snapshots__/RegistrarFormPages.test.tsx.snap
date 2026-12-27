@@ -396,7 +396,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                       Icon
                     </label>
                     <input
-                      accept="image/png,image/jpeg,image/webp"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
                       aria-describedby=":id-2:-message"
                       aria-invalid="false"
                       class="rounded-box border border-line bg-surface px-3 py-2 text-sm  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
@@ -407,7 +407,7 @@ exports[`the edit registrar page > reads the registrar named in the address and 
                       class="text-xs text-ink-muted"
                       id=":id-2:-message"
                     >
-                      Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
+                      Optional. PNG, JPEG, WebP or SVG, at most 128 KB. A PNG, JPEG or WebP that is not square is cut to a square at its centre.
                     </p>
                   </div>
                 </div>
@@ -806,7 +806,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                       Icon
                     </label>
                     <input
-                      accept="image/png,image/jpeg,image/webp"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
                       aria-describedby=":id-2:-message"
                       aria-invalid="false"
                       class="rounded-box border border-line bg-surface px-3 py-2 text-sm  file:mr-3 file:cursor-pointer file:rounded-box file:border file:border-line file:bg-canvas file:px-3 file:py-1 file:font-semibold file:text-ink"
@@ -817,7 +817,7 @@ exports[`the new registrar page > shows the empty form, inside the shell, and as
                       class="text-xs text-ink-muted"
                       id=":id-2:-message"
                     >
-                      Optional. PNG, JPEG or WebP, at most 128 KB. An image that is not square is cut to a square at its centre.
+                      Optional. PNG, JPEG, WebP or SVG, at most 128 KB. A PNG, JPEG or WebP that is not square is cut to a square at its centre.
                     </p>
                   </div>
                 </div>
