@@ -52,9 +52,13 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
   tab has just refreshed: the channel keeps nothing. One tab refreshes at a time (Web Locks), because each rotation ends the previous access token;
   a tab that waited for the lock takes the shared token instead of rotating again. A received message is input: only the exact shape is taken.
   A tab that has dropped its token (`clearAccessToken`: sign-out, ended session) takes none until it holds one of its own, and a refresh answer
-  that arrives after the session ended is dropped (`getTokenEpoch`). Do not add a second message, a storage fallback (`storage` events would put
-  the token in `localStorage`) or a `SharedWorker`. Both browser APIs are injected (`createTabLink`, `browserTabApis`, wired in `main.tsx`), so a
-  browser without them, and a test, gets a lone tab.
+  that arrives after the session ended is dropped (`getTokenEpoch`). Do not add a storage fallback (`storage` events would put the token in
+  `localStorage`) or a `SharedWorker`. Both browser APIs are injected (`createTabLink`, `browserTabApis`, wired in `main.tsx`), so a browser
+  without them, and a test, gets a lone tab.
+- ⚠️ **The channel carries one other message, the sign-out, and it holds nothing but its type.** `leaveSession` sends it on every departure
+  (either sign-out button, a password change that ends this session, a session lost), and a tab that hears it runs
+  `leaveSession({ announce: false })`: announcing again would make the tabs answer each other. `main.tsx` wires both ends
+  (`setSignOutAnnouncer`, `createTabLink`'s `onSignOut`). Do not put data in it, and do not add a third message.
 
 - ⚠️ **Session end is a full page load** (`leaveSession`), not a client-side navigation: it is what purges the urql document cache and every
   module variable. Anything that "logs out" without it leaves the previous admin's data in memory.
