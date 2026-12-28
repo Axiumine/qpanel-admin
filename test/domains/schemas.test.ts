@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
+import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { EMPTY_DOMAIN, EMPTY_SERVICE, EMPTY_SUBDOMAIN } from '@/domains/form'
 import {
   domainSchema,
   isCalendarDate,
+  lanDomainSchema,
   PAYMENT_TERMS_MAX,
   PORT_MAX,
   priceHint,
@@ -435,5 +437,26 @@ describe('serviceSchema', () => {
   it('holds the notes to 10000 characters', () => {
     expect(service({ notes: 'n'.repeat(10_000) }).success).toBe(true)
     expect(issuesOf(service({ notes: 'n'.repeat(10_001) }))).toEqual([['notes', 'Use at most 10000 characters.']])
+  })
+})
+
+describe('lanDomainSchema', () => {
+  const website = (overrides: Record<string, unknown> = {}) =>
+    lanDomainSchema.safeParse({ name: 'app.example.lan', idClient: '', notes: '', ...overrides })
+  const messagesOf = (result: ReturnType<typeof website>) => result.error?.issues.map((issue) => issue.message)
+
+  it('takes a name by the rule of a domain, a client or none, and notes', () => {
+    expect(website({ name: '  MÜLLER.lan ' }).data).toEqual({ name: 'xn--mller-kva.lan', idClient: null, notes: null })
+    expect(website({ idClient: 'cli-1', notes: ' n ' }).data).toEqual({ name: 'app.example.lan', idClient: 'cli-1', notes: 'n' })
+  })
+
+  it('says why it refuses a name', () => {
+    expect(messagesOf(website({ name: ' ' }))).toEqual(['Enter the name.'])
+    expect(messagesOf(website({ name: 'localhost' }))).toEqual(['Enter a name such as app.example.lan.'])
+  })
+
+  it('caps the notes as every note is capped', () => {
+    expect(website({ notes: 'x'.repeat(NOTE_BODY_MAX) }).success).toBe(true)
+    expect(website({ notes: 'x'.repeat(NOTE_BODY_MAX + 1) }).success).toBe(false)
   })
 })

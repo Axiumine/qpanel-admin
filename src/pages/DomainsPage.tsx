@@ -10,6 +10,7 @@ import { RegistrarIconsDocument } from '@/api/operations/adminResource/registrar
 import { ExpiryBadge } from '@/components/domains/ExpiryBadge'
 import { ExpiryBar } from '@/components/domains/ExpiryBar'
 import { ExpiryFilter } from '@/components/domains/ExpiryFilter'
+import { LanDomains } from '@/components/domains/LanDomains'
 import { columnHelper } from '@/components/ui/DataTable'
 import { ExportButton } from '@/components/ui/ExportButton'
 import { IconButton } from '@/components/ui/IconButton'
@@ -21,6 +22,7 @@ import { PagedTable } from '@/components/ui/PagedTable'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { SearchPicker } from '@/components/ui/SearchPicker'
 import type { InvoiceFrequencyName } from '@/domains/frequency'
+import { asPublic } from '@/domains/kind'
 import { DOMAINS_LOAD_UNAVAILABLE } from '@/domains/messages'
 import { aLabelTitle } from '@/domains/names'
 import { type Option, useClientOptions, useRegistrarOptions, withAll } from '@/domains/options'
@@ -122,7 +124,8 @@ const columns = column.columns([
 ])
 
 /**
- * `/domains`: the domains, a page at a time. Search, sort, page and every filter are the service's work and the page's state (the table
+ * `/domains`: the public domains, a page at a time, and under them the LAN websites in a table of their own (`LanDomains`), which
+ * nothing here narrows. Search, sort, page and every filter are the service's work and the page's state (the table
  * registers no feature that would do them here); any change but a page turn starts again from the first page. The filters are the
  * client, the registrar (each searched as the admin types, so that the hundred a list holds at most is no limit) and "Expiring within"
  * (the ones that have already expired are in it too). Always asked of the service
@@ -165,7 +168,10 @@ export const DomainsPage = () => {
   const domains =
     list === undefined
       ? undefined
-      : { total: list.total, items: list.items.map((item) => ({ ...item, registrarIconDataUrl: icons.get(item.idRegistrar) })) }
+      : {
+          total: list.total,
+          items: list.items.map(asPublic).map((item) => ({ ...item, registrarIconDataUrl: icons.get(item.idRegistrar) }))
+        }
 
   const exportCsv = (): Promise<boolean> =>
     saveCsv(
@@ -178,7 +184,7 @@ export const DomainsPage = () => {
 
         return wholeAnswer(result)?.domains
       },
-      domainsCsv
+      (domains) => domainsCsv(domains.map(asPublic))
     )
 
   return (
@@ -259,6 +265,8 @@ export const DomainsPage = () => {
         onPageChange={setPage}
         empty="No domains found."
       />
+
+      <LanDomains />
     </div>
   )
 }

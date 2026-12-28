@@ -26,6 +26,8 @@ import { useServerOptions } from '@/servers/options'
 interface SubdomainCreateFormProps {
   /** The domain's name in its A-label form: the label is checked against it. */
   domainName: string
+  /** Whether its services can be invoiced on their own (`ServiceForm`). */
+  billable: boolean
   /** Saves the subdomain with all it holds and answers why it could not (a sentence for a toast), or `null`. */
   onSave: (subdomain: NewSubdomain) => Promise<string | null>
   onCancel: () => void
@@ -75,7 +77,7 @@ const DraftItem = ({ name, onRemove, children }: { name: string; onRemove: () =>
  * link, or new ones on a database that exists or on a new one). One save makes everything, or nothing. A service or a user is filled in a
  * form of its own and listed; while such a form is open the subdomain cannot be saved, so that nothing typed there is left out unnoticed.
  */
-export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainCreateFormProps) => {
+export const SubdomainCreateForm = ({ domainName, billable, onSave, onCancel }: SubdomainCreateFormProps) => {
   const formId = useId()
   const [open, setOpen] = useState<Open | null>(null)
   const [services, setServices] = useState<readonly ServiceFormValues[]>([])
@@ -187,6 +189,7 @@ export const SubdomainCreateForm = ({ domainName, onSave, onCancel }: SubdomainC
           <ServiceForm
             ref={focusFirstField}
             initial={EMPTY_SERVICE}
+            billable={billable}
             schema={draftServiceSchema(services)}
             submitLabel="Save this service"
             onSave={addService}

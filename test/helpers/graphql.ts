@@ -57,6 +57,8 @@ const EMPTY_UNLESS_CONFIGURED: Readonly<Partial<Record<string, unknown>>> = {
   DatacenterProviderOptions: { datacenterProviders: { total: 0, items: [] } },
   DatacenterProviderLogos: { datacenterProviders: { items: [] } },
   RegistrarIcons: { registrars: { items: [] } },
+  // The second table of the domains page.
+  LanDomains: { domains: { total: 0, items: [] } },
   // The header of every signed-in page reads the page's note.
   PageNote: { pageNote: null }
 }
@@ -92,7 +94,7 @@ export const stubGraphQL = (replies: GraphQLReplies): GraphQLStub => {
     const body = JSON.parse(String(init?.body ?? '{}')) as { operationName?: string; variables?: Record<string, unknown> }
     const operationName = body.operationName ?? '(anonymous)'
 
-    // The settings page reads the ISO images as it opens, a server's form the GPU models, the domains list the registrars' icons, the datacenter pages the
+    // The settings page reads the ISO images as it opens, a server's form the GPU models, the domains list the registrars' icons and the LAN websites, the datacenter pages the
     // providers and their logos, and a datacenter's page its instances; many tests only pass
     // through them: unless a test says what the service answers, the list is empty and the request is not counted among the calls.
     const empty = EMPTY_UNLESS_CONFIGURED[operationName]

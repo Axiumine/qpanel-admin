@@ -17,12 +17,46 @@ export const domainRow = (number: number, overrides: Record<string, unknown> = {
 /** The answer of `domains`: a page of rows and how many match in all. */
 export const domainsPage = (items: readonly unknown[], total = items.length) => ({ data: { domains: { total, items } } })
 
+/** A LAN website as the second list of the domains page answers it: one of no client, unless told otherwise. */
+export const lanRow = (number: number, overrides: Record<string, unknown> = {}) => ({
+  id: `lan-${String(number)}`,
+  name: `site-${String(number)}.example.lan`,
+  unicodeName: `site-${String(number)}.example.lan`,
+  idClient: null,
+  clientName: null,
+  ...overrides
+})
+
+/** `count` LAN websites numbered from `first`. */
+export const lanRows = (first: number, count: number) => Array.from({ length: count }, (_, index) => lanRow(first + index))
+
+/** `domain(id)` of a LAN website: no registrar, no expiry, nothing billed, and no client unless told otherwise. */
+export const lanReply = (overrides: Record<string, unknown> = {}) =>
+  domainReply({
+    kind: 'LAN',
+    name: 'app.example.lan',
+    unicodeName: 'app.example.lan',
+    idRegistrar: null,
+    registrarName: null,
+    idClient: null,
+    clientName: null,
+    expiresOn: null,
+    daysToExpiry: null,
+    priceCents: null,
+    invoiceFrequency: null,
+    paymentTermsDays: null,
+    autoRenew: false,
+    notes: null,
+    ...overrides
+  })
+
 /** `count` domains numbered from `first`. */
 export const domainRows = (first: number, count: number) => Array.from({ length: count }, (_, index) => domainRow(first + index))
 
 /** A domain as `domain(id)` answers it, without its tree. */
 export const savedDomain = (overrides: Record<string, unknown> = {}) => ({
   id: 'dom-1',
+  kind: 'PUBLIC',
   name: 'xn--mller-kva.de',
   unicodeName: 'müller.de',
   idRegistrar: 'reg-1',
@@ -69,6 +103,7 @@ export const PICKERS = {
 /** A domain of a client, as `client(id)` answers it. */
 export const clientDomain = (number: number, overrides: Record<string, unknown> = {}) => ({
   id: `dom-${String(number)}`,
+  kind: 'PUBLIC',
   name: `domain-${String(number)}.example.test`,
   unicodeName: `domain-${String(number)}.example.test`,
   expiresOn: '2027-03-15',

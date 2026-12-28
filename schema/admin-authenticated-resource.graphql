@@ -1,12 +1,13 @@
 # Endpoint: /admin-authenticated-resource (BEs/qpanel-admin-authenticated-resource, port 4143)
 #
 # A committed copy of the service's schema, so `yarn codegen` needs no running service. The services publish no SDL file:
-# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-27 and formatted by Prettier; the
+# this is `printSchema(buildSchema(MODULES))` of src/graphql/schema.mts, printed on 2026-12-28 and formatted by Prettier; the
 # header stays.
 # Today the service has eighteen modules: `session`, `account` (me, changePassword, confirmPassword, requestEmailChange), `registrar` (registrars, registrar,
 # createRegistrar, updateRegistrar, deleteRegistrar), `client` (clients, client, createClient, updateClient, archiveClient,
 # unarchiveClient, deleteClient and the three note operations), `domain` (domains, domain, Client.domains, createDomain, updateDomain,
-# deleteDomain), `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
+# createLanDomain, updateLanDomain, deleteDomain; a LAN website is a domain of kind LAN, parent ADR-111),
+# `subdomain` (Domain.subdomains and its three mutations) `service` (Subdomain.services and its three mutations),
 # `datacenterProvider` (datacenterProviders, datacenterProvider and its three mutations; the password is written, never read),
 # `datacenter` (datacenters, datacenter, datacenterMap, geoRegionSearch, createDatacenter, updateDatacenter, deleteDatacenter, saveDatacenterMapView), `gpu` (gpus, createGpu, updateGpu, deleteGpu), `server` (servers, server, createServer,
 # updateServer, deleteServer; Service.server), `ssh` (Server.sshEndpoint, sshAddresses, sshHostKeys and sshUsers, sshJumpUsers, the shared
@@ -68,7 +69,7 @@ type Query {
   client(id: ID!): Client!
 
   """
-  A page of domains. search matches the A-label name (a text with non-ASCII characters is converted first). idClient and
+  A page of the domains of one kind: the public ones unless kind says LAN. search matches the A-label name (a text with non-ASCII characters is converted first). idClient and
   idRegistrar narrow the list. expiringWithinDays (0 to 3650) keeps the domains that expire on or before today plus that many
   days, the ones that have already expired included, and orders them soonest first when no sort is named. Without it the
   default sort is NAME ASC.
@@ -82,6 +83,7 @@ type Query {
     idClient: ID
     idRegistrar: ID
     expiringWithinDays: Int
+    kind: DomainKind! = PUBLIC
   ): DomainPage!
 
   """
@@ -330,10 +332,20 @@ type Mutation {
   """
   deleteClientNote(id: ID!): Boolean!
   createDomain(input: DomainInput!): Domain!
-  updateDomain(id: ID!, input: DomainUpdateInput!): Domain!
 
   """
-  Deletes the domain and, with it, its subdomains and their services.
+  Changes a public domain. NOT_FOUND for a LAN website.
+  """
+  updateDomain(id: ID!, input: DomainUpdateInput!): Domain!
+  createLanDomain(input: LanDomainInput!): Domain!
+
+  """
+  Changes a LAN website. NOT_FOUND for a public domain.
+  """
+  updateLanDomain(id: ID!, input: LanDomainUpdateInput!): Domain!
+
+  """
+  Deletes the domain or the LAN website and, with it, its subdomains and their services.
   """
   deleteDomain(id: ID!): Boolean!
 
@@ -533,6 +545,21 @@ type Mutation {
   deleteSshKey(id: ID!): Boolean!
 
   """
+  Errors: NOT_FOUND (no such server), BAD_USER_INPUT, CONFLICT (the username is taken on the server).
+  """
+  createSystemUser(input: SystemUserInput!): SystemUser!
+
+  """
+  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the username is taken on the server).
+  """
+  updateSystemUser(id: ID!, input: SystemUserUpdateInput!): SystemUser!
+
+  """
+  Its password goes with it. Answers true. Errors: NOT_FOUND.
+  """
+  deleteSystemUser(id: ID!): Boolean!
+
+  """
   Errors: BAD_USER_INPUT (a field, the engine and topology together, a node or a server that does not exist is refused),
   CONFLICT (the name is taken).
   """
@@ -635,21 +662,6 @@ type Mutation {
   note and answers null. page as in pageNote. Errors: BAD_USER_INPUT.
   """
   savePageNote(page: String!, body: String!): PageNote
-
-  """
-  Errors: NOT_FOUND (no such server), BAD_USER_INPUT, CONFLICT (the username is taken on the server).
-  """
-  createSystemUser(input: SystemUserInput!): SystemUser!
-
-  """
-  Errors: NOT_FOUND, BAD_USER_INPUT, CONFLICT (the username is taken on the server).
-  """
-  updateSystemUser(id: ID!, input: SystemUserUpdateInput!): SystemUser!
-
-  """
-  Its password goes with it. Answers true. Errors: NOT_FOUND.
-  """
-  deleteSystemUser(id: ID!): Boolean!
 }
 
 """
@@ -1106,7 +1118,7 @@ type Client {
   updatedAt: String!
 
   """
-  The domains the client holds, by name.
+  The domains and the LAN websites the client holds, by name.
   """
   domains: [Domain!]!
 }
@@ -1323,10 +1335,22 @@ input ClientFilter {
 }
 
 """
-A domain name the agency manages for a client: who holds it, where it is registered, when it expires and what it costs.
+A public domain, or a LAN website: a name served only on the owner's own network.
+"""
+enum DomainKind {
+  PUBLIC
+  LAN
+}
+
+"""
+A domain name the agency manages for a client: who holds it, where it is registered, when it expires and what it costs. A LAN
+website (kind LAN) has no registrar, expiry date, price or invoicing: idRegistrar, registrarName, expiresOn, daysToExpiry,
+priceCents, invoiceFrequency and paymentTermsDays are null for it and never for a public domain, autoRenew is false, and
+idClient and clientName are null when it belongs to no client.
 """
 type Domain {
   id: ID!
+  kind: DomainKind!
 
   """
   The name in its A-label form, lower case (`xn--mller-kva.de`). This is what is stored and what a search matches.
@@ -1337,43 +1361,43 @@ type Domain {
   The name as a person reads it (`müller.de`). The same as name for a name with no IDN label.
   """
   unicodeName: String!
-  idRegistrar: ID!
+  idRegistrar: ID
 
   """
   The registrar's name, so a list needs no second query.
   """
-  registrarName: String!
+  registrarName: String
 
   """
   The client that holds the domain.
   """
-  idClient: ID!
+  idClient: ID
 
   """
   The holder's legal name.
   """
-  clientName: String!
+  clientName: String
 
   """
   The day the registration expires, YYYY-MM-DD (a calendar date, with no time zone).
   """
-  expiresOn: String!
+  expiresOn: String
 
   """
   Whole days from today (UTC) to expiresOn: 0 on the day, negative once it has expired.
   """
-  daysToExpiry: Int!
+  daysToExpiry: Int
 
   """
   The amount of each invoice, in euro cents (EUR is the only currency): 1500 is EUR 15.
   """
-  priceCents: Int!
-  invoiceFrequency: InvoiceFrequency!
+  priceCents: Int
+  invoiceFrequency: InvoiceFrequency
 
   """
   Days the client has to pay an invoice, 0 to 365.
   """
-  paymentTermsDays: Int!
+  paymentTermsDays: Int
   autoRenew: Boolean!
   notes: String
 
@@ -1451,6 +1475,26 @@ input DomainUpdateInput {
   invoiceFrequency: InvoiceFrequency
   paymentTermsDays: Int
   autoRenew: Boolean
+  notes: String
+}
+
+"""
+A new LAN website. name follows the rules of a domain's (app.example.lan), and no other domain or LAN website may have it. The
+client, when one is named, must exist and must not be archived; left out or null, the website belongs to none.
+"""
+input LanDomainInput {
+  name: String!
+  idClient: ID
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged, and idClient and notes take null, which clears them. A move to another client is refused
+when that client is archived.
+"""
+input LanDomainUpdateInput {
+  name: String
+  idClient: ID
   notes: String
 }
 
@@ -1562,7 +1606,7 @@ input SubdomainNewDatabaseUserInput {
 """
 A new subdomain. label is one or more labels joined by dots (staging, api.staging), or @ for the domain itself; an IDN label is
 accepted and stored as its A-label. The FQDN it makes with the domain's name is at most 253 characters. The domain must exist,
-else NOT_FOUND. A label already used under the domain is a CONFLICT.
+else NOT_FOUND. A label already used under the domain is a CONFLICT. A service of a LAN website takes no price (BAD_USER_INPUT).
 
 It can be given everything at once, each list up to 50 entries (left out or null for none): services; idAppDatabaseUsers, existing
 application database users to link (a repeated id counts once); newDatabaseUsers, users to make and link, each with newDatabase
@@ -1668,7 +1712,8 @@ A new service. name is 1 to 100 characters, unique within its subdomain (else CO
 server it runs on (else BAD_USER_INPUT). host is localhost, an IPv4 address or an IPv6 address (no brackets, zone or netmask),
 blank or null for none, and only with a server (else BAD_USER_INPUT). A server, host and port that are all set are unique among
 all services, localhost counting as 127.0.0.1 (else CONFLICT). The three billing fields come together or not at all: all null
-(or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. The subdomain must exist, else NOT_FOUND.
+(or left out), or priceCents, invoiceFrequency and paymentTermsDays all set. A service of a LAN website takes none
+(BAD_USER_INPUT). The subdomain must exist, else NOT_FOUND.
 
 url is an http or https URL with no user name or password, at most 2048 characters. version is 1 to 100 characters, none a
 control character. repositoryUrl is an http or https URL with no user name or password (a user name there is as often a
@@ -2825,6 +2870,59 @@ input SshUserUpdateInput {
 }
 
 """
+An account of a server's operating system. A server's system users are a list of their own, apart from its SSH users.
+"""
+type SystemUser {
+  id: ID!
+  idServer: ID!
+  username: String!
+
+  """
+  The shell the account runs (/bin/bash), or null.
+  """
+  shell: String
+  notes: String
+  hasPassword: Boolean!
+
+  """
+  What revealSecret takes, or null with no password. No operation answers the password itself.
+  """
+  passwordSecretId: ID
+
+  """
+  ISO 8601, UTC.
+  """
+  createdAt: String!
+
+  """
+  ISO 8601, UTC.
+  """
+  updatedAt: String!
+}
+
+"""
+A new system user. username is 1 to 128 letters, digits and _ . @ \ $ -, starting with a letter, a digit or _. shell, one line
+of at most 255 characters, password and notes are optional.
+"""
+input SystemUserInput {
+  idServer: ID!
+  username: String!
+  shell: String
+  password: String
+  notes: String
+}
+
+"""
+A patch: a field left out is unchanged; username takes no null, and null removes the shell, password or notes.
+"""
+input SystemUserUpdateInput {
+  username: String
+  shell: String
+  password: String
+  notes: String
+}
+
+"""
 One thing a node listens on. host and port are what a connection uses: what was written for the node, else the default, which is
 its server's address (the first private IPv4, public IPv4, private IPv6, public IPv6 or floating one) and its engine's port
 (26379 for a Redis node whose role is sentinel). customHost and customPort are what was written, null for a default.
@@ -3630,57 +3728,4 @@ type PageNote {
   ISO 8601, UTC.
   """
   updatedAt: String!
-}
-
-"""
-An account of a server's operating system. A server's system users are a list of their own, apart from its SSH users.
-"""
-type SystemUser {
-  id: ID!
-  idServer: ID!
-  username: String!
-
-  """
-  The shell the account runs (/bin/bash), or null.
-  """
-  shell: String
-  notes: String
-  hasPassword: Boolean!
-
-  """
-  What revealSecret takes, or null with no password. No operation answers the password itself.
-  """
-  passwordSecretId: ID
-
-  """
-  ISO 8601, UTC.
-  """
-  createdAt: String!
-
-  """
-  ISO 8601, UTC.
-  """
-  updatedAt: String!
-}
-
-"""
-A new system user. username is 1 to 128 letters, digits and _ . @ \\ $ -, starting with a letter, a digit or _. shell, one line
-of at most 255 characters, password and notes are optional.
-"""
-input SystemUserInput {
-  idServer: ID!
-  username: String!
-  shell: String
-  password: String
-  notes: String
-}
-
-"""
-A patch: a field left out is unchanged; username takes no null, and null removes the shell, password or notes.
-"""
-input SystemUserUpdateInput {
-  username: String
-  shell: String
-  password: String
-  notes: String
 }

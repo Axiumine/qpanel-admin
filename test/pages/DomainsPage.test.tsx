@@ -69,7 +69,15 @@ describe('the domains page', () => {
       authorization: 'Bearer access:tok-1',
       variables: FIRST_PAGE
     })
-    expect(container).toMatchSnapshot()
+    // The LAN websites' section under the list has tests of its own (`LanDomains.test.tsx`): the snapshot is the list's.
+    const listAlone = container.cloneNode(true) as HTMLElement
+    const websites = [...listAlone.querySelectorAll('section')].filter(
+      (section) => section.querySelector('h2')?.textContent === 'LAN websites'
+    )
+
+    expect(websites).toHaveLength(1)
+    websites[0]?.remove()
+    expect(listAlone).toMatchSnapshot()
     expectIconButton(screen.getByRole('link', { name: 'New domain' }), 'New domain', IconPlus, 'primary')
   })
 

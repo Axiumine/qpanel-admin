@@ -367,6 +367,36 @@ describe('the client page', () => {
       expect(within(items[1] as HTMLElement).getByRole('link')).toHaveAttribute('title', 'xn--mller-kva.de')
       expect(within(items[0] as HTMLElement).getByText('Expired 2 days ago')).toHaveClass('bg-danger')
       expect(screen.queryByText('No domains.')).not.toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'LAN websites' })).not.toBeInTheDocument()
+    })
+
+    it('lists its LAN websites apart from them, each a link with no day to expire', async () => {
+      await open({
+        Client: clientReply({
+          domains: [
+            clientDomain(1),
+            clientDomain(2, {
+              kind: 'LAN',
+              name: 'xn--mller-kva.lan',
+              unicodeName: 'müller.lan',
+              expiresOn: null,
+              daysToExpiry: null
+            })
+          ]
+        })
+      })
+
+      const websites = screen.getByRole('region', { name: 'LAN websites' })
+      const items = within(screen.getByRole('list', { name: 'Client LAN websites' })).getAllByRole('listitem')
+
+      expect(within(websites).getByRole('heading', { level: 2, name: 'LAN websites' })).toHaveClass('mb-4', 'text-lg')
+      expect(websites).toHaveClass('rounded-box', 'border', 'bg-surface', 'p-6')
+      expect(items.map((item) => item.textContent)).toEqual(['müller.lan'])
+      expect(items[0]).toHaveClass('text-sm')
+      expect(within(items[0] as HTMLElement).getByRole('link')).toHaveAttribute('href', '/domains/dom-2')
+      expect(within(items[0] as HTMLElement).getByRole('link')).toHaveAttribute('title', 'xn--mller-kva.lan')
+      expect(screen.getByRole('list', { name: 'Client LAN websites' })).toHaveClass('flex', 'flex-col', 'gap-2')
+      expect(within(screen.getByRole('list', { name: 'Client domains' })).getAllByRole('listitem')).toHaveLength(1)
     })
   })
 

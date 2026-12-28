@@ -1,7 +1,7 @@
 import { graphql } from '@gql/adminResource'
 
 /**
- * One client, archived or not, with every field, its notes (newest first) and the domains it holds (by name). It is the detail page's query and the edit form's:
+ * One client, archived or not, with every field, its notes (newest first) and the domains and LAN websites it holds (by name). It is the detail page's query and the edit form's:
  * `src/clients/fields.ts` lists the fields a page shows, and a test keeps that list and this selection in step.
  */
 export const ClientDocument = graphql(`
@@ -42,6 +42,7 @@ export const ClientDocument = graphql(`
       }
       domains {
         id
+        kind
         name
         unicodeName
         expiresOn

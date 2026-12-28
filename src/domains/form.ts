@@ -1,6 +1,6 @@
 import { normalizeDomainName } from '@/domains/dns'
 import { centsToEuros } from '@/domains/money'
-import type { DomainFormInput, ServiceFormInput, SubdomainFormInput } from '@/domains/schemas'
+import type { DomainFormInput, LanDomainFormInput, ServiceFormInput, SubdomainFormInput } from '@/domains/schemas'
 
 /** The form of a domain that does not exist yet: a year, on the service's own defaults (annual invoice, 30 days to pay, no auto-renew). */
 export const EMPTY_DOMAIN: DomainFormInput = {
@@ -48,6 +48,21 @@ export const domainToFormInput = (domain: {
   paymentTermsDays: String(domain.paymentTermsDays),
   autoRenew: domain.autoRenew,
   notes: domain.notes ?? ''
+})
+
+/** The form of a LAN website that does not exist yet: it belongs to no client until one is chosen. */
+export const EMPTY_LAN_DOMAIN: LanDomainFormInput = { name: '', idClient: '', notes: '' }
+
+/** What a saved LAN website puts in the form: the name as `domainToFormInput` writes it, a blank for no client and no notes. */
+export const lanDomainToFormInput = (website: {
+  readonly name: string
+  readonly unicodeName: string
+  readonly idClient?: string | null
+  readonly notes?: string | null
+}): LanDomainFormInput => ({
+  name: editableName(website),
+  idClient: website.idClient ?? '',
+  notes: website.notes ?? ''
 })
 
 /** The form of a subdomain that does not exist yet. */

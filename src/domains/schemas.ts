@@ -33,6 +33,7 @@ export const PORT_MAX = 65_535
 export const SERVICE_NAME_MAX = 100
 
 const DOMAIN_NAME_MESSAGE = 'Enter a domain name such as example.com or müller.de.'
+const LAN_NAME_MESSAGE = 'Enter a name such as app.example.lan.'
 const TERMS_MESSAGE = `Enter a whole number of days, 0 to ${String(PAYMENT_TERMS_MAX)}.`
 const PORT_MESSAGE = `Enter a port from 1 to ${String(PORT_MAX)}.`
 const FREQUENCY_MESSAGE = 'Choose how often it is invoiced.'
@@ -152,26 +153,30 @@ const checkedField = (max: number, test: (text: string) => boolean, message: str
     .refine(isBlankOr(test), message)
     .transform(blankToNull)
 
+/** A name a person typed, out in its A-label form. `missing` is said of a blank one, `refused` of one that is not a name. */
+const nameField = (missing: string, refused: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, missing)
+    .transform((text, context) => {
+      const name = normalizeDomainName(text)
+
+      if (name === null) {
+        context.addIssue(refused)
+        return z.NEVER
+      }
+
+      return name
+    })
+
 /**
  * The domain form. `name` comes out in its A-label form and `price` as `priceCents`, so that the output is what `DomainInput` takes
  * (the form's own names are for a person: they type euros, not cents).
  */
 export const domainSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(1, 'Enter the domain name.')
-      .transform((text, context) => {
-        const name = normalizeDomainName(text)
-
-        if (name === null) {
-          context.addIssue(DOMAIN_NAME_MESSAGE)
-          return z.NEVER
-        }
-
-        return name
-      }),
+    name: nameField('Enter the domain name.', DOMAIN_NAME_MESSAGE),
     idRegistrar: z.string().min(1, 'Choose the registrar.'),
     idClient: z.string().min(1, 'Choose the client.'),
     expiresOn: z
@@ -188,6 +193,16 @@ export const domainSchema = z
     notes: optionalText(NOTE_BODY_MAX)
   })
   .transform(({ price, ...rest }) => ({ ...rest, priceCents: price }))
+
+/** The form of a LAN website: a name by the same rule, the client it may belong to (`null` for none) and notes. */
+export const lanDomainSchema = z.object({
+  name: nameField('Enter the name.', LAN_NAME_MESSAGE),
+  idClient: z.string().transform(blankToNull),
+  notes: optionalText(NOTE_BODY_MAX)
+})
+
+export type LanDomainFormInput = z.input<typeof lanDomainSchema>
+export type LanDomainFormValues = z.output<typeof lanDomainSchema>
 
 export type DomainFormInput = z.input<typeof domainSchema>
 export type DomainFormValues = z.output<typeof domainSchema>

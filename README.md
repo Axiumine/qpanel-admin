@@ -29,10 +29,11 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/clients/$id` | One client: every field, archive or unarchive, delete, and its notes | the same guard as `/` |
 | `/clients/$id/edit` | Edit a client | the same guard as `/` |
 | `/clients/$id/statistics` | The "Statistics" tab of a client: counts, revenue, next expiry, application databases | the same guard as `/` |
-| `/domains` | Domains: the list (search, sort, paging, client and registrar filters, "Expiring within") | the same guard as `/` |
+| `/domains` | Domains: the list of public domains (search, sort, paging, client and registrar filters, "Expiring within"), and under it the LAN websites in a table of their own (sort, column filters, paging) | the same guard as `/` |
 | `/domains/new` | New domain: name, registrar, client, expiry, price, invoicing | the same guard as `/` |
-| `/domains/$id` | One domain: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) and the credentials of each service | the same guard as `/` |
-| `/domains/$id/edit` | Edit a domain | the same guard as `/` |
+| `/domains/lan/new` | New LAN website: name, client (optional), notes | the same guard as `/` |
+| `/domains/$id` | One domain or LAN website: its lines, edit, delete, and its tree of subdomains and services (add, edit, delete in place; a new subdomain with its services and database users in one save), with the database users of each subdomain (link, unlink, make in place, connection panel) and the credentials of each service | the same guard as `/` |
+| `/domains/$id/edit` | Edit a domain, or a LAN website | the same guard as `/` |
 | `/datacenters` | Datacenters: the list (search, sort, paging); the name and "Add or manage servers" open the datacenter's page; edit and delete per row; under it, the map | the same guard as `/` |
 | `/datacenters/new` | New datacenter: name, provider (one of the list in Settings, or none), region and/or GEO Region, notes; saved, it opens the datacenter's page | the same guard as `/` |
 | `/datacenters/$id` | One datacenter: its fields, its map, edit, its servers (add, edit, delete in place, each with its public, private and floating IP addresses, one per line) and its database instances | the same guard as `/` |
@@ -397,6 +398,9 @@ search, sort or filter starts again from the first page.
   arrows move, Enter chooses, Escape and leaving the field put the chosen name back. The list is read only while it is open. The saved registrar and
   client are shown by the names the domain came with, so an archived holder stays.
 - **Delete** asks first and says what goes with the domain: its subdomains and services.
+- **LAN websites** (parent ADR-111) are domains of `kind` `LAN`: `LanDomains` under the list (`domains(kind: LAN)`), `LanDomainForm`, and the same
+  detail page with its client and notes alone. A service of one has no "Billed on its own" switch. A client's page lists them apart from its
+  domains. The CSV export, the expiry filter and the dashboard figures are the public domains' only: the service answers them so.
 - **The tree** (`DomainTree`, on `/domains/$id`) is the one `domain(id)` answers: the subdomains (the FQDN as a person reads it, the A-label as its
   tooltip, an environment badge, notes). Each subdomain has two titled parts. **Services**, with "Add service" at its top right, is a table
   (`ServiceTable`) of one column per value: name, server with its datacenter, host, port, price, invoiced, days to pay and notes, a dash where a
