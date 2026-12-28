@@ -1,6 +1,6 @@
 import type { ServerAddresses } from '@axiumine/qpanel-common/connection/defaults'
 import { defaultNodePort, defaultServerAddress } from '@axiumine/qpanel-common/connection/defaults'
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import { ErrorToast } from '@/components/ui/ErrorToast'
@@ -139,8 +139,10 @@ const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFie
   const chosen = servers?.items.find((item) => item.id === idServer)
   const address = chosen === undefined ? null : defaultServerAddress(chosen)
 
-  // Every server listed, not the chosen one alone: the check that runs as one is chosen already knows it.
-  useEffect(() => {
+  // Every server listed, not the chosen one alone: the check that runs as one is chosen already knows it. A layout effect, so
+  // that the check knows a server by the time the screen shows it: an effect may run later, and a form sent in between would
+  // pass a blank IP on a server that has none.
+  useLayoutEffect(() => {
     servers?.items.forEach(onServerListed)
   }, [servers, onServerListed])
 
