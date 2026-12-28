@@ -7,6 +7,7 @@ import { codeOf, ERROR_CODE } from '@/api/errors'
  * `src/clients/messages.ts`): one fixed sentence per code, never the service's text and never a name or a value.
  */
 export const DOMAINS_LOAD_UNAVAILABLE = 'Could not load the domains. Try again in a moment.'
+export const LAN_DOMAINS_LOAD_UNAVAILABLE = 'Could not load the LAN websites. Try again in a moment.'
 export const DOMAIN_LOAD_UNAVAILABLE = 'Could not load the domain. Try again in a moment.'
 export const DOMAIN_GONE = 'This domain no longer exists. Reload the page.'
 export const DOMAIN_REFUSED = 'The domain was not saved: a value was refused. Check the fields and save again.'

@@ -20,6 +20,8 @@ interface ServiceFormProps {
   initial: ServiceFormInput
   /** The rules the form is checked against, when they are more than a service's own (`serviceSchema`). */
   schema?: typeof serviceSchema
+  /** Whether the service can be invoiced on its own: without it there is no switch, and it is saved with no billing. */
+  billable: boolean
   /** The server of the service being edited, if it has one. */
   savedServer?: Option | undefined
   submitLabel: string
@@ -39,6 +41,7 @@ export const ServiceForm = ({
   ref,
   initial,
   schema = serviceSchema,
+  billable,
   savedServer,
   submitLabel,
   onSave,
@@ -103,7 +106,7 @@ export const ServiceForm = ({
           error={errors.repositoryUrl?.message}
           {...register('repositoryUrl')}
         />
-        <SwitchField label="Billed on its own" {...register('invoiced')} />
+        {billable ? <SwitchField label="Billed on its own" {...register('invoiced')} /> : null}
         {invoiced ? (
           <BillingFields
             price={register('price')}

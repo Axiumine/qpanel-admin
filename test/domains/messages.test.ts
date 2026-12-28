@@ -15,6 +15,7 @@ import {
   domainLoadFailure,
   DOMAINS_LOAD_UNAVAILABLE,
   domainSaveFailure,
+  LAN_DOMAINS_LOAD_UNAVAILABLE,
   LINKED_DRAFT_TWICE,
   SERVICE_DELETE_UNAVAILABLE,
   SERVICE_DRAFT_TWICE,
@@ -45,6 +46,7 @@ const unreachable = new CombinedError({ networkError: new Error('offline') })
 describe('the domain, subdomain and service sentences', () => {
   it('are fixed text', () => {
     expect(DOMAINS_LOAD_UNAVAILABLE).toBe('Could not load the domains. Try again in a moment.')
+    expect(LAN_DOMAINS_LOAD_UNAVAILABLE).toBe('Could not load the LAN websites. Try again in a moment.')
     expect(DOMAIN_LOAD_UNAVAILABLE).toBe('Could not load the domain. Try again in a moment.')
     expect(DOMAIN_GONE).toBe('This domain no longer exists. Reload the page.')
     expect(DOMAIN_REFUSED).toBe('The domain was not saved: a value was refused. Check the fields and save again.')

@@ -3,12 +3,34 @@ import { describe, expect, it } from 'vitest'
 import {
   domainToFormInput,
   EMPTY_DOMAIN,
+  EMPTY_LAN_DOMAIN,
   EMPTY_SERVICE,
   EMPTY_SUBDOMAIN,
+  lanDomainToFormInput,
   serviceToFormInput,
   subdomainToFormInput
 } from '@/domains/form'
 import { domainSchema } from '@/domains/schemas'
+
+describe('a LAN website in its form', () => {
+  it('starts empty, with no client', () => {
+    expect(EMPTY_LAN_DOMAIN).toEqual({ name: '', idClient: '', notes: '' })
+  })
+
+  it('takes a saved one back, the readable name where the rule reads it, a blank for what it does not have', () => {
+    expect(lanDomainToFormInput({ name: 'xn--mller-kva.lan', unicodeName: 'müller.lan' })).toEqual({
+      name: 'müller.lan',
+      idClient: '',
+      notes: ''
+    })
+    expect(
+      lanDomainToFormInput({ name: 'app.example.lan', unicodeName: 'app.example.lan', idClient: null, notes: null })
+    ).toEqual({ name: 'app.example.lan', idClient: '', notes: '' })
+    expect(
+      lanDomainToFormInput({ name: 'app.example.lan', unicodeName: 'app.example.lan', idClient: 'cli-1', notes: 'n' })
+    ).toEqual({ name: 'app.example.lan', idClient: 'cli-1', notes: 'n' })
+  })
+})
 
 describe('EMPTY_DOMAIN', () => {
   it('starts on the service defaults: an annual invoice, 30 days to pay, no auto-renew', () => {

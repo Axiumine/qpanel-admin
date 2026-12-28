@@ -63,6 +63,8 @@ export interface DomainTreeProps {
   domain: { readonly id: string; readonly name: string }
   /** The domain's subdomains, each with its services, as the service answers them. */
   subdomains: readonly TreeSubdomain[]
+  /** Whether a service here can be invoiced on its own: not on a LAN website (ADR-111). */
+  billable: boolean
   /** Called after anything was added, rewritten or deleted: the page asks the service for the domain again. */
   onChanged: () => void
 }
@@ -82,7 +84,7 @@ const savedServerOf = ({ server }: TreeService) => (server ? { id: server.id, la
  * add, edit, delete. One form is open at a time.
  * Every save and every delete is followed by a new read of the domain (`onChanged`), so the tree always shows what the service has.
  */
-export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) => {
+export const DomainTree = ({ domain, subdomains, billable, onChanged }: DomainTreeProps) => {
   const client = useClient()
   const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
   /** The service whose credentials are open, by id: one at a time. */
@@ -166,7 +168,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
 
       {editor?.kind === 'addSubdomain' ? (
         <div ref={focusFirstField} className="rounded-box border border-line bg-surface p-4">
-          <SubdomainCreateForm domainName={domain.name} onSave={createSubdomain} onCancel={close} />
+          <SubdomainCreateForm domainName={domain.name} billable={billable} onSave={createSubdomain} onCancel={close} />
         </div>
       ) : null}
 
@@ -243,6 +245,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                   <ServiceForm
                     ref={focusFirstField}
                     initial={EMPTY_SERVICE}
+                    billable={billable}
                     submitLabel="Save new service"
                     onSave={(values) => createService(subdomain.id, values)}
                     onCancel={close}
@@ -263,6 +266,7 @@ export const DomainTree = ({ domain, subdomains, onChanged }: DomainTreeProps) =
                         <ServiceForm
                           initial={serviceToFormInput(service)}
                           savedServer={savedServerOf(service)}
+                          billable={billable}
                           submitLabel="Save service"
                           onSave={(values) => updateService(service.id, values)}
                           onCancel={close}

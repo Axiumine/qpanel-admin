@@ -32,6 +32,7 @@ import { InstanceCreatePage } from '@/pages/InstanceCreatePage'
 import { InstanceDetailPage } from '@/pages/InstanceDetailPage'
 import { InstanceEditPage } from '@/pages/InstanceEditPage'
 import { InstancesPage } from '@/pages/InstancesPage'
+import { LanDomainCreatePage } from '@/pages/LanDomainCreatePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegistrarCreatePage } from '@/pages/RegistrarCreatePage'
@@ -186,6 +187,11 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
 
   const domainsRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains', component: DomainsPage })
   const domainCreateRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/new', component: DomainCreatePage })
+  const lanDomainCreateRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: '/domains/lan/new',
+    component: LanDomainCreatePage
+  })
   const domainDetailRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/$id', component: DomainDetailPage })
   const domainEditRoute = createRoute({ getParentRoute: () => appRoute, path: '/domains/$id/edit', component: DomainEditPage })
 
@@ -262,6 +268,7 @@ const createAppRouteTree = (restoreSession: () => Promise<boolean>) => {
       engineRoute,
       domainsRoute,
       domainCreateRoute,
+      lanDomainCreateRoute,
       domainDetailRoute,
       domainEditRoute,
       datacentersRoute,
