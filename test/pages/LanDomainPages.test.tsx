@@ -97,6 +97,7 @@ describe('the new LAN website page', () => {
 
     fill('Name', 'app.example.lan')
     await pickClient('Beta S.p.A.')
+    expect(screen.getByLabelText('Client')).toHaveValue('Beta S.p.A.')
     fill('Notes', '  On the office server. ')
     press('Save new LAN website')
 
