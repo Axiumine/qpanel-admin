@@ -12,6 +12,7 @@ import { refusedWithCode, stubGraphQL } from '../helpers/graphql'
 import { expectIconButton } from '../helpers/icons'
 import { renderRoute } from '../helpers/render'
 import { serverOptions } from '../helpers/servers'
+import { findErrorToast } from '../helpers/toasts'
 
 const created = { data: { createLanDomain: { id: 'lan-9' } } }
 const updated = { data: { updateLanDomain: { id: 'dom-1' } } }
@@ -141,8 +142,9 @@ describe('the new LAN website page', () => {
     fill('Name', 'app.example.lan')
     press('Save new LAN website')
 
-    expect(await screen.findByText(DOMAIN_EXISTS)).toBeInTheDocument()
+    await findErrorToast(DOMAIN_EXISTS)
     expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription(expect.stringContaining(DOMAIN_EXISTS))
     expect(router.state.location.pathname).toBe('/domains/lan/new')
   })
 
