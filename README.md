@@ -460,8 +460,9 @@ search, sort or filter starts again from the first page.
 - **Tabs** (`src/api/tabLink.ts`). Every tab presents the same refresh cookie, and each rotation ends the access token of the one before,
   so one tab refreshes at a time (the Web Locks API, lock `qpanel:refresh`) and sends the new token to the others over a
   `BroadcastChannel` (`qpanel:session`), in memory only. A signed-in tab takes it as it arrives; a tab that waited for the lock takes it
-  instead of rotating again. A message that is not a token is ignored, and a tab that has signed out takes none. A browser without these
-  APIs behaves as a single tab: it refreshes when it needs to.
+  instead of rotating again. A tab that leaves its session (sign-out, or a session that ended) tells the others over the same channel,
+  with a message that carries nothing, and each of them leaves too, with a full page load to `/login`. Any other message is ignored, and a
+  tab that has signed out takes no token. A browser without these APIs behaves as a single tab: it refreshes when it needs to.
 - **Refresh.** An operation answered with 498 or `UNAUTHENTICATED`, or sent with no token at all, runs the `refresh` mutation (cookie
   `refresh_token`) and is retried. A 409 `REFRESH_RACE_RETRY` retries the refresh three times, after 250 ms, 1 s and 3 s, because the
   answer can arrive before the winner's new cookie does; lost every time, the session is kept (`src/api/refreshAccessToken.ts`, shared
