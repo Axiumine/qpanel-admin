@@ -7,7 +7,7 @@ qPanel's only frontend: a React 19 single-page app for the one admin of the back
 one origin and keeps no secret anywhere the browser could read it back.
 
 Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree), urql with `@urql/exchange-auth`, GraphQL Codegen
-`client-preset`, Tailwind 4 and Radix. Tests: Vitest 5 (jsdom) and Stryker 10. Node `^26.13.1`, Yarn 4.18.1.
+`client-preset`, Tailwind 4 and Radix. Tests: Vitest 5 (jsdom) and Stryker 10. Node `^26.15.0`, Yarn 4.18.1.
 
 ## Routes
 
