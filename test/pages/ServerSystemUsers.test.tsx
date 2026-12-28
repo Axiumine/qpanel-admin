@@ -79,6 +79,7 @@ describe('adding a system user', () => {
     const { stub } = await open({ SshServer: [withUsers([]), withUsers([systemUser(3)])], CreateSystemUser: CREATED })
     press('Add system user')
     expect(screen.getByRole('group', { name: 'New system user' })).toBeInTheDocument()
+    expect(field('Username')).toHaveValue('')
     expect(field('Shell')).toHaveAttribute('placeholder', '/bin/bash, /bin/sh')
     expect(field('Password')).toHaveAccessibleDescription('Optional. It is stored encrypted and can be revealed later.')
     expect(screen.queryByRole('button', { name: 'Remove password' })).not.toBeInTheDocument()
@@ -257,6 +258,20 @@ describe('deleting a system user', () => {
     await findToast('Deleted the system user account-1.')
     expect(await screen.findByText('No system users yet.')).toBeInTheDocument()
     expect(callsOf(stub.calls, 'DeleteSystemUser')[0]?.variables).toStrictEqual({ id: 'sys-1' })
+  })
+
+  it('takes the refusal away once a delete goes through', async () => {
+    const { dialog } = await ask({
+      DeleteSystemUser: [refusedWithCode('INTERNAL', 'a message of the service'), { data: { deleteSystemUser: true } }]
+    })
+    confirm(dialog)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SYSTEM_USER_DELETE_UNAVAILABLE)
+
+    press('Delete system user account-1')
+    confirm(await screen.findByRole('alertdialog'))
+
+    await findToast('Deleted the system user account-1.')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it.each([

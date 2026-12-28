@@ -9,6 +9,7 @@ import * as gpu from '@/gpus/messages'
 import * as isoImage from '@/isoImages/messages'
 import * as pageNote from '@/notes/messages'
 import { HOST_KEY_MESSAGE } from '@/ssh/schemas'
+import * as systemUser from '@/systemUsers/messages'
 
 /**
  * Sentences the admin reads that no other test spells out. A page's test compares what is shown with the constant, which an
@@ -61,6 +62,16 @@ describe('the fixed sentences', () => {
     expect(pageNote.PAGE_NOTE_READ_UNAVAILABLE).toBe('Could not read the note. Close it and open it again.')
     expect(pageNote.PAGE_NOTE_REFUSED).toBe('The note was not saved: it takes at most 10000 characters.')
     expect(pageNote.PAGE_NOTE_SAVE_UNAVAILABLE).toBe('Could not save the note. Try again in a moment.')
+  })
+
+  it('are the ones of the system users', () => {
+    expect(systemUser.SYSTEM_USER_REFUSED).toBe(
+      'The system user was not saved: a value was refused. Check the fields and save again.'
+    )
+    expect(systemUser.SYSTEM_USER_NAME_TAKEN).toBe('This server already has a system user of that name. Choose another name.')
+    expect(systemUser.SYSTEM_USER_GONE).toBe('This system user no longer exists. Reload the page.')
+    expect(systemUser.SYSTEM_USER_SAVE_UNAVAILABLE).toBe('Could not save the system user. Try again in a moment.')
+    expect(systemUser.SYSTEM_USER_DELETE_UNAVAILABLE).toBe('Could not delete the system user. Try again in a moment.')
   })
 
   it('are the ones of the form rules', () => {
