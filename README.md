@@ -780,7 +780,7 @@ Documents live in `src/api/operations/<service>/`. `yarn codegen` writes one dir
 ## Gates
 
 The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `core.hooksPath`) do the light work; the tests run in
-`.github/workflows/gates.yml`, on the owner's self-hosted runners (owner, 2026-12-22):
+`.github/workflows/gates.yml`, on `runner4` (owner, 2026-12-22):
 
 - `pre-commit`: secret guard, lint and format of the staged files.
 - `pre-push`: lint and format of the whole tree, type-check.
@@ -789,7 +789,7 @@ The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `
 - A `v*` tag: plus mutation (score 100) and Qodana (parent ADR-057; there is no local Qodana gate), which reads the coverage report of the
   pull request run that tested the tagged tree.
 
-No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. A Dependabot pull request runs its jobs on the CI runners outside the LAN (label `dependabot-ci`).
+No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. CI runs on `runner4`, the owner's dedicated CI server, a Dependabot pull request included.
 
 **In CI the mutation run is split.** The job `checks` runs every other gate; then one `mutation` job for each part of `src/`
 (`scripts/mutation-shards.mjs`: `pages`, `records`, `machines`, `core`) mutates that part against the whole test suite, each asking the same score
