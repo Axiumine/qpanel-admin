@@ -333,7 +333,8 @@ A tab of Settings (`/settings/registrars`), not a section of the sidebar. The pa
 - **Delete** asks first (the alert dialog, "Cancel deletion" focused). `CONFLICT` is a domain that still names the registrar: "This registrar still has domains. Move or delete them first."
 - **The icon.** The API takes no file upload, so the form sends `icon: { mime, base64 }`. A chosen file is checked from its type (PNG, JPEG, WebP
   or SVG) and size (128 KB, exactly) before a byte of it is read, then read once with `FileReader.readAsDataURL` into component state, and the file
-  input is emptied. The service checks again, from the bytes. The button of the file input is drawn as a button (`TextField`).
+  input is emptied. A PNG, JPEG or WebP is sent as the type its bytes say, not the
+  one its name says, so a renamed file saves. The service checks again, from the bytes. The button of the file input is drawn as a button (`TextField`).
 - **SVG.** An SVG is sent as chosen, never cut, after `DOMParser` has read it as an `svg` document. ⚠️ It can carry script: an icon is
   drawn through an `<img>` only, which runs none (parent ADR-105).
 - **A square icon.** A PNG, JPEG or WebP that is not square is cut, before it is read, to the centred square whose side is its shorter one (whole pixels,

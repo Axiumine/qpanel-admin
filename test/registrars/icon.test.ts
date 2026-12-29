@@ -69,6 +69,14 @@ describe('readIcon', () => {
     await expect(readIcon(file([]))).resolves.toEqual({ mime: 'image/png', base64: '' })
   })
 
+  it.each([
+    ['image/png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'image/jpeg'],
+    ['image/jpeg', [0xff, 0xd8, 0xff, 0xe0], 'image/png'],
+    ['image/webp', [0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00], 'image/png']
+  ])('answers %s for those bytes, whatever the name of the file says', async (mime, bytes, named) => {
+    await expect(readIcon(new File([new Uint8Array(bytes)], 'icon', { type: named }))).resolves.toHaveProperty('mime', mime)
+  })
+
   it('keeps the type the browser gave the file', async () => {
     await expect(readIcon(fileOf('image/webp', 3))).resolves.toMatchObject({ mime: 'image/webp' })
   })
