@@ -36,8 +36,16 @@ export const iconProblem = (file: IconFile): string | null => {
 /** The data URL an `<img>` draws an icon from: the one shape the service answers with (`iconDataUrl`), so a new icon and a saved one look alike. */
 export const iconDataUrl = (icon: IconInput): string => `data:${icon.mime};base64,${icon.base64}`
 
+/** How the base64 of each raster format begins: its signature, encoded. For WebP the `RIFF` container: the service reads further. */
+const BASE64_SIGNATURES = [
+  ['iVBORw0KGg', 'image/png'],
+  ['/9j/', 'image/jpeg'],
+  ['UklGR', 'image/webp']
+] as const
+
 /**
- * The file as the service takes it: its type and its bytes in base64. `FileReader.readAsDataURL` answers `data:<type>;base64,<bytes>`
+ * The file as the service takes it: its type and its bytes in base64. ⚠️ A raster image's type is the one its bytes say, not the
+ * file's: that one comes from the name, and the service refuses a JPEG sent as a PNG. Other bytes keep the file's type. `FileReader.readAsDataURL` answers `data:<type>;base64,<bytes>`
  * in the canonical encoding, with padding, which is what the service insists on; the part after the first comma is the bytes.
  */
 export const readIcon = (file: Blob): Promise<IconInput> =>
@@ -47,7 +55,10 @@ export const readIcon = (file: Blob): Promise<IconInput> =>
     reader.onload = () => {
       const url = reader.result as string
 
-      resolve({ mime: file.type, base64: url.slice(url.indexOf(',') + 1) })
+      const base64 = url.slice(url.indexOf(',') + 1)
+      const signature = BASE64_SIGNATURES.find(([start]) => base64.startsWith(start))
+
+      resolve({ mime: signature?.[1] ?? file.type, base64 })
     }
     reader.onerror = () => {
       reject(reader.error)
