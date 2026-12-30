@@ -69,10 +69,13 @@ describe('the system users of a server', () => {
 
     expect(screen.queryByText('No system users yet.')).not.toBeInTheDocument()
     expect(names()).toStrictEqual(['account-1', 'account-2'])
-    expect(line('account-1').getByRole('button', { name: 'Show password of account-1' })).toBeEnabled()
+    expect(line('account-1').getByRole('button', { name: 'Show password of account-1' })).not.toHaveAttribute('aria-disabled')
     expect(line('account-1').getByText('/bin/bash')).toBeInTheDocument()
     expect(line('account-1').getByText('Deploys the sites.')).toBeInTheDocument()
-    expect(line('account-2').getByRole('button', { name: 'Show password of account-2' })).toBeDisabled()
+    expect(line('account-2').getByRole('button', { name: 'Show password of account-2' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    )
     expect(line('account-2').getAllByText('—')).toHaveLength(2)
   })
 
