@@ -41,7 +41,12 @@ const open = async (replies: GraphQLReplies = {}) => {
   return { stub, ...rendered }
 }
 
-const card = (name: string) => within(screen.getByRole('article', { name: `System user ${name}` }))
+const table = () => screen.getByRole('table', { name: 'System users' })
+const line = (name: string) => within(within(table()).getByRole('row', { name: new RegExp(`^${name} `) }))
+const names = () =>
+  within(table())
+    .getAllByRole('rowheader')
+    .map((cell) => cell.textContent)
 const field = (label: string) => screen.getByLabelText(label)
 const callsOf = (calls: readonly GraphQLCall[], name: string) => calls.filter((call) => call.operationName === name)
 const sent = async (calls: readonly GraphQLCall[], name: string) => {
@@ -59,16 +64,46 @@ describe('the system users of a server', () => {
     expect(screen.getByText('No system users yet.')).toBeInTheDocument()
   })
 
-  it('shows a card each: the stored password masked, the shell and the notes, and nothing for what is not recorded', async () => {
+  it('shows a line each: the stored password masked, the shell and the notes, and a dash for what is not recorded', async () => {
     await open()
 
     expect(screen.queryByText('No system users yet.')).not.toBeInTheDocument()
-    expect(card('account-1').getByRole('group', { name: 'Password of account-1' })).toBeInTheDocument()
-    expect(card('account-1').getByText('/bin/bash')).toBeInTheDocument()
-    expect(card('account-1').getByText('Deploys the sites.')).toBeInTheDocument()
-    expect(card('account-2').queryByRole('group', { name: 'Password of account-2' })).not.toBeInTheDocument()
-    expect(card('account-2').queryByText('Shell')).not.toBeInTheDocument()
-    expect(card('account-2').queryByText('Password')).not.toBeInTheDocument()
+    expect(names()).toStrictEqual(['account-1', 'account-2'])
+    expect(line('account-1').getByRole('button', { name: 'Show password of account-1' })).toBeEnabled()
+    expect(line('account-1').getByText('/bin/bash')).toBeInTheDocument()
+    expect(line('account-1').getByText('Deploys the sites.')).toBeInTheDocument()
+    expect(line('account-2').getByRole('button', { name: 'Show password of account-2' })).toBeDisabled()
+    expect(line('account-2').getAllByText('—')).toHaveLength(2)
+  })
+
+  it('has no notes column when no user has notes', async () => {
+    await open({ SshServer: withUsers([systemUser(2)]) })
+
+    expect(screen.queryByLabelText('Filter Notes')).not.toBeInTheDocument()
+  })
+
+  it('sorts by a column', async () => {
+    await open()
+    const header = within(table()).getByRole('button', { name: /^User/ })
+
+    fireEvent.click(header)
+    fireEvent.click(header)
+
+    expect(names()).toStrictEqual(['account-2', 'account-1'])
+  })
+
+  it.each([
+    ['User', 'T-2', 'account-2'],
+    ['Shell', 'bash', 'account-1'],
+    ['Notes', 'deploys', 'account-1'],
+    ['Password', 'Set', 'account-1'],
+    ['Password', 'Not set', 'account-2']
+  ])('filters by %s', async (column, typed, name) => {
+    await open()
+
+    fill(`Filter ${column}`, typed)
+
+    expect(names()).toStrictEqual([name])
   })
 })
 
@@ -90,7 +125,7 @@ describe('adding a system user', () => {
     expect(await sent(stub.calls, 'CreateSystemUser')).toStrictEqual({
       input: { idServer: 'srv-1', username: 'www-data', shell: null, notes: null }
     })
-    expect(await screen.findByRole('article', { name: 'System user account-3' })).toBeInTheDocument()
+    expect(await screen.findByRole('rowheader', { name: 'account-3' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Username')).not.toBeInTheDocument()
   })
 

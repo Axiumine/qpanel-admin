@@ -1,19 +1,12 @@
 import type { ReactNode } from 'react'
-import { Fragment } from 'react'
 
 import type { CredentialKind } from '@/components/connection/ConnectionDisclosure'
 import { useConnectionDisclosure } from '@/components/connection/ConnectionDisclosure'
 import { RoleLine } from '@/components/instances/RoleLine'
-import { StoredPassword } from '@/components/instances/StoredPassword'
-import { FilterRow } from '@/components/ui/FilterRow'
+import type { LineColumn } from '@/components/ui/LineTable'
+import { Line, LineTable, notesColumns, passwordColumn } from '@/components/ui/LineTable'
 import { OneLine } from '@/components/ui/OneLine'
-import { SortableHeader } from '@/components/ui/SortableHeader'
-import { WideRow } from '@/components/ui/WideRow'
 import { EMPTY_CELL } from '@/lib/format'
-import type { RowFilterKind } from '@/lists/filters'
-import type { SortValue } from '@/lists/sortRows'
-import { useFilteredRows } from '@/lists/useFilteredRows'
-import { useSortedRows } from '@/lists/useSortedRows'
 
 /** A management account or an application database user, as a list of them shows it: never a password. */
 export interface ListedCredential {
@@ -36,19 +29,7 @@ export interface Credential extends ListedCredential {
 }
 
 /** A column of one table, between the password and the notes. */
-export interface CredentialColumn<Row> {
-  readonly header: string
-  /** The classes that size its cells, where an ordinary share of the width (`SHARE_CLASS`) is not what it takes. */
-  readonly sizing?: string
-  /** What the column is sorted by, `null` where the row has no value. */
-  readonly value: (row: Row) => SortValue
-  /** How the column is filtered: by a text it contains, unless said. */
-  readonly filter?: RowFilterKind
-  /** What the filter reads where that is not `value`. */
-  readonly filterValue?: (row: Row) => SortValue
-  /** What the cell shows. */
-  readonly cell: (row: Row) => ReactNode
-}
+export type CredentialColumn<Row> = LineColumn<Row>
 
 interface CredentialTableProps<Row extends ListedCredential> {
   /** Names the table for a screen reader. */
@@ -68,15 +49,6 @@ interface CredentialTableProps<Row extends ListedCredential> {
   connectionsOpen?: boolean
 }
 
-// A line is one line: no cell wraps, and each cell cuts a text longer than its room. A narrow table draws smaller and closer.
-const CELL_CLASS = 'px-2 py-2 align-middle whitespace-nowrap @3xl:px-3'
-const HEADER_CLASS = 'border-b border-line px-2 py-2 font-semibold @3xl:px-3'
-// A column of text takes a share of the width that the password and the buttons leave, whatever its longest text: that is what keeps
-// every column in sight. `max-w-0` is what lets a cell be narrower than its text.
-const SHARE_CLASS = 'w-[18%] max-w-0'
-// As wide as the buttons, at the right edge of what is seen: they stay there should a table ever be wider than its room.
-const ACTIONS_CLASS = 'sticky right-0 w-px border-l border-line bg-surface'
-
 interface CredentialRowProps<Row> {
   kind: CredentialKind
   row: Row
@@ -86,7 +58,7 @@ interface CredentialRowProps<Row> {
   connectionsOpen: boolean
 }
 
-/** One credential on one line: its cells, its buttons, and under it its connection panel while the admin has it open. */
+/** One credential on one line: its connection button before its own, and under it its connection panel while the admin has it open. */
 const CredentialRow = <Row extends ListedCredential>({
   kind,
   row,
@@ -98,28 +70,17 @@ const CredentialRow = <Row extends ListedCredential>({
   const { button, panel } = useConnectionDisclosure({ kind, id: row.id, label: name, initiallyOpen: connectionsOpen })
 
   return (
-    <>
-      <tr className="border-b border-line last:border-b-0">
-        {columns.map(({ header, cell, sizing = SHARE_CLASS }, position) =>
-          position === 0 ? (
-            <th key={header} scope="row" data-label={header} className={`${CELL_CLASS} ${sizing} font-semibold`}>
-              {cell(row)}
-            </th>
-          ) : (
-            <td key={header} data-label={header} className={`${CELL_CLASS} ${sizing}`}>
-              {cell(row)}
-            </td>
-          )
-        )}
-        <td className={`${CELL_CLASS} ${ACTIONS_CLASS}`}>
-          <div className="flex gap-1">
-            {button}
-            {actions}
-          </div>
-        </td>
-      </tr>
-      {panel === null ? null : <WideRow span={columns.length + 1}>{panel}</WideRow>}
-    </>
+    <Line
+      row={row}
+      columns={columns}
+      actions={
+        <>
+          {button}
+          {actions}
+        </>
+      }
+      panel={panel}
+    />
   )
 }
 
@@ -163,86 +124,27 @@ export const CredentialTable = <Row extends ListedCredential>({
           <RoleLine label={`Roles of ${row.username}`} roles={row.roles} unknown={row.unknownRoles} />
         )
     },
-    {
-      header: 'Password',
-      // No share and no cut: the cell is as wide as the line of the password.
-      sizing: '',
-      // Those with none first, then those with a password stored.
-      value: (row) => Number(row.secretId !== null),
-      // Whether one is stored, which is all that is ever asked of a password here.
-      filter: 'choice',
-      filterValue: (row) => (row.secretId !== null ? 'Set' : 'Not set'),
-      cell: (row) => <StoredPassword secretId={row.secretId} owner={nameOf(row)} />
-    },
+    passwordColumn((row) => row.secretId, nameOf),
     ...columns,
-    ...(rows.some((row) => row.notes)
-      ? [
-          {
-            header: 'Notes',
-            value: (row: Row) => row.notes || null,
-            cell: (row: Row) => (row.notes ? <OneLine className="italic">{row.notes}</OneLine> : EMPTY_CELL)
-          }
-        ]
-      : [])
+    ...notesColumns(rows)
   ]
-  const { filters, values, onFilter, filtered } = useFilteredRows(
-    rows,
-    Object.fromEntries(
-      all.map(({ header, value, filter = 'text', filterValue = value }) => [header, { kind: filter, of: filterValue }])
-    ),
-    (row) => (editor?.(row) ?? null) !== null
-  )
-  // The column a sort names may have gone since: the last note was removed.
-  const { sort, setSort, sorted } = useSortedRows(
-    filtered,
-    (row, header: string) => all.find((column) => column.header === header)?.value(row) ?? null
-  )
 
   return (
-    // `relative`: the hidden header text stays in the table's own scrolling area.
-    <div className="@container relative overflow-x-auto rounded-box border border-line bg-surface">
-      <table aria-label={label} className="stacked w-full text-left text-xs @3xl:text-sm">
-        <thead>
-          <tr>
-            {all.map(({ header }) => (
-              <SortableHeader key={header} field={header} sort={sort} onSort={setSort} className={HEADER_CLASS}>
-                {header}
-              </SortableHeader>
-            ))}
-            <th scope="col" className={`${HEADER_CLASS} ${ACTIONS_CLASS}`}>
-              <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-          <FilterRow
-            columns={all.map(({ header }) => ({ key: header, label: header, filter: filters[header] }))}
-            values={values}
-            onFilter={onFilter}
-            end={`border-b ${ACTIONS_CLASS}`}
-          />
-        </thead>
-        <tbody>
-          {sorted.map((row) => {
-            const form = editor?.(row) ?? null
-
-            return (
-              <Fragment key={row.id}>
-                {form === null ? (
-                  <CredentialRow
-                    kind={kind}
-                    row={row}
-                    name={nameOf(row)}
-                    columns={all}
-                    actions={actions(row)}
-                    connectionsOpen={connectionsOpen}
-                  />
-                ) : (
-                  <WideRow span={all.length + 1}>{form}</WideRow>
-                )}
-              </Fragment>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <LineTable
+      label={label}
+      rows={rows}
+      columns={all}
+      editor={editor}
+      line={(row) => (
+        <CredentialRow
+          kind={kind}
+          row={row}
+          name={nameOf(row)}
+          columns={all}
+          actions={actions(row)}
+          connectionsOpen={connectionsOpen}
+        />
+      )}
+    />
   )
 }
