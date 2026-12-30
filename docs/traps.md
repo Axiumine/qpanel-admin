@@ -283,12 +283,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 - ⚠️ **Mutation runs in the CI of a `v*` tag only** (owner, 2026-12-22): a pull request and a push run no mutant, so a survivor shows at
   the release. No hook runs a test either: run `yarn test:cov` before a push.
-- ⚠️ **A new directory of `src/` needs a part** (`scripts/mutation-shards.mjs`), or `test/scripts/mutationShards.test.ts` fails: CI mutates only the
-  parts. The jobs of the matrix come from that file, so a new part needs no edit of `gates.yml`. ⚠️ The `gates` job must keep `if: always()`: a
-  required check that is skipped counts as passed. A survivor shows in the job of its part only.
+- ⚠️ The `gates` job must keep `if: always()`: a required check that is skipped counts as passed.
 - ⚠️ **No `import.meta.glob` in `src/`**: Vite takes literals alone there, and Stryker rewrites every literal of a file it mutates, so the
-  module does not load in its part's run (v0.3.1: the flag's lazy import took the datacenter page down and the `machines` part never ran).
-  The call lives in `assets/countryFlagFiles.ts`, which holds nothing else; `test/scripts/mutationShards.test.ts` keeps `src/` free of it.
+  module does not load in the mutation run (v0.3.1: the flag's lazy import took the datacenter page down).
+  The call lives in `assets/countryFlagFiles.ts`, which holds nothing else; `test/scripts/mutationSources.test.ts` keeps `src/` free of it.
 - ⚠️ **The mutation run leaves `test/property/` out** (`vitest.mutation.config.ts`): random inputs must not decide whether a mutant is killed, so a line that only a property reaches is a survivor. Kill it with a unit test.
 - ⚠️ Reproduce a survivor by applying the mutant to the source by hand and running the gate's own suite,
   `CI=true TZ=UTC yarn vitest run --config vitest.mutation.config.ts --bail=1`. Pass no `--update` argument, not even `--update=false`:
