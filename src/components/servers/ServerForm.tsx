@@ -27,7 +27,7 @@ interface ServerFormProps {
   onCancel: () => void
 }
 
-/** The form of a server, for a new one and for an existing one: a name, its creation date, its address lists, the reverse DNS of the public ones, a note, and what is known of the machine. Its datacenter is the page's. */
+/** The form of a server, for a new one and for an existing one: a name, its purchase date, its address lists, the reverse DNS of the public ones, a note, and what is known of the machine. Its datacenter is the page's. */
 export const ServerForm = ({ initial, isoImage = null, gpus = [], submitLabel, onSave, onCancel }: ServerFormProps) => {
   const {
     register,
@@ -56,9 +56,9 @@ export const ServerForm = ({ initial, isoImage = null, gpus = [], submitLabel, o
       <div className="field-grid">
         <TextField label="Server name" autoComplete="off" error={errors.name?.message} {...register('name')} />
         <TextField
-          label="Creation date"
+          label="Purchase date"
           type="date"
-          hint="Optional: the day the server was created. Left blank, a new server takes today."
+          hint="Optional: the day the server was bought. Renewals are counted from it. Left blank, a new server takes today."
           error={errors.createdOn?.message}
           {...register('createdOn')}
         />

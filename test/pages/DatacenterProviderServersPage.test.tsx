@@ -67,7 +67,7 @@ describe('the servers of a datacenter provider', () => {
   it('shows each server with its note, its datacenter and the created day, linked to both pages', async () => {
     await open({ ProviderServers: serversPage([inDatacenter(1, { notes: 'rack 3' })]) })
 
-    expect(columnsOf(table())).toEqual(['Name', 'Datacenter', 'Created'])
+    expect(columnsOf(table())).toEqual(['Name', 'Datacenter', 'Purchased'])
     expect(
       within(rowOf('server-1'))
         .getAllByRole('cell')
@@ -135,10 +135,10 @@ describe('the servers of a datacenter provider', () => {
     columns: [
       ['Name', 'NAME'],
       ['Datacenter', 'DATACENTER_NAME'],
-      ['Created', 'CREATED_AT']
+      ['Purchased', 'CREATED_AT']
     ],
     first: ['Name', 'NAME'],
-    second: ['Created', 'CREATED_AT']
+    second: ['Purchased', 'CREATED_AT']
   })
 
   describeListFiltering({
@@ -147,7 +147,7 @@ describe('the servers of a datacenter provider', () => {
     typed: [
       ['Filter Name', 'web'],
       ['Filter Datacenter', 'milan'],
-      ['Filter Created from', '2026-11-01']
+      ['Filter Purchased from', '2026-11-01']
     ],
     filter: { name: 'web', datacenterName: 'milan', createdAt: { from: '2026-11-01', to: null } }
   })

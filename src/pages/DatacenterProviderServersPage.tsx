@@ -112,7 +112,7 @@ export const DatacenterProviderServersPage = () => {
         </Link>
       )
     }),
-    column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) })
+    column.accessor('createdAt', { header: 'Purchased', cell: (info) => dayOf(info.getValue()) })
   ])
 
   const servers = data?.servers

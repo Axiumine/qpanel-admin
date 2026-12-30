@@ -56,7 +56,6 @@ const SAVED = {
   monthlyPriceCents: 4950,
   monthlyPriceCurrency: 'EUR',
   renewalMonths: 12,
-  renewalDate: '2026-01-31',
   isoImage: { id: 'iso-1', name: 'Debian 13' }
 } as const
 
@@ -85,7 +84,6 @@ describe('the hardware of the server form', () => {
       monthlyPriceCents: null,
       monthlyPriceCurrency: 'EUR',
       renewalMonths: null,
-      renewalDate: null,
       idIsoImage: null,
       createdOn: null
     })
@@ -99,7 +97,6 @@ describe('the hardware of the server form', () => {
         disks: [{ sizeGb: ' 512 ', technology: 'NVME' }],
         monthlyPrice: '49.50',
         renewalMonths: '48',
-        renewalDate: '2028-02-29',
         idIsoImage: 'iso-1'
       }).data
     ).toMatchObject({
@@ -109,7 +106,6 @@ describe('the hardware of the server form', () => {
       monthlyPriceCents: 4950,
       monthlyPriceCurrency: 'EUR',
       renewalMonths: 48,
-      renewalDate: '2028-02-29',
       idIsoImage: 'iso-1'
     })
     expect(parse({ cpuCount: '2147483647' }).success).toBe(true)
@@ -125,10 +121,6 @@ describe('the hardware of the server form', () => {
     expect(issuesOf({ disks: [{ sizeGb: '', technology: 'HDD' }] })).toEqual([['disks.0.sizeGb', WHOLE]])
     expect(parse({ disks: [{ sizeGb: '1', technology: 'SSD' }] }).success).toBe(false)
     expect(parse({ renewalMonths: '3' }).success).toBe(false)
-  })
-
-  it.each(['2027-02-29', '31/01/2027', 'soon'])('refuses %s as a renewal date', (renewalDate) => {
-    expect(issuesOf({ renewalDate })).toEqual([['renewalDate', 'Enter a real date, YYYY-MM-DD.']])
   })
 
   it('says why a price is refused', () => {
@@ -195,7 +187,6 @@ describe('hardwareToFormInput', () => {
       monthlyPrice: '49.50',
       monthlyPriceCurrency: 'EUR',
       renewalMonths: '12',
-      renewalDate: '2026-01-31',
       idIsoImage: 'iso-1'
     })
   })
@@ -212,7 +203,6 @@ describe('hardwareToFormInput', () => {
         monthlyPriceCents: null,
         monthlyPriceCurrency: 'EUR',
         renewalMonths: null,
-        renewalDate: null,
         isoImage: null
       })
     ).toEqual(EMPTY_HARDWARE)
@@ -243,8 +233,7 @@ describe('hardwareLines', () => {
       ],
       cost: [
         ['Monthly price', '€49.50'],
-        ['Renewal', 'Every 12 months'],
-        ['Renewal date', dayOf('2026-01-31')]
+        ['Renewal', 'Every 12 months']
       ]
     })
   })
@@ -278,13 +267,10 @@ describe('hardwareLines', () => {
     ).toEqual({ machine: [], cost: [] })
   })
 
-  it('writes the next renewal after the day it is counted from', () => {
-    const renewing = { disks: [], raidGroups: [], gpus: [], renewalDate: '2026-01-31', nextRenewalOn: '2026-12-31' }
+  it('writes the next renewal', () => {
+    const renewing = { disks: [], raidGroups: [], gpus: [], nextRenewalOn: '2026-12-31' }
 
-    expect(hardwareLines({ ...renewing, monthlyPriceCurrency: 'EUR' }).cost).toEqual([
-      ['Renewal date', dayOf('2026-01-31')],
-      ['Next renewal', dayOf('2026-12-31')]
-    ])
+    expect(hardwareLines({ ...renewing, monthlyPriceCurrency: 'EUR' }).cost).toEqual([['Next renewal', dayOf('2026-12-31')]])
   })
 })
 

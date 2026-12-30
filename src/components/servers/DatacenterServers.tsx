@@ -191,7 +191,7 @@ export const DatacenterServers = ({ idDatacenter }: { idDatacenter: string }) =>
       }
     }),
     column.accessor('disks', { header: 'Disks', cell: (info) => <DisksCell disks={allDisks(info.row.original)} /> }),
-    column.accessor('createdAt', { header: 'Created', cell: (info) => dayOf(info.getValue()) }),
+    column.accessor('createdAt', { header: 'Purchased', cell: (info) => dayOf(info.getValue()) }),
     column.display({
       id: 'actions',
       header: 'Actions',
