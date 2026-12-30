@@ -129,7 +129,6 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'monthlyPrice',
         'monthlyPriceCurrency',
         'renewalMonths',
-        'renewalDate',
         'idIsoImage',
         'createdOn'
       ],

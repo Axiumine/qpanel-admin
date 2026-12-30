@@ -171,13 +171,6 @@ export const ServerHardwareFields = ({ control, register, errors, current, curre
           </option>
         ))}
       </SelectField>
-      <TextField
-        label="Renewal date"
-        type="date"
-        hint="Optional: any day it renews. Monthly and yearly renewals are counted from it."
-        error={errors.renewalDate?.message}
-        {...register('renewalDate')}
-      />
 
       {error === undefined ? null : <ErrorToast message={ISO_IMAGE_OPTIONS_UNAVAILABLE} cause={error} />}
       <SelectField
