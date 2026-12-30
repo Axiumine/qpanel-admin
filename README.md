@@ -665,9 +665,9 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
   user's card, where the password's line stands for a way that asks a password or stores one. A saved way is sent with its id, which is what keeps its secrets: a secret left empty stays, the trash beside it sends
   `null`, and a way left out of the list is deleted with what it stores. What is typed in each way is checked by `sshWaySchema`
   (`readWays`, `SshUserForm`), and the problems show under the fields of that way.
-- **System users** (`SystemUsers`, `SystemUserCard`, `SystemUserForm`): the accounts of the server's operating system, a list apart from
-  the SSH users, each with an optional password, shell (`/bin/bash`, `/bin/sh`) and notes. One form at a time; the password is
-  write-only and behaves as every stored one.
+- **System users** (`SystemUsers`, `SystemUserForm`): the accounts of the server's operating system, a list apart from the SSH users,
+  each with an optional password, shell (`/bin/bash`, `/bin/sh`) and notes. A table with one line each (`LineTable`), every column sorted
+  and filtered in the browser. One form at a time, in the line's place; the password is write-only and behaves as every stored one.
 - **Users and keys** (`SshUsers`, `SshUserCard`, `SshKeys`): any number of users, each with any number of keys (key file, security key
   or passkey, certificate). One form at a time in each list; a user's keys stay in reach while its form is open.
 - **Secrets** (a way's password and one-time code secret; a key's private key, passphrase and PIN) behave as every stored password: masked,
