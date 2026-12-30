@@ -37,7 +37,6 @@ const NOTHING = {
   monthlyPriceCents: null,
   monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
-  renewalDate: null,
   idIsoImage: null,
   createdOn: null
 }
@@ -127,7 +126,7 @@ describe('the servers of a datacenter', () => {
       await findTable()
 
       expect(section().getByRole('heading', { level: 2, name: 'Servers' })).toBeInTheDocument()
-      expect(columnsOf(table())).toEqual(['ISO image', 'Name', 'CPUs', 'RAM', 'Disks', 'Created', 'Actions'])
+      expect(columnsOf(table())).toEqual(['ISO image', 'Name', 'CPUs', 'RAM', 'Disks', 'Purchased', 'Actions'])
       expect(cells()).toEqual([
         ['—', 'server-1Rack 3.', '—', '—', '—', '28/11/2026', ''],
         ['—', 'server-2', '—', '—', '—', '29/11/2026', '']
@@ -215,9 +214,9 @@ describe('the servers of a datacenter', () => {
     it('asks the service for the order of the header pressed, and says it', async () => {
       const { stub } = await open()
       await findTable()
-      expect(sortableColumns(table())).toEqual(['ISO image', 'Name', 'CPUs', 'RAM', 'Disks', 'Created'])
+      expect(sortableColumns(table())).toEqual(['ISO image', 'Name', 'CPUs', 'RAM', 'Disks', 'Purchased'])
 
-      pressHeader(table(), 'Created')
+      pressHeader(table(), 'Purchased')
       await waitForCalls(stub.calls, 'Servers', 2)
       await waitFor(() => {
         expect(sortedColumns(table())).toHaveLength(1)
@@ -278,7 +277,7 @@ describe('the servers of a datacenter', () => {
       fillHere('Filter CPUs min', '2')
       fillHere('Filter RAM max', '64')
       fillHere('Filter Disks min', '100')
-      fillHere('Filter Created from', '2026-11-01')
+      fillHere('Filter Purchased from', '2026-11-01')
 
       await waitForCalls(stub.calls, 'Servers', 3)
       expect(callsOf(stub.calls, 'Servers')[2]?.variables).toMatchObject({
@@ -423,8 +422,8 @@ describe('the servers of a datacenter', () => {
       await findTable()
       pressHere('Edit server server-1')
 
-      expect(await screen.findByLabelText('Creation date')).toHaveValue('2026-11-28')
-      fill('Creation date', '2020-01-31')
+      expect(await screen.findByLabelText('Purchase date')).toHaveValue('2026-11-28')
+      fill('Purchase date', '2020-01-31')
       press('Save server')
 
       await waitForCalls(stub.calls, 'UpdateServer', 1)

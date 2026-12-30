@@ -84,7 +84,6 @@ const NO_HARDWARE = {
   monthlyPriceCents: null,
   monthlyPriceCurrency: 'EUR',
   renewalMonths: null,
-  renewalDate: null,
   idIsoImage: null,
   createdOn: null
 }

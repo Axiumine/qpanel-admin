@@ -30,7 +30,6 @@ const SAVED = {
   monthlyPriceCents: 4950,
   monthlyPriceCurrency: 'EUR',
   renewalMonths: 12,
-  renewalDate: '2026-01-31',
   isoImage: { id: 'iso-2', name: 'image-2' }
 }
 
@@ -112,7 +111,6 @@ describe('the hardware in the form of a server', () => {
     expect(options('Price currency')).toEqual(['EUR', 'USD', 'GBP', 'CHF'])
     fill('Price currency', 'USD')
     fill('Renewed', '6')
-    fill('Renewal date', '2027-01-31')
     fill('ISO image', 'iso-1')
     press('Save new server')
 
@@ -136,7 +134,6 @@ describe('the hardware in the form of a server', () => {
         monthlyPriceCents: 1250,
         monthlyPriceCurrency: 'USD',
         renewalMonths: 6,
-        renewalDate: '2027-01-31',
         idIsoImage: 'iso-1',
         createdOn: null
       }
@@ -155,7 +152,6 @@ describe('the hardware in the form of a server', () => {
     expect(screen.getByLabelText('Monthly price')).toHaveValue('49.50')
     expect(screen.getByLabelText('Price currency')).toHaveValue('EUR')
     expect(screen.getByLabelText('Renewed')).toHaveValue('12')
-    expect(screen.getByLabelText('Renewal date')).toHaveValue('2026-01-31')
     expect(screen.getByLabelText('ISO image')).toHaveValue('iso-2')
     // The image of the server is in the list that was read, so it is offered once.
     await waitFor(() => {
@@ -171,7 +167,6 @@ describe('the hardware in the form of a server', () => {
         monthlyPriceCents: 4950,
         monthlyPriceCurrency: 'EUR',
         renewalMonths: 12,
-        renewalDate: '2026-01-31',
         idIsoImage: 'iso-2',
         disks: SAVED.disks
       }
@@ -584,7 +579,6 @@ describe('the server info of a server page', () => {
       ['GPUs', 'model-2 × 2, model-1'],
       ['Monthly price', '€49.50'],
       ['Renewal', 'Every 12 months'],
-      ['Renewal date', dayOf('2026-01-31')],
       ['Next renewal', dayOf('2026-12-31')],
       ['ISO image', 'Debian 13']
     ])

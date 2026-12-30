@@ -174,7 +174,6 @@ export const hardwareShape = {
   monthlyPrice: monthlyPriceField,
   monthlyPriceCurrency: z.enum(CURRENCIES),
   renewalMonths: z.enum(['', ...RENEWAL_MONTHS]).transform((text) => (text === '' ? null : Number(text))),
-  renewalDate: optionalDayField,
   idIsoImage: z.string().transform((id) => (id === '' ? null : id))
 }
 
@@ -192,7 +191,6 @@ export interface HardwareFormInput {
   monthlyPrice: string
   monthlyPriceCurrency: Currency
   renewalMonths: '' | (typeof RENEWAL_MONTHS)[number]
-  renewalDate: string
   idIsoImage: string
 }
 
@@ -205,7 +203,6 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
   monthlyPrice: '',
   monthlyPriceCurrency: 'EUR',
   renewalMonths: '',
-  renewalDate: '',
   idIsoImage: ''
 }
 
@@ -225,8 +222,7 @@ export interface Hardware {
   readonly monthlyPriceCents?: number | null
   readonly monthlyPriceCurrency: Currency
   readonly renewalMonths?: number | null
-  readonly renewalDate?: string | null
-  /** Worked out by the service from the two above, so only an answer that is read carries it. */
+  /** Worked out by the service from the day of purchase and `renewalMonths`, so only an answer that is read carries it. */
   readonly nextRenewalOn?: string | null
   readonly isoImage?: { readonly id: string; readonly name: string; readonly imageDataUrl?: string | null } | null
 }
@@ -247,7 +243,6 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   monthlyPriceCurrency: server.monthlyPriceCurrency,
   // The service answers one of them: its own check and the database's hold it to the list.
   renewalMonths: textOf(server.renewalMonths) as HardwareFormInput['renewalMonths'],
-  renewalDate: server.renewalDate ?? '',
   idIsoImage: server.isoImage?.id ?? ''
 })
 
@@ -294,7 +289,6 @@ const costLines = (server: Hardware): Line[] => {
     lines.push(['Monthly price', formatMoney(server.monthlyPriceCents, server.monthlyPriceCurrency)])
   if (server.renewalMonths != null && !(priced && server.renewalMonths === 1))
     lines.push(['Renewal', renewalText(server.renewalMonths)])
-  if (server.renewalDate != null) lines.push(['Renewal date', dayOf(server.renewalDate)])
   if (server.nextRenewalOn != null) lines.push(['Next renewal', dayOf(server.nextRenewalOn)])
 
   return lines

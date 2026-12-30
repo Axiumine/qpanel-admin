@@ -86,7 +86,6 @@ export const sshServer = (overrides: Record<string, unknown> = {}) => ({
       monthlyPriceCents: null,
       monthlyPriceCurrency: 'EUR',
       renewalMonths: null,
-      renewalDate: null,
       nextRenewalOn: null,
       isoImage: null,
       sshEndpoint: null,

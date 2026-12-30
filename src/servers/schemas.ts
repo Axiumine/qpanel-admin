@@ -87,7 +87,7 @@ export const serverSchema = z
       .min(1, 'Enter the server name.')
       .max(SERVER_NAME_MAX, `The name is at most ${String(SERVER_NAME_MAX)} characters.`),
     notes: optionalText(NOTE_BODY_MAX),
-    /** The day the server was created; blank leaves it to the service (today for a new one, unchanged otherwise). */
+    /** The day the server was bought; blank leaves it to the service (today for a new one, unchanged otherwise). */
     createdOn: optionalDayField,
     publicIpv4: ipv4List,
     publicIpv6: publicIpv6List,
