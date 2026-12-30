@@ -791,10 +791,8 @@ The local hooks (`.githooks/`, armed by `yarn install`: its `postinstall` sets `
 
 No hook runs a test or a scan, so run `yarn test:cov` yourself before a push. CI runs on `runner4`, the owner's dedicated CI server, a Dependabot pull request included.
 
-**In CI the mutation run is split.** The job `checks` runs every other gate; then one `mutation` job for each part of `src/`
-(`scripts/mutation-shards.mjs`: `pages`, `records`, `machines`, `core`) mutates that part against the whole test suite, each asking the same score
-of 100. The job `gates`, the one a pull request requires, passes only if all of them did. `yarn test` and CI fail when a source file is in
-no part or in two.
+**In CI the mutation run is a job of its own.** `checks` runs every other gate, then `qodana`, then `mutation` mutates the whole of
+`src/` in one job, asking a score of 100. The job `gates`, the one a pull request requires, passes only if all of them did.
 
 A change that only adds or edits Markdown runs no gate and no CodeQL analysis in CI, and lint alone in `pre-push` (workspace
 ADR-085, `.githooks/docs-only.sh`). A `*.md` under `src/`, `test/`, `migrations/`, `sql/` or `redis/`, a new root `README*` or
