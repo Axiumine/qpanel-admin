@@ -22,7 +22,6 @@ import { DeleteButton } from '@/components/ui/DeleteButton'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconChevronUp, IconKey, IconPen, IconPlus } from '@/components/ui/icons'
 import { NoteText } from '@/components/ui/NoteText'
-import { APEX_LABEL } from '@/domains/dns'
 import type { NewSubdomain } from '@/domains/drafts'
 import { hasContents } from '@/domains/drafts'
 import type { EnvironmentName } from '@/domains/environment'
@@ -81,7 +80,7 @@ const savedServerOf = ({ server }: TreeService) => (server ? { id: server.id, la
 
 /**
  * A domain's subdomains, each with its services (a table, `ServiceTable`) and its databases, and what can be done to them in place:
- * add, edit, delete. One form is open at a time.
+ * add, edit, delete. One form is open at a time. A subdomain's name is a link to its address over `https`, in a new tab.
  * Every save and every delete is followed by a new read of the domain (`onChanged`), so the tree always shows what the service has.
  */
 export const DomainTree = ({ domain, subdomains, billable, onChanged }: DomainTreeProps) => {
@@ -192,9 +191,15 @@ export const DomainTree = ({ domain, subdomains, billable, onChanged }: DomainTr
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 title={aLabelTitle(subdomain.unicodeFqdn, subdomain.fqdn)} className="font-semibold">
-                        {subdomain.unicodeFqdn}
+                        <a
+                          href={`https://${subdomain.fqdn}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand underline"
+                        >
+                          {subdomain.unicodeFqdn}
+                        </a>
                       </h3>
-                      {subdomain.label === APEX_LABEL ? <Badge tone="neutral">@ (the domain itself)</Badge> : null}
                       {subdomain.environment ? <Badge tone="neutral">{ENVIRONMENT_LABEL[subdomain.environment]}</Badge> : null}
                     </div>
                     <div className="flex gap-2">

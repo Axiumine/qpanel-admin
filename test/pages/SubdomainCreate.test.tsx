@@ -757,7 +757,7 @@ describe('the form of a new subdomain', () => {
       fill('Label', '@')
       fireEvent.click(createButton())
 
-      expect(await screen.findByText('@ (the domain itself)')).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 3, name: 'müller.de' })).toBeInTheDocument()
       expect(sent(stub.calls)[0]?.variables).toMatchObject({ input: { label: '@' } })
     })
 
