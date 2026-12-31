@@ -19,9 +19,6 @@ export const EnvironmentsField = ({ error, ...input }: EnvironmentsFieldProps) =
   return (
     <fieldset aria-describedby={messageId} className="flex flex-col gap-2" data-invalid={error === undefined ? undefined : ''}>
       <legend className="mb-1 text-sm font-medium">Environments</legend>
-      {ENVIRONMENTS.map((name) => (
-        <SwitchField key={name} {...input} label={ENVIRONMENT_LABEL[name]} value={name} aria-invalid={error !== undefined} />
-      ))}
       <p
         id={messageId}
         role={error === undefined ? undefined : 'alert'}
@@ -29,6 +26,9 @@ export const EnvironmentsField = ({ error, ...input }: EnvironmentsFieldProps) =
       >
         {error ?? 'Choose every environment the instance serves.'}
       </p>
+      {ENVIRONMENTS.map((name) => (
+        <SwitchField key={name} {...input} label={ENVIRONMENT_LABEL[name]} value={name} aria-invalid={error !== undefined} />
+      ))}
     </fieldset>
   )
 }

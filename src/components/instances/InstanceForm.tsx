@@ -195,8 +195,10 @@ const Fields = ({
                 {...register('replicaSetName')}
               />
             )}
-            <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
-            <SwitchField label="Uses TLS" {...register('tls')} />
+            <div className="col-span-full flex flex-wrap items-start gap-x-8 gap-y-4">
+              <EnvironmentsField error={errors.environments?.message} {...register('environments')} />
+              <SwitchField label="Uses TLS" {...register('tls')} />
+            </div>
             {hasSrvHost(engine) ? (
               <TextField
                 label="SRV host"
