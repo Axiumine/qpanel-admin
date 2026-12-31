@@ -108,6 +108,23 @@ export const AccountForm = ({
       )}
       <div className="field-grid">
         <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
+        <RemovableSecret noun="password" stored={hasPassword} removing={removing} onRemoving={setRemoving}>
+          {(remove) => (
+            <PasswordField
+              label="Password"
+              subject={`${variant} password`}
+              stored
+              hint={
+                hasPassword
+                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
+                  : 'Optional. It is stored encrypted and can be revealed later.'
+              }
+              error={errors.password?.message}
+              beside={remove}
+              {...register('password')}
+            />
+          )}
+        </RemovableSecret>
         {engine === 'MONGODB' ? (
           <TextField
             label="Authentication database"
@@ -127,23 +144,6 @@ export const AccountForm = ({
           />
         ) : null}
         <RoleEditor engine={engine} roles={roles} onChange={setRoles} />
-        <RemovableSecret noun="password" stored={hasPassword} removing={removing} onRemoving={setRemoving}>
-          {(remove) => (
-            <PasswordField
-              label="Password"
-              subject={`${variant} password`}
-              stored
-              hint={
-                hasPassword
-                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
-                  : 'Optional. It is stored encrypted and can be revealed later.'
-              }
-              error={errors.password?.message}
-              beside={remove}
-              {...register('password')}
-            />
-          )}
-        </RemovableSecret>
         <TextareaField label="Notes" error={errors.notes?.message} {...register('notes')} />
       </div>
       <SaveButton label={submitLabel} disabled={isSubmitting} />

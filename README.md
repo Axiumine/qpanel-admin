@@ -448,7 +448,8 @@ search, sort or filter starts again from the first page.
   Sentences: `src/domains/credentialMessages.ts`.
 - **Database users of a subdomain** (`SubdomainDatabases`, under each subdomain of the tree): the application database users it uses, in a table
   with one line each (`CredentialTable`): user, roles, password (`StoredPassword`), database, instance (a link, with its engine) and the line's
-  buttons (connection, unlink). "Link existing user" chooses an
+  buttons (connection, edit, unlink). Edit gives the line's place to
+  `EditLinkedUserForm`: the user's form (`AccountForm variant="user"`) and the name of its database, each saved by its own button. "Link existing user" chooses an
   instance, then one of its users (listed under their database); "New database user" chooses an instance, then a database of it or "New database", which
   is made as soon as its name is saved and then chosen, then makes the user and links it. A user made and not linked (the link was refused) closes the
   form and a toast says so, so that the user is never made twice. Unlinking asks nothing: it only ends the subdomain's use of the user. Every change is followed

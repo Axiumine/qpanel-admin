@@ -981,8 +981,8 @@ describe('the management accounts of an instance', () => {
       expect(screen.getByRole('button', { name: 'Save account' })).toBeInTheDocument()
       expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveTextContent('readWrite')
       expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveTextContent('customNot in the catalogue')
-      // One per line in the form, where each has a button of its own.
-      expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveClass('flex-col')
+      // Side by side in the form too, wrapping, each with a button of its own.
+      expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveClass('flex-wrap')
     })
 
     it('puts the form across the table, in place of the line of that account only', async () => {

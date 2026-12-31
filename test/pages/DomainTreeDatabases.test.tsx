@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { PASSWORD_COPIED } from '@/accounts/messages'
 import { ENDPOINT } from '@/api/endpoints'
-import { IconCopy, IconEye, IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
+import { IconCopy, IconEye, IconLink, IconPen, IconUnlink, IconUserPlus } from '@/components/ui/icons'
 import {
   CREATED_NOT_LINKED,
   DATABASE_NAME_TAKEN,
@@ -143,6 +143,7 @@ describe('the database users of a subdomain', () => {
         'Show password of app1 of shop',
         'Copy password of app1 of shop',
         'Hide connection of app1 of shop',
+        `Edit user app1 of shop on ${FQDN}`,
         `Unlink user app1 of shop from ${FQDN}`
       ])
     })
@@ -275,6 +276,102 @@ describe('the database users of a subdomain', () => {
       expect(
         within(screen.getByRole('region', { name: 'Databases of api.müller.de' })).getByText('No database users.')
       ).toBeInTheDocument()
+    })
+  })
+
+  describe('editing', () => {
+    const openEdit = async (replies: GraphQLReplies = {}, after?: readonly unknown[]) => {
+      const rendered = await open(withUsers(linkedUser(1), linkedUser(2)), { InstanceDatabases: POSTGRES, ...replies }, after)
+      const button = screen.getByRole('button', { name: `Edit user app1 of shop on ${FQDN}` })
+      expectIconButton(button, 'Edit user', IconPen)
+      fireEvent.click(button)
+      await screen.findByLabelText('Database name')
+
+      return rendered
+    }
+    const form = () => screen.queryByRole('group', { name: 'Edit app1 of shop' })
+
+    it('gives the line to the form of that user, filled, with the password under the username and empty', async () => {
+      await openEdit()
+
+      expect(screen.getByLabelText('Username')).toHaveValue('app1')
+      expect(screen.getByLabelText('Password')).toHaveValue('')
+      expect(screen.getByLabelText('Database name')).toHaveValue('shop')
+      expect(
+        screen.getByLabelText('Username').compareDocumentPosition(screen.getByLabelText('Password')) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(
+        screen.getByLabelText('Password').compareDocumentPosition(screen.getByRole('group', { name: 'Roles' })) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expectSaveButton(screen.getByRole('button', { name: 'Save user' }), 'Save user')
+      expectSaveButton(screen.getByRole('button', { name: 'Save database' }), 'Save database')
+      expect(screen.queryByRole('button', { name: `Edit user app1 of shop on ${FQDN}` })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Edit user app2 of shop on ${FQDN}` })).toBeInTheDocument()
+    })
+
+    it('saves the user, closes the form and reads the domain again', async () => {
+      const { stub } = await openEdit(
+        { UpdateAppDatabaseUser: { data: { updateAppDatabaseUser: { id: 'usr-1' } } } },
+        withUsers(linkedUser(1, { username: 'writer' }), linkedUser(2))
+      )
+
+      fill('Username', 'writer')
+      press('Save user')
+
+      await waitForCalls(stub.calls, 'Domain', 2)
+      expect(callsOf(stub.calls, 'UpdateAppDatabaseUser')[0]).toMatchObject({
+        variables: { id: 'usr-1', input: { username: 'writer', roles: [] } }
+      })
+      expect(form()).not.toBeInTheDocument()
+      expect(await databases().findByText('writer')).toBeInTheDocument()
+    })
+
+    it('renames the database, closes the form and reads the domain again', async () => {
+      const { stub } = await openEdit({ UpdateAppDatabase: { data: { updateAppDatabase: { id: 'db-1' } } } })
+
+      fill('Database name', 'store')
+      press('Save database')
+
+      await waitForCalls(stub.calls, 'Domain', 2)
+      expect(callsOf(stub.calls, 'UpdateAppDatabase')[0]).toMatchObject({
+        variables: { id: 'db-1', input: { name: 'store' } }
+      })
+      expect(form()).not.toBeInTheDocument()
+    })
+
+    it('keeps the form and says why, when the user or the database name is refused', async () => {
+      await openEdit({
+        UpdateAppDatabaseUser: refusedWithCode('CONFLICT', 'x'),
+        UpdateAppDatabase: refusedWithCode('CONFLICT', 'x')
+      })
+
+      press('Save user')
+      await findErrorToast(USER_NAME_TAKEN)
+      press('Save database')
+      await findErrorToast(DATABASE_NAME_TAKEN)
+
+      expect(form()).toBeInTheDocument()
+    })
+
+    it('says that the databases could not be read, and still edits the user', async () => {
+      await open(withUsers(linkedUser(1)), { InstanceDatabases: refusedWithCode('INTERNAL', 'x') })
+
+      fireEvent.click(screen.getByRole('button', { name: `Edit user app1 of shop on ${FQDN}` }))
+
+      await findErrorToast(DATABASES_LOAD_UNAVAILABLE)
+      expect(screen.queryByLabelText('Database name')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Save user' })).toBeInTheDocument()
+    })
+
+    it('leaves the form by its cross', async () => {
+      await openEdit()
+
+      press('Cancel user form')
+
+      expect(form()).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Edit user app1 of shop on ${FQDN}` })).toBeInTheDocument()
     })
   })
 

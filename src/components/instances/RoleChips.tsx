@@ -13,13 +13,13 @@ interface RoleChipsProps {
 }
 
 /**
- * A list of roles, one per line, each with a warning when the catalogue does not know it, and a remove button where the list is being
+ * A list of roles, side by side and wrapping, each with a warning when the catalogue does not know it, and a remove button where the list is being
  * edited. A line of a table shows its roles with `RoleLine`.
  */
 export const RoleChips = ({ label, roles, unknown, onRemove }: RoleChipsProps) => (
-  <ul aria-label={label} className="flex flex-col gap-1">
+  <ul aria-label={label} className="flex flex-wrap items-center gap-x-4 gap-y-1">
     {roles.map((role, index) => (
-      <li key={role} className="flex flex-wrap items-center gap-2 text-sm">
+      <li key={role} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
         <code className="rounded-box border border-line bg-canvas px-2 py-0.5 break-all">{role}</code>
         {unknown.includes(role) ? <Badge tone="warning">Not in the catalogue</Badge> : null}
         {onRemove === undefined ? null : (
