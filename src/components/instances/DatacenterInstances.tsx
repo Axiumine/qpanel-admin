@@ -12,17 +12,20 @@ import { toFilterInput } from '@/lists/filters'
 import { offsetOf, PAGE_SIZE } from '@/lists/listState'
 import { useSortedPaging } from '@/lists/useSortedPaging'
 
+/** Where the listed instances have a node: in one datacenter, or in any datacenter of one provider. */
+type Hosting = { readonly idDatacenter: string } | { readonly idDatacenterProvider: string }
+
 /**
- * The database instances of one datacenter: every instance with a node there, wherever its other nodes are. A table, a page at a time,
+ * The database instances of one datacenter, or of one provider: every instance with a node there, wherever its other nodes are. A table, a page at a time,
  * sorted and filtered by the service, with the columns of the instance list. Read only: an instance is added, edited and deleted on its
  * own pages. Always asked of the service (`network-only`).
  */
-export const DatacenterInstances = ({ idDatacenter }: { idDatacenter: string }) => {
+export const DatacenterInstances = (hosting: Hosting) => {
   const { sort, onSort, page, setPage, filters, applied, onFilter } = useSortedPaging<DbInstanceSortField>()
   const [{ data, error, fetching }, reexecute] = useQuery({
     query: DbInstancesDocument,
     variables: {
-      idDatacenter,
+      ...hosting,
       filter: toFilterInput(INSTANCE_FILTERS, applied),
       sort: [...sort],
       limit: PAGE_SIZE,

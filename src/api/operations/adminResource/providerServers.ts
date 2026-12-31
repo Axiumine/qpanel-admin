@@ -10,6 +10,30 @@ export const ProviderServersDocument = graphql(`
         notes
         idDatacenter
         datacenterName
+        publicIpv4
+        publicIpv6
+        privateIpv4
+        privateIpv6
+        floatingIps
+        cpuCount
+        ramGb
+        disks {
+          sizeGb
+          technology
+        }
+        raidGroups {
+          kind
+          level
+          disks {
+            sizeGb
+            technology
+          }
+        }
+        isoImage {
+          id
+          name
+          imageDataUrl
+        }
         createdAt
       }
       total
