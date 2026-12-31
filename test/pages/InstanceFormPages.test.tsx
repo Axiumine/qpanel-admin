@@ -148,6 +148,14 @@ describe('the new instance page', () => {
     expect(stub.calls[0]).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
   })
 
+  it('puts the TLS switch beside the environments', async () => {
+    await openNew()
+    const row = screen.getByRole('group', { name: 'Environments' }).parentElement
+
+    expect(row).toHaveClass('col-span-full', 'flex', 'flex-wrap', 'items-start', 'gap-x-8', 'gap-y-4')
+    expect(screen.getByLabelText('Uses TLS').closest('label')?.parentElement).toBe(row)
+  })
+
   it('offers the engines, the environments and the topologies of the engine', async () => {
     await openNew()
 
@@ -677,6 +685,16 @@ describe('the new instance page', () => {
   })
 
   describe('the nodes', () => {
+    it("puts a node's arrows and trash together, at the top right of its box", async () => {
+      await openNew()
+      const row = screen.getByRole('group', { name: 'Node 1' }).firstElementChild
+
+      expect(row).toHaveClass('col-span-full', 'flex', 'justify-end', 'gap-2')
+      expect([...(row?.children ?? [])]).toEqual(
+        ['Move node 1 up', 'Move node 1 down', 'Remove node 1'].map((name) => screen.getByRole('button', { name }))
+      )
+    })
+
     it('adds a node, empty, at the end, and removes any of them but the last one left', async () => {
       await openNew()
       const remove = (number: number) => screen.getByRole('button', { name: `Remove node ${String(number)}` })

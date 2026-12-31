@@ -60,29 +60,7 @@ export const NodeFields = ({ datacenters, datacentersHint, servers, onServerList
             aria-label={`Node ${number}`}
             className="field-grid rounded-box border border-line p-4"
           >
-            <SelectField
-              label={`Node ${number} datacenter`}
-              hint={datacentersHint}
-              error={problems?.idDatacenter?.message}
-              {...register(`nodes.${index}.idDatacenter`, {
-                // A server is in one datacenter: the one chosen before is not in the new one.
-                onChange: () => {
-                  setValue(`nodes.${index}.idServer`, '')
-                },
-                // With no server any more, what was said of the blank IPs no longer holds.
-                deps: `nodes.${index}.addresses`
-              })}
-            >
-              <option value="">Choose a datacenter</option>
-              {datacenters.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </SelectField>
-            <NodeServerFields index={index} saved={servers} onServerListed={onServerListed} />
-            <NodeRoleField index={index} initial={field.nodeRole} />
-            <div className="flex gap-2 self-center">
+            <div className="col-span-full flex justify-end gap-2">
               <IconButton
                 label={`Move node ${number} up`}
                 tooltip="Move node up"
@@ -115,6 +93,28 @@ export const NodeFields = ({ datacenters, datacentersHint, servers, onServerList
                 <IconTrash />
               </IconButton>
             </div>
+            <SelectField
+              label={`Node ${number} datacenter`}
+              hint={datacentersHint}
+              error={problems?.idDatacenter?.message}
+              {...register(`nodes.${index}.idDatacenter`, {
+                // A server is in one datacenter: the one chosen before is not in the new one.
+                onChange: () => {
+                  setValue(`nodes.${index}.idServer`, '')
+                },
+                // With no server any more, what was said of the blank IPs no longer holds.
+                deps: `nodes.${index}.addresses`
+              })}
+            >
+              <option value="">Choose a datacenter</option>
+              {datacenters.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </SelectField>
+            <NodeServerFields index={index} saved={servers} onServerListed={onServerListed} />
+            <NodeRoleField index={index} initial={field.nodeRole} />
           </div>
         )
       })}
