@@ -152,7 +152,7 @@ describe('draftServiceSchema', () => {
 })
 
 const DATABASE = { id: 'db-1', users: [{ username: 'app' }, { username: 'reports' }] }
-const draftOn = (input: NewUserDraft['input']): NewUserDraft => ({ name: 'listed', roles: [], input })
+const draftOn = (input: NewUserDraft['input']): NewUserDraft => ({ name: 'listed', engine: 'POSTGRES', roles: [], input })
 
 describe('draftUserSchema', () => {
   const typed = { username: 'editor', authDatabase: '', hostPattern: '', password: '', notes: '' }
@@ -183,8 +183,27 @@ describe('draftUserSchema', () => {
   })
 })
 
+describe('the draft refusals of Qdrant', () => {
+  const typed = { username: 'app', authDatabase: '', hostPattern: '', password: '', notes: '' }
+
+  it('speak of API keys and collections', () => {
+    const parsed = draftUserSchema('QDRANT', DATABASE, []).safeParse(typed)
+    const instance = { id: 'ins-1', engine: 'QDRANT' as const, appDatabases: [{ name: 'docs' }] }
+
+    expect(parsed.error?.issues.map(({ message }) => message)).toEqual([
+      'An API key with this name already exists on the collection. Choose another key name.'
+    ])
+    expect(newDatabaseClash(instance, 'docs', [])).toBe(
+      'A collection with this name already exists on the instance. Choose another name.'
+    )
+    expect(newDatabaseClash(instance, 'notes', [draftOn(onNew('ins-1', 'notes'))])).toBe(
+      'Another new API key here already makes a collection with that name. Add a second API key to it once the subdomain exists.'
+    )
+  })
+})
+
 describe('newDatabaseClash', () => {
-  const instance = { id: 'ins-1', appDatabases: [{ name: 'blog' }, { name: 'shop' }] }
+  const instance = { id: 'ins-1', engine: 'POSTGRES' as const, appDatabases: [{ name: 'blog' }, { name: 'shop' }] }
 
   it('takes a name no database of the instance and no listed user has', () => {
     const listed = [draftOn(onOld('db-1')), draftOn(onNew('ins-2', 'catalog')), draftOn(onNew('ins-1', 'archive'))]

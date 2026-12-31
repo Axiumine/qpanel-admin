@@ -29,6 +29,7 @@ import {
   userUpdateFailure
 } from '@/databases/messages'
 import type { EngineName, TopologyName } from '@/instances/engines'
+import { capitalised, ENGINE_WORDS } from '@/instances/words'
 import { focusFirstField } from '@/lib/focusFirstField'
 import { useOneEditor } from '@/lib/useOneEditor'
 
@@ -67,12 +68,14 @@ type Editor =
 export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesProps) => {
   const client = useClient()
   const { editor, report, open, close, done } = useOneEditor<Editor>(onChanged)
+  const { engine } = instance
+  const words = ENGINE_WORDS[engine]
 
   const createDatabase = async (name: string): Promise<string | null> => {
     const input = { idDbInstance: instance.id, name }
     const result = await client.mutation(CreateAppDatabaseDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.createAppDatabase === undefined) return databaseCreateFailure(result.error)
+    if (result.data?.createAppDatabase === undefined) return databaseCreateFailure(result.error, engine)
 
     done()
     return null
@@ -81,7 +84,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
   const renameDatabase = async (id: string, name: string): Promise<string | null> => {
     const result = await client.mutation(UpdateAppDatabaseDocument, { id, input: { name } }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.updateAppDatabase === undefined) return databaseUpdateFailure(result.error)
+    if (result.data?.updateAppDatabase === undefined) return databaseUpdateFailure(result.error, engine)
 
     done()
     return null
@@ -91,7 +94,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
     const result = await client.mutation(DeleteAppDatabaseDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteAppDatabase !== true) {
-      report(databaseDeleteFailure(result.error))
+      report(databaseDeleteFailure(result.error, engine))
       return
     }
 
@@ -103,7 +106,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
     const input = { idAppDatabase, ...values }
     const result = await client.mutation(CreateAppDatabaseUserDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.createAppDatabaseUser === undefined) return userCreateFailure(result.error)
+    if (result.data?.createAppDatabaseUser === undefined) return userCreateFailure(result.error, engine)
 
     done()
     return null
@@ -112,7 +115,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
   const updateUser = async (id: string, input: AccountSaveValues): Promise<string | null> => {
     const result = await client.mutation(UpdateAppDatabaseUserDocument, { id, input }, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.updateAppDatabaseUser === undefined) return userUpdateFailure(result.error)
+    if (result.data?.updateAppDatabaseUser === undefined) return userUpdateFailure(result.error, engine)
 
     done()
     return null
@@ -122,7 +125,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
     const result = await client.mutation(DeleteAppDatabaseUserDocument, { id }, CTX_ADMIN_RESOURCE).toPromise()
 
     if (result.data?.deleteAppDatabaseUser !== true) {
-      report(userDeleteFailure(result.error))
+      report(userDeleteFailure(result.error, engine))
       return
     }
 
@@ -131,11 +134,11 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
   }
 
   return (
-    <section aria-label="Application databases" className="flex flex-col gap-4">
+    <section aria-label={words.databasesTitle} className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold">Application databases</h2>
+        <h2 className="text-lg font-semibold">{words.databasesTitle}</h2>
         <IconButton
-          label="Add database"
+          label={`Add ${words.database}`}
           onClick={() => {
             open({ kind: 'addDatabase' })
           }}
@@ -146,21 +149,26 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
 
       {editor?.kind === 'addDatabase' ? (
         <div ref={focusFirstField} className="rounded-box border border-line bg-surface p-4">
-          <DatabaseNameForm instance={instance} submitLabel="Save new database" onSave={createDatabase} onCancel={close} />
+          <DatabaseNameForm
+            instance={instance}
+            submitLabel={`Save new ${words.database}`}
+            onSave={createDatabase}
+            onCancel={close}
+          />
         </div>
       ) : null}
 
       {databases.length === 0 ? (
-        <p className="text-sm text-ink-muted">No application databases yet.</p>
+        <p className="text-sm text-ink-muted">{`No ${words.databasesTitle.toLowerCase()} yet.`}</p>
       ) : (
-        <ul aria-label="Instance databases" className="flex flex-col gap-3">
+        <ul aria-label={`Instance ${words.databases}`} className="flex flex-col gap-3">
           {databases.map((database) => (
             <li key={database.id} className="flex flex-col gap-3 rounded-box border border-line bg-surface p-4">
               {editor?.kind === 'renameDatabase' && editor.id === database.id ? (
                 <DatabaseNameForm
                   instance={instance}
                   initial={{ name: database.name }}
-                  submitLabel="Save database"
+                  submitLabel={`Save ${words.database}`}
                   onSave={(name) => renameDatabase(database.id, name)}
                   onCancel={close}
                 />
@@ -169,8 +177,8 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   <h3 className="font-semibold">{database.name}</h3>
                   <div className="flex gap-2">
                     <IconButton
-                      label={`Add user to ${database.name}`}
-                      tooltip="Add user"
+                      label={`Add ${words.user} to ${database.name}`}
+                      tooltip={`Add ${words.user}`}
                       onClick={() => {
                         open({ kind: 'addUser', idAppDatabase: database.id })
                       }}
@@ -178,8 +186,8 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                       <IconUserPlus />
                     </IconButton>
                     <IconButton
-                      label={`Rename database ${database.name}`}
-                      tooltip="Rename database"
+                      label={`Rename ${words.database} ${database.name}`}
+                      tooltip={`Rename ${words.database}`}
                       onClick={() => {
                         open({ kind: 'renameDatabase', id: database.id })
                       }}
@@ -187,10 +195,10 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                       <IconPen />
                     </IconButton>
                     <DeleteButton
-                      action="Delete database"
-                      label={`Delete database ${database.name}`}
-                      title="Delete this database?"
-                      description="Deleting this database also deletes its users, their stored passwords and their links to subdomains. This cannot be undone."
+                      action={`Delete ${words.database}`}
+                      label={`Delete ${words.database} ${database.name}`}
+                      title={`Delete this ${words.database}?`}
+                      description={`Deleting this ${words.database} also deletes ${words.usersDeletion} and their links to subdomains. This cannot be undone.`}
                       onConfirm={() => void deleteDatabase(database.id)}
                     />
                   </div>
@@ -200,11 +208,12 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
               <DatabaseSubdomains database={database.name} subdomains={database.subdomains} />
 
               {database.users.length === 0 ? (
-                <p className="text-sm text-ink-muted">No users.</p>
+                <p className="text-sm text-ink-muted">{`No ${words.users}.`}</p>
               ) : (
                 <CredentialTable
-                  label={`Users of ${database.name}`}
+                  label={`${capitalised(words.users)} of ${database.name}`}
                   kind="user"
+                  words={words}
                   rows={database.users}
                   nameOf={(user) => user.username}
                   columns={credentialColumns(instance.engine)}
@@ -216,7 +225,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                         initial={accountToFormInput(user)}
                         initialRoles={user.roles}
                         hasPassword={user.hasPassword}
-                        submitLabel="Save user"
+                        submitLabel={`Save ${words.user}`}
                         onSave={(values) => updateUser(user.id, values)}
                         onCancel={close}
                       />
@@ -225,6 +234,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   actions={(user) => (
                     <CredentialActions
                       kind="user"
+                      engine={engine}
                       username={user.username}
                       onEdit={() => {
                         open({ kind: 'editUser', id: user.id })
@@ -243,7 +253,7 @@ export const AppDatabases = ({ instance, databases, onChanged }: AppDatabasesPro
                   initial={EMPTY_ACCOUNT}
                   initialRoles={[]}
                   hasPassword={false}
-                  submitLabel="Save new user"
+                  submitLabel={`Save new ${words.user}`}
                   onSave={(values) => createUser(database.id, values)}
                   onCancel={close}
                 />

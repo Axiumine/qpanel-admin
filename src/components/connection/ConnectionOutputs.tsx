@@ -1,13 +1,15 @@
 import type { ConnectionOutput, OutputKind } from '@axiumine/qpanel-common/connection/types'
 
-import { COPIED_WITHOUT_PASSWORD, nothingCopied } from '@/accounts/messages'
+import { nothingCopied, secretSentences } from '@/accounts/messages'
 import type { SecretAnswer } from '@/accounts/useSecretReveal'
 import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconCopy } from '@/components/ui/icons'
 import type { ConnectionDescription } from '@/connection/describe'
 import { connectionOutputs } from '@/connection/outputs'
-import { CONNECTION_UNWRITABLE } from '@/databases/messages'
+import { databaseSentences } from '@/databases/messages'
+import { ENGINE_OF_KEY } from '@/instances/engines'
+import { ENGINE_WORDS } from '@/instances/words'
 import type { CopyText } from '@/lib/useCopyNotice'
 import { useCopyNotice } from '@/lib/useCopyNotice'
 
@@ -45,6 +47,8 @@ interface ConnectionOutputsProps {
 export const ConnectionOutputs = ({ description, password, readPassword }: ConnectionOutputsProps) => {
   const { copy, copyWhenReady } = useCopyNotice()
   const outputs = connectionOutputs(description, password)
+  const engine = ENGINE_OF_KEY[description.instance.engine]
+  const unwritable = databaseSentences(engine).connectionUnwritable
 
   /** The text of the output with this id, with the stored password in it. */
   const withPassword = async (id: string, read: () => Promise<SecretAnswer>): Promise<CopyText> => {
@@ -54,7 +58,7 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
 
     const rebuilt = connectionOutputs(description, answer.value)
 
-    if (rebuilt === null) return { problem: nothingCopied(CONNECTION_UNWRITABLE) }
+    if (rebuilt === null) return { problem: nothingCopied(unwritable) }
 
     // The same ids come back with a password as without one (the library's promise).
     return { text: rebuilt.find((output) => output.id === id)!.text }
@@ -62,12 +66,12 @@ export const ConnectionOutputs = ({ description, password, readPassword }: Conne
 
   const copyOutput = ({ id, text, secret }: ConnectionOutput) => {
     if (!secret || password !== null) return copy(text)
-    if (readPassword === null) return copy(text, COPIED_WITHOUT_PASSWORD)
+    if (readPassword === null) return copy(text, secretSentences(ENGINE_WORDS[engine]).copiedWithout)
 
     return copyWhenReady(() => withPassword(id, readPassword))
   }
 
-  if (outputs === null) return <ContentError message={CONNECTION_UNWRITABLE} />
+  if (outputs === null) return <ContentError message={unwritable} />
 
   return (
     <div className="flex flex-col gap-4">

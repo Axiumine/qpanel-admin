@@ -6,6 +6,7 @@ import { RoleLine } from '@/components/instances/RoleLine'
 import type { LineColumn } from '@/components/ui/LineTable'
 import { Line, LineTable, notesColumns, passwordColumn } from '@/components/ui/LineTable'
 import { OneLine } from '@/components/ui/OneLine'
+import type { EngineWords } from '@/instances/words'
 import { EMPTY_CELL } from '@/lib/format'
 
 /** A management account or an application database user, as a list of them shows it: never a password. */
@@ -36,6 +37,10 @@ interface CredentialTableProps<Row extends ListedCredential> {
   label: string
   /** Whose connection each row's button shows. */
   kind: CredentialKind
+  /** What the columns are called: the engine's words, or the plain ones for a table of several engines. */
+  words: EngineWords
+  /** What each row's secret is called, where the rows are of several engines; `words` otherwise. */
+  wordsOfRow?: (row: Row) => EngineWords
   rows: readonly Row[]
   /** Names a row's credential on its password and its connection: the username, with the database where the table lists several. */
   nameOf: (row: Row) => string
@@ -97,6 +102,8 @@ const CredentialRow = <Row extends ListedCredential>({
 export const CredentialTable = <Row extends ListedCredential>({
   label,
   kind,
+  words,
+  wordsOfRow,
   rows,
   nameOf,
   columns,
@@ -106,7 +113,7 @@ export const CredentialTable = <Row extends ListedCredential>({
 }: CredentialTableProps<Row>) => {
   const all: readonly CredentialColumn<Row>[] = [
     {
-      header: 'User',
+      header: words.userColumn,
       // What tells the lines apart: a larger share than the columns after the password.
       sizing: 'w-[26%] max-w-0',
       value: (row) => row.username,
@@ -124,7 +131,7 @@ export const CredentialTable = <Row extends ListedCredential>({
           <RoleLine label={`Roles of ${row.username}`} roles={row.roles} unknown={row.unknownRoles} />
         )
     },
-    passwordColumn((row) => row.secretId, nameOf),
+    passwordColumn((row) => row.secretId, nameOf, words, wordsOfRow),
     ...columns,
     ...notesColumns(rows)
   ]

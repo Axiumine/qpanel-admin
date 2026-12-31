@@ -13,8 +13,9 @@ import { IconX } from '@/components/ui/icons'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
-import { USER_NAME_TAKEN } from '@/databases/messages'
+import { databaseSentences } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
+import { ENGINE_WORDS } from '@/instances/words'
 import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 /** What the form hands over to save: the credential's fields, its roles, and a `password` only when it is to change. */
@@ -29,7 +30,10 @@ interface AccountFormProps {
    * credential: the two differ by the names of the form's cross and password field.
    */
   variant: 'account' | 'user'
-  /** The engine of the instance: it decides which of the authentication database and the host part the form has. */
+  /**
+   * The engine of the instance: it decides which of the authentication database and the host part the form has, and what the fields are
+   * called (a Qdrant account is an API key with a name).
+   */
   engine: EngineName
   /** What the form starts with: the account being edited, or an empty one. Never a password. */
   initial: AccountFormInput
@@ -69,6 +73,7 @@ export const AccountForm = ({
 }: AccountFormProps) => {
   const [roles, setRoles] = useState(initialRoles)
   const [removing, setRemoving] = useState(false)
+  const words = ENGINE_WORDS[engine]
 
   const {
     register,
@@ -81,7 +86,7 @@ export const AccountForm = ({
     defaultValues: initial
   })
   const report = useSaveFailure(
-    takenField(USER_NAME_TAKEN, (error) => {
+    takenField(databaseSentences(engine).userNameTaken, (error) => {
       setError('username', error)
     })
   )
@@ -101,22 +106,22 @@ export const AccountForm = ({
     <form ref={ref} onSubmit={submit} noValidate className="flex flex-col gap-3">
       {onCancel === undefined ? null : (
         <FormCorner>
-          <IconButton label={`Cancel ${variant} form`} onClick={onCancel}>
+          <IconButton label={`Cancel ${variant === 'account' ? 'account' : words.user} form`} onClick={onCancel}>
             <IconX />
           </IconButton>
         </FormCorner>
       )}
       <div className="field-grid">
-        <TextField label="Username" autoComplete="off" error={errors.username?.message} {...register('username')} />
-        <RemovableSecret noun="password" stored={hasPassword} removing={removing} onRemoving={setRemoving}>
+        <TextField label={words.nameLabel} autoComplete="off" error={errors.username?.message} {...register('username')} />
+        <RemovableSecret noun={words.secret} stored={hasPassword} removing={removing} onRemoving={setRemoving}>
           {(remove) => (
             <PasswordField
-              label="Password"
-              subject={`${variant} password`}
+              label={words.secretLabel}
+              subject={variant === 'account' ? `account ${words.secret}` : words.userSecret}
               stored
               hint={
                 hasPassword
-                  ? 'A password is stored. Leave this empty to keep it, or type a new one.'
+                  ? `${words.aSecret} is stored. Leave this empty to keep it, or type a new one.`
                   : 'Optional. It is stored encrypted and can be revealed later.'
               }
               error={errors.password?.message}

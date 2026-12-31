@@ -6,6 +6,8 @@ import { FilterRow } from '@/components/ui/FilterRow'
 import { OneLine } from '@/components/ui/OneLine'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { WideRow } from '@/components/ui/WideRow'
+import type { EngineWords } from '@/instances/words'
+import { PLAIN_WORDS } from '@/instances/words'
 import { EMPTY_CELL } from '@/lib/format'
 import type { RowFilterKind } from '@/lists/filters'
 import type { SortValue } from '@/lists/sortRows'
@@ -39,9 +41,12 @@ const ACTIONS_CLASS = 'sticky right-0 w-px border-l border-line bg-surface'
 /** The password of a row, where one is stored: masked, and filtered and sorted by nothing but whether it is there. */
 export const passwordColumn = <Row,>(
   secretIdOf: (row: Row) => string | null,
-  nameOf: (row: Row) => string
+  nameOf: (row: Row) => string,
+  /** What the column is called, and what each row's secret is called (the same, unless the rows are of several engines). */
+  words: EngineWords = PLAIN_WORDS,
+  wordsOf: (row: Row) => EngineWords = () => words
 ): LineColumn<Row> => ({
-  header: 'Password',
+  header: words.secretLabel,
   // No share and no cut: the cell is as wide as the line of the password.
   sizing: '',
   // Those with none first, then those with a password stored.
@@ -49,7 +54,7 @@ export const passwordColumn = <Row,>(
   // Whether one is stored, which is all that is ever asked of a password here.
   filter: 'choice',
   filterValue: (row) => (secretIdOf(row) !== null ? 'Set' : 'Not set'),
-  cell: (row) => <StoredPassword secretId={secretIdOf(row)} owner={nameOf(row)} />
+  cell: (row) => <StoredPassword secretId={secretIdOf(row)} owner={nameOf(row)} words={wordsOf(row)} />
 })
 
 /** The notes column, only where some row has notes. */

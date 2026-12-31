@@ -1,7 +1,7 @@
 import type { InstanceDescription } from '@axiumine/qpanel-common/connection/types'
 
 /** The database engines qPanel keeps instances of: the service's `DbEngine`, in the order a picker lists it. */
-export const ENGINES = ['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL'] as const
+export const ENGINES = ['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL', 'NEO4J', 'QDRANT'] as const
 
 export type EngineName = (typeof ENGINES)[number]
 
@@ -9,7 +9,9 @@ export const ENGINE_LABEL: Record<EngineName, string> = {
   MONGODB: 'MongoDB',
   REDIS: 'Redis',
   POSTGRES: 'PostgreSQL',
-  MYSQL: 'MySQL'
+  MYSQL: 'MySQL',
+  NEO4J: 'Neo4j',
+  QDRANT: 'Qdrant'
 }
 
 /** How an instance is laid out: the service's `DbTopology`. */
@@ -34,7 +36,9 @@ export const ENGINE_TOPOLOGIES: Readonly<Record<EngineName, readonly TopologyNam
   MONGODB: ['STANDALONE', 'REPLICA_SET', 'SHARDED'],
   REDIS: ['STANDALONE', 'REPLICA_SET', 'SENTINEL', 'CLUSTER'],
   POSTGRES: ['STANDALONE', 'REPLICA_SET', 'CLUSTER'],
-  MYSQL: ['STANDALONE', 'REPLICA_SET', 'CLUSTER']
+  MYSQL: ['STANDALONE', 'REPLICA_SET', 'CLUSTER'],
+  NEO4J: ['STANDALONE', 'CLUSTER'],
+  QDRANT: ['STANDALONE', 'CLUSTER']
 }
 
 /** What each engine calls its topologies: one stored value reads differently from an engine to another. */
@@ -42,7 +46,9 @@ const TOPOLOGY_LABELS: Readonly<Record<EngineName, Readonly<Partial<Record<Topol
   MONGODB: { STANDALONE: 'Standalone', REPLICA_SET: 'Replica set', SHARDED: 'Sharded cluster' },
   REDIS: { STANDALONE: 'Standalone', REPLICA_SET: 'Master with replicas', SENTINEL: 'Sentinel', CLUSTER: 'Redis Cluster' },
   POSTGRES: { STANDALONE: 'Standalone', REPLICA_SET: 'Primary with standbys', CLUSTER: 'High-availability cluster' },
-  MYSQL: { STANDALONE: 'Standalone', REPLICA_SET: 'Source with replicas', CLUSTER: 'Cluster (InnoDB, Galera, NDB)' }
+  MYSQL: { STANDALONE: 'Standalone', REPLICA_SET: 'Source with replicas', CLUSTER: 'Cluster (InnoDB, Galera, NDB)' },
+  NEO4J: { STANDALONE: 'Standalone', CLUSTER: 'Cluster' },
+  QDRANT: { STANDALONE: 'Standalone', CLUSTER: 'Distributed cluster' }
 }
 
 /** A topology as a person reads it for this engine: its label, or the stored value for one the engine does not have. */
@@ -84,8 +90,20 @@ export const ENGINE_KEY = {
   MONGODB: 'mongodb',
   REDIS: 'redis',
   POSTGRES: 'postgres',
-  MYSQL: 'mysql'
+  MYSQL: 'mysql',
+  NEO4J: 'neo4j',
+  QDRANT: 'qdrant'
 } as const satisfies Record<EngineName, InstanceDescription['engine']>
+
+/** The engine `@axiumine/qpanel-common` names this way: the way back from `ENGINE_KEY`. */
+export const ENGINE_OF_KEY: Readonly<Record<InstanceDescription['engine'], EngineName>> = {
+  mongodb: 'MONGODB',
+  redis: 'REDIS',
+  postgres: 'POSTGRES',
+  mysql: 'MYSQL',
+  neo4j: 'NEO4J',
+  qdrant: 'QDRANT'
+}
 
 /** The engine an address names (`/engines/postgres`: its lower-case name), or `undefined` when it names none. */
 export const engineBySlug = (slug: string): EngineName | undefined => ENGINES.find((name) => ENGINE_KEY[name] === slug)

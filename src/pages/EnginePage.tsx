@@ -10,6 +10,7 @@ import { StatCard, StatCards } from '@/components/stats/StatCards'
 import { ContentError } from '@/components/ui/ErrorToast'
 import { Loading } from '@/components/ui/Loading'
 import { ENGINE_LABEL, engineBySlug, type EngineName } from '@/instances/engines'
+import { ENGINE_WORDS } from '@/instances/words'
 import { NO_SUCH_ENGINE, STATS_LOAD_UNAVAILABLE } from '@/stats/messages'
 
 /** The route of this page, for its params. */
@@ -25,6 +26,7 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
   })
 
   const stats = data?.engineStats
+  const words = ENGINE_WORDS[engine]
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,8 +64,8 @@ const EngineStatistics = ({ engine }: { engine: EngineName }) => {
               )}
             </Panel>
 
-            <Panel title="Application databases">
-              <AppDatabaseGrid rows={stats.appDatabases} engines={[engine]} />
+            <Panel title={words.databasesTitle}>
+              <AppDatabaseGrid rows={stats.appDatabases} engines={[engine]} words={words} />
             </Panel>
           </div>
         </>

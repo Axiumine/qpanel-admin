@@ -15,6 +15,7 @@ import { CredentialTable } from '@/components/instances/CredentialTable'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconPlus } from '@/components/ui/icons'
 import type { EngineName } from '@/instances/engines'
+import { ENGINE_WORDS } from '@/instances/words'
 import { focusFirstField } from '@/lib/focusFirstField'
 import { useOneEditor } from '@/lib/useOneEditor'
 
@@ -108,6 +109,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
         <CredentialTable
           label="Instance accounts"
           kind="account"
+          words={ENGINE_WORDS[instance.engine]}
           rows={accounts}
           nameOf={(account) => account.username}
           columns={credentialColumns(instance.engine)}
@@ -128,6 +130,7 @@ export const InstanceAccounts = ({ instance, accounts, onChanged }: InstanceAcco
           actions={(account) => (
             <CredentialActions
               kind="account"
+              engine={instance.engine}
               username={account.username}
               onEdit={() => {
                 open({ kind: 'edit', id: account.id })

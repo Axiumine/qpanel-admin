@@ -326,7 +326,9 @@ describe('ConnectionPanel', () => {
         expect(stub.calls).toHaveLength(secrets.length)
         expect(container.innerHTML).not.toContain(FAKE_PASSWORD)
         expect(container.textContent).toContain(MASK)
-        expect(screen.getByRole('button', { name: REVEAL })).toBeInTheDocument()
+        // A Qdrant credential is an API key, and the button says so.
+        const reveal = source.instance.engine === 'QDRANT' ? 'Reveal API key in the connection of app' : REVEAL
+        expect(screen.getByRole('button', { name: reveal })).toBeInTheDocument()
       }
     )
 

@@ -151,7 +151,7 @@ describe('the new instance page', () => {
   it('offers the engines, the environments and the topologies of the engine', async () => {
     await openNew()
 
-    expect(optionsOf('Engine')).toEqual(['MongoDB', 'Redis', 'PostgreSQL', 'MySQL'])
+    expect(optionsOf('Engine')).toEqual(['MongoDB', 'Redis', 'PostgreSQL', 'MySQL', 'Neo4j', 'Qdrant'])
     expect(
       within(screen.getByRole('group', { name: 'Environments' }))
         .getAllByRole('switch')

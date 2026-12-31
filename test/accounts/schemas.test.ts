@@ -187,3 +187,16 @@ describe('the account form values', () => {
     })
   })
 })
+
+describe('the account form of Qdrant', () => {
+  const refusals = (overrides: Record<string, unknown>) =>
+    accountSchema('QDRANT')
+      .safeParse({ username: 'ci', authDatabase: '', hostPattern: '', password: '', notes: '', ...overrides })
+      .error?.issues.map(({ message }) => message)
+
+  it('asks for a key name and speaks of an API key', () => {
+    expect(refusals({ username: ' ' })).toEqual(['Enter the key name.'])
+    expect(refusals({ username: 'k'.repeat(129) })).toEqual(['The key name is at most 128 characters.'])
+    expect(refusals({ password: 'p'.repeat(65_537) })).toEqual(['The API key is at most 64 KB.'])
+  })
+})

@@ -24,12 +24,66 @@ const parse = (engine: EngineName, name: string, topology: TopologyName = 'STAND
   databaseNameSchema({ engine, topology }).safeParse({ name })
 const messageOf = (engine: EngineName, name: string) => parse(engine, name).error?.issues[0]?.message
 
+describe('the name of a Neo4j database', () => {
+  it.each([
+    ['three characters', 'abc'],
+    ['63 characters', `a${'b'.repeat(62)}`],
+    ['digits, dots and dashes', 'shop-2.eu']
+  ])('takes %s', (_label, name) => {
+    expect(parse('NEO4J', name).data).toEqual({ name })
+  })
+
+  it('answers it in lower case, which is how it is stored', () => {
+    expect(parse('NEO4J', ' Shop.EU ').data).toEqual({ name: 'shop.eu' })
+  })
+
+  it.each([
+    ['two characters', 'ab'],
+    ['64 characters', `a${'b'.repeat(63)}`],
+    ['a digit first', '1ab'],
+    ['an underscore', 'my_db'],
+    ['a letter outside ASCII', 'caf\u00e9'],
+    ['the Kelvin sign', '\u212aelvin']
+  ])('refuses %s', (_label, name) => {
+    expect(messageOf('NEO4J', name)).toBe('Use 3 to 63 characters: a letter, then letters, digits, . or -.')
+  })
+
+  it.each(['system', 'System2', 'SYSTEMlog'])('refuses %s, which Neo4j keeps for itself', (name) => {
+    expect(messageOf('NEO4J', name)).toBe('Neo4j keeps the names that start with system for itself.')
+  })
+
+  it('takes a name that only contains system', () => {
+    expect(parse('NEO4J', 'mysystem').success).toBe(true)
+  })
+})
+
+describe('the name of a Qdrant collection', () => {
+  it.each(['a', 'docs v2', 'Docs_2.eu', 'é'.repeat(255)])('takes %j', (name) => {
+    expect(parse('QDRANT', name).data).toEqual({ name })
+  })
+
+  it('refuses 256 characters', () => {
+    expect(messageOf('QDRANT', 'a'.repeat(256))).toBe('The name is at most 255 characters.')
+  })
+
+  it.each(['a<b', 'a>b', 'a:b', 'a"b', 'a/b', 'a\\b', 'a|b', 'a?b', 'a*b', 'a\tb', 'a\u007fb', 'a\u0085b'])(
+    'refuses %j',
+    (name) => {
+      expect(messageOf('QDRANT', name)).toBe('Do not use control characters or any of < > : " / \\ | ? *')
+    }
+  )
+})
+
 describe('the name of a database, whatever the engine', () => {
+  // Neo4j's names start with a letter and have at least three characters, and Qdrant calls a database a collection.
   it.each(ENGINES)('trims it, and refuses a blank one with one sentence (%s)', (engine) => {
-    expect(messageOf(engine, '')).toBe(DATABASE_NAME_REQUIRED)
-    expect(messageOf(engine, '   ')).toBe(DATABASE_NAME_REQUIRED)
+    const required = engine === 'QDRANT' ? 'Enter the collection name.' : DATABASE_NAME_REQUIRED
+    const name = engine === 'NEO4J' ? 'shop' : '7'
+
+    expect(messageOf(engine, '')).toBe(required)
+    expect(messageOf(engine, '   ')).toBe(required)
     expect(parse(engine, '   ').error?.issues).toHaveLength(1)
-    expect(parse(engine, ' 7 ').data).toEqual({ name: '7' })
+    expect(parse(engine, ` ${name} `).data).toEqual({ name })
   })
 
   it.each(['MONGODB', 'POSTGRES', 'MYSQL'] as const)('refuses a NUL character (%s)', (engine) => {
@@ -43,7 +97,9 @@ describe('the name of a database, whatever the engine', () => {
       MONGODB: 'Up to 63 bytes, with no space and none of / \\ . " $ * < > : | ?',
       REDIS: 'A database index from 0 to 15.',
       POSTGRES: 'Up to 63 bytes.',
-      MYSQL: 'Up to 64 characters.'
+      MYSQL: 'Up to 64 characters.',
+      NEO4J: '3 to 63 letters, digits, . or -, starting with a letter and not with system. It is saved in lower case.',
+      QDRANT: 'Up to 255 characters, with none of < > : " / \\ | ? *'
     })
   })
 })

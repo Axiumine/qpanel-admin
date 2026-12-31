@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { AppDatabaseRow } from '@/components/stats/AppDatabaseGrid'
 import { AppDatabaseGrid } from '@/components/stats/AppDatabaseGrid'
 import { ENGINES } from '@/instances/engines'
+import { ENGINE_WORDS } from '@/instances/words'
 
 import { headerOf, pressHeader, sortableColumns, sortedColumns } from '../../helpers/sorting'
 import { rowsOf } from '../../helpers/statsPage'
@@ -28,7 +29,7 @@ describe('AppDatabaseGrid', () => {
   it('lists the engines as they are given, with every column sortable', () => {
     render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
 
-    expect(engines()).toEqual(['MongoDB', 'Redis', 'PostgreSQL', 'MySQL'])
+    expect(engines()).toEqual(['MongoDB', 'Redis', 'PostgreSQL', 'MySQL', 'Neo4j', 'Qdrant'])
     expect(sortableColumns(table())).toEqual(['Engine', 'Development', 'Testing', 'Staging', 'Production', 'Shared'])
     expect(sortedColumns(table())).toEqual([])
     expect(headerOf(table(), 'Engine')).toMatchSnapshot()
@@ -43,7 +44,7 @@ describe('AppDatabaseGrid', () => {
     const figures = within(table())
       .getAllByRole('cell')
       .filter((cell) => cell.closest('tbody') !== null)
-    expect(figures).toHaveLength(20)
+    expect(figures).toHaveLength(30)
     for (const cell of figures) expect(cell).toHaveClass('px-2', 'whitespace-nowrap')
   })
 
@@ -51,9 +52,9 @@ describe('AppDatabaseGrid', () => {
     render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
 
     pressHeader(table(), 'Engine')
-    expect(engines()).toEqual(['MongoDB', 'MySQL', 'PostgreSQL', 'Redis'])
+    expect(engines()).toEqual(['MongoDB', 'MySQL', 'Neo4j', 'PostgreSQL', 'Qdrant', 'Redis'])
     pressHeader(table(), 'Engine')
-    expect(engines()).toEqual(['Redis', 'PostgreSQL', 'MySQL', 'MongoDB'])
+    expect(engines()).toEqual(['Redis', 'Qdrant', 'PostgreSQL', 'Neo4j', 'MySQL', 'MongoDB'])
     expect(sortedColumns(table())).toEqual([['Engine', '▼', 'descending']])
   })
 
@@ -61,9 +62,9 @@ describe('AppDatabaseGrid', () => {
     render(<AppDatabaseGrid rows={ROWS} engines={ENGINES} />)
 
     pressHeader(table(), 'Development')
-    expect(engines()).toEqual(['MySQL', 'Redis', 'MongoDB', 'PostgreSQL'])
+    expect(engines()).toEqual(['MySQL', 'Redis', 'MongoDB', 'PostgreSQL', 'Neo4j', 'Qdrant'])
     pressHeader(table(), 'Development')
-    expect(engines()).toEqual(['MongoDB', 'Redis', 'MySQL', 'PostgreSQL'])
+    expect(engines()).toEqual(['MongoDB', 'Redis', 'MySQL', 'PostgreSQL', 'Neo4j', 'Qdrant'])
     expect(sortedColumns(table())).toEqual([['Development', '▼', 'descending']])
   })
 
@@ -72,7 +73,7 @@ describe('AppDatabaseGrid', () => {
 
     pressHeader(table(), 'Shared')
 
-    expect(engines()).toEqual(['MongoDB', 'PostgreSQL', 'Redis', 'MySQL'])
+    expect(engines()).toEqual(['MongoDB', 'PostgreSQL', 'Redis', 'MySQL', 'Neo4j', 'Qdrant'])
     expect(sortedColumns(table())).toEqual([['Shared', '▲', 'ascending']])
   })
 
@@ -82,7 +83,7 @@ describe('AppDatabaseGrid', () => {
     pressHeader(table(), 'Testing')
     pressHeader(table(), 'Engine', true)
 
-    expect(engines()).toEqual(['MongoDB', 'MySQL', 'PostgreSQL', 'Redis'])
+    expect(engines()).toEqual(['MongoDB', 'MySQL', 'Neo4j', 'PostgreSQL', 'Qdrant', 'Redis'])
     expect(sortedColumns(table())).toEqual([
       ['Engine', '▲2', null],
       ['Testing', '▲1', 'ascending']
@@ -98,6 +99,14 @@ describe('AppDatabaseGrid', () => {
       ['Redis', '9 / 20', '—', '—', '—', '—'],
       ['MongoDB', '10 / 1', '—', '—', '—', '1 / 1']
     ])
+  })
+
+  it('speaks of collections and API keys in the caption of a Qdrant grid', () => {
+    render(<AppDatabaseGrid rows={ROWS} engines={['QDRANT']} words={ENGINE_WORDS.QDRANT} />)
+
+    expect(table().querySelector('caption')).toHaveTextContent(
+      'Collections / API keys. Shared: instances that serve more than one environment. A filter counts the collections.'
+    )
   })
 
   const type = (name: string, value: string) => {

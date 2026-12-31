@@ -211,7 +211,7 @@ describe('the instances page', () => {
         within(screen.getByLabelText('Engine'))
           .getAllByRole('option')
           .map((option) => option.textContent)
-      ).toEqual(['All engines', 'MongoDB', 'Redis', 'PostgreSQL', 'MySQL'])
+      ).toEqual(['All engines', 'MongoDB', 'Redis', 'PostgreSQL', 'MySQL', 'Neo4j', 'Qdrant'])
       expect(screen.getByLabelText('Environment')).toHaveValue('')
       expect(
         within(screen.getByLabelText('Environment'))
@@ -339,7 +339,7 @@ describe('the instances page', () => {
   })
 
   it.each([
-    ['Engine', ['All', 'MongoDB', 'Redis', 'PostgreSQL', 'MySQL']],
+    ['Engine', ['All', 'MongoDB', 'Redis', 'PostgreSQL', 'MySQL', 'Neo4j', 'Qdrant']],
     ['Topology', ['All', 'Standalone', 'Replicas', 'Sharded cluster', 'Cluster', 'Sentinel']],
     ['Environments', ['All', 'Development', 'Testing', 'Staging', 'Production']]
   ])('filters the column %s by one of these', async (column, labels) => {

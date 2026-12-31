@@ -6,8 +6,10 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /**
  * A new application database. name is checked against the instance's engine: PostgreSQL up to 63 bytes, MySQL up to 64 characters, MongoDB
- * up to 63 bytes with none of / \ . " $ * < > : | ? and no space, Redis a database index 0 to 15 written as text, and 0 alone on an
- * instance with the CLUSTER topology (a Redis Cluster has database 0 only). Unique on the instance.
+ * up to 63 bytes with none of / \ . " $ * < > : | ? and no space, Neo4j 3 to 63 characters (an ASCII letter, then ASCII letters,
+ * digits, . and -) not starting with system, stored in lower case, Qdrant (a collection) up to 255 characters with none of
+ * < > : " / \ | ? * and no control character, Redis a database index 0 to 15 written as text, and 0 alone on an instance with the
+ * CLUSTER topology (a Redis Cluster has database 0 only). Unique on the instance.
  */
 export type AppDatabaseInput = {
   idDbInstance: string | number;
@@ -21,7 +23,7 @@ export type AppDatabaseUpdateInput = {
 
 /**
  * A new application database user: the same fields as a management account. username is 1 to 128 characters and unique on the
- * database. authDatabase (up to 64 characters) is for MONGODB instances and must be null for the others. hostPattern (up to 255
+ * database. On a QDRANT collection a user is one API key: username its name, password the key. authDatabase (up to 64 characters) is for MONGODB instances and must be null for the others. hostPattern (up to 255
  * characters of letters, digits and . - _ : / %) is for MYSQL instances, where it defaults to '%', and must be null for the others.
  * roles is up to 100 entries of 1 to 500 characters each, free entries allowed; left out it is empty. password is written, never read:
  * left out or null, the user has none; a string is stored encrypted (1 byte to 64 KB, kept exactly as typed, no trimming).
@@ -372,7 +374,9 @@ export type DbAccountUpdateInput = {
 export type DbEngine =
   | 'MONGODB'
   | 'MYSQL'
+  | 'NEO4J'
   | 'POSTGRES'
+  | 'QDRANT'
   | 'REDIS';
 
 /**
@@ -393,7 +397,8 @@ export type DbInstanceFilter = {
 
 /**
  * A new instance. The topology must be one the engine has (MONGODB: STANDALONE, REPLICA_SET, SHARDED; REDIS: STANDALONE,
- * REPLICA_SET, CLUSTER, SENTINEL; POSTGRES and MYSQL: STANDALONE, REPLICA_SET, CLUSTER). replicaSetName goes with a MONGODB
+ * REPLICA_SET, CLUSTER, SENTINEL; POSTGRES and MYSQL: STANDALONE, REPLICA_SET, CLUSTER; NEO4J and QDRANT: STANDALONE, CLUSTER).
+ * replicaSetName goes with a MONGODB
  * REPLICA_SET (the set's name) or a REDIS SENTINEL (the master's name) and with nothing else. srvHost goes with MONGODB and with
  * no other engine. nodes has 1 to 50 entries, and exactly 1 when the topology is STANDALONE, whatever the engine. params is a flat object: keys a letter followed by up to 63 letters, digits or
  * underscores, values strings, numbers or booleans, 4096 bytes of JSON at most. environments has at least one entry and names none
@@ -485,8 +490,8 @@ export type DbInstanceUpdateInput = {
 
 /**
  * How a database instance is laid out. Which ones an engine has is the instance's rule (MongoDB: STANDALONE, REPLICA_SET, SHARDED;
- * Redis: STANDALONE, REPLICA_SET, CLUSTER, SENTINEL; PostgreSQL and MySQL: STANDALONE, REPLICA_SET, CLUSTER). A STANDALONE
- * instance has exactly one node.
+ * Redis: STANDALONE, REPLICA_SET, CLUSTER, SENTINEL; PostgreSQL and MySQL: STANDALONE, REPLICA_SET, CLUSTER; Neo4j and Qdrant:
+ * STANDALONE, CLUSTER). A STANDALONE instance has exactly one node.
  */
 export type DbTopology =
   | 'CLUSTER'

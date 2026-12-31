@@ -1,3 +1,4 @@
+import { MASK } from '@axiumine/qpanel-common/connection/types'
 import { CombinedError } from '@urql/core'
 import { GraphQLError } from 'graphql'
 import { describe, expect, it } from 'vitest'
@@ -19,9 +20,11 @@ import {
   REVEAL_PASSWORD_REQUIRED,
   REVEAL_RATE_LIMITED,
   REVEAL_UNAVAILABLE,
-  revealFailure
+  revealFailure,
+  secretSentences
 } from '@/accounts/messages'
 import { INSTANCE_GONE } from '@/instances/messages'
+import { ENGINE_WORDS } from '@/instances/words'
 
 const coded = (code: string) =>
   new CombinedError({ graphQLErrors: [new GraphQLError('a message of the service', { extensions: { code } })] })
@@ -114,5 +117,17 @@ describe('revealFailure', () => {
   it('never repeats the text of the service', () => {
     expect(revealFailure(coded('RATE_LIMITED'))).not.toContain('a message of the service')
     expect(revealFailure(coded('INTERNAL'))).not.toContain('a message of the service')
+  })
+})
+
+describe('the sentences about a Qdrant API key', () => {
+  it('never say password', () => {
+    expect(secretSentences(ENGINE_WORDS.QDRANT)).toEqual({
+      gone: 'This API key is no longer stored. Reload the page.',
+      unavailable: 'Could not reveal the API key. Try again in a moment.',
+      copied: 'API key copied.',
+      none: 'No API key stored',
+      copiedWithout: `Copied. No API key is saved: replace ${MASK} with it.`
+    })
   })
 })
