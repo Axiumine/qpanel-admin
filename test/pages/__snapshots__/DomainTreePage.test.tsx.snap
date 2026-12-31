@@ -473,7 +473,14 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                       class="font-semibold"
                       title="label1.xn--mller-kva.de"
                     >
-                      label1.müller.de
+                      <a
+                        class="text-brand underline"
+                        href="https://label1.xn--mller-kva.de"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        label1.müller.de
+                      </a>
                     </h3>
                     <span
                       class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap border border-line text-ink-muted"
@@ -1460,7 +1467,14 @@ exports[`the tree of a domain > what it shows > draws the whole tree 1`] = `
                       class="font-semibold"
                       title="xn--mnchen-3ya.xn--mller-kva.de"
                     >
-                      münchen.müller.de
+                      <a
+                        class="text-brand underline"
+                        href="https://xn--mnchen-3ya.xn--mller-kva.de"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        münchen.müller.de
+                      </a>
                     </h3>
                   </div>
                   <div

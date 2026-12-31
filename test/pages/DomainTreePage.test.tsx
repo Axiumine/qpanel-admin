@@ -158,6 +158,16 @@ describe('the tree of a domain', () => {
       )
     })
 
+    it('makes the name of a subdomain a link to it over https, in a new tab that is told nothing of this one', async () => {
+      await open(TWO)
+
+      const link = tree().getByRole('link', { name: 'münchen.müller.de' })
+      expect(link).toHaveAttribute('href', 'https://xn--mnchen-3ya.xn--mller-kva.de')
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(link.parentElement).toBe(tree().getByRole('heading', { level: 3, name: 'münchen.müller.de' }))
+    })
+
     it('writes the name of a domain that has no IDN label once, with no tooltip', async () => {
       stubGraphQL({
         Domain: domainReply({
@@ -1123,13 +1133,13 @@ describe('the tree of a domain', () => {
   })
 
   describe('the domain itself, as @', () => {
-    it('is named as the domain, and marked as it', async () => {
+    it('is named as the domain and linked as it, with no mark of its own', async () => {
       await open([subdomainRow(1), subdomainRow(2, [], { label: '@', fqdn: 'xn--mller-kva.de', unicodeFqdn: 'müller.de' })])
 
       const apex = within(subdomainItem('müller.de'))
-      expect(apex.getByText('@ (the domain itself)')).toHaveClass('border-line')
       expect(apex.getByRole('heading', { level: 3, name: 'müller.de' })).toHaveAttribute('title', 'xn--mller-kva.de')
-      expect(within(subdomainItem('label1.müller.de')).queryByText(/the domain itself/)).not.toBeInTheDocument()
+      expect(apex.getByRole('link', { name: 'müller.de' })).toHaveAttribute('href', 'https://xn--mller-kva.de')
+      expect(screen.queryByText(/the domain itself/)).not.toBeInTheDocument()
     })
 
     it('keeps its label in the form, and saves it as it is', async () => {
