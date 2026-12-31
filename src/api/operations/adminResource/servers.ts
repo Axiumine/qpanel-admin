@@ -8,6 +8,8 @@ export const ServersDocument = graphql(`
         id
         name
         notes
+        idDatacenter
+        datacenterName
         publicIpv4
         publicIpv6
         privateIpv4
