@@ -58,7 +58,12 @@ describe('the name of a Neo4j database', () => {
 })
 
 describe('the name of a Qdrant collection', () => {
-  it.each(['a', 'docs v2', 'Docs_2.eu', 'é'.repeat(255)])('takes %j', (name) => {
+  it.each([
+    ['one character', 'a'],
+    ['a space', 'docs v2'],
+    ['capitals, an underscore and a dot', 'Docs_2.eu'],
+    ['255 characters', 'é'.repeat(255)]
+  ])('takes %s', (_label, name) => {
     expect(parse('QDRANT', name).data).toEqual({ name })
   })
 
@@ -99,7 +104,7 @@ describe('the name of a database, whatever the engine', () => {
       POSTGRES: 'Up to 63 bytes.',
       MYSQL: 'Up to 64 characters.',
       NEO4J: '3 to 63 letters, digits, . or -, starting with a letter and not with system. It is saved in lower case.',
-      QDRANT: 'Up to 255 characters, with none of < > : " / \\ | ? *'
+      QDRANT: 'Up to 255 characters, with none of < > : " / \\ | ? * and no control character'
     })
   })
 })

@@ -62,7 +62,7 @@ export const DATABASE_NAME_HINT: Record<EngineName, string> = {
   POSTGRES: `Up to ${String(POSTGRES_NAME_MAX_BYTES)} bytes.`,
   MYSQL: `Up to ${String(MYSQL_NAME_MAX_CHARACTERS)} characters.`,
   NEO4J: `${String(NEO4J_NAME_MIN_CHARACTERS)} to ${String(NEO4J_NAME_MAX_CHARACTERS)} letters, digits, . or -, starting with a letter and not with system. It is saved in lower case.`,
-  QDRANT: `Up to ${String(QDRANT_NAME_MAX_CHARACTERS)} characters, with none of < > : " / \\ | ? *`
+  QDRANT: `Up to ${String(QDRANT_NAME_MAX_CHARACTERS)} characters, with none of < > : " / \\ | ? * and no control character`
 }
 
 export const REDIS_CLUSTER_HINT = 'A Redis Cluster has database 0 only, so this is always 0.'
