@@ -21,11 +21,19 @@ export const SshServerDocument = graphql(`
       privateIpv4
       privateIpv6
       floatingIps
+      model
+      cpuKind
+      cpuModel
       cpuCount
+      cpuCores
+      cpuThreads
       ramGb
       disks {
         sizeGb
         technology
+        model
+        nvmeGen
+        sataSpeedMbps
       }
       raidGroups {
         kind
@@ -33,7 +41,15 @@ export const SshServerDocument = graphql(`
         disks {
           sizeGb
           technology
+          model
+          nvmeGen
+          sataSpeedMbps
         }
+      }
+      networkCards {
+        ports
+        speedMbps
+        model
       }
       gpus {
         idGpu

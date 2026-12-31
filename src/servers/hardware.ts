@@ -1,4 +1,4 @@
-import type { Currency, DiskTechnology, RaidKind, RaidLevel } from '@gql/adminResource/graphql'
+import type { CpuKind, Currency, DiskTechnology, RaidKind, RaidLevel } from '@gql/adminResource/graphql'
 import { z } from 'zod'
 
 import { centsToEuros, eurosToCents, formatMoney } from '@/domains/money'
@@ -9,6 +9,42 @@ import { dayOf, formatNumber } from '@/lib/format'
 export const DISK_TECHNOLOGIES = ['HDD', 'SATA', 'NVME'] as const satisfies readonly DiskTechnology[]
 
 export const DISK_TECHNOLOGY_LABEL: Readonly<Record<DiskTechnology, string>> = { HDD: 'HDD', SATA: 'SATA', NVME: 'NVMe' }
+
+/** The kinds of CPU, in the order a picker offers them, and their words. */
+export const CPU_KINDS = ['VIRTUAL', 'PHYSICAL'] as const satisfies readonly CpuKind[]
+
+export const CPU_KIND_LABEL: Readonly<Record<CpuKind, string>> = { VIRTUAL: 'Virtual', PHYSICAL: 'Physical' }
+
+/** The PCIe generations an NVMe disk can say, as the service takes them (its `NVME_GEN_MAX`). */
+export const NVME_GENS = ['1', '2', '3', '4', '5', '6', '7'] as const
+
+/** The link speeds of a SATA disk a picker offers, in megabits a second. */
+export const SATA_SPEEDS_MBPS = ['1500', '3000', '6000'] as const
+
+/** The port speeds of a network card a picker offers, in megabits a second. */
+export const NETWORK_SPEEDS_MBPS = [
+  '100',
+  '1000',
+  '2500',
+  '5000',
+  '10000',
+  '25000',
+  '40000',
+  '50000',
+  '100000',
+  '200000',
+  '400000'
+] as const
+
+/** A speed in megabits a second as a person reads it: `100 Mbit/s`, `2.5 Gbit/s`. */
+export const speedText = (mbps: number): string => (mbps < 1000 ? `${String(mbps)} Mbit/s` : `${String(mbps / 1000)} Gbit/s`)
+
+/** The most characters of the model of a server, of its CPU, of a disk or of a network card, as the service holds it. */
+export const HARDWARE_MODEL_MAX = 100
+
+/** The most network cards of one server, and the most ports of one card, as the service holds them. */
+export const SERVER_NETWORK_CARDS_MAX = 16
+export const SERVER_NETWORK_PORTS_MAX = 128
 
 /** The currencies of a monthly price, in the order a picker offers them: the first is the default. */
 export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF'] as const satisfies readonly Currency[]
@@ -121,6 +157,40 @@ const gpusField = z
     })
   })
 
+/** A model name as typed, trimmed; blank for none. */
+const modelField = z
+  .string()
+  .trim()
+  .max(HARDWARE_MODEL_MAX, `The model is at most ${String(HARDWARE_MODEL_MAX)} characters.`)
+  .transform((text) => (text === '' ? null : text))
+
+/** How many ports of a network card, as typed: 1 to `SERVER_NETWORK_PORTS_MAX`. */
+const portsField = z
+  .string()
+  .trim()
+  .transform((text, context) => {
+    const ports = wholeNumberBetween(text, 1, SERVER_NETWORK_PORTS_MAX)
+
+    if (ports === null) {
+      context.addIssue(`Enter a whole number from 1 to ${String(SERVER_NETWORK_PORTS_MAX)}.`)
+      return z.NEVER
+    }
+
+    return ports
+  })
+
+const networkCardsField = z.array(z.object({ ports: portsField, speedMbps: z.string().transform(Number), model: modelField }))
+
+/** The kind of CPU, which every server says. */
+const cpuKindField = z.enum(['', ...CPU_KINDS]).transform((kind, context) => {
+  if (kind === '') {
+    context.addIssue('Choose virtual or physical.')
+    return z.NEVER
+  }
+
+  return kind
+})
+
 /** A price of a month as typed, kept in cents of its currency; blank for none. */
 const monthlyPriceField = z.string().transform((text, context) => {
   if (text.trim() === '') return null
@@ -147,8 +217,22 @@ export const optionalDayField = z.string().transform((date, context) => {
   return date
 })
 
-/** A list of disks as typed; a disk that is listed is filled in. */
-const diskList = z.array(z.object({ sizeGb: z.string().trim().transform(amountOf), technology: z.enum(DISK_TECHNOLOGIES) }))
+/** A list of disks as typed; a disk that is listed is filled in. A generation is an NVMe disk's and a link speed a SATA one's. */
+const diskList = z.array(
+  z
+    .object({
+      sizeGb: z.string().trim().transform(amountOf),
+      technology: z.enum(DISK_TECHNOLOGIES),
+      model: modelField,
+      nvmeGen: z.string(),
+      sataSpeedMbps: z.string()
+    })
+    .transform(({ nvmeGen, sataSpeedMbps, ...disk }) => ({
+      ...disk,
+      nvmeGen: disk.technology === 'NVME' && nvmeGen !== '' ? Number(nvmeGen) : null,
+      sataSpeedMbps: disk.technology === 'SATA' && sataSpeedMbps !== '' ? Number(sataSpeedMbps) : null
+    }))
+)
 
 /** A RAID group as typed. Too few disks for its level is said on the level. */
 const raidGroup = z
@@ -164,9 +248,51 @@ const raidGroup = z
       })
   })
 
-/** The fields of the server form about the machine and its cost, every one optional; a disk or a GPU that is listed is filled in. */
+/** What a physical CPU says besides its model, and what is said of one left blank. */
+const PHYSICAL_NEEDS = [
+  ['cpuCount', 'Enter the number of CPU sockets.'],
+  ['cpuCores', 'Enter the cores of each CPU.'],
+  ['cpuThreads', 'Enter the threads of each CPU.']
+] as const
+
+/**
+ * The counts of the CPU once its kind is known: a physical one has its sockets, cores and threads; a virtual one has no core or thread,
+ * whatever was typed before the kind changed.
+ */
+export const cpuCounts = (
+  {
+    cpuKind,
+    cpuCount,
+    cpuCores,
+    cpuThreads
+  }: { cpuKind: CpuKind; cpuCount: number | null; cpuCores: string; cpuThreads: string },
+  context: z.RefinementCtx
+): { cpuCount: number | null; cpuCores: number | null; cpuThreads: number | null } => {
+  if (cpuKind === 'VIRTUAL') return { cpuCount, cpuCores: null, cpuThreads: null }
+
+  const typed = { cpuCount: cpuCount === null ? '' : String(cpuCount), cpuCores, cpuThreads }
+  const counts = { cpuCount, cpuCores: null as number | null, cpuThreads: null as number | null }
+
+  for (const [field, blank] of PHYSICAL_NEEDS) {
+    const text = typed[field].trim()
+    const amount = wholeNumberBetween(text, 1, AMOUNT_MAX)
+
+    if (amount === null) context.addIssue({ code: 'custom', path: [field], message: text === '' ? blank : AMOUNT_MESSAGE })
+    else counts[field] = amount
+  }
+
+  return counts
+}
+
+/** The fields of the server form about the machine and its cost: the kind of CPU is asked for, a disk, GPU or network card that is listed is filled in, and the rest is optional. */
 export const hardwareShape = {
+  model: modelField,
+  cpuKind: cpuKindField,
+  cpuModel: modelField,
   cpuCount: optionalAmount,
+  cpuCores: z.string(),
+  cpuThreads: z.string(),
+  networkCards: networkCardsField,
   ramGb: optionalAmount,
   disks: diskList,
   raidGroups: z.array(raidGroup),
@@ -180,10 +306,22 @@ export const hardwareShape = {
 export interface DiskFormInput {
   sizeGb: string
   technology: DiskTechnology
+  model: string
+  nvmeGen: string
+  sataSpeedMbps: string
 }
 
+/** A disk just added to a list. */
+export const EMPTY_DISK: DiskFormInput = { sizeGb: '', technology: 'NVME', model: '', nvmeGen: '', sataSpeedMbps: '' }
+
 export interface HardwareFormInput {
+  model: string
+  cpuKind: '' | CpuKind
+  cpuModel: string
   cpuCount: string
+  cpuCores: string
+  cpuThreads: string
+  networkCards: { ports: string; speedMbps: string; model: string }[]
   ramGb: string
   disks: DiskFormInput[]
   raidGroups: { kind: RaidKind; level: RaidLevel; disks: DiskFormInput[] }[]
@@ -195,7 +333,13 @@ export interface HardwareFormInput {
 }
 
 export const EMPTY_HARDWARE: HardwareFormInput = {
+  model: '',
+  cpuKind: '',
+  cpuModel: '',
   cpuCount: '',
+  cpuCores: '',
+  cpuThreads: '',
+  networkCards: [],
   ramGb: '',
   disks: [],
   raidGroups: [],
@@ -210,11 +354,27 @@ export const EMPTY_HARDWARE: HardwareFormInput = {
 interface Disk {
   readonly sizeGb: number
   readonly technology: DiskTechnology
+  readonly model?: string | null
+  readonly nvmeGen?: number | null
+  readonly sataSpeedMbps?: number | null
+}
+
+/** A network card as the service answers it. */
+interface NetworkCard {
+  readonly ports: number
+  readonly speedMbps: number
+  readonly model?: string | null
 }
 
 /** The hardware of a server as the service answers it. */
 export interface Hardware {
+  readonly model?: string | null
+  readonly cpuKind?: CpuKind | null
+  readonly cpuModel?: string | null
   readonly cpuCount?: number | null
+  readonly cpuCores?: number | null
+  readonly cpuThreads?: number | null
+  readonly networkCards: readonly NetworkCard[]
   readonly ramGb?: number | null
   readonly disks: readonly Disk[]
   readonly raidGroups: readonly { readonly kind: RaidKind; readonly level: RaidLevel; readonly disks: readonly Disk[] }[]
@@ -230,11 +390,27 @@ export interface Hardware {
 const textOf = (amount: number | null | undefined): string => (amount == null ? '' : String(amount))
 
 const diskInputs = (disks: readonly Disk[]): DiskFormInput[] =>
-  disks.map(({ sizeGb, technology }) => ({ sizeGb: String(sizeGb), technology }))
+  disks.map(({ sizeGb, technology, model, nvmeGen, sataSpeedMbps }) => ({
+    sizeGb: String(sizeGb),
+    technology,
+    model: model ?? '',
+    nvmeGen: textOf(nvmeGen),
+    sataSpeedMbps: textOf(sataSpeedMbps)
+  }))
 
 /** What a saved server puts in the form. */
 export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
+  model: server.model ?? '',
+  cpuKind: server.cpuKind ?? '',
+  cpuModel: server.cpuModel ?? '',
   cpuCount: textOf(server.cpuCount),
+  cpuCores: textOf(server.cpuCores),
+  cpuThreads: textOf(server.cpuThreads),
+  networkCards: server.networkCards.map(({ ports, speedMbps, model }) => ({
+    ports: String(ports),
+    speedMbps: String(speedMbps),
+    model: model ?? ''
+  })),
   ramGb: textOf(server.ramGb),
   disks: diskInputs(server.disks),
   raidGroups: server.raidGroups.map(({ kind, level, disks }) => ({ kind, level, disks: diskInputs(disks) })),
@@ -246,9 +422,30 @@ export const hardwareToFormInput = (server: Hardware): HardwareFormInput => ({
   idIsoImage: server.isoImage?.id ?? ''
 })
 
-/** One disk as a person reads it: its size and its technology. */
-export const diskText = ({ sizeGb, technology }: Hardware['disks'][number]): string =>
-  `${formatNumber(sizeGb)} GB ${DISK_TECHNOLOGY_LABEL[technology]}`
+/** A model after what it is the model of, when it is known. */
+const withModel = (text: string, model: string | null | undefined): string => (model ? `${text} (${model})` : text)
+
+/** One disk as a person reads it: its size, its technology, its generation or link speed and its model. */
+export const diskText = ({ sizeGb, technology, model, nvmeGen, sataSpeedMbps }: Hardware['disks'][number]): string => {
+  const parts = [`${formatNumber(sizeGb)} GB ${DISK_TECHNOLOGY_LABEL[technology]}`]
+
+  if (nvmeGen != null) parts.push(`Gen ${String(nvmeGen)}`)
+  if (sataSpeedMbps != null) parts.push(speedText(sataSpeedMbps))
+
+  return withModel(parts.join(' '), model)
+}
+
+/** The CPUs on one line, `null` when nothing is known of them. */
+const cpuText = ({ cpuKind, cpuModel, cpuCount, cpuCores, cpuThreads }: Hardware): string | null => {
+  const count = cpuCount == null ? null : formatNumber(cpuCount)
+
+  // A physical CPU has all three counts: the database holds it to that.
+  if (cpuKind === 'PHYSICAL')
+    return `Physical: ${String(count)} × ${cpuModel ?? 'CPU'}, ${String(cpuCores)} cores and ${String(cpuThreads)} threads each`
+  if (cpuKind === 'VIRTUAL') return withModel(count === null ? 'Virtual' : `Virtual: ${count} vCPUs`, cpuModel)
+
+  return count === null ? (cpuModel ?? null) : withModel(count, cpuModel)
+}
 
 /** Every disk of a server: those in no RAID group, then those of each group. */
 export const allDisks = ({ disks, raidGroups }: Pick<Hardware, 'disks' | 'raidGroups'>): Hardware['disks'] => [
@@ -265,8 +462,10 @@ type Line = [label: string, value: string]
 /** The machine itself, a line for each item that is known. */
 const machineLines = (server: Hardware): Line[] => {
   const lines: Line[] = []
+  const cpus = cpuText(server)
 
-  if (server.cpuCount != null) lines.push(['CPUs', formatNumber(server.cpuCount)])
+  if (server.model) lines.push(['Model', server.model])
+  if (cpus !== null) lines.push(['CPUs', cpus])
   if (server.ramGb != null) lines.push(['RAM', `${formatNumber(server.ramGb)} GB`])
   if (server.disks.length > 0) lines.push(['Disks', disksText(server.disks)])
   for (const [index, { kind, level, disks }] of server.raidGroups.entries())
@@ -276,6 +475,8 @@ const machineLines = (server: Hardware): Line[] => {
       'GPUs',
       server.gpus.map(({ name, quantity }) => (quantity > 1 ? `${name} × ${formatNumber(quantity)}` : name)).join(', ')
     ])
+  for (const [index, { ports, speedMbps, model }] of server.networkCards.entries())
+    lines.push([`Network card ${String(index + 1)}`, withModel(`${String(ports)} × ${speedText(speedMbps)}`, model)])
 
   return lines
 }

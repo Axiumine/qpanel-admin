@@ -29,7 +29,13 @@ import { findErrorToast, findToast } from '../helpers/toasts'
 /** What the form sends when nothing is said of the machine. */
 const NOTHING = {
   publicReverseDns: [],
+  model: null,
+  cpuKind: 'VIRTUAL',
+  cpuModel: null,
   cpuCount: null,
+  cpuCores: null,
+  cpuThreads: null,
+  networkCards: [],
   ramGb: null,
   disks: [],
   raidGroups: [],
@@ -331,6 +337,7 @@ describe('the servers of a datacenter', () => {
       pressHere('Add server')
 
       fill('Server name', ' db-1 ')
+      fill('CPU type', 'VIRTUAL')
       fill('Server notes', ' ')
       press('Save new server')
 
@@ -366,6 +373,7 @@ describe('the servers of a datacenter', () => {
       pressHere('Add server')
 
       fill('Server name', 'db-1')
+      fill('CPU type', 'VIRTUAL')
       press('Save new server')
 
       await findErrorToast(sentence)
@@ -435,6 +443,7 @@ describe('the servers of a datacenter', () => {
       pressHere('Add server')
 
       fill('Server name', 'db-1')
+      fill('CPU type', 'VIRTUAL')
       fill('Public IPv4', 'fd00::1')
       press('Save new server')
 
@@ -456,6 +465,7 @@ describe('the servers of a datacenter', () => {
       expect(first.getByLabelText('Server notes')).toHaveValue('Rack 3.')
       expectSaveButton(first.getByRole('button', { name: 'Save server' }), 'Save server')
       fill('Server name', 'changed')
+      fill('CPU type', 'VIRTUAL')
       pressHere('Edit server server-2')
 
       expect(section().queryByRole('group', { name: 'Server server-1' })).not.toBeInTheDocument()
@@ -495,6 +505,7 @@ describe('the servers of a datacenter', () => {
       await screen.findByLabelText('Server name')
 
       fill('Server name', 'renamed')
+      fill('CPU type', 'VIRTUAL')
       fill('Server notes', '')
       press('Save server')
 
@@ -638,6 +649,7 @@ describe('a form opened while another is being saved', () => {
     })
     pressHere('Add server')
     fill('Server name', 'half typed')
+    fill('CPU type', 'VIRTUAL')
 
     saving.release()
 

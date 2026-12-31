@@ -6,6 +6,7 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { IsoImageOptionsDocument } from '@/api/operations/adminResource/isoImageOptions'
 import { ServerDiskRows } from '@/components/servers/ServerDiskRows'
 import { ServerGpuFields } from '@/components/servers/ServerGpuFields'
+import { ServerNetworkCardFields } from '@/components/servers/ServerNetworkCardFields'
 import { Button } from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
@@ -14,7 +15,10 @@ import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import { ISO_IMAGE_OPTIONS_UNAVAILABLE } from '@/isoImages/messages'
 import {
+  CPU_KIND_LABEL,
+  CPU_KINDS,
   CURRENCIES,
+  EMPTY_DISK,
   RAID_KIND_LABEL,
   RAID_KINDS,
   RAID_LEVEL_LABEL,
@@ -36,9 +40,10 @@ interface ServerHardwareFieldsProps {
   currentGpus: readonly { readonly idGpu: string; readonly name: string }[]
 }
 
-/** The part of the server form about the machine and its cost: CPUs, RAM, disks, RAID groups, GPUs, price, renewal and ISO image. */
+/** The part of the server form about the machine and its cost: model, CPUs, RAM, disks, RAID groups, GPUs, network cards, price, renewal and ISO image. */
 export const ServerHardwareFields = ({ control, register, errors, current, currentGpus }: ServerHardwareFieldsProps) => {
   const disks = useWatch({ control, name: 'disks' })
+  const cpuKind = useWatch({ control, name: 'cpuKind' })
   const groups = useFieldArray({ control, name: 'raidGroups' })
   // The disks of all the groups count against one limit, whichever group takes the next one.
   const grouped = useWatch({ control, name: 'raidGroups' }).reduce((sum, group) => sum + group.disks.length, 0)
@@ -52,13 +57,43 @@ export const ServerHardwareFields = ({ control, register, errors, current, curre
 
   return (
     <>
-      <TextField
-        label="CPUs"
-        inputMode="numeric"
-        autoComplete="off"
-        error={errors.cpuCount?.message}
-        {...register('cpuCount')}
-      />
+      <TextField label="Server model" autoComplete="off" error={errors.model?.message} {...register('model')} />
+      <SelectField label="CPU type" error={errors.cpuKind?.message} {...register('cpuKind')}>
+        <option value="">Choose a type</option>
+        {CPU_KINDS.map((kind) => (
+          <option key={kind} value={kind}>
+            {CPU_KIND_LABEL[kind]}
+          </option>
+        ))}
+      </SelectField>
+      <TextField label="CPU model" autoComplete="off" error={errors.cpuModel?.message} {...register('cpuModel')} />
+      {cpuKind === '' ? null : (
+        <TextField
+          label={cpuKind === 'PHYSICAL' ? 'CPU sockets' : 'vCPUs'}
+          inputMode="numeric"
+          autoComplete="off"
+          error={errors.cpuCount?.message}
+          {...register('cpuCount')}
+        />
+      )}
+      {cpuKind === 'PHYSICAL' ? (
+        <>
+          <TextField
+            label="Cores per CPU"
+            inputMode="numeric"
+            autoComplete="off"
+            error={errors.cpuCores?.message}
+            {...register('cpuCores')}
+          />
+          <TextField
+            label="Threads per CPU"
+            inputMode="numeric"
+            autoComplete="off"
+            error={errors.cpuThreads?.message}
+            {...register('cpuThreads')}
+          />
+        </>
+      ) : null}
       <TextField label="RAM (GB)" inputMode="numeric" autoComplete="off" error={errors.ramGb?.message} {...register('ramGb')} />
 
       <fieldset className="flex flex-col gap-2">
@@ -135,10 +170,7 @@ export const ServerHardwareFields = ({ control, register, errors, current, curre
               groups.append({
                 kind: 'HARDWARE',
                 level: 'RAID1',
-                disks: [
-                  { sizeGb: '', technology: 'NVME' },
-                  { sizeGb: '', technology: 'NVME' }
-                ]
+                disks: [EMPTY_DISK, EMPTY_DISK]
               })
             }}
           >
@@ -148,6 +180,7 @@ export const ServerHardwareFields = ({ control, register, errors, current, curre
         </div>
       ) : null}
       <ServerGpuFields control={control} register={register} errors={errors} current={currentGpus} />
+      <ServerNetworkCardFields control={control} register={register} errors={errors} />
 
       <TextField
         label="Monthly price"

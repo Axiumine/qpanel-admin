@@ -124,7 +124,12 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'privateIpv4',
         'privateIpv6',
         'floatingIps',
+        'model',
+        'cpuKind',
+        'cpuModel',
         'cpuCount',
+        'cpuCores',
+        'cpuThreads',
         'ramGb',
         'monthlyPrice',
         'monthlyPriceCurrency',
@@ -133,12 +138,13 @@ const FORMS: readonly (readonly [name: string, schema: z.ZodType, input: fc.Arbi
         'createdOn'
       ],
       {
-        disks: rows(form(['sizeGb', 'technology'])),
+        disks: rows(form(['sizeGb', 'technology', 'model', 'nvmeGen', 'sataSpeedMbps'])),
+        networkCards: rows(form(['ports', 'speedMbps', 'model'])),
         raidGroups: rows(
           fc.record({
             kind: fc.constantFrom('HARDWARE', 'SOFTWARE'),
             level: fc.constantFrom('RAID1', 'RAID5'),
-            disks: rows(form(['sizeGb', 'technology']))
+            disks: rows(form(['sizeGb', 'technology', 'model', 'nvmeGen', 'sataSpeedMbps']))
           })
         ),
         gpus: rows(form(['idGpu', 'quantity'])),

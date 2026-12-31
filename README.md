@@ -555,6 +555,9 @@ passwords included, go with it; an application database that still uses it is `C
 - **The instances of a datacenter** (`DatacenterInstances`, on its page under the servers): every instance with a node there, asked with
   `dbInstances(idDatacenter)`, with the columns, sort and column filters of the instance list, read only. A link to another datacenter of an
   instance opens that page with nothing carried over.
+- **A server's hardware** (the server form, `src/servers/hardware.ts`): the machine's model; the kind of CPU, which every server says
+  (virtual: vCPUs; physical: sockets, cores and threads per CPU, all required), and the one CPU model; disks with a model, a PCIe
+  generation (NVMe) or a link speed (SATA); network cards with their ports, port speed and model.
 - **Servers** (`DatacenterServers`, on a datacenter's page, `src/modules/server/` of the service): the machines services run on.
   A table (the picture of its ISO image, then its name with its note in italics under it, its CPUs, RAM, first disk with the capacity of all disks, and the day it was added), sorted, filtered and paged by the service, `network-only`; a server is added and edited in a
   form above the table, one at a time, and deleted after a confirm. A name is unique in its datacenter; a server a service still runs on, or that

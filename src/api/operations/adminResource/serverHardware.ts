@@ -13,11 +13,19 @@ export const ServerHardwareDocument = graphql(`
         address
         name
       }
+      model
+      cpuKind
+      cpuModel
       cpuCount
+      cpuCores
+      cpuThreads
       ramGb
       disks {
         sizeGb
         technology
+        model
+        nvmeGen
+        sataSpeedMbps
       }
       raidGroups {
         kind
@@ -25,7 +33,15 @@ export const ServerHardwareDocument = graphql(`
         disks {
           sizeGb
           technology
+          model
+          nvmeGen
+          sataSpeedMbps
         }
+      }
+      networkCards {
+        ports
+        speedMbps
+        model
       }
       gpus {
         idGpu

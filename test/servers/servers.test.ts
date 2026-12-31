@@ -76,10 +76,16 @@ describe('the server sentences', () => {
 
 /** What the schema makes of a form with nothing said of the machine. */
 const NO_HARDWARE = {
+  model: null,
+  cpuKind: 'VIRTUAL',
+  cpuModel: null,
   cpuCount: null,
+  cpuCores: null,
+  cpuThreads: null,
   ramGb: null,
   disks: [],
   raidGroups: [],
+  networkCards: [],
   gpus: [],
   monthlyPriceCents: null,
   monthlyPriceCurrency: 'EUR',
@@ -100,7 +106,7 @@ const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv
 
 /** What the schema says of a server whose only filled fields are these. */
 const parsed = (fields: Record<string, string | Record<string, string>>) =>
-  serverSchema.safeParse({ name: 'web', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE, ...fields })
+  serverSchema.safeParse({ name: 'web', notes: '', ...NO_TEXT, ...EMPTY_HARDWARE, cpuKind: 'VIRTUAL', ...fields })
 
 describe('serverSchema', () => {
   it('trims the name and the notes, reads blank notes as null and blank address lists as empty', () => {
@@ -243,6 +249,7 @@ describe('the server form', () => {
         ...NO_ADDRESS,
         disks: [],
         raidGroups: [],
+        networkCards: [],
         monthlyPriceCurrency: 'EUR',
         gpus: [],
         publicIpv4: ['203.0.113.5', '203.0.113.4'],
@@ -269,6 +276,7 @@ describe('the server form', () => {
       ...NO_ADDRESS,
       disks: [],
       raidGroups: [],
+      networkCards: [],
       gpus: [],
       monthlyPriceCurrency: 'EUR' as const
     }
