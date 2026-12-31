@@ -24,6 +24,8 @@ import {
 import { serverSchema } from '@/servers/schemas'
 
 const WHOLE = 'Enter a whole number, 1 or more.'
+/** What a disk's row says of it besides its size and technology, when nothing is. */
+const UNSAID = { model: '', nvmeGen: '', sataSpeedMbps: '' }
 const NO_ADDRESS_TYPED = {
   publicIpv4: '',
   publicIpv6: '',
@@ -102,7 +104,7 @@ describe('the hardware of the server form', () => {
       parse({
         cpuCount: ' 16 ',
         ramGb: '1',
-        disks: [{ sizeGb: ' 512 ', technology: 'NVME' }],
+        disks: [{ sizeGb: ' 512 ', technology: 'NVME', ...UNSAID }],
         monthlyPrice: '49.50',
         renewalMonths: '48',
         idIsoImage: 'iso-1'
@@ -122,12 +124,12 @@ describe('the hardware of the server form', () => {
   it.each(['0', '-1', '1.5', 'four', '2147483648'])('refuses %s as a count or a size', (text) => {
     expect(issuesOf({ cpuCount: text })).toEqual([['cpuCount', WHOLE]])
     expect(issuesOf({ ramGb: text })).toEqual([['ramGb', WHOLE]])
-    expect(issuesOf({ disks: [{ sizeGb: text, technology: 'HDD' }] })).toEqual([['disks.0.sizeGb', WHOLE]])
+    expect(issuesOf({ disks: [{ sizeGb: text, technology: 'HDD', ...UNSAID }] })).toEqual([['disks.0.sizeGb', WHOLE]])
   })
 
   it('wants the size of a disk that is listed, a known technology and a known period', () => {
-    expect(issuesOf({ disks: [{ sizeGb: '', technology: 'HDD' }] })).toEqual([['disks.0.sizeGb', WHOLE]])
-    expect(parse({ disks: [{ sizeGb: '1', technology: 'SSD' }] }).success).toBe(false)
+    expect(issuesOf({ disks: [{ sizeGb: '', technology: 'HDD', ...UNSAID }] })).toEqual([['disks.0.sizeGb', WHOLE]])
+    expect(parse({ disks: [{ sizeGb: '1', technology: 'SSD', ...UNSAID }] }).success).toBe(false)
     expect(parse({ renewalMonths: '3' }).success).toBe(false)
   })
 
@@ -374,7 +376,7 @@ describe('hardwareLines', () => {
 })
 
 describe('the RAID groups of a server', () => {
-  const disk = { sizeGb: '512', technology: 'NVME' } as const
+  const disk = { sizeGb: '512', technology: 'NVME', ...UNSAID } as const
   const group = (level: string, count: number, kind = 'SOFTWARE') => ({
     kind,
     level,
@@ -413,6 +415,7 @@ describe('the RAID groups of a server', () => {
     const saved = {
       disks: [{ sizeGb: 960, technology: 'SATA' as const }],
       gpus: [],
+      networkCards: [],
       monthlyPriceCurrency: 'EUR' as const,
       raidGroups: [
         {
@@ -429,7 +432,7 @@ describe('the RAID groups of a server', () => {
 
     expect(hardwareToFormInput(saved).raidGroups).toEqual([
       { kind: 'SOFTWARE', level: 'RAID1', disks: [disk, disk] },
-      { kind: 'HARDWARE', level: 'RAID0', disks: [{ sizeGb: '4000', technology: 'HDD' }] }
+      { kind: 'HARDWARE', level: 'RAID0', disks: [{ sizeGb: '4000', technology: 'HDD', ...UNSAID }] }
     ])
     expect(hardwareLines(saved).machine).toEqual([
       ['Disks', '960 GB SATA'],
