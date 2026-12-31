@@ -175,6 +175,10 @@ test/                    mirrors src/, plus helpers/ (stubbed fetch, renderRoute
 
 ## Forms, lists and pages
 
+- ⚠️ **What a credential and a database are called depends on the engine** (`ENGINE_WORDS`, `src/instances/words.ts`): Qdrant has no users, so a
+  page that knows the engine never writes "username", "password", "user" or "database" itself. A new engine adds its entry there and in every
+  `Record<EngineName, …>`; never add a `Partial` or a fallback that would treat it as another one.
+
 - ⚠️ **`AccountForm` takes a required `variant`** (`'account'` or `'user'`), not an optional flag: only an account has the authentication database, and a
   `user` form sends no `authDatabase` key at all, even for MongoDB. `CredentialCard` (`kind`) is the one card of both.
 
