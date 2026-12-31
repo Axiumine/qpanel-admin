@@ -94,7 +94,7 @@ export const Line = <Row,>({ row, columns, actions, panel = null }: LineProps<Ro
         </td>
       )}
     </tr>
-    {panel === null ? null : <WideRow span={columns.length + 1}>{panel}</WideRow>}
+    {panel === null ? null : <WideRow span={columns.length + Number(actions !== undefined)}>{panel}</WideRow>}
   </>
 )
 
@@ -165,7 +165,9 @@ export const LineTable = <Row extends { readonly id: string }>({
             const form = editor?.(row) ?? null
 
             return (
-              <Fragment key={row.id}>{form === null ? line(row) : <WideRow span={columns.length + 1}>{form}</WideRow>}</Fragment>
+              <Fragment key={row.id}>
+                {form === null ? line(row) : <WideRow span={columns.length + Number(!withoutActions)}>{form}</WideRow>}
+              </Fragment>
             )
           })}
         </tbody>
