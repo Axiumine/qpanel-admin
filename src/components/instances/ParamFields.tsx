@@ -129,7 +129,17 @@ export const ParamFields = () => {
       className="flex flex-col gap-3"
       data-invalid={errors.params?.root?.message === undefined ? undefined : ''}
     >
-      <h2 className="text-lg font-semibold">Parameters</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Parameters</h2>
+        <IconButton
+          label="Add parameter"
+          onClick={() => {
+            params.append(EMPTY_PARAM)
+          }}
+        >
+          <IconPlus />
+        </IconButton>
+      </div>
       <p className="text-sm text-ink-muted">Connection options such as authSource or maxPoolSize. Never put a password here.</p>
       {errors.params?.root?.message === undefined ? null : (
         <p role="alert" className="text-sm text-danger">
@@ -146,16 +156,6 @@ export const ParamFields = () => {
           }}
         />
       ))}
-      <div>
-        <IconButton
-          label="Add parameter"
-          onClick={() => {
-            params.append(EMPTY_PARAM)
-          }}
-        >
-          <IconPlus />
-        </IconButton>
-      </div>
     </section>
   )
 }
