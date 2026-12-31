@@ -343,8 +343,8 @@ describe('the database users of a subdomain', () => {
 
     it('keeps the form and says why, when the user or the database name is refused', async () => {
       await openEdit({
-        UpdateAppDatabaseUser: refusedWithCode('CONFLICT'),
-        UpdateAppDatabase: refusedWithCode('CONFLICT')
+        UpdateAppDatabaseUser: refusedWithCode('CONFLICT', 'x'),
+        UpdateAppDatabase: refusedWithCode('CONFLICT', 'x')
       })
 
       press('Save user')
@@ -356,7 +356,7 @@ describe('the database users of a subdomain', () => {
     })
 
     it('says that the databases could not be read, and still edits the user', async () => {
-      await open(withUsers(linkedUser(1)), { InstanceDatabases: refusedWithCode('INTERNAL_SERVER_ERROR') })
+      await open(withUsers(linkedUser(1)), { InstanceDatabases: refusedWithCode('INTERNAL', 'x') })
 
       fireEvent.click(screen.getByRole('button', { name: `Edit user app1 of shop on ${FQDN}` }))
 
