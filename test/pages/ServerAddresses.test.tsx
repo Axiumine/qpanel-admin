@@ -1,8 +1,11 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { cellsOf, columnsOf } from '../helpers/credentials'
+import { fill } from '../helpers/forms'
 import { stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
+import { pressHeader, sortableColumns } from '../helpers/sorting'
 import { sshServer } from '../helpers/ssh'
 
 /** The page of `srv-1`, with these address lists. */
@@ -12,29 +15,38 @@ const open = async (lists: Record<string, unknown> = {}) => {
   await screen.findByRole('heading', { level: 1, name: 'server-1' })
 }
 
-/** The labels and values of a group, a pair each. */
-const linesOf = (name: string) =>
-  [...within(screen.getByRole('region', { name })).getAllByRole('term')].map((term) => [
-    term.textContent,
-    term.nextElementSibling?.textContent
-  ])
+const section = () => within(screen.getByRole('region', { name: 'IP addresses' }))
+const table = () => section().getByRole('table', { name: 'IP addresses' })
+
+/** What each line of the table says, cell by cell. */
+const lines = () =>
+  within(table())
+    .getAllByRole('rowheader')
+    .map((header) => cellsOf(header.closest('tr') as HTMLElement))
 
 describe('the addresses of the server page', () => {
-  it('shows each group that has one, an address a line, and says which family has none', async () => {
-    await open({ publicIpv4: ['203.0.113.5', '203.0.113.4'], privateIpv6: ['fd00::1'], floatingIps: ['2001:db8::9'] })
+  it('lists every address of every list, IPv4 first and then IPv6, each by its value', async () => {
+    await open({
+      publicIpv4: ['203.0.113.10', '203.0.113.9'],
+      publicIpv6: ['2001:db8::/64'],
+      privateIpv4: ['10.0.0.5'],
+      privateIpv6: ['fd00::1'],
+      floatingIps: ['2001:db8::9']
+    })
 
-    expect(linesOf('Public IPs')).toEqual([
-      ['Public IPv4', '203.0.113.5\n203.0.113.4'],
-      ['Public IPv6', 'None']
+    expect(columnsOf(table())).toEqual(['IP address', 'Version', 'Type', 'Reverse DNS'])
+    expect(sortableColumns(table())).toEqual(['IP address', 'Version', 'Type', 'Reverse DNS'])
+    expect(lines()).toEqual([
+      ['10.0.0.5', 'IPv4', 'Private', '—'],
+      ['203.0.113.9', 'IPv4', 'Public', '—'],
+      ['203.0.113.10', 'IPv4', 'Public', '—'],
+      ['2001:db8::/64', 'IPv6', 'Public', '—'],
+      ['2001:db8::9', 'IPv6', 'Floating', '—'],
+      ['fd00::1', 'IPv6', 'Private', '—']
     ])
-    expect(linesOf('Private IPs')).toEqual([
-      ['Private IPv4', 'None'],
-      ['Private IPv6', 'fd00::1']
-    ])
-    expect(linesOf('Floating IPs')).toEqual([['Floating IPv4 or IPv6', '2001:db8::9']])
   })
 
-  it('writes the reverse DNS name beside the public address alone, not beside the same address in another group', async () => {
+  it('writes the reverse DNS name beside the public address alone, not beside the same address in another list', async () => {
     const address = '203.0.113.5'
     await open({
       publicIpv4: [address],
@@ -42,29 +54,40 @@ describe('the addresses of the server page', () => {
       publicReverseDns: [{ address, name: 'web1.example.com' }]
     })
 
-    expect(linesOf('Public IPs')[0]).toEqual(['Public IPv4', '203.0.113.5 (web1.example.com)'])
-    expect(linesOf('Floating IPs')).toEqual([['Floating IPv4 or IPv6', address]])
+    expect(lines()).toEqual([
+      [address, 'IPv4', 'Public', 'web1.example.com'],
+      [address, 'IPv4', 'Floating', '—']
+    ])
   })
 
-  it('puts an icon before every address list', async () => {
+  it('puts an icon before every type', async () => {
     await open({ publicIpv4: ['203.0.113.5'], privateIpv4: ['10.0.0.5'], floatingIps: ['203.0.113.9'] })
 
-    for (const name of ['Public IPs', 'Private IPs', 'Floating IPs'])
-      for (const term of within(screen.getByRole('region', { name })).getAllByRole('term'))
-        expect(term.querySelector('svg')).not.toBeNull()
+    for (const header of within(table()).getAllByRole('rowheader'))
+      expect(header.closest('tr')?.querySelector('svg')).not.toBeNull()
   })
 
-  it('shows no group for a server with no address', async () => {
+  it('filters by what is typed in a column', async () => {
+    await open({ publicIpv4: ['203.0.113.5'], privateIpv4: ['10.0.0.5'] })
+
+    fill('Filter IP address', '10.0')
+
+    expect(lines().map(([address]) => address)).toEqual(['10.0.0.5'])
+  })
+
+  it('sorts by the value of the address when its header is pressed', async () => {
+    await open({ publicIpv4: ['203.0.113.10', '203.0.113.9'] })
+
+    pressHeader(table(), 'IP address')
+    pressHeader(table(), 'IP address')
+
+    expect(lines().map(([address]) => address)).toEqual(['203.0.113.10', '203.0.113.9'])
+  })
+
+  it('says so for a server with no address', async () => {
     await open()
 
-    for (const name of ['Public IPs', 'Private IPs', 'Floating IPs'])
-      expect(screen.queryByRole('region', { name })).not.toBeInTheDocument()
-  })
-
-  it('shows one group alone', async () => {
-    await open({ floatingIps: ['203.0.113.9'] })
-
-    expect(screen.getByRole('region', { name: 'Floating IPs' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Public IPs' })).not.toBeInTheDocument()
+    expect(section().getByText('No IP address.')).toBeInTheDocument()
+    expect(section().queryByRole('table')).not.toBeInTheDocument()
   })
 })

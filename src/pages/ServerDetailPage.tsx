@@ -7,28 +7,24 @@ import { SshServerDocument } from '@/api/operations/adminResource/sshServer'
 import { UpdateServerDocument } from '@/api/operations/adminResource/updateServer'
 import { ServerEditForm } from '@/components/servers/ServerEditForm'
 import { ServerHardwareCard } from '@/components/servers/ServerHardwareCard'
+import { ServerIpTable } from '@/components/servers/ServerIpTable'
 import { SshAddressesCard } from '@/components/ssh/SshAddressesCard'
 import { SshEndpointCard } from '@/components/ssh/SshEndpointCard'
 import { SshHostKeysCard } from '@/components/ssh/SshHostKeysCard'
 import { SshUsers } from '@/components/ssh/SshUsers'
 import { SystemUsers } from '@/components/systemUsers/SystemUsers'
-import { DetailsSection } from '@/components/ui/Details'
 import { ContentError } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconGlobe, IconPen, IconShield, IconSwap } from '@/components/ui/icons'
+import { IconPen } from '@/components/ui/icons'
 import { Loading } from '@/components/ui/Loading'
 import { NoteText } from '@/components/ui/NoteText'
 import { useOneEditor } from '@/lib/useOneEditor'
-import { SERVER_ADDRESS_GROUPS } from '@/servers/addresses'
 import { SERVER_GONE, serverUpdateFailure } from '@/servers/messages'
 import type { ServerFormValues } from '@/servers/schemas'
 import { SERVER_LOAD_UNAVAILABLE } from '@/ssh/messages'
 
 /** The route of this page, for its params. */
 const route = getRouteApi('/app/servers/$id')
-
-/** The icon before each address list, by the group it is in. */
-const GROUP_ICONS = { 'Public IPs': <IconGlobe />, 'Private IPs': <IconShield />, 'Floating IPs': <IconSwap /> }
 
 /**
  * `/servers/$id`: one server, edited here (`ServerEditForm`, the form of its datacenter's page), its IP addresses and how it is reached over SSH: the SSH address, the knock and the route (`SshEndpointCard`), its other
@@ -75,14 +71,6 @@ export const ServerDetailPage = () => {
     return null
   }
 
-  const reverseDns = new Map(server.publicReverseDns.map(({ address, name }) => [address, name]))
-  /** An address with its reverse DNS name after it, when it has one. */
-  const written = (address: string) => {
-    const name = reverseDns.get(address)
-
-    return name === undefined ? address : `${address} (${name})`
-  }
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -118,20 +106,9 @@ export const ServerDetailPage = () => {
 
       <ServerHardwareCard server={server} />
 
+      <ServerIpTable server={server} reverseDns={server.publicReverseDns} />
+
       <div className="card-grid wide-editor">
-        {/* A group with no address says nothing; in one that has some, the other family says it has none. */}
-        {SERVER_ADDRESS_GROUPS.filter(({ lists }) => lists.some(([list]) => server[list].length > 0)).map(({ title, lists }) => (
-          <DetailsSection
-            key={title}
-            title={title}
-            keepsLines
-            lines={lists.map(([list, label]) => [
-              label,
-              server[list].map(title === 'Public IPs' ? written : String).join('\n') || 'None',
-              GROUP_ICONS[title]
-            ])}
-          />
-        ))}
         <SshEndpointCard idServer={server.id} endpoint={server.sshEndpoint ?? null} onChanged={reload} />
         {/* An address belongs to an SSH endpoint: with none, there is nothing to add it to. */}
         {server.sshEndpoint == null ? null : (

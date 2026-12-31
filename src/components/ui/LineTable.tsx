@@ -67,8 +67,8 @@ export const notesColumns = <Row extends { readonly notes?: string | null }>(row
 interface LineProps<Row> {
   row: Row
   columns: readonly LineColumn<Row>[]
-  /** The buttons of the row. */
-  actions: ReactNode
+  /** The buttons of the row, in a table that has a column of them. */
+  actions?: ReactNode
   /** What stands under the row, across the table, `null` for nothing. */
   panel?: ReactNode
 }
@@ -88,9 +88,11 @@ export const Line = <Row,>({ row, columns, actions, panel = null }: LineProps<Ro
           </td>
         )
       )}
-      <td className={`${CELL_CLASS} ${ACTIONS_CLASS}`}>
-        <div className="flex gap-1">{actions}</div>
-      </td>
+      {actions === undefined ? null : (
+        <td className={`${CELL_CLASS} ${ACTIONS_CLASS}`}>
+          <div className="flex gap-1">{actions}</div>
+        </td>
+      )}
     </tr>
     {panel === null ? null : <WideRow span={columns.length + 1}>{panel}</WideRow>}
   </>
@@ -105,13 +107,22 @@ interface LineTableProps<Row extends { readonly id: string }> {
   line: (row: Row) => ReactNode
   /** What stands in a row's place, across the table: its edit form. `null` for the row itself. */
   editor?: ((row: Row) => ReactNode) | undefined
+  /** Set on a table whose lines have no button: it has no column of them. */
+  withoutActions?: boolean
 }
 
 /**
  * A table of rows one line each, which has all its rows: every column sorts and filters them here, as every table does. The columns
  * share the width of the table, so that all of them are in sight: a text longer than its room is cut, and whole in its tooltip.
  */
-export const LineTable = <Row extends { readonly id: string }>({ label, rows, columns, line, editor }: LineTableProps<Row>) => {
+export const LineTable = <Row extends { readonly id: string }>({
+  label,
+  rows,
+  columns,
+  line,
+  editor,
+  withoutActions = false
+}: LineTableProps<Row>) => {
   const { filters, values, onFilter, filtered } = useFilteredRows(
     rows,
     Object.fromEntries(
@@ -136,15 +147,17 @@ export const LineTable = <Row extends { readonly id: string }>({ label, rows, co
                 {header}
               </SortableHeader>
             ))}
-            <th scope="col" className={`${HEADER_CLASS} ${ACTIONS_CLASS}`}>
-              <span className="sr-only">Actions</span>
-            </th>
+            {withoutActions ? null : (
+              <th scope="col" className={`${HEADER_CLASS} ${ACTIONS_CLASS}`}>
+                <span className="sr-only">Actions</span>
+              </th>
+            )}
           </tr>
           <FilterRow
             columns={columns.map(({ header }) => ({ key: header, label: header, filter: filters[header] }))}
             values={values}
             onFilter={onFilter}
-            end={`border-b ${ACTIONS_CLASS}`}
+            {...(withoutActions ? {} : { end: `border-b ${ACTIONS_CLASS}` })}
           />
         </thead>
         <tbody>

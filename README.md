@@ -657,6 +657,10 @@ passwords included, go with it; an application database that still uses it is `C
 `ServerDetailPage` (`/servers/$id`, parent ADR-039) reads one query, `SshServer`, `network-only`, and asks it again after every change.
 Components are in `src/components/ssh/`, the rules, sentences and command inputs in `src/ssh/`.
 
+- **IP addresses** (`ServerIpTable`, rows of `src/servers/ipRows.ts`): every address of the public, private and floating lists in one
+  table with its version, its type and, for a public one, its reverse DNS name. IPv4 first and then IPv6, each by its value; every column
+  sorts and filters in the browser.
+
 - **SSH address** (`SshEndpointCard`, `SshEndpointForm`): host, port, "Reached through" (directly, or an SSH user of another server, asked
   from `SshJumpUsers` each time the form opens), and the port knock: ordered ports with their protocol, an optional closing sequence, the pause
   between knocks and how long the port stays open. The closing sequence and the times exist only with a knock, and go with its last port.
