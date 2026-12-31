@@ -6,11 +6,12 @@ import { RoleChips } from '@/components/instances/RoleChips'
 const items = () => within(screen.getByRole('list', { name: 'Roles of this account' })).getAllByRole('listitem')
 
 describe('RoleChips', () => {
-  it('lists the roles one under another, with a warning for each one the catalogue does not know, and no button', () => {
+  it('lists the roles one after another, wrapping, with a warning for each one the catalogue does not know, and no button', () => {
     render(<RoleChips label="Roles of this account" roles={['read', 'mine']} unknown={['mine']} />)
 
     expect(items().map((item) => item.textContent)).toEqual(['read', 'mineNot in the catalogue'])
-    expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveClass('flex-col')
+    expect(screen.getByRole('list', { name: 'Roles of this account' })).toHaveClass('flex-wrap')
+    expect(screen.getByRole('list', { name: 'Roles of this account' })).not.toHaveClass('flex-col')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 

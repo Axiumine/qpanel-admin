@@ -5,38 +5,32 @@ import { CTX_ADMIN_RESOURCE } from '@/api/endpoints'
 import { LinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/linkSubdomainDatabaseUser'
 import { UnlinkSubdomainDatabaseUserDocument } from '@/api/operations/adminResource/unlinkSubdomainDatabaseUser'
 import { CreateUserForm } from '@/components/domains/CreateUserForm'
+import type { LinkedUser } from '@/components/domains/EditLinkedUserForm'
+import { EditLinkedUserForm } from '@/components/domains/EditLinkedUserForm'
 import { LinkUserForm } from '@/components/domains/LinkUserForm'
-import type { CredentialColumn, ListedCredential } from '@/components/instances/CredentialTable'
+import type { CredentialColumn } from '@/components/instances/CredentialTable'
 import { CredentialTable } from '@/components/instances/CredentialTable'
 import { Badge } from '@/components/ui/Badge'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconLink, IconUnlink, IconUserPlus } from '@/components/ui/icons'
+import { IconLink, IconPen, IconUnlink, IconUserPlus } from '@/components/ui/icons'
 import { OneLine } from '@/components/ui/OneLine'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
-import type { EngineName } from '@/instances/engines'
 import { ENGINE_LABEL } from '@/instances/engines'
 import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
-
-interface LinkedUser extends ListedCredential {
-  readonly databaseName: string
-  readonly idDbInstance: string
-  readonly instanceName: string
-  readonly engine: EngineName
-}
 
 export interface SubdomainDatabasesProps {
   /** The subdomain the users are linked to: its id, and its name as a person reads it. */
   subdomain: { readonly id: string; readonly unicodeFqdn: string }
   /** The application database users the subdomain uses, as the service answers them: never a password. */
   users: readonly LinkedUser[]
-  /** Called after anything was linked, unlinked or made: the page asks the service for the domain again. */
+  /** Called after anything was linked, unlinked, made or edited: the page asks the service for the domain again. */
   onChanged: () => void
 }
 
 /** The one form that is open: a subdomain has at most one at a time, and opening another drops the first. */
-type Editor = 'link' | 'create'
+type Editor = 'link' | 'create' | { readonly idUser: string }
 
 /** Which database each user is of, and on which instance: what a table of linked users has beyond what every table of credentials does. */
 const linkedUserColumns = (): readonly CredentialColumn<LinkedUser>[] => [
@@ -80,7 +74,7 @@ const nameOf = (user: LinkedUser): string => `${user.username} of ${user.databas
 /**
  * The application database users a subdomain uses, a table with a line each (`CredentialTable`): the database and the instance it is on,
  * the roles, the password and, under each line, its connection strings, and what can be done in place: link an existing user, make a database and a user and
- * link them, unlink. Unlinking only ends the subdomain's use of the user: the user and its password stay where they are. Every change is
+ * link them, edit a user and its database's name, unlink. Unlinking only ends the subdomain's use of the user: the user and its password stay where they are. Every change is
  * followed by a new read of the domain (`onChanged`).
  */
 export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDatabasesProps) => {
@@ -163,14 +157,30 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
           nameOf={nameOf}
           columns={linkedUserColumns()}
           connectionsOpen
+          editor={(user) =>
+            typeof editor === 'object' && editor?.idUser === user.id ? (
+              <EditLinkedUserForm user={user} onSaved={done} onCancel={close} />
+            ) : null
+          }
           actions={(user) => (
-            <IconButton
-              label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
-              tooltip="Unlink user"
-              onClick={() => void unlink(user.id)}
-            >
-              <IconUnlink />
-            </IconButton>
+            <>
+              <IconButton
+                label={`Edit user ${user.username} of ${user.databaseName} on ${subdomain.unicodeFqdn}`}
+                tooltip="Edit user"
+                onClick={() => {
+                  open({ idUser: user.id })
+                }}
+              >
+                <IconPen />
+              </IconButton>
+              <IconButton
+                label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
+                tooltip="Unlink user"
+                onClick={() => void unlink(user.id)}
+              >
+                <IconUnlink />
+              </IconButton>
+            </>
           )}
         />
       )}
