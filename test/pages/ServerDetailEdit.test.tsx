@@ -47,7 +47,7 @@ describe('the edit of a server from its page', () => {
     expect(fields.getByLabelText('Server name')).toHaveValue('server-1')
     expect(fields.getByLabelText('Public IPv4')).toHaveValue('203.0.113.5')
     expect(fields.getByLabelText('Server notes')).toHaveValue('Rack 3.')
-    expect(fields.getByLabelText('CPUs')).toHaveValue('8')
+    expect(fields.getByLabelText('vCPUs')).toHaveValue('8')
   })
 
   it('saves what was typed, closes the form and reads the server again', async () => {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { DetailList } from '@/components/ui/Details'
-import { IconCpu, IconDisk, IconEuro, IconGpu, IconRam } from '@/components/ui/icons'
+import { IconCpu, IconDisk, IconEuro, IconGpu, IconRam, IconSwap } from '@/components/ui/icons'
 import type { Hardware } from '@/servers/hardware'
 import { hardwareLines } from '@/servers/hardware'
 
@@ -14,8 +14,13 @@ const ICONS: Partial<Record<string, ReactNode>> = {
   'Monthly price': <IconEuro />
 }
 
-/** A RAID group is disks too, whatever its number. */
-const iconOf = (label: string) => (label.startsWith('RAID group ') ? <IconDisk /> : ICONS[label])
+/** A RAID group is disks too, whatever its number, and every network card has one icon. */
+const iconOf = (label: string) => {
+  if (label.startsWith('RAID group ')) return <IconDisk />
+  if (label.startsWith('Network card ')) return <IconSwap />
+
+  return ICONS[label]
+}
 
 /** A line with the icon of its label. */
 const withIcon = ([label, value]: readonly [string, string]) => [label, value, iconOf(label)] as const

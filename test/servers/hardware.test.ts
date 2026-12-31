@@ -18,7 +18,8 @@ import {
   SERVER_DISKS_MAX,
   SERVER_GPU_MODELS_MAX,
   SERVER_GPU_QUANTITY_MAX,
-  SERVER_RAID_GROUPS_MAX
+  SERVER_RAID_GROUPS_MAX,
+  speedText
 } from '@/servers/hardware'
 import { serverSchema } from '@/servers/schemas'
 
@@ -36,7 +37,7 @@ const NO_ADDRESS = { publicIpv4: [], publicIpv6: [], privateIpv4: [], privateIpv
 
 /** A form with a name, and `overrides` for what is said of the machine. */
 const parse = (overrides: Record<string, unknown>) =>
-  serverSchema.safeParse({ name: 'web', notes: '', ...NO_ADDRESS_TYPED, ...EMPTY_HARDWARE, ...overrides })
+  serverSchema.safeParse({ name: 'web', notes: '', ...NO_ADDRESS_TYPED, ...EMPTY_HARDWARE, cpuKind: 'VIRTUAL', ...overrides })
 const issuesOf = (overrides: Record<string, unknown>) =>
   parse(overrides).error?.issues.map((issue) => [issue.path.join('.'), issue.message])
 
@@ -49,6 +50,7 @@ const SAVED = {
     { sizeGb: 960, technology: 'SATA' }
   ],
   raidGroups: [],
+  networkCards: [],
   gpus: [
     { idGpu: 'gpu-1', name: 'RTX 4090', quantity: 2 },
     { idGpu: 'gpu-2', name: 'A100', quantity: 1 }
@@ -76,10 +78,16 @@ describe('the hardware of the server form', () => {
       ...NO_ADDRESS,
       name: 'web',
       notes: null,
+      model: null,
+      cpuKind: 'VIRTUAL',
+      cpuModel: null,
       cpuCount: null,
+      cpuCores: null,
+      cpuThreads: null,
       ramGb: null,
       disks: [],
       raidGroups: [],
+      networkCards: [],
       gpus: [],
       monthlyPriceCents: null,
       monthlyPriceCurrency: 'EUR',
@@ -169,17 +177,89 @@ describe('the GPUs of the server form', () => {
   })
 })
 
+describe('the CPU, the disks and the network cards of the server form', () => {
+  const disk = { sizeGb: '1', model: ' ', nvmeGen: '4', sataSpeedMbps: '6000' }
+
+  it('wants the kind of CPU', () => {
+    expect(issuesOf({ cpuKind: '' })).toEqual([['cpuKind', 'Choose virtual or physical.']])
+  })
+
+  it('wants whole sockets, cores and threads of a physical CPU, and drops the cores and threads of a virtual one', () => {
+    expect(issuesOf({ cpuKind: 'PHYSICAL', cpuCount: '1', cpuCores: 'many', cpuThreads: ' ' })).toEqual([
+      ['cpuCores', WHOLE],
+      ['cpuThreads', 'Enter the threads of each CPU.']
+    ])
+    expect(parse({ cpuCores: 'typed before', cpuThreads: '8' }).data).toMatchObject({ cpuCores: null, cpuThreads: null })
+  })
+
+  it('keeps a generation on an NVMe disk alone and a speed on a SATA one alone', () => {
+    const disks = (['NVME', 'SATA', 'HDD'] as const).map((technology) => ({ ...disk, technology }))
+
+    expect(parse({ disks }).data?.disks).toEqual([
+      { sizeGb: 1, technology: 'NVME', model: null, nvmeGen: 4, sataSpeedMbps: null },
+      { sizeGb: 1, technology: 'SATA', model: null, nvmeGen: null, sataSpeedMbps: 6000 },
+      { sizeGb: 1, technology: 'HDD', model: null, nvmeGen: null, sataSpeedMbps: null }
+    ])
+  })
+
+  it('holds a model to 100 characters', () => {
+    expect(issuesOf({ model: 'x'.repeat(101) })).toEqual([['model', 'The model is at most 100 characters.']])
+    expect(parse({ cpuModel: 'x'.repeat(100) }).success).toBe(true)
+  })
+
+  it('writes a saved disk and network card as the fields hold them', () => {
+    const typed = hardwareToFormInput({
+      disks: [{ sizeGb: 1, technology: 'NVME', nvmeGen: 4, model: 'PM9A3' }],
+      raidGroups: [],
+      gpus: [],
+      networkCards: [
+        { ports: 2, speedMbps: 100, model: 'X' },
+        { ports: 1, speedMbps: 1000 }
+      ],
+      monthlyPriceCurrency: 'EUR'
+    })
+
+    expect(typed.disks).toEqual([{ sizeGb: '1', technology: 'NVME', model: 'PM9A3', nvmeGen: '4', sataSpeedMbps: '' }])
+    expect(typed.networkCards).toEqual([
+      { ports: '2', speedMbps: '100', model: 'X' },
+      { ports: '1', speedMbps: '1000', model: '' }
+    ])
+  })
+
+  it.each([
+    [{ cpuKind: 'VIRTUAL', cpuCount: 4, cpuModel: 'EPYC' }, 'Virtual: 4 vCPUs (EPYC)'],
+    [{ cpuKind: 'VIRTUAL' }, 'Virtual'],
+    [{ cpuKind: 'PHYSICAL', cpuCount: 1, cpuCores: 8, cpuThreads: 16 }, 'Physical: 1 × CPU, 8 cores and 16 threads each'],
+    [{ cpuModel: 'Xeon' }, 'Xeon'],
+    [{ cpuCount: 2, cpuModel: 'Xeon' }, '2 (Xeon)']
+  ] as const)('writes the CPUs of %o', (cpu, text) => {
+    const server = { ...cpu, disks: [], raidGroups: [], gpus: [], networkCards: [], monthlyPriceCurrency: 'EUR' as const }
+
+    expect(hardwareLines(server).machine).toEqual([['CPUs', text]])
+  })
+
+  it('writes a speed under a gigabit in megabits', () => {
+    expect([speedText(100), speedText(2500)]).toEqual(['100 Mbit/s', '2.5 Gbit/s'])
+  })
+})
+
 describe('hardwareToFormInput', () => {
   it('writes what is saved as the fields hold it', () => {
     expect(hardwareToFormInput(SAVED)).toEqual({
+      model: '',
+      cpuKind: '',
+      cpuModel: '',
       cpuCount: '16',
+      cpuCores: '',
+      cpuThreads: '',
       ramGb: '64',
       disks: [
-        { sizeGb: '512', technology: 'NVME' },
-        { sizeGb: '4000', technology: 'HDD' },
-        { sizeGb: '960', technology: 'SATA' }
+        { sizeGb: '512', technology: 'NVME', model: '', nvmeGen: '', sataSpeedMbps: '' },
+        { sizeGb: '4000', technology: 'HDD', model: '', nvmeGen: '', sataSpeedMbps: '' },
+        { sizeGb: '960', technology: 'SATA', model: '', nvmeGen: '', sataSpeedMbps: '' }
       ],
       raidGroups: [],
+      networkCards: [],
       gpus: [
         { idGpu: 'gpu-1', quantity: '2' },
         { idGpu: 'gpu-2', quantity: '1' }
@@ -192,13 +272,16 @@ describe('hardwareToFormInput', () => {
   })
 
   it('leaves blank what is not known', () => {
-    expect(hardwareToFormInput({ disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' })).toEqual(EMPTY_HARDWARE)
+    expect(hardwareToFormInput({ disks: [], raidGroups: [], gpus: [], networkCards: [], monthlyPriceCurrency: 'EUR' })).toEqual(
+      EMPTY_HARDWARE
+    )
     expect(
       hardwareToFormInput({
         cpuCount: null,
         ramGb: null,
         disks: [],
         raidGroups: [],
+        networkCards: [],
         gpus: [],
         monthlyPriceCents: null,
         monthlyPriceCurrency: 'EUR',
@@ -214,10 +297,17 @@ describe('the currency of the price', () => {
     expect(CURRENCIES).toEqual(['EUR', 'USD', 'GBP', 'CHF'])
     expect(parse({ monthlyPriceCurrency: 'CHF' }).data).toMatchObject({ monthlyPriceCurrency: 'CHF' })
     expect(parse({ monthlyPriceCurrency: 'JPY' }).success).toBe(false)
-    const bare = { disks: [], raidGroups: [], gpus: [] }
+    const bare = { disks: [], raidGroups: [], gpus: [], networkCards: [] }
     expect(hardwareToFormInput({ ...bare, monthlyPriceCurrency: 'GBP' }).monthlyPriceCurrency).toBe('GBP')
     expect(
-      hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 1250, monthlyPriceCurrency: 'GBP' }).cost
+      hardwareLines({
+        disks: [],
+        raidGroups: [],
+        gpus: [],
+        networkCards: [],
+        monthlyPriceCents: 1250,
+        monthlyPriceCurrency: 'GBP'
+      }).cost
     ).toEqual([['Monthly price', '£12.50']])
   })
 })
@@ -239,7 +329,14 @@ describe('hardwareLines', () => {
   })
 
   it('writes no renewal of every month beside a monthly price, and writes it when there is none', () => {
-    const monthly = { disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' as const, renewalMonths: 1 }
+    const monthly = {
+      disks: [],
+      raidGroups: [],
+      gpus: [],
+      networkCards: [],
+      monthlyPriceCurrency: 'EUR' as const,
+      renewalMonths: 1
+    }
 
     expect(hardwareLines({ ...monthly, monthlyPriceCents: 1250 }).cost).toEqual([['Monthly price', '€12.50']])
     expect(hardwareLines(monthly).cost).toEqual([['Renewal', 'Every month']])
@@ -247,9 +344,10 @@ describe('hardwareLines', () => {
 
   it('writes a price of nothing, and nothing when nothing is known', () => {
     expect(
-      hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' }).cost
+      hardwareLines({ disks: [], raidGroups: [], gpus: [], networkCards: [], monthlyPriceCents: 0, monthlyPriceCurrency: 'EUR' })
+        .cost
     ).toEqual([['Monthly price', '€0.00']])
-    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], monthlyPriceCurrency: 'EUR' })).toEqual({
+    expect(hardwareLines({ disks: [], raidGroups: [], gpus: [], networkCards: [], monthlyPriceCurrency: 'EUR' })).toEqual({
       machine: [],
       cost: []
     })
@@ -259,6 +357,7 @@ describe('hardwareLines', () => {
         ramGb: null,
         disks: [],
         raidGroups: [],
+        networkCards: [],
         gpus: [],
         monthlyPriceCents: null,
         monthlyPriceCurrency: 'EUR',
@@ -268,7 +367,7 @@ describe('hardwareLines', () => {
   })
 
   it('writes the next renewal', () => {
-    const renewing = { disks: [], raidGroups: [], gpus: [], nextRenewalOn: '2026-12-31' }
+    const renewing = { disks: [], raidGroups: [], gpus: [], networkCards: [], nextRenewalOn: '2026-12-31' }
 
     expect(hardwareLines({ ...renewing, monthlyPriceCurrency: 'EUR' }).cost).toEqual([['Next renewal', dayOf('2026-12-31')]])
   })

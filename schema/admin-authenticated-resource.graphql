@@ -767,6 +767,14 @@ enum SshKeyKind {
 }
 
 """
+Whether the CPUs of a server are virtual or physical.
+"""
+enum CpuKind {
+  VIRTUAL
+  PHYSICAL
+}
+
+"""
 What a disk of a server is.
 """
 enum DiskTechnology {
@@ -2092,8 +2100,14 @@ type Server {
   """
   At least 1, or null when not known, like ramGb.
   """
+  model: String
+  cpuKind: CpuKind
+  cpuModel: String
   cpuCount: Int
+  cpuCores: Int
+  cpuThreads: Int
   ramGb: Int
+  networkCards: [ServerNetworkCard!]!
 
   """
   The disks that are in no RAID group, in the order they were given. Empty for none.
@@ -2193,11 +2207,29 @@ input ServerReverseDnsInput {
 type ServerDisk {
   sizeGb: Int!
   technology: DiskTechnology!
+  model: String
+  nvmeGen: Int
+  sataSpeedMbps: Int
 }
 
 input ServerDiskInput {
   sizeGb: Int!
   technology: DiskTechnology!
+  model: String
+  nvmeGen: Int
+  sataSpeedMbps: Int
+}
+
+type ServerNetworkCard {
+  ports: Int!
+  speedMbps: Int!
+  model: String
+}
+
+input ServerNetworkCardInput {
+  ports: Int!
+  speedMbps: Int!
+  model: String
 }
 
 type ServerRaidGroup {
@@ -2281,8 +2313,14 @@ input ServerInput {
   privateIpv4: [String!]
   privateIpv6: [String!]
   floatingIps: [String!]
+  model: String
+  cpuKind: CpuKind
+  cpuModel: String
   cpuCount: Int
+  cpuCores: Int
+  cpuThreads: Int
   ramGb: Int
+  networkCards: [ServerNetworkCardInput!]
   disks: [ServerDiskInput!]
   raidGroups: [ServerRaidGroupInput!]
   gpus: [ServerGpuInput!]
@@ -2309,8 +2347,14 @@ input ServerUpdateInput {
   privateIpv4: [String!]
   privateIpv6: [String!]
   floatingIps: [String!]
+  model: String
+  cpuKind: CpuKind
+  cpuModel: String
   cpuCount: Int
+  cpuCores: Int
+  cpuThreads: Int
   ramGb: Int
+  networkCards: [ServerNetworkCardInput!]
   disks: [ServerDiskInput!]
   raidGroups: [ServerRaidGroupInput!]
   gpus: [ServerGpuInput!]

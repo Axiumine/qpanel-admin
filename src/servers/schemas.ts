@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { NOTE_BODY_MAX } from '@/clients/schemas'
 import { normalizeDomainName, normalizeServiceHost } from '@/domains/dns'
 import { optionalText } from '@/lib/optional'
-import { hardwareShape, optionalDayField } from '@/servers/hardware'
+import { cpuCounts, hardwareShape, optionalDayField } from '@/servers/hardware'
 
 /** The longest server name, as the service holds it (its `SERVER_NAME_MAX`). */
 export const SERVER_NAME_MAX = 100
@@ -99,6 +99,7 @@ export const serverSchema = z
     ...hardwareShape
   })
   .transform(({ monthlyPrice, reverseDns, ...values }, context) => {
+    const counts = cpuCounts(values, context)
     const publicReverseDns: { address: string; name: string }[] = []
 
     // Only for the addresses of the two public lists: a name typed for one that is gone since is not sent.
@@ -118,7 +119,7 @@ export const serverSchema = z
       else publicReverseDns.push({ address, name })
     }
 
-    return { ...values, monthlyPriceCents: monthlyPrice, publicReverseDns }
+    return { ...values, ...counts, monthlyPriceCents: monthlyPrice, publicReverseDns }
   })
 
 export type ServerFormInput = z.input<typeof serverSchema>
