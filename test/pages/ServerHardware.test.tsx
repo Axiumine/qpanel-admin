@@ -473,6 +473,7 @@ describe('the CPU, the disks and the network cards in the form of a server', () 
 
   it('offers a generation on an NVMe disk, a speed on a SATA one and a model on each', async () => {
     const stub = await add()
+    fill('CPU type', 'VIRTUAL')
     press('Add disk')
     press('Add disk')
     fill('Disk 1 size (GB)', '960')
@@ -493,6 +494,7 @@ describe('the CPU, the disks and the network cards in the form of a server', () 
 
   it('adds network cards, each with its ports, their speed and a model, and removes them', async () => {
     const stub = await add()
+    fill('CPU type', 'VIRTUAL')
     press('Add network card')
     press('Add network card')
     expect(options('Network card 1 port speed')[0]).toBe('100 Mbit/s')
