@@ -88,7 +88,18 @@ describe('the roles of a node', () => {
         ['sentinel', 'Sentinel']
       ]
     ],
-    ['REDIS', 'CLUSTER', []]
+    ['REDIS', 'CLUSTER', []],
+    ['NEO4J', 'STANDALONE', []],
+    [
+      'NEO4J',
+      'CLUSTER',
+      [
+        ['primary', 'Primary'],
+        ['secondary', 'Secondary']
+      ]
+    ],
+    ['QDRANT', 'STANDALONE', []],
+    ['QDRANT', 'CLUSTER', []]
   ] as const)('are, for %s %s, exactly these', (engine, topology, expected) => {
     expect(pairs(nodeRolesOf(engine, topology))).toEqual(expected)
   })

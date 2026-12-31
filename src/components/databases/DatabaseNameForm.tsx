@@ -5,9 +5,10 @@ import { FormCorner, SaveButton } from '@/components/ui/FormButtons'
 import { IconButton } from '@/components/ui/IconButton'
 import { IconX } from '@/components/ui/icons'
 import { TextField } from '@/components/ui/TextField'
-import { DATABASE_NAME_TAKEN } from '@/databases/messages'
+import { databaseSentences } from '@/databases/messages'
 import type { DatabaseInstance, DatabaseNameFormInput, DatabaseNameFormValues } from '@/databases/schemas'
 import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databases/schemas'
+import { ENGINE_WORDS } from '@/instances/words'
 import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 
 interface DatabaseNameFormProps {
@@ -25,7 +26,10 @@ interface DatabaseNameFormProps {
   onCancel?: (() => void) | undefined
 }
 
-/** The form of an application database: its name, which is all it has, checked against its instance before the service is asked. */
+/**
+ * The form of an application database (a Qdrant collection): its name, which is all it has, checked against its instance before the
+ * service is asked.
+ */
 export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCancel }: DatabaseNameFormProps) => {
   const {
     register,
@@ -36,8 +40,9 @@ export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCan
     resolver: zodResolver(databaseNameSchema(instance)),
     defaultValues: initial ?? newDatabaseInput(instance)
   })
+  const words = ENGINE_WORDS[instance.engine]
   const report = useSaveFailure(
-    takenField(DATABASE_NAME_TAKEN, (error) => {
+    takenField(databaseSentences(instance.engine).databaseNameTaken, (error) => {
       setError('name', error)
     })
   )
@@ -50,14 +55,14 @@ export const DatabaseNameForm = ({ instance, initial, submitLabel, onSave, onCan
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       {onCancel === undefined ? null : (
         <FormCorner>
-          <IconButton label="Cancel database form" onClick={onCancel}>
+          <IconButton label={`Cancel ${words.database} form`} onClick={onCancel}>
             <IconX />
           </IconButton>
         </FormCorner>
       )}
       <div className="field-grid">
         <TextField
-          label="Database name"
+          label={`${words.databaseLabel} name`}
           autoComplete="off"
           hint={databaseNameHint(instance)}
           error={errors.name?.message}

@@ -1,8 +1,8 @@
 import type { SubdomainNewDatabaseUserInput } from '@gql/adminResource/graphql'
 
 import { accountSchema } from '@/accounts/schemas'
-import { DATABASE_NAME_TAKEN, USER_NAME_TAKEN } from '@/databases/messages'
-import { ADDRESS_DRAFT_TWICE, DATABASE_DRAFT_TWICE, SERVICE_DRAFT_TWICE, USERNAME_DRAFT_TWICE } from '@/domains/messages'
+import { databaseSentences } from '@/databases/messages'
+import { ADDRESS_DRAFT_TWICE, draftSentences, SERVICE_DRAFT_TWICE } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormValues } from '@/domains/schemas'
 import { serviceSchema } from '@/domains/schemas'
 import type { EngineName } from '@/instances/engines'
@@ -21,6 +21,8 @@ export interface LinkedDraft {
 /** A database user that is made with the subdomain: what the list calls it and says of it, and what the service is sent (with the password). */
 export interface NewUserDraft {
   readonly name: string
+  /** The engine of the instance its database is on: the list says the engine's words for it. */
+  readonly engine: EngineName
   /** The roles it will be given, as the list says them. */
   readonly roles: readonly string[]
   readonly input: SubdomainNewDatabaseUserInput
@@ -89,16 +91,17 @@ export const draftUserSchema = (engine: EngineName, database: ExistingDatabase, 
   accountSchema(engine)
     .refine(({ username }) => !database.users.some((user) => user.username === username), {
       path: ['username'],
-      message: USER_NAME_TAKEN
+      message: databaseSentences(engine).userNameTaken
     })
     .refine(({ username }) => !listed.some(({ input }) => input.idAppDatabase === database.id && input.username === username), {
       path: ['username'],
-      message: USERNAME_DRAFT_TWICE
+      message: draftSentences(engine).usernameTwice
     })
 
 /** An instance, as far as a new database on it has to know. */
 interface ExistingInstance {
   readonly id: string
+  readonly engine: EngineName
   readonly appDatabases: readonly { readonly name: string }[]
 }
 
@@ -107,9 +110,10 @@ interface ExistingInstance {
  * makes one. `null` when it can.
  */
 export const newDatabaseClash = (instance: ExistingInstance, name: string, listed: readonly NewUserDraft[]): string | null => {
-  if (instance.appDatabases.some((database) => database.name === name)) return DATABASE_NAME_TAKEN
+  if (instance.appDatabases.some((database) => database.name === name))
+    return databaseSentences(instance.engine).databaseNameTaken
 
   const made = listed.some(({ input }) => input.newDatabase?.idDbInstance === instance.id && input.newDatabase.name === name)
 
-  return made ? DATABASE_DRAFT_TWICE : null
+  return made ? draftSentences(instance.engine).databaseTwice : null
 }

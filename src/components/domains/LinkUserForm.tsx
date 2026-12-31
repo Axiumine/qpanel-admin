@@ -8,6 +8,7 @@ import { IconX } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import type { LinkedDraft } from '@/domains/drafts'
 import { useInstanceDatabases } from '@/instances/options'
+import { ENGINE_WORDS } from '@/instances/words'
 import { useSaveFailure } from '@/lib/useSaveFailure'
 
 type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
@@ -32,11 +33,14 @@ interface UserChoiceProps {
 const UserChoice = ({ instance, value, onChange }: UserChoiceProps) => {
   const withUsers = instance.appDatabases.filter((database) => database.users.length > 0)
 
-  if (withUsers.length === 0) return <p className="text-sm text-ink-muted">This instance has no database users yet.</p>
+  const words = ENGINE_WORDS[instance.engine]
+
+  if (withUsers.length === 0)
+    return <p className="text-sm text-ink-muted">{`This instance has no ${words.databaseUsers} yet.`}</p>
 
   return (
     <SelectField
-      label="User"
+      label={words.userColumn}
       value={value}
       onChange={(event) => {
         const users = withUsers.flatMap((database) =>
@@ -46,7 +50,7 @@ const UserChoice = ({ instance, value, onChange }: UserChoiceProps) => {
         onChange(users.find((user) => user.id === event.target.value) ?? NOBODY)
       }}
     >
-      <option value="">Choose a user</option>
+      <option value="">{`Choose ${words.aUser}`}</option>
       {withUsers.map((database) => (
         <optgroup key={database.id} label={database.name}>
           {database.users.map((user) => (

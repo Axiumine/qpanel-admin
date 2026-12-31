@@ -15,10 +15,11 @@ const ROUTER: NodeRoleOption = { value: 'router', label: 'Router' }
 
 /**
  * The roles a node is offered, by engine and topology, in the order a picker lists them; a layout that is not listed (every standalone,
- * a Redis Cluster) has none. The service keeps free text: this list is the web app's.
+ * a Redis Cluster, a distributed Qdrant cluster, whose nodes are peers) has none. The service keeps free text: this list is the web app's.
  *
  * Where failover is automatic a node's primary or secondary role changes by itself, so it is not something to write down: MongoDB, the
- * high-availability clusters of PostgreSQL and MySQL, Sentinel and Redis Cluster offer neither.
+ * high-availability clusters of PostgreSQL and MySQL, Sentinel and Redis Cluster offer neither. Neo4j's primary and secondary are what a
+ * server is set up to host, which does not change by itself: a Neo4j cluster offers both.
  */
 export const NODE_ROLES: Readonly<Record<EngineName, Readonly<Partial<Record<TopologyName, readonly NodeRoleOption[]>>>>> = {
   MONGODB: {
@@ -46,7 +47,14 @@ export const NODE_ROLES: Readonly<Record<EngineName, Readonly<Partial<Record<Top
   MYSQL: {
     REPLICA_SET: [{ value: 'primary', label: 'Source' }, { value: 'replica', label: 'Replica' }, ROUTER],
     CLUSTER: [DATA, { value: 'arbitrator', label: 'Arbitrator' }, ROUTER]
-  }
+  },
+  NEO4J: {
+    CLUSTER: [
+      { value: 'primary', label: 'Primary' },
+      { value: 'secondary', label: 'Secondary' }
+    ]
+  },
+  QDRANT: {}
 }
 
 /** The roles of a layout, none for a layout that has nothing to tell its nodes apart. */

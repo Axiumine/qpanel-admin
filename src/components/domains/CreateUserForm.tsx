@@ -12,7 +12,9 @@ import type { AccountSaveValues } from '@/components/instances/AccountForm'
 import { AccountForm } from '@/components/instances/AccountForm'
 import { NEW_DATABASE, NO_DATABASE } from '@/databases/choice'
 import { databaseCreateFailure, userCreateFailure } from '@/databases/messages'
+import type { EngineName } from '@/instances/engines'
 import { useInstanceDatabases } from '@/instances/options'
+import { ENGINE_WORDS } from '@/instances/words'
 
 interface CreateUserFormProps {
   /** Called with the id of the user once it exists, to link it. The form is done with it then. */
@@ -38,12 +40,12 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
     setPicked({ idInstance, choice: next })
   }
 
-  const createDatabase = async (name: string): Promise<string | null> => {
+  const createDatabase = async (engine: EngineName, name: string): Promise<string | null> => {
     const input = { idDbInstance: idInstance, name }
     const result = await client.mutation(CreateAppDatabaseDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
     const database = result.data?.createAppDatabase
 
-    if (database === undefined) return databaseCreateFailure(result.error)
+    if (database === undefined) return databaseCreateFailure(result.error, engine)
 
     reload()
     // Another instance, or another database, may have been chosen meanwhile: the new one does not take its place.
@@ -53,12 +55,12 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
     return null
   }
 
-  const createUser = async (values: AccountSaveValues): Promise<string | null> => {
+  const createUser = async (engine: EngineName, values: AccountSaveValues): Promise<string | null> => {
     const input = { idAppDatabase: choice, ...values }
     const result = await client.mutation(CreateAppDatabaseUserDocument, { input }, CTX_ADMIN_RESOURCE).toPromise()
     const user = result.data?.createAppDatabaseUser
 
-    if (user === undefined) return userCreateFailure(result.error)
+    if (user === undefined) return userCreateFailure(result.error, engine)
 
     await onCreated(user.id)
     return null
@@ -75,10 +77,19 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
       {(instance) => (
         <>
           <div className="max-w-xl">
-            <DatabaseSelect databases={instance.appDatabases} value={choice} onChange={chooseDatabase} />
+            <DatabaseSelect
+              engine={instance.engine}
+              databases={instance.appDatabases}
+              value={choice}
+              onChange={chooseDatabase}
+            />
           </div>
           {choice === NEW_DATABASE ? (
-            <DatabaseNameForm instance={instance} submitLabel="Save new database" onSave={createDatabase} />
+            <DatabaseNameForm
+              instance={instance}
+              submitLabel={`Save new ${ENGINE_WORDS[instance.engine].database}`}
+              onSave={(name) => createDatabase(instance.engine, name)}
+            />
           ) : null}
           {choice !== NO_DATABASE && choice !== NEW_DATABASE ? (
             <AccountForm
@@ -88,8 +99,8 @@ export const CreateUserForm = ({ onCreated, onCancel }: CreateUserFormProps) => 
               initial={EMPTY_ACCOUNT}
               initialRoles={[]}
               hasPassword={false}
-              submitLabel="Save new user"
-              onSave={createUser}
+              submitLabel={`Save new ${ENGINE_WORDS[instance.engine].user}`}
+              onSave={(values) => createUser(instance.engine, values)}
             />
           ) : null}
         </>

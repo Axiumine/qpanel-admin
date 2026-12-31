@@ -12,6 +12,7 @@ import type { Credential } from '@/components/instances/CredentialTable'
 import { databaseUpdateFailure, userUpdateFailure } from '@/databases/messages'
 import type { EngineName } from '@/instances/engines'
 import { useInstanceDatabases } from '@/instances/options'
+import { ENGINE_WORDS } from '@/instances/words'
 
 /** An application database user as a subdomain that uses it shows it, with everything its form edits. */
 export interface LinkedUser extends Credential {
@@ -41,7 +42,7 @@ export const EditLinkedUserForm = ({ user, onSaved, onCancel }: EditLinkedUserFo
     const variables = { id: user.id, input }
     const result = await client.mutation(UpdateAppDatabaseUserDocument, variables, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.updateAppDatabaseUser === undefined) return userUpdateFailure(result.error)
+    if (result.data?.updateAppDatabaseUser === undefined) return userUpdateFailure(result.error, user.engine)
 
     onSaved()
     return null
@@ -51,7 +52,7 @@ export const EditLinkedUserForm = ({ user, onSaved, onCancel }: EditLinkedUserFo
     const variables = { id: user.idAppDatabase, input: { name } }
     const result = await client.mutation(UpdateAppDatabaseDocument, variables, CTX_ADMIN_RESOURCE).toPromise()
 
-    if (result.data?.updateAppDatabase === undefined) return databaseUpdateFailure(result.error)
+    if (result.data?.updateAppDatabase === undefined) return databaseUpdateFailure(result.error, user.engine)
 
     onSaved()
     return null
@@ -65,7 +66,7 @@ export const EditLinkedUserForm = ({ user, onSaved, onCancel }: EditLinkedUserFo
         initial={accountToFormInput(user)}
         initialRoles={user.roles}
         hasPassword={user.hasPassword}
-        submitLabel="Save user"
+        submitLabel={`Save ${ENGINE_WORDS[user.engine].user}`}
         onSave={updateUser}
         onCancel={onCancel}
       />
@@ -75,7 +76,7 @@ export const EditLinkedUserForm = ({ user, onSaved, onCancel }: EditLinkedUserFo
         <DatabaseNameForm
           instance={instance}
           initial={{ name: user.databaseName }}
-          submitLabel="Save database"
+          submitLabel={`Save ${ENGINE_WORDS[user.engine].database}`}
           onSave={renameDatabase}
         />
       )}

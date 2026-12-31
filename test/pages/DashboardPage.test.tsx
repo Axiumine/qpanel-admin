@@ -318,7 +318,9 @@ describe('the dashboard', () => {
         ['MongoDB', '10 / 11', '11 / 12', '12 / 13', '13 / 14', '14 / 15'],
         ['Redis', '20 / 21', '21 / 22', '22 / 23', '23 / 24', '24 / 25'],
         ['PostgreSQL', '30 / 31', '31 / 32', '32 / 33', '33 / 34', '34 / 35'],
-        ['MySQL', '40 / 41', '41 / 42', '42 / 43', '43 / 44', '44 / 45']
+        ['MySQL', '40 / 41', '41 / 42', '42 / 43', '43 / 44', '44 / 45'],
+        ['Neo4j', '—', '—', '—', '—', '—'],
+        ['Qdrant', '—', '—', '—', '—', '—']
       ])
       expect(region('Application databases')).toHaveTextContent(
         'Databases / users. Shared: instances that serve more than one environment.'
@@ -332,7 +334,9 @@ describe('the dashboard', () => {
         ['MongoDB', '—', '—', '—', '—', '—'],
         ['Redis', '20 / 21', '—', '—', '—', '—'],
         ['PostgreSQL', '—', '—', '—', '—', '—'],
-        ['MySQL', '—', '—', '—', '—', '—']
+        ['MySQL', '—', '—', '—', '—', '—'],
+        ['Neo4j', '—', '—', '—', '—', '—'],
+        ['Qdrant', '—', '—', '—', '—', '—']
       ])
     })
   })

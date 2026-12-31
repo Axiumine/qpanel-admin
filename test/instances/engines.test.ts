@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ENGINE_KEY,
   ENGINE_LABEL,
+  ENGINE_OF_KEY,
   ENGINE_TOPOLOGIES,
   engineBySlug,
   engineOf,
@@ -17,8 +18,15 @@ import {
 
 describe('the engines and their topologies', () => {
   it('list the service enums in the order a picker shows them, with a name for each', () => {
-    expect(ENGINES).toEqual(['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL'])
-    expect(ENGINE_LABEL).toEqual({ MONGODB: 'MongoDB', REDIS: 'Redis', POSTGRES: 'PostgreSQL', MYSQL: 'MySQL' })
+    expect(ENGINES).toEqual(['MONGODB', 'REDIS', 'POSTGRES', 'MYSQL', 'NEO4J', 'QDRANT'])
+    expect(ENGINE_LABEL).toEqual({
+      MONGODB: 'MongoDB',
+      REDIS: 'Redis',
+      POSTGRES: 'PostgreSQL',
+      MYSQL: 'MySQL',
+      NEO4J: 'Neo4j',
+      QDRANT: 'Qdrant'
+    })
     expect(TOPOLOGIES).toEqual(['STANDALONE', 'REPLICA_SET', 'SHARDED', 'CLUSTER', 'SENTINEL'])
   })
 
@@ -27,7 +35,9 @@ describe('the engines and their topologies', () => {
       MONGODB: ['STANDALONE', 'REPLICA_SET', 'SHARDED'],
       REDIS: ['STANDALONE', 'REPLICA_SET', 'SENTINEL', 'CLUSTER'],
       POSTGRES: ['STANDALONE', 'REPLICA_SET', 'CLUSTER'],
-      MYSQL: ['STANDALONE', 'REPLICA_SET', 'CLUSTER']
+      MYSQL: ['STANDALONE', 'REPLICA_SET', 'CLUSTER'],
+      NEO4J: ['STANDALONE', 'CLUSTER'],
+      QDRANT: ['STANDALONE', 'CLUSTER']
     })
   })
 })
@@ -37,7 +47,9 @@ describe('topologyLabel', () => {
     ['MONGODB', ['Standalone', 'Replica set', 'Sharded cluster']],
     ['REDIS', ['Standalone', 'Master with replicas', 'Sentinel', 'Redis Cluster']],
     ['POSTGRES', ['Standalone', 'Primary with standbys', 'High-availability cluster']],
-    ['MYSQL', ['Standalone', 'Source with replicas', 'Cluster (InnoDB, Galera, NDB)']]
+    ['MYSQL', ['Standalone', 'Source with replicas', 'Cluster (InnoDB, Galera, NDB)']],
+    ['NEO4J', ['Standalone', 'Cluster']],
+    ['QDRANT', ['Standalone', 'Distributed cluster']]
   ] as const)('names the topologies of %s as that engine calls them', (engine, labels) => {
     expect(ENGINE_TOPOLOGIES[engine].map((topology) => topologyLabel(engine, topology))).toEqual(labels)
   })
@@ -46,7 +58,9 @@ describe('topologyLabel', () => {
     ['MONGODB', 'CLUSTER'],
     ['POSTGRES', 'SENTINEL'],
     ['MYSQL', 'SHARDED'],
-    ['REDIS', 'SHARDED']
+    ['REDIS', 'SHARDED'],
+    ['NEO4J', 'REPLICA_SET'],
+    ['QDRANT', 'SHARDED']
   ] as const)('shows %s a topology it lacks as it is stored: %s', (engine, topology) => {
     expect(topologyLabel(engine, topology)).toBe(topology)
   })
@@ -54,7 +68,15 @@ describe('topologyLabel', () => {
 
 describe('the names the connection builders know', () => {
   it('spell each engine and each topology in the lower case qpanel-common uses', () => {
-    expect(ENGINE_KEY).toEqual({ MONGODB: 'mongodb', REDIS: 'redis', POSTGRES: 'postgres', MYSQL: 'mysql' })
+    expect(ENGINE_KEY).toEqual({
+      MONGODB: 'mongodb',
+      REDIS: 'redis',
+      POSTGRES: 'postgres',
+      MYSQL: 'mysql',
+      NEO4J: 'neo4j',
+      QDRANT: 'qdrant'
+    })
+    expect(ENGINE_OF_KEY).toEqual(Object.fromEntries(ENGINES.map((engine) => [ENGINE_KEY[engine], engine])))
     expect(TOPOLOGY_KEY).toEqual({
       STANDALONE: 'standalone',
       REPLICA_SET: 'replica_set',
@@ -84,7 +106,11 @@ describe('hasTopology', () => {
     ['POSTGRES', 'SHARDED', false],
     ['MYSQL', 'CLUSTER', true],
     ['MYSQL', 'SENTINEL', false],
-    ['MYSQL', 'STANDALONE', true]
+    ['MYSQL', 'STANDALONE', true],
+    ['NEO4J', 'CLUSTER', true],
+    ['NEO4J', 'REPLICA_SET', false],
+    ['QDRANT', 'CLUSTER', true],
+    ['QDRANT', 'SENTINEL', false]
   ] as const)('%s and %s: %s', (engine, topology, expected) => {
     expect(hasTopology(engine, topology)).toBe(expected)
   })
@@ -136,7 +162,9 @@ describe('engineBySlug', () => {
     ['mongodb', 'MONGODB'],
     ['redis', 'REDIS'],
     ['postgres', 'POSTGRES'],
-    ['mysql', 'MYSQL']
+    ['mysql', 'MYSQL'],
+    ['neo4j', 'NEO4J'],
+    ['qdrant', 'QDRANT']
   ])('reads the engine the address %s names', (slug, engine) => {
     expect(engineBySlug(slug)).toBe(engine)
   })

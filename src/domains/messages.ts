@@ -1,6 +1,9 @@
 import type { CombinedError } from '@urql/core'
 
 import { codeOf, ERROR_CODE } from '@/api/errors'
+import type { EngineName } from '@/instances/engines'
+import type { EngineWords } from '@/instances/words'
+import { ENGINE_WORDS, PLAIN_WORDS } from '@/instances/words'
 
 /**
  * What the domain pages say when the service refuses, in this file's words and not the service's (the same rule as
@@ -29,9 +32,16 @@ export const SERVICE_DRAFT_TWICE = 'Another service here already has that name. 
 export const LINKED_DRAFT_TWICE = 'This user is already in the list. Choose another.'
 export const ADDRESS_DRAFT_TWICE =
   'Another service here already uses this address and port on that server. Change the address or the port.'
-export const DATABASE_DRAFT_TWICE =
-  'Another new user here already makes a database with that name. Add a second user to it once the subdomain exists.'
-export const USERNAME_DRAFT_TWICE = 'Another new user here already has that name on this database. Choose another username.'
+/** Why a new user of the list cannot be added twice, in the engine's words (`ENGINE_WORDS`). */
+const draftSentencesOf = ({ user, database, name }: EngineWords) => ({
+  databaseTwice: `Another new ${user} here already makes a ${database} with that name. Add a second ${user} to it once the subdomain exists.`,
+  usernameTwice: `Another new ${user} here already has that name on this ${database}. Choose another ${name}.`
+})
+
+export const draftSentences = (engine: EngineName) => draftSentencesOf(ENGINE_WORDS[engine])
+
+export const DATABASE_DRAFT_TWICE = draftSentencesOf(PLAIN_WORDS).databaseTwice
+export const USERNAME_DRAFT_TWICE = draftSentencesOf(PLAIN_WORDS).usernameTwice
 
 export const SERVICE_GONE = 'This service no longer exists. Reload the page.'
 export const SERVICE_REFUSED = 'The service was not saved: a value was refused. Check the fields and save again.'

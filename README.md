@@ -45,7 +45,7 @@ Stack: Vite 8, React 19, TypeScript 6 strict, TanStack Router (code route tree),
 | `/instances/new` | New instance: engine, topology, environments, TLS, SRV host (MongoDB), parameters, notes and its nodes | the same guard as `/` |
 | `/instances/$id` | One instance: its fields, nodes and parameters, edit, delete, its management accounts and its application databases with their users (add, edit, delete in place, reveal a password, connection panel) | the same guard as `/` |
 | `/instances/$id/edit` | Edit an instance (its engine is shown, not changed) | the same guard as `/` |
-| `/engines/$engine` | One database engine (`mongodb`, `redis`, `postgres`, `mysql`): counts, versions, application databases | the same guard as `/` |
+| `/engines/$engine` | One database engine (`mongodb`, `redis`, `postgres`, `mysql`, `neo4j`, `qdrant`): counts, versions, application databases | the same guard as `/` |
 | `/audit` | Audit log: what was done and when, newest first (sort, action, entity and date filters, paging), each row opening its details | the same guard as `/` |
 | `/confirm-email?token=…` | Confirm an email change: the page behind the link mailed to the new address | none: it works signed in or out, and never asks the session restorer |
 | anything else | Page not found, with a link back | none |
@@ -581,6 +581,8 @@ passwords included, go with it; an application database that still uses it is `C
   | PostgreSQL | Standalone, Primary with standbys, High-availability cluster |
   | MySQL | Standalone, Source with replicas, Cluster (InnoDB, Galera, NDB) |
   | Redis | Standalone, Master with replicas, Sentinel, Redis Cluster |
+  | Neo4j | Standalone, Cluster |
+  | Qdrant | Standalone, Distributed cluster |
 
   Changing the engine puts a topology the new engine lacks back on standalone, and clears the role of every node and the name.
 - **The name** (`replicaSetName`) exists for a MongoDB replica set ("Replica set name") and for Redis Sentinel ("Master name": the name the Sentinels
@@ -596,7 +598,8 @@ passwords included, go with it; an application database that still uses it is `C
 - **A standalone instance has one node**, whatever the engine: the form offers no second one. Several already there (the topology was switched, or
   the instance was saved so before) stay, with a field error over the nodes, and are not sent until one is left.
 - **A node's role** is a choice, "No role" or one of those of the engine and topology (`src/instances/nodeRoles.ts`). The service keeps free text, so the
-  list is the web app's. Where failover is automatic, which node is primary changes by itself, so no such role is offered there.
+  list is the web app's. Where failover is automatic, which node is primary changes by itself, so no such role is offered there. A Neo4j cluster
+  offers both: primary and secondary are what a server is set up to host.
 
   | Layout | Roles (with the saved value where the label does not say it) |
   |---|---|
@@ -608,8 +611,9 @@ passwords included, go with it; an application database that still uses it is `C
   | MySQL cluster | Data node (`data`), Arbitrator, Router |
   | Redis master with replicas | Master, Replica |
   | Redis Sentinel | Data node (`data`), Sentinel |
+  | Neo4j cluster | Primary, Secondary |
 
-  Every standalone and a Redis Cluster have none, and the form then shows no role field. Changing the topology clears each role the new one does not
+  Every standalone, a Redis Cluster and a distributed Qdrant cluster (its nodes are peers) have none, and the form then shows no role field. Changing the topology clears each role the new one does not
   offer; changing the engine clears them all. A saved role the list lacks (an old one, or free text) is not lost: its node keeps offering it while the
   engine and topology are the saved ones, even where there is no other role, so that saving keeps it. The instance page shows the engine's label for a
   role, or the saved text for one the engine does not know.
@@ -700,6 +704,11 @@ Components are in `src/components/ssh/`, the rules, sentences and command inputs
 
 ## Application databases, their users and connection panels
 
+**Qdrant has no users** (`src/instances/words.ts`, `ENGINE_WORDS`): an account of a Qdrant instance, management or application, is one API key,
+so the pages call its `username` "Key name" and its `password` "API key", in the forms, the tables, the reveal and copy buttons, the connection
+panel and the refusals. It has no authentication database and no host part, and its application databases are **collections**. Every other
+engine says user, password and database. The service's fields keep their names, and the Neo4j and Qdrant connection outputs are qpanel-common's.
+
 The resource service's `appDatabase` module. `AppDatabases` (on `/instances/$id`, under the management accounts) lists the instance's databases, each with
 its users: add, rename and delete a database, add, edit and delete a user, one form open at a time, each change followed by a new read of the instance.
 A database's buttons, "Add user" first, stand at the top right of its card.
@@ -708,8 +717,9 @@ once whatever the number of its users; the service answers them as `AppDatabase.
 Deleting a database says its users, their passwords and their subdomain links go with it.
 
 - **A database's name** is checked against its engine before the service is asked (`src/databases/schemas.ts`, the service's rules): PostgreSQL up to 63
-  bytes, MySQL up to 64 characters, MongoDB up to 63 bytes with no space and none of `/ \ . " $ * < > : | ?`, Redis an index `0` to `15`; a NUL is refused
-  everywhere. A Redis Cluster has database `0` only: the form of a new database starts with it, says why, and takes nothing else, and a rename takes
+  bytes, MySQL up to 64 characters, MongoDB up to 63 bytes with no space and none of `/ \ . " $ * < > : | ?`, Neo4j 3 to 63 ASCII letters, digits,
+  `.` and `-` that start with a letter and not with `system` (sent in lower case), a Qdrant collection up to 255 characters with none of
+  `< > : " / \ | ? *` and no control character, Redis an index `0` to `15`; a NUL is refused everywhere. A Redis Cluster has database `0` only: the form of a new database starts with it, says why, and takes nothing else, and a rename takes
   only `0` too (a database saved there under another index stays until it is renamed). A name the instance already has is `CONFLICT` ("A database with
   this name already exists on the instance.").
 - **A user** has the fields of a management account (`AccountForm variant="user"`): username, authentication database (MongoDB), roles,

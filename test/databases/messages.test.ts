@@ -16,6 +16,7 @@ import {
   databaseCreateFailure,
   databaseDeleteFailure,
   DATABASES_LOAD_UNAVAILABLE,
+  databaseSentences,
   databaseUpdateFailure,
   LINK_GONE,
   LINK_UNAVAILABLE,
@@ -60,6 +61,35 @@ describe('the database sentences', () => {
   })
 })
 
+describe('the sentences of Qdrant', () => {
+  it('speak of collections and API keys', () => {
+    expect(databaseSentences('QDRANT')).toEqual({
+      databaseGone: 'This collection no longer exists. Reload the page.',
+      databaseRefused: 'The collection was not saved: its name was refused. Change it and save again.',
+      databaseNameTaken: 'A collection with this name already exists on the instance. Choose another name.',
+      databaseSaveUnavailable: 'Could not save the collection. Try again in a moment.',
+      databaseDeleteUnavailable: 'Could not delete the collection. Try again in a moment.',
+      userGone: 'This API key no longer exists. Reload the page.',
+      userRefused: 'The API key was not saved: a value was refused. Check the fields and save again.',
+      userNameTaken: 'An API key with this name already exists on the collection. Choose another key name.',
+      userSaveUnavailable: 'Could not save the API key. Try again in a moment.',
+      userDeleteUnavailable: 'Could not delete the API key. Try again in a moment.',
+      connectionUnwritable: 'These connection details cannot be written. Check the instance and the key name.'
+    })
+  })
+
+  it('are the ones each refusal answers', () => {
+    const sentences = databaseSentences('QDRANT')
+
+    expect(databaseCreateFailure(coded('CONFLICT'), 'QDRANT')).toBe(sentences.databaseNameTaken)
+    expect(databaseUpdateFailure(coded('NOT_FOUND'), 'QDRANT')).toBe(sentences.databaseGone)
+    expect(databaseDeleteFailure(coded('INTERNAL'), 'QDRANT')).toBe(sentences.databaseDeleteUnavailable)
+    expect(userCreateFailure(coded('CONFLICT'), 'QDRANT')).toBe(sentences.userNameTaken)
+    expect(userUpdateFailure(coded('NOT_FOUND'), 'QDRANT')).toBe(sentences.userGone)
+    expect(userDeleteFailure(coded('INTERNAL'), 'QDRANT')).toBe(sentences.userDeleteUnavailable)
+  })
+})
+
 describe('databaseCreateFailure', () => {
   it.each([
     ['BAD_USER_INPUT', DATABASE_REFUSED],
@@ -67,11 +97,11 @@ describe('databaseCreateFailure', () => {
     ['NOT_FOUND', INSTANCE_GONE],
     ['INTERNAL', DATABASE_SAVE_UNAVAILABLE]
   ])('answers %s with its own sentence', (code, sentence) => {
-    expect(databaseCreateFailure(coded(code))).toBe(sentence)
+    expect(databaseCreateFailure(coded(code), 'MONGODB')).toBe(sentence)
   })
 
   it.each([unreachable, undefined])('says "could not save" when there is no code', (error) => {
-    expect(databaseCreateFailure(error)).toBe(DATABASE_SAVE_UNAVAILABLE)
+    expect(databaseCreateFailure(error, 'MONGODB')).toBe(DATABASE_SAVE_UNAVAILABLE)
   })
 })
 
@@ -82,11 +112,11 @@ describe('databaseUpdateFailure', () => {
     ['NOT_FOUND', DATABASE_GONE],
     ['INTERNAL', DATABASE_SAVE_UNAVAILABLE]
   ])('answers %s with its own sentence', (code, sentence) => {
-    expect(databaseUpdateFailure(coded(code))).toBe(sentence)
+    expect(databaseUpdateFailure(coded(code), 'MONGODB')).toBe(sentence)
   })
 
   it.each([unreachable, undefined])('says "could not save" when there is no code', (error) => {
-    expect(databaseUpdateFailure(error)).toBe(DATABASE_SAVE_UNAVAILABLE)
+    expect(databaseUpdateFailure(error, 'MONGODB')).toBe(DATABASE_SAVE_UNAVAILABLE)
   })
 })
 
@@ -96,11 +126,11 @@ describe('databaseDeleteFailure', () => {
     ['CONFLICT', DATABASE_DELETE_UNAVAILABLE],
     ['INTERNAL', DATABASE_DELETE_UNAVAILABLE]
   ])('answers %s with its own sentence', (code, sentence) => {
-    expect(databaseDeleteFailure(coded(code))).toBe(sentence)
+    expect(databaseDeleteFailure(coded(code), 'MONGODB')).toBe(sentence)
   })
 
   it.each([unreachable, undefined])('says "could not delete" when there is no code', (error) => {
-    expect(databaseDeleteFailure(error)).toBe(DATABASE_DELETE_UNAVAILABLE)
+    expect(databaseDeleteFailure(error, 'MONGODB')).toBe(DATABASE_DELETE_UNAVAILABLE)
   })
 })
 
@@ -111,11 +141,11 @@ describe('userCreateFailure', () => {
     ['NOT_FOUND', DATABASE_GONE],
     ['INTERNAL', USER_SAVE_UNAVAILABLE]
   ])('answers %s with its own sentence', (code, sentence) => {
-    expect(userCreateFailure(coded(code))).toBe(sentence)
+    expect(userCreateFailure(coded(code), 'MONGODB')).toBe(sentence)
   })
 
   it.each([unreachable, undefined])('says "could not save" when there is no code', (error) => {
-    expect(userCreateFailure(error)).toBe(USER_SAVE_UNAVAILABLE)
+    expect(userCreateFailure(error, 'MONGODB')).toBe(USER_SAVE_UNAVAILABLE)
   })
 })
 
@@ -126,11 +156,11 @@ describe('userUpdateFailure', () => {
     ['NOT_FOUND', USER_GONE],
     ['INTERNAL', USER_SAVE_UNAVAILABLE]
   ])('answers %s with its own sentence', (code, sentence) => {
-    expect(userUpdateFailure(coded(code))).toBe(sentence)
+    expect(userUpdateFailure(coded(code), 'MONGODB')).toBe(sentence)
   })
 
   it.each([unreachable, undefined])('says "could not save" when there is no code', (error) => {
-    expect(userUpdateFailure(error)).toBe(USER_SAVE_UNAVAILABLE)
+    expect(userUpdateFailure(error, 'MONGODB')).toBe(USER_SAVE_UNAVAILABLE)
   })
 })
 
@@ -140,11 +170,11 @@ describe('userDeleteFailure', () => {
     ['CONFLICT', USER_DELETE_UNAVAILABLE],
     ['INTERNAL', USER_DELETE_UNAVAILABLE]
   ])('answers %s with its own sentence', (code, sentence) => {
-    expect(userDeleteFailure(coded(code))).toBe(sentence)
+    expect(userDeleteFailure(coded(code), 'MONGODB')).toBe(sentence)
   })
 
   it.each([unreachable, undefined])('says "could not delete" when there is no code', (error) => {
-    expect(userDeleteFailure(error)).toBe(USER_DELETE_UNAVAILABLE)
+    expect(userDeleteFailure(error, 'MONGODB')).toBe(USER_DELETE_UNAVAILABLE)
   })
 })
 

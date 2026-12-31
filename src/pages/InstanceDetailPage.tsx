@@ -21,6 +21,7 @@ import { ENGINE_LABEL, hasSrvHost, nameFieldOf, topologyLabel } from '@/instance
 import { addressesText, environmentsText } from '@/instances/labels'
 import { instanceDeleteFailure, instanceLoadFailure } from '@/instances/messages'
 import { nodeRoleText } from '@/instances/nodeRoles'
+import { ENGINE_WORDS } from '@/instances/words'
 import { EMPTY_CELL } from '@/lib/format'
 import { useErrorToast } from '@/lib/useErrorToast'
 
@@ -115,7 +116,7 @@ export const InstanceDetailPage = () => {
           <DeleteButton
             action="Delete instance"
             title="Delete this instance?"
-            description="Deleting this instance also deletes its nodes and its management accounts, with their stored passwords. This cannot be undone."
+            description={`Deleting this instance also deletes its nodes and its management accounts, with their stored ${ENGINE_WORDS[saved.engine].secret}s. This cannot be undone.`}
             onConfirm={() => void remove()}
           />
         </div>

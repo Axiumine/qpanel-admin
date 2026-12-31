@@ -16,6 +16,7 @@ import { IconLink, IconPen, IconUnlink, IconUserPlus } from '@/components/ui/ico
 import { OneLine } from '@/components/ui/OneLine'
 import { CREATED_NOT_LINKED, linkFailure, unlinkFailure } from '@/databases/messages'
 import { ENGINE_LABEL } from '@/instances/engines'
+import { ENGINE_WORDS, PLAIN_WORDS } from '@/instances/words'
 import { focusFirstField } from '@/lib/focusFirstField'
 import { useToasts } from '@/lib/toasts'
 import { useOneEditor } from '@/lib/useOneEditor'
@@ -153,6 +154,9 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
         <CredentialTable
           label={`Database users of ${subdomain.unicodeFqdn}`}
           kind="user"
+          // Users of several engines: the columns are named as for any, each row's secret as its engine calls it.
+          words={PLAIN_WORDS}
+          wordsOfRow={(user) => ENGINE_WORDS[user.engine]}
           rows={users}
           nameOf={nameOf}
           columns={linkedUserColumns()}
@@ -165,8 +169,8 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
           actions={(user) => (
             <>
               <IconButton
-                label={`Edit user ${user.username} of ${user.databaseName} on ${subdomain.unicodeFqdn}`}
-                tooltip="Edit user"
+                label={`Edit ${ENGINE_WORDS[user.engine].user} ${user.username} of ${user.databaseName} on ${subdomain.unicodeFqdn}`}
+                tooltip={`Edit ${ENGINE_WORDS[user.engine].user}`}
                 onClick={() => {
                   open({ idUser: user.id })
                 }}
@@ -174,8 +178,8 @@ export const SubdomainDatabases = ({ subdomain, users, onChanged }: SubdomainDat
                 <IconPen />
               </IconButton>
               <IconButton
-                label={`Unlink user ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
-                tooltip="Unlink user"
+                label={`Unlink ${ENGINE_WORDS[user.engine].user} ${user.username} of ${user.databaseName} from ${subdomain.unicodeFqdn}`}
+                tooltip={`Unlink ${ENGINE_WORDS[user.engine].user}`}
                 onClick={() => void unlink(user.id)}
               >
                 <IconUnlink />

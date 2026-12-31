@@ -1189,8 +1189,16 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                       value="MySQL"
                     />
                     <option
+                      label="Neo4j"
+                      value="Neo4j"
+                    />
+                    <option
                       label="PostgreSQL"
                       value="PostgreSQL"
+                    />
+                    <option
+                      label="Qdrant"
+                      value="Qdrant"
                     />
                     <option
                       label="Redis"
@@ -1494,6 +1502,86 @@ exports[`the pages > shows the dashboard to a signed-in admin 1`] = `
                   data-label="Shared"
                 >
                   44 / 45
+                </td>
+              </tr>
+              <tr
+                class="border-b border-line last:border-b-0"
+              >
+                <th
+                  class="px-2 py-2 @3xl:px-3 font-medium"
+                  scope="row"
+                >
+                  Neo4j
+                </th>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Development"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Testing"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Staging"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Production"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Shared"
+                >
+                  —
+                </td>
+              </tr>
+              <tr
+                class="border-b border-line last:border-b-0"
+              >
+                <th
+                  class="px-2 py-2 @3xl:px-3 font-medium"
+                  scope="row"
+                >
+                  Qdrant
+                </th>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Development"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Testing"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Staging"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Production"
+                >
+                  —
+                </td>
+                <td
+                  class="px-2 py-2 @3xl:px-3 whitespace-nowrap"
+                  data-label="Shared"
+                >
+                  —
                 </td>
               </tr>
             </tbody>

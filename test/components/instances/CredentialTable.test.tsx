@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ListedCredential } from '@/components/instances/CredentialTable'
 import { CredentialTable } from '@/components/instances/CredentialTable'
 import { ToastProvider } from '@/components/ui/ToastProvider'
+import { PLAIN_WORDS } from '@/instances/words'
 
 import { cellsOf, columnsOf, credentialRow } from '../../helpers/credentials'
 import { stubGraphQL } from '../../helpers/graphql'
@@ -34,6 +35,7 @@ const mount = (rows: readonly Row[] = ROWS, connectionsOpen?: boolean) =>
       <CredentialTable
         label="Credentials"
         kind="user"
+        words={PLAIN_WORDS}
         rows={rows}
         nameOf={(credential) => `${credential.username} there`}
         columns={[{ header: 'Place', value: (credential) => credential.place, cell: (credential) => credential.place }]}
@@ -141,6 +143,7 @@ describe('CredentialTable', () => {
         <CredentialTable
           label="Credentials"
           kind="user"
+          words={PLAIN_WORDS}
           rows={[row(1)]}
           nameOf={(credential) => credential.username}
           columns={[{ header: 'Place', sizing: 'w-[30%]', value: () => null, cell: (credential) => credential.place }]}

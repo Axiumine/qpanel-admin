@@ -2,6 +2,7 @@ import { FilterRow } from '@/components/ui/FilterRow'
 import { SortableHeader } from '@/components/ui/SortableHeader'
 import { ENVIRONMENT_LABEL, type EnvironmentName, ENVIRONMENTS } from '@/domains/environment'
 import { ENGINE_LABEL, type EngineName } from '@/instances/engines'
+import { capitalised, type EngineWords, PLAIN_WORDS } from '@/instances/words'
 import { EMPTY_CELL, formatNumber } from '@/lib/format'
 import { useFilteredRows } from '@/lists/useFilteredRows'
 import { useSortedRows } from '@/lists/useSortedRows'
@@ -42,13 +43,15 @@ interface AppDatabaseGridProps {
   rows: readonly AppDatabaseRow[]
   /** The engines to show, a line each. */
   engines: readonly EngineName[]
+  /** What the caption calls them: an engine's words on its own page, the plain ones for several engines. */
+  words?: EngineWords
 }
 
 /**
  * How many application databases and database users there are, by engine and by environment. A column of figures sorts the engines by
  * the databases, then by the users (the numbers in the cell's text compare as numbers), and filters them by the databases.
  */
-export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
+export const AppDatabaseGrid = ({ rows, engines, words = PLAIN_WORDS }: AppDatabaseGridProps) => {
   const { filters, values, onFilter, filtered } = useFilteredRows(engines, {
     Engine: { kind: 'choice', of: (engine) => ENGINE_LABEL[engine] },
     ...Object.fromEntries(
@@ -70,7 +73,7 @@ export const AppDatabaseGrid = ({ rows, engines }: AppDatabaseGridProps) => {
         className="stacked w-full text-left text-xs @3xl:text-sm"
       >
         <caption className="pb-2 text-left text-xs text-ink-muted">
-          Databases / users. Shared: instances that serve more than one environment. A filter counts the databases.
+          {`${capitalised(words.databases)} / ${words.users}. Shared: instances that serve more than one environment. A filter counts the ${words.databases}.`}
         </caption>
         <thead>
           <tr className="border-b border-line">

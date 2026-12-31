@@ -12,6 +12,7 @@ import { databaseNameHint, databaseNameSchema, newDatabaseInput } from '@/databa
 import type { NewUserDraft } from '@/domains/drafts'
 import { draftUserSchema, newDatabaseClash } from '@/domains/drafts'
 import { useInstanceDatabases } from '@/instances/options'
+import { ENGINE_WORDS } from '@/instances/words'
 
 type Instance = NonNullable<ReturnType<typeof useInstanceDatabases>['instance']>
 type Database = Instance['appDatabases'][number]
@@ -60,7 +61,12 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
     const nameOf = (name: string) => `${values.username} of ${name} on ${chosen.name}`
 
     if (database !== undefined) {
-      onAdd({ name: nameOf(database.name), roles: values.roles, input: { idAppDatabase: database.id, ...values } })
+      onAdd({
+        name: nameOf(database.name),
+        engine: chosen.engine,
+        roles: values.roles,
+        input: { idAppDatabase: database.id, ...values }
+      })
       return null
     }
 
@@ -74,7 +80,12 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
 
     if (clash !== null) return refuseName(clash)
 
-    onAdd({ name: nameOf(name), roles: values.roles, input: { newDatabase: { idDbInstance: chosen.id, name }, ...values } })
+    onAdd({
+      name: nameOf(name),
+      engine: chosen.engine,
+      roles: values.roles,
+      input: { newDatabase: { idDbInstance: chosen.id, name }, ...values }
+    })
     return null
   }
 
@@ -92,6 +103,7 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
         <>
           <div className="field-grid">
             <DatabaseSelect
+              engine={instance.engine}
               databases={instance.appDatabases}
               value={choice}
               onChange={(value) => {
@@ -100,7 +112,7 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
             />
             {choice === NEW_DATABASE ? (
               <TextField
-                label="Database name"
+                label={`${ENGINE_WORDS[instance.engine].databaseLabel} name`}
                 autoComplete="off"
                 hint={databaseNameHint(instance)}
                 error={nameProblem}
@@ -121,7 +133,7 @@ export const NewUserDraftForm = ({ listed, onAdd, onCancel }: NewUserDraftFormPr
               schema={database === undefined ? undefined : draftUserSchema(instance.engine, database, listed)}
               initialRoles={[]}
               hasPassword={false}
-              submitLabel="Save this user"
+              submitLabel={`Save this ${ENGINE_WORDS[instance.engine].user}`}
               onSave={(values) => Promise.resolve(add(instance, database, values))}
             />
           )}

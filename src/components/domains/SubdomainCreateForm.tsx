@@ -19,6 +19,7 @@ import { SUBDOMAIN_LIST_MAX } from '@/domains/limits'
 import { LINKED_DRAFT_TWICE, SUBDOMAIN_EXISTS } from '@/domains/messages'
 import type { ServiceFormValues, SubdomainFormInput, SubdomainFormValues } from '@/domains/schemas'
 import { subdomainSchema } from '@/domains/schemas'
+import { ENGINE_WORDS } from '@/instances/words'
 import { focusFirstField } from '@/lib/focusFirstField'
 import { takenField, useSaveFailure } from '@/lib/useSaveFailure'
 import { useServerOptions } from '@/servers/options'
@@ -251,7 +252,11 @@ export const SubdomainCreateForm = ({ domainName, billable, onSave, onCancel }: 
               >
                 <span className="flex flex-wrap items-center gap-2 text-sm">
                   {user.name}
-                  <Badge tone="neutral">{user.input.newDatabase ? 'New user and database' : 'New user'}</Badge>
+                  <Badge tone="neutral">
+                    {user.input.newDatabase
+                      ? `New ${ENGINE_WORDS[user.engine].user} and ${ENGINE_WORDS[user.engine].database}`
+                      : `New ${ENGINE_WORDS[user.engine].user}`}
+                  </Badge>
                 </span>
                 <p className="text-sm text-ink-muted">{rolesText(user.roles)}</p>
               </DraftItem>
