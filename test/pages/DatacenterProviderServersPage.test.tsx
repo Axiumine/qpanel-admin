@@ -40,7 +40,10 @@ describe('the servers of a datacenter provider', () => {
     const stub = await open({ ProviderServers: serversPage([inDatacenter(1), inDatacenter(2)]) })
 
     expect(screen.getByRole('heading', { level: 1, name: 'Servers of Provider 1' })).toBeInTheDocument()
-    expect(names()).toEqual(['server-1', 'server-2'])
+    // The ISO image comes first, which none of these has.
+    expect(names()).toEqual(['—', '—'])
+    expect(rowOf('server-1')).toBeInTheDocument()
+    expect(rowOf('server-2')).toBeInTheDocument()
     expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
