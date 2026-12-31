@@ -67,6 +67,12 @@ describe('the addresses of the server page', () => {
       expect(header.closest('tr')?.querySelector('svg')).not.toBeNull()
   })
 
+  it('orders an IPv6 address written with all its groups among the shortened ones', async () => {
+    await open({ publicIpv6: ['2001:db8:1:2:3:4:5:6', '2001:db8::2', 'fd00::1'] })
+
+    expect(lines().map(([address]) => address)).toEqual(['2001:db8::2', '2001:db8:1:2:3:4:5:6', 'fd00::1'])
+  })
+
   it('filters by what is typed in a column', async () => {
     await open({ publicIpv4: ['203.0.113.5'], privateIpv4: ['10.0.0.5'] })
 
