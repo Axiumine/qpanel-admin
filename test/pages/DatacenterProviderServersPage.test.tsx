@@ -8,6 +8,7 @@ import { SERVERS_LOAD_UNAVAILABLE } from '@/servers/messages'
 import { columnsOf } from '../helpers/credentials'
 import { datacenterProviderDetail, datacenterProvidersPage } from '../helpers/datacenters'
 import { type GraphQLReplies, refusedWithCode, stubGraphQL } from '../helpers/graphql'
+import { instanceRows, instancesPage } from '../helpers/instances'
 import { describeListFiltering } from '../helpers/listFiltering'
 import { itWalksThePages } from '../helpers/listPaging'
 import { describeListSorting } from '../helpers/listSorting'
@@ -22,7 +23,9 @@ const PATH = '/datacenter-providers/prov-1/servers'
 const inDatacenter = (number: number, overrides: Record<string, unknown> = {}) =>
   serverRow(number, { idDatacenter: `dc-${String(number)}`, datacenterName: `Datacenter ${String(number)}`, ...overrides })
 
-const stubPage = (replies: GraphQLReplies) => stubGraphQL({ DatacenterProvider: datacenterProviderDetail(1), ...replies })
+// The instances are left unanswered unless a test is about them, so that the one table on the page is that of the servers.
+const stubPage = (replies: GraphQLReplies) =>
+  stubGraphQL({ DatacenterProvider: datacenterProviderDetail(1), DbInstances: { pending: true }, ...replies })
 
 const open = async (replies: GraphQLReplies) => {
   const stub = stubPage(replies)
@@ -37,7 +40,10 @@ describe('the servers of a datacenter provider', () => {
     const stub = await open({ ProviderServers: serversPage([inDatacenter(1), inDatacenter(2)]) })
 
     expect(screen.getByRole('heading', { level: 1, name: 'Servers of Provider 1' })).toBeInTheDocument()
-    expect(names()).toEqual(['server-1', 'server-2'])
+    // The ISO image comes first, which none of these has.
+    expect(names()).toEqual(['—', '—'])
+    expect(rowOf('server-1')).toBeInTheDocument()
+    expect(rowOf('server-2')).toBeInTheDocument()
     expect(screen.queryByText('Loading the servers…')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
@@ -52,6 +58,7 @@ describe('the servers of a datacenter provider', () => {
     const stub = stubGraphQL({
       DatacenterProvider: [datacenterProviderDetail(1), datacenterProviderDetail(1, { name: 'Renamed' })],
       ProviderServers: serversPage([]),
+      DbInstances: { pending: true },
       DatacenterProviders: datacenterProvidersPage([])
     })
     const { router } = await renderRoute(PATH)
@@ -67,14 +74,44 @@ describe('the servers of a datacenter provider', () => {
   it('shows each server with its note, its datacenter and the created day, linked to both pages', async () => {
     await open({ ProviderServers: serversPage([inDatacenter(1, { notes: 'rack 3' })]) })
 
-    expect(columnsOf(table())).toEqual(['Name', 'Datacenter', 'Purchased'])
+    expect(columnsOf(table())).toEqual(['ISO image', 'Name', 'Datacenter', 'CPUs', 'RAM', 'Disks', 'Purchased', 'Actions'])
     expect(
       within(rowOf('server-1'))
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    ).toEqual(['server-1rack 3', 'Datacenter 1', '28/11/2026'])
+    ).toEqual(['—', 'server-1rack 3', 'Datacenter 1', '—', '—', '—', '28/11/2026', ''])
     expect(screen.getByRole('link', { name: 'server-1' })).toHaveAttribute('href', '/servers/srv-1')
     expect(screen.getByRole('link', { name: 'Datacenter 1' })).toHaveAttribute('href', '/datacenters/dc-1')
+  })
+
+  it('edits, deletes and opens the SSH access of a server from its line', async () => {
+    const stub = await open({
+      ProviderServers: serversPage([inDatacenter(1)]),
+      DeleteServer: { data: { deleteServer: true } }
+    })
+
+    expect(screen.getByRole('link', { name: 'SSH access of server-1' })).toHaveAttribute('href', '/servers/srv-1')
+    expect(screen.getByRole('button', { name: 'Edit server server-1' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete server server-1' }))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete server' }))
+
+    await waitFor(() => {
+      expect(listCalls(stub.calls)).toHaveLength(2)
+    })
+  })
+
+  it('lists the instances with a node in a datacenter of the provider under the servers', async () => {
+    const stub = await open({ ProviderServers: serversPage([]), DbInstances: instancesPage(instanceRows(1, 2)) })
+    const instances = within(screen.getByRole('region', { name: 'Instances' }))
+
+    expect(await instances.findByRole('link', { name: 'Instance 2' })).toHaveAttribute('href', '/instances/ins-2')
+    expect(stub.calls.find((call) => call.operationName === 'DbInstances')?.variables).toStrictEqual({
+      idDatacenterProvider: 'prov-1',
+      sort: [],
+      limit: 25,
+      offset: 0
+    })
   })
 
   it('says it is loading the provider until it is read', async () => {
@@ -133,8 +170,12 @@ describe('the servers of a datacenter provider', () => {
     table,
     open: (total = 25) => open({ ProviderServers: serversPage([inDatacenter(1)], total) }),
     columns: [
+      ['ISO image', 'ISO_IMAGE'],
       ['Name', 'NAME'],
       ['Datacenter', 'DATACENTER_NAME'],
+      ['CPUs', 'CPU_COUNT'],
+      ['RAM', 'RAM_GB'],
+      ['Disks', 'DISK_GB'],
       ['Purchased', 'CREATED_AT']
     ],
     first: ['Name', 'NAME'],
