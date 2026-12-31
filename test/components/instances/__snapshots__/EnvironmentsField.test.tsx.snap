@@ -12,6 +12,13 @@ exports[`EnvironmentsField > puts the error in the place of the hint, announced,
     >
       Environments
     </legend>
+    <p
+      class="text-xs text-danger"
+      id=":id-0:"
+      role="alert"
+    >
+      Choose at least one environment.
+    </p>
     <label
       class="flex items-center gap-2 text-sm"
     >
@@ -64,13 +71,6 @@ exports[`EnvironmentsField > puts the error in the place of the hint, announced,
       />
       Production
     </label>
-    <p
-      class="text-xs text-danger"
-      id=":id-0:"
-      role="alert"
-    >
-      Choose at least one environment.
-    </p>
   </fieldset>
 </div>
 `;
@@ -86,6 +86,12 @@ exports[`EnvironmentsField > says what to choose, calmly, while nothing is wrong
     >
       Environments
     </legend>
+    <p
+      class="text-xs text-ink-muted"
+      id=":id-0:"
+    >
+      Choose every environment the instance serves.
+    </p>
     <label
       class="flex items-center gap-2 text-sm"
     >
@@ -138,12 +144,6 @@ exports[`EnvironmentsField > says what to choose, calmly, while nothing is wrong
       />
       Production
     </label>
-    <p
-      class="text-xs text-ink-muted"
-      id=":id-0:"
-    >
-      Choose every environment the instance serves.
-    </p>
   </fieldset>
 </div>
 `;

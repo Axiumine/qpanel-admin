@@ -1,11 +1,13 @@
 import type { ServerAddresses } from '@axiumine/qpanel-common/connection/defaults'
 import { defaultNodePort, defaultServerAddress } from '@axiumine/qpanel-common/connection/defaults'
 import { useLayoutEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
+import { Button } from '@/components/ui/Button'
 import { ErrorToast } from '@/components/ui/ErrorToast'
 import { IconButton } from '@/components/ui/IconButton'
-import { IconPlus, IconTrash } from '@/components/ui/icons'
+import { IconTrash } from '@/components/ui/icons'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
 import type { Option } from '@/domains/options'
@@ -37,8 +39,10 @@ interface Defaults {
 /**
  * The host and port pairs of a node: one row to start with, more on request. A blank part is the default, which the field shows.
  * The component is keyed by the node's place, so that a moved node reads the rows of its new place.
+ *
+ * The button that adds a pair is drawn in `addSlot`, the card's title row, and belongs here: this component holds the list.
  */
-const AddressFields = ({ index, defaults }: { index: number; defaults: Defaults }) => {
+const AddressFields = ({ index, defaults, addSlot }: { index: number; defaults: Defaults; addSlot: HTMLElement | null }) => {
   const {
     register,
     control,
@@ -51,14 +55,14 @@ const AddressFields = ({ index, defaults }: { index: number; defaults: Defaults 
     <div className="flex min-w-0 flex-2 basis-80 flex-col gap-2">
       {addresses.fields.map((field, row) => {
         const problems = errors.nodes?.[index]?.addresses?.[row]
-        // The first row is named after the node alone, the next ones after their place too.
+        // The first row has no number, the next ones their place.
         const place = row === 0 ? '' : ` ${String(row + 1)}`
 
         return (
           <div key={field.id} className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <TextField
-                label={`Node ${number} IP${place}`}
+                label={`IP${place}`}
                 autoComplete="off"
                 placeholder={defaults.host}
                 error={problems?.host?.message}
@@ -67,7 +71,7 @@ const AddressFields = ({ index, defaults }: { index: number; defaults: Defaults 
             </div>
             <div className="w-28 shrink-0">
               <TextField
-                label={`Node ${number} port${place}`}
+                label={`Port${place}`}
                 autoComplete="off"
                 inputMode="numeric"
                 placeholder={defaults.port}
@@ -92,19 +96,21 @@ const AddressFields = ({ index, defaults }: { index: number; defaults: Defaults 
           </div>
         )
       })}
-      <div className="flex items-center gap-2">
-        <IconButton
-          label={`Add address to node ${number}`}
-          tooltip="Add IP and port"
-          disabled={addresses.fields.length >= ADDRESSES_MAX}
-          onClick={() => {
-            addresses.append(EMPTY_ADDRESS)
-          }}
-        >
-          <IconPlus />
-        </IconButton>
-        <p className="text-xs text-ink-muted">Write an IP or a port only if it differs from the default.</p>
-      </div>
+      <p className="text-xs text-ink-muted">Write an IP or a port only if it differs from the default.</p>
+      {addSlot === null
+        ? null
+        : createPortal(
+            <Button
+              variant="ghost"
+              disabled={addresses.fields.length >= ADDRESSES_MAX}
+              onClick={() => {
+                addresses.append(EMPTY_ADDRESS)
+              }}
+            >
+              Add IP
+            </Button>,
+            addSlot
+          )}
     </div>
   )
 }
@@ -112,6 +118,8 @@ const AddressFields = ({ index, defaults }: { index: number; defaults: Defaults 
 interface NodeServerFieldsProps {
   /** The place of the node in the list. */
   index: number
+  /** Where the button that adds an IP and port is drawn: `null` until the card's title row is on the page. */
+  addSlot: HTMLElement | null
   /** The servers the saved nodes name. */
   saved?: readonly SavedServer[] | undefined
   /** Told of each server the picker lists: the form's schema needs its addresses. */
@@ -121,7 +129,13 @@ interface NodeServerFieldsProps {
 /**
  * The fields of one datacenter's choice. The list is drawn anew when the servers arrive, so that a saved server is selected in it.
  */
-const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFieldsProps & { idDatacenter: string }) => {
+const ServerRow = ({
+  index,
+  idDatacenter,
+  addSlot,
+  saved,
+  onServerListed
+}: NodeServerFieldsProps & { idDatacenter: string }) => {
   const {
     register,
     control,
@@ -163,7 +177,7 @@ const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFie
         <div className="min-w-0 flex-1 basis-48">
           <SelectField
             key={servers?.total}
-            label={`Node ${String(index + 1)} host`}
+            label="Host"
             hint={hint()}
             error={errors.nodes?.[index]?.idServer?.message}
             // Whether a blank IP will do depends on the server: the IPs are checked again with it.
@@ -180,6 +194,7 @@ const ServerRow = ({ index, idDatacenter, saved, onServerListed }: NodeServerFie
         <AddressFields
           key={index}
           index={index}
+          addSlot={addSlot}
           defaults={{ host: address ?? undefined, port: String(defaultNodePort(ENGINE_KEY[engine], nodeRole)) }}
         />
       </div>

@@ -33,7 +33,7 @@ export const NodeRoleField = ({ index, initial }: NodeRoleFieldProps) => {
 
   return (
     <SelectField
-      label={`Node ${String(index + 1)} role`}
+      label="Role"
       hint="Optional. What this server does."
       error={errors.nodes?.[index]?.nodeRole?.message}
       {...register(`nodes.${index}.nodeRole`)}

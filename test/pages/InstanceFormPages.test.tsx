@@ -41,23 +41,30 @@ const SERVERS = serversPage([serverRow(1, { name: 'web-1', privateIpv4: ['10.0.0
 const created = { data: { createDbInstance: { id: 'ins-9' } } }
 const updated = { data: { updateDbInstance: { id: 'ins-1' } } }
 
-const choose = (label: string, value: string) => {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+/** The card of a node, by its title. */
+const card = (number: number) => within(screen.getByRole('group', { name: `Node ${String(number)}` }))
+
+/** A field of a node's card: the card's title says which node, the field's label does not. */
+const nodeField = (number: number, label: string) => card(number).getByLabelText(label)
+
+/** A field by its label on the page, or the field itself. */
+const control = (field: string | HTMLElement) => (typeof field === 'string' ? screen.getByLabelText(field) : field)
+
+const choose = (field: string | HTMLElement, value: string) => {
+  fireEvent.change(control(field), { target: { value } })
 }
 
-const optionsOf = (label: string) =>
-  within(screen.getByLabelText(label))
+const optionsOf = (field: string | HTMLElement) =>
+  within(control(field))
     .getAllByRole('option')
     .map((option) => option.textContent)
 
 /** Chooses the server of a node, once the servers of its datacenter are listed. */
 const chooseServer = async (number: number, id = 'srv-1') => {
-  const label = `Node ${String(number)} host`
-
   await waitFor(() => {
-    expect(optionsOf(label)).toContain('web-1')
+    expect(optionsOf(nodeField(number, 'Host'))).toContain('web-1')
   })
-  choose(label, id)
+  choose(nodeField(number, 'Host'), id)
 }
 
 /**
@@ -65,11 +72,11 @@ const chooseServer = async (number: number, id = 'srv-1') => {
  * A role is a value of the layout's list: give one only where it is.
  */
 const fillNode = async (number: number, datacenter: string, host: string, port: string, role = '') => {
-  choose(`Node ${String(number)} datacenter`, datacenter)
+  choose(nodeField(number, 'Datacenter'), datacenter)
   await chooseServer(number)
-  fill(`Node ${String(number)} IP`, host)
-  fill(`Node ${String(number)} port`, port)
-  if (role !== '') choose(`Node ${String(number)} role`, role)
+  choose(nodeField(number, 'IP'), host)
+  choose(nodeField(number, 'Port'), port)
+  if (role !== '') choose(nodeField(number, 'Role'), role)
 }
 
 /** The operations asked for, the lists of the servers of a node's datacenter aside. */
@@ -77,7 +84,7 @@ const asked = (stub: ReturnType<typeof stubGraphQL>) =>
   stub.calls.map((call) => call.operationName).filter((name) => name !== 'NodeServers')
 
 const noRoleChoice = (number: number) => {
-  expect(screen.queryByLabelText(`Node ${String(number)} role`)).not.toBeInTheDocument()
+  expect(card(number).queryByLabelText('Role')).not.toBeInTheDocument()
 }
 
 /** What the last request of this operation sent as its input. */
@@ -148,6 +155,22 @@ describe('the new instance page', () => {
     expect(stub.calls[0]).toMatchObject({ url: ENDPOINT.adminResource, authorization: 'Bearer access:tok-1' })
   })
 
+  it('puts the TLS switch beside the environments', async () => {
+    await openNew()
+    const row = screen.getByRole('group', { name: 'Environments' }).parentElement
+
+    expect(row).toHaveClass('col-span-full', 'flex', 'flex-wrap', 'items-start', 'gap-x-8', 'gap-y-4')
+    expect(screen.getByLabelText('Uses TLS').closest('label')?.parentElement).toBe(row)
+  })
+
+  it('puts the button that adds a parameter on the line of the title', async () => {
+    await openNew()
+    const title = screen.getByRole('heading', { level: 2, name: 'Parameters' })
+
+    expect(title.parentElement).toHaveClass('flex', 'items-center', 'justify-between', 'gap-2')
+    expect(title.nextElementSibling).toBe(screen.getByRole('button', { name: 'Add parameter' }))
+  })
+
   it('offers the engines, the environments and the topologies of the engine', async () => {
     await openNew()
 
@@ -158,7 +181,7 @@ describe('the new instance page', () => {
         .map((box) => box.closest('label')?.textContent)
     ).toEqual(ENVIRONMENT_NAMES)
     expect(optionsOf('Topology')).toEqual(['Standalone', 'Primary with standbys', 'High-availability cluster'])
-    expect(optionsOf('Node 1 datacenter')).toEqual(['Choose a datacenter', 'Hetzner FSN1', 'Home rack'])
+    expect(optionsOf(nodeField(1, 'Datacenter'))).toEqual(['Choose a datacenter', 'Hetzner FSN1', 'Home rack'])
   })
 
   describe('the datacenters of the nodes', () => {
@@ -183,13 +206,13 @@ describe('the new instance page', () => {
     it('says how many are listed when there are more than the list holds', async () => {
       await openNew({ DatacenterOptions: datacenterOptionsPage([{ id: 'dc-1', name: 'Hetzner FSN1' }], 150) })
 
-      expect(screen.getByLabelText('Node 1 datacenter')).toHaveAccessibleDescription('Only the first 1 of 150 are listed.')
+      expect(nodeField(1, 'Datacenter')).toHaveAccessibleDescription('Only the first 1 of 150 are listed.')
     })
 
     it('says nothing when they are all listed', async () => {
       await openNew()
 
-      expect(screen.getByLabelText('Node 1 datacenter')).not.toHaveAccessibleDescription()
+      expect(nodeField(1, 'Datacenter')).not.toHaveAccessibleDescription()
     })
   })
 
@@ -389,19 +412,19 @@ describe('the new instance page', () => {
       await openNew()
       choose('Topology', 'REPLICA_SET')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
-      expect(screen.getByLabelText('Node 2 datacenter')).toHaveFocus()
+      expect(nodeField(2, 'Datacenter')).toHaveFocus()
 
       choose('Engine', engine)
       choose('Topology', topology)
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toEqual(['No role', ...roles])
+        expect(optionsOf(nodeField(1, 'Role'))).toEqual(['No role', ...roles])
       })
-      expect(optionsOf('Node 2 role')).toEqual(['No role', ...roles])
-      expect(screen.getByLabelText('Node 1 role').tagName).toBe('SELECT')
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
-      expect(screen.getByLabelText('Node 1 role')).toHaveAccessibleDescription('Optional. What this server does.')
+      expect(optionsOf(nodeField(2, 'Role'))).toEqual(['No role', ...roles])
+      expect(nodeField(1, 'Role').tagName).toBe('SELECT')
+      expect(nodeField(1, 'Role')).toHaveValue('')
+      expect(nodeField(2, 'Role')).toHaveValue('')
+      expect(nodeField(1, 'Role')).toHaveAccessibleDescription('Optional. What this server does.')
     })
 
     it.each([
@@ -430,7 +453,7 @@ describe('the new instance page', () => {
       await fillValid()
       choose('Engine', 'MONGODB')
       choose('Topology', 'SHARDED')
-      choose('Node 1 role', 'mongos')
+      choose(nodeField(1, 'Role'), 'mongos')
 
       press('Save new instance')
 
@@ -442,18 +465,18 @@ describe('the new instance page', () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       await fillValid()
       choose('Topology', 'REPLICA_SET')
-      choose('Node 1 role', 'replica')
+      choose(nodeField(1, 'Role'), 'replica')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       await fillNode(2, 'dc-2', 'db2.example.test', '5433', 'primary')
 
       choose('Engine', 'MYSQL')
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toContain('Source')
+        expect(optionsOf(nodeField(1, 'Role'))).toContain('Source')
       })
       expect(screen.getByLabelText('Topology')).toHaveValue('REPLICA_SET')
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
+      expect(nodeField(1, 'Role')).toHaveValue('')
+      expect(nodeField(2, 'Role')).toHaveValue('')
       press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null, null])
@@ -463,17 +486,17 @@ describe('the new instance page', () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       await fillValid()
       choose('Topology', 'REPLICA_SET')
-      choose('Node 1 role', 'primary')
+      choose(nodeField(1, 'Role'), 'primary')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       await fillNode(2, 'dc-2', 'db2.example.test', '5433', 'proxy')
 
       choose('Topology', 'CLUSTER')
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toEqual(['No role', 'Data node', 'Witness', 'Proxy'])
+        expect(optionsOf(nodeField(1, 'Role'))).toEqual(['No role', 'Data node', 'Witness', 'Proxy'])
       })
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('proxy')
+      expect(nodeField(1, 'Role')).toHaveValue('')
+      expect(nodeField(2, 'Role')).toHaveValue('proxy')
       press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
       expect(sentInput(stub).nodes.map((sent) => sent.nodeRole)).toEqual([null, 'proxy'])
@@ -483,7 +506,7 @@ describe('the new instance page', () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       await fillValid()
       choose('Topology', 'REPLICA_SET')
-      choose('Node 1 role', 'primary')
+      choose(nodeField(1, 'Role'), 'primary')
 
       choose('Topology', 'STANDALONE')
 
@@ -491,8 +514,8 @@ describe('the new instance page', () => {
         noRoleChoice(1)
       })
       choose('Topology', 'REPLICA_SET')
-      expect(await screen.findByLabelText('Node 1 role')).toHaveValue('')
-      choose('Node 1 role', 'replica')
+      expect(await card(1).findByLabelText('Role')).toHaveValue('')
+      choose(nodeField(1, 'Role'), 'replica')
       choose('Topology', 'STANDALONE')
       press('Save new instance')
       await screen.findByRole('heading', { level: 1, name: 'Instance 9' })
@@ -503,12 +526,12 @@ describe('the new instance page', () => {
       await openNew()
       choose('Topology', 'REPLICA_SET')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
-      choose('Node 1 role', 'primary')
+      choose(nodeField(1, 'Role'), 'primary')
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 1 down' }))
 
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('primary')
+      expect(nodeField(1, 'Role')).toHaveValue('')
+      expect(nodeField(2, 'Role')).toHaveValue('primary')
     })
 
     it('stays valid, with its own hint, when another field of its node is refused', async () => {
@@ -518,8 +541,8 @@ describe('the new instance page', () => {
       press('Save new instance')
 
       expect(await screen.findByText('Choose the server.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 1 role')).toBeValid()
-      expect(screen.getByLabelText('Node 1 role')).toHaveAccessibleDescription('Optional. What this server does.')
+      expect(nodeField(1, 'Role')).toBeValid()
+      expect(nodeField(1, 'Role')).toHaveAccessibleDescription('Optional. What this server does.')
     })
   })
 
@@ -630,11 +653,11 @@ describe('the new instance page', () => {
       const { stub } = await openNew()
       await fillValid()
 
-      fill('Node 1 IP', host)
+      choose(nodeField(1, 'IP'), host)
       press('Save new instance')
 
       expect(await screen.findByText('Enter a host name or an IP address, with no port or scheme.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 1 IP')).toBeInvalid()
+      expect(nodeField(1, 'IP')).toBeInvalid()
       expect(asked(stub)).toEqual(['DatacenterOptions'])
     })
 
@@ -642,11 +665,11 @@ describe('the new instance page', () => {
       await openNew()
       await fillValid()
 
-      fill('Node 1 port', port)
+      choose(nodeField(1, 'Port'), port)
       press('Save new instance')
 
       expect(await screen.findByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 1 port')).toBeInvalid()
+      expect(nodeField(1, 'Port')).toBeInvalid()
     })
 
     it('refuses an SRV host that is not a host', async () => {
@@ -671,12 +694,29 @@ describe('the new instance page', () => {
       press('Save new instance')
 
       expect(await screen.findByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 2 port')).toBeInvalid()
-      expect(screen.getByLabelText('Node 1 port')).toBeValid()
+      expect(nodeField(2, 'Port')).toBeInvalid()
+      expect(nodeField(1, 'Port')).toBeValid()
     })
   })
 
   describe('the nodes', () => {
+    it("titles a node's card, with Add IP, its arrows and its trash together at the top right", async () => {
+      await openNew()
+      const title = screen.getByRole('heading', { level: 3, name: 'Node 1' })
+      const buttons = title.nextElementSibling
+
+      expect(title).toHaveClass('font-semibold')
+      expect(title.parentElement).toHaveClass('col-span-full', 'flex', 'items-center', 'justify-between', 'gap-2')
+      expect(title.parentElement).toBe(screen.getByRole('group', { name: 'Node 1' }).firstElementChild)
+      expect(buttons).toHaveClass('flex', 'gap-2')
+      const addSlot = card(1).getByRole('button', { name: 'Add IP' }).parentElement
+      expect(addSlot).toHaveClass('contents')
+      expect([...(buttons?.children ?? [])]).toEqual([
+        addSlot,
+        ...['Move node 1 up', 'Move node 1 down', 'Remove node 1'].map((name) => screen.getByRole('button', { name }))
+      ])
+    })
+
     it('adds a node, empty, at the end, and removes any of them but the last one left', async () => {
       await openNew()
       const remove = (number: number) => screen.getByRole('button', { name: `Remove node ${String(number)}` })
@@ -688,7 +728,7 @@ describe('the new instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       expect(screen.getByRole('group', { name: 'Node 3' })).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 3 IP')).toHaveValue('')
+      expect(nodeField(3, 'IP')).toHaveValue('')
       expectOn(remove(1))
 
       await fillNode(1, 'dc-1', 'one.example.test', '1')
@@ -697,8 +737,8 @@ describe('the new instance page', () => {
       fireEvent.click(remove(2))
 
       expect(screen.queryByRole('group', { name: 'Node 3' })).not.toBeInTheDocument()
-      expect(screen.getByLabelText('Node 1 IP')).toHaveValue('one.example.test')
-      expect(screen.getByLabelText('Node 2 IP')).toHaveValue('three.example.test')
+      expect(nodeField(1, 'IP')).toHaveValue('one.example.test')
+      expect(nodeField(2, 'IP')).toHaveValue('three.example.test')
 
       fireEvent.click(remove(2))
       expectOff(remove(1))
@@ -712,8 +752,7 @@ describe('the new instance page', () => {
       await fillNode(1, 'dc-1', 'one.example.test', '1')
       await fillNode(2, 'dc-2', 'two.example.test', '2', 'replica')
       await fillNode(3, 'dc-1', 'three.example.test', '3')
-      const hosts = () =>
-        [1, 2, 3].map((number) => (screen.getByLabelText(`Node ${String(number)} IP`) as HTMLInputElement).value)
+      const hosts = () => [1, 2, 3].map((number) => (nodeField(number, 'IP') as HTMLInputElement).value)
 
       expectOff(screen.getByRole('button', { name: 'Move node 1 up' }))
       expectOff(screen.getByRole('button', { name: 'Move node 3 down' }))
@@ -722,8 +761,8 @@ describe('the new instance page', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 1 down' }))
       expect(hosts()).toEqual(['two.example.test', 'one.example.test', 'three.example.test'])
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('replica')
-      expect(screen.getByLabelText('Node 1 datacenter')).toHaveValue('dc-2')
+      expect(nodeField(1, 'Role')).toHaveValue('replica')
+      expect(nodeField(1, 'Datacenter')).toHaveValue('dc-2')
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 3 up' }))
       expect(hosts()).toEqual(['two.example.test', 'three.example.test', 'one.example.test'])
@@ -784,10 +823,10 @@ describe('the new instance page', () => {
   })
 
   describe('the server of a node', () => {
-    const host = () => screen.getByLabelText('Node 1 host')
+    const host = () => nodeField(1, 'Host')
     const listed = async (name = 'web-1') => {
       await waitFor(() => {
-        expect(optionsOf('Node 1 host')).toContain(name)
+        expect(optionsOf(nodeField(1, 'Host'))).toContain(name)
       })
     }
     const serverQueries = (stub: ReturnType<typeof stubGraphQL>) =>
@@ -797,13 +836,13 @@ describe('the new instance page', () => {
       const { stub } = await openNew()
 
       expect(host()).toHaveAccessibleDescription('Choose a datacenter first.')
-      expect(optionsOf('Node 1 host')).toEqual(['Choose a server'])
+      expect(optionsOf(nodeField(1, 'Host'))).toEqual(['Choose a server'])
       expect(serverQueries(stub)).toEqual([])
 
-      choose('Node 1 datacenter', 'dc-2')
+      choose(nodeField(1, 'Datacenter'), 'dc-2')
       await listed()
 
-      expect(optionsOf('Node 1 host')).toEqual(['Choose a server', 'web-1', 'web-2'])
+      expect(optionsOf(nodeField(1, 'Host'))).toEqual(['Choose a server', 'web-1', 'web-2'])
       expect(serverQueries(stub)).toEqual([{ idDatacenter: 'dc-2' }])
       expect(host()).not.toHaveAccessibleDescription()
     })
@@ -813,7 +852,7 @@ describe('the new instance page', () => {
       await fillValid()
       expect(host()).toHaveValue('srv-1')
 
-      choose('Node 1 datacenter', 'dc-2')
+      choose(nodeField(1, 'Datacenter'), 'dc-2')
       await listed()
 
       expect(host()).toHaveValue('')
@@ -823,43 +862,43 @@ describe('the new instance page', () => {
 
     it("shows in a blank IP and port the server's address and the engine's port, which follows the role", async () => {
       await openNew()
-      const address = () => screen.getByLabelText('Node 1 IP')
-      const port = () => screen.getByLabelText('Node 1 port')
+      const address = () => nodeField(1, 'IP')
+      const port = () => nodeField(1, 'Port')
 
       expect(address()).not.toHaveAttribute('placeholder')
       expect(port()).toHaveAttribute('placeholder', '5432')
 
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
       await chooseServer(1)
       expect(address()).toHaveAttribute('placeholder', '10.0.0.1')
-      expect(screen.getByLabelText('Node 1 host')).not.toHaveAccessibleDescription()
+      expect(nodeField(1, 'Host')).not.toHaveAccessibleDescription()
 
       choose('Engine', 'REDIS')
       expect(port()).toHaveAttribute('placeholder', '6379')
       choose('Topology', 'SENTINEL')
-      choose('Node 1 role', 'sentinel')
+      choose(nodeField(1, 'Role'), 'sentinel')
       expect(port()).toHaveAttribute('placeholder', '26379')
     })
 
     it('says so when the chosen server has no address', async () => {
       await openNew()
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
 
       await chooseServer(1, 'srv-2')
 
       expect(host()).toHaveAccessibleDescription('This server has no IP address: write one.')
-      expect(screen.getByLabelText('Node 1 IP')).not.toHaveAttribute('placeholder')
+      expect(nodeField(1, 'IP')).not.toHaveAttribute('placeholder')
     })
 
     const NO_ADDRESS = 'This server has no IP address: write one.'
-    const ip = (place = '') => screen.getByLabelText(`Node 1 IP${place}`)
+    const ip = (place = '') => nodeField(1, `IP${place}`)
 
     /** A valid new instance whose node is on `web-2`, which has no address, with its IPs left blank, sent once. */
     const sendBlankOnBareServer = async () => {
       const opened = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       fill('Name', 'Main database')
       tick('Production')
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
       await chooseServer(1, 'srv-2')
 
       press('Save new instance')
@@ -875,10 +914,10 @@ describe('the new instance page', () => {
       const { stub } = await sendBlankOnBareServer()
 
       expect(ip()).toHaveAccessibleDescription(NO_ADDRESS)
-      expect(screen.getByLabelText('Node 1 port')).toBeValid()
+      expect(nodeField(1, 'Port')).toBeValid()
       expect(asked(stub)).toEqual(['DatacenterOptions'])
 
-      fill('Node 1 IP', 'db1.example.test')
+      choose(nodeField(1, 'IP'), 'db1.example.test')
       await waitFor(() => {
         expect(ip()).toBeValid()
       })
@@ -893,8 +932,8 @@ describe('the new instance page', () => {
     it('says it on each blank IP of the node, and on no written one', async () => {
       const { stub } = await openNew()
       await fillValid()
-      choose('Node 1 host', 'srv-2')
-      fireEvent.click(screen.getByRole('button', { name: 'Add address to node 1' }))
+      choose(nodeField(1, 'Host'), 'srv-2')
+      fireEvent.click(card(1).getByRole('button', { name: 'Add IP' }))
 
       press('Save new instance')
 
@@ -908,12 +947,12 @@ describe('the new instance page', () => {
     it('takes it back when another server is chosen, and says it again when the bare one is', async () => {
       await sendBlankOnBareServer()
 
-      choose('Node 1 host', 'srv-1')
+      choose(nodeField(1, 'Host'), 'srv-1')
       await waitFor(() => {
         expect(ip()).toBeValid()
       })
 
-      choose('Node 1 host', 'srv-2')
+      choose(nodeField(1, 'Host'), 'srv-2')
       await waitFor(() => {
         expect(ip()).toHaveAccessibleDescription(NO_ADDRESS)
       })
@@ -922,7 +961,7 @@ describe('the new instance page', () => {
     it('takes it back when the datacenter changes, which leaves no server', async () => {
       await sendBlankOnBareServer()
 
-      choose('Node 1 datacenter', 'dc-2')
+      choose(nodeField(1, 'Datacenter'), 'dc-2')
 
       await waitFor(() => {
         expect(ip()).toBeValid()
@@ -932,7 +971,7 @@ describe('the new instance page', () => {
     it('says so when the datacenter has no server', async () => {
       await openNew({ NodeServers: serversPage([]) })
 
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
 
       await waitFor(() => {
         expect(host()).toHaveAccessibleDescription('This datacenter has no server: add one on its page first.')
@@ -941,12 +980,12 @@ describe('the new instance page', () => {
 
     it('says that the list is loading, and how many are left out of it', async () => {
       await openNew({ NodeServers: { pending: true } })
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
       expect(host()).toHaveAccessibleDescription('Loading the servers…')
 
       cleanup()
       await openNew({ NodeServers: serversPage([serverRow(1, { name: 'web-1' })], 150) })
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
       await listed()
 
       expect(host()).toHaveAccessibleDescription('Only the first 1 of 150 are listed.')
@@ -955,7 +994,7 @@ describe('the new instance page', () => {
     it('says that the servers could not be loaded', async () => {
       await openNew({ NodeServers: refusedWithCode('INTERNAL_SERVER_ERROR', 'down') })
 
-      choose('Node 1 datacenter', 'dc-1')
+      choose(nodeField(1, 'Datacenter'), 'dc-1')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(SERVER_OPTIONS_UNAVAILABLE)
       expect(host()).toHaveAccessibleDescription(SERVER_OPTIONS_UNAVAILABLE)
@@ -964,8 +1003,8 @@ describe('the new instance page', () => {
     it('sends a blank IP and a blank port as none', async () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       await fillValid()
-      fill('Node 1 IP', ' ')
-      fill('Node 1 port', '')
+      choose(nodeField(1, 'IP'), ' ')
+      choose(nodeField(1, 'Port'), '')
 
       press('Save new instance')
 
@@ -976,18 +1015,18 @@ describe('the new instance page', () => {
     it('takes several IP and port pairs, each removable while there is more than one', async () => {
       const { stub } = await openNew({ CreateDbInstance: created, DbInstance: instanceDetail(9) })
       await fillValid()
-      const add = screen.getByRole('button', { name: 'Add address to node 1' })
+      const add = card(1).getByRole('button', { name: 'Add IP' })
 
-      expectIconButton(add, 'Add IP and port', IconPlus)
+      expect(add).toHaveClass('border-line', 'bg-surface')
       expect(screen.queryByRole('button', { name: 'Remove address 1 of node 1' })).not.toBeInTheDocument()
       fireEvent.click(add)
-      fill('Node 1 IP 2', '10.0.0.9')
+      choose(nodeField(1, 'IP 2'), '10.0.0.9')
       fireEvent.click(add)
-      fill('Node 1 port 3', '6000')
+      choose(nodeField(1, 'Port 3'), '6000')
       expectIconButton(screen.getByRole('button', { name: 'Remove address 2 of node 1' }), 'Remove IP and port', IconTrash)
       fireEvent.click(screen.getByRole('button', { name: 'Remove address 1 of node 1' }))
-      expect(screen.getByLabelText('Node 1 IP')).toHaveValue('10.0.0.9')
-      expect(screen.queryByLabelText('Node 1 IP 3')).not.toBeInTheDocument()
+      expect(nodeField(1, 'IP')).toHaveValue('10.0.0.9')
+      expect(card(1).queryByLabelText('IP 3')).not.toBeInTheDocument()
 
       press('Save new instance')
 
@@ -1005,33 +1044,33 @@ describe('the new instance page', () => {
     it('says beside the field what is wrong with a pair, and refuses one written twice', async () => {
       const { stub } = await openNew()
       await fillValid()
-      fireEvent.click(screen.getByRole('button', { name: 'Add address to node 1' }))
-      fill('Node 1 port 2', '0')
+      fireEvent.click(card(1).getByRole('button', { name: 'Add IP' }))
+      choose(nodeField(1, 'Port 2'), '0')
 
       press('Save new instance')
       expect(await screen.findByText('Enter a port from 1 to 65535.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 1 port 2')).toBeInvalid()
+      expect(nodeField(1, 'Port 2')).toBeInvalid()
 
-      fill('Node 1 IP 2', 'db1.example.test')
-      fill('Node 1 port 2', '5432')
+      choose(nodeField(1, 'IP 2'), 'db1.example.test')
+      choose(nodeField(1, 'Port 2'), '5432')
       press('Save new instance')
 
       expect(await screen.findByText('This address is listed twice.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 1 IP 2')).toBeInvalid()
+      expect(nodeField(1, 'IP 2')).toBeInvalid()
       expect(asked(stub)).toEqual(['DatacenterOptions'])
     })
 
     // Thirty-one rows are added one at a time: each redraws the growing form.
     it('takes at most 32 pairs', async () => {
       await openNew()
-      const add = screen.getByRole('button', { name: 'Add address to node 1' })
+      const add = card(1).getByRole('button', { name: 'Add IP' })
 
       for (let count = 1; count < 31; count += 1) fireEvent.click(add)
       expectOn(add)
       fireEvent.click(add)
 
-      expectOff(add)
-      expect(screen.getByLabelText('Node 1 IP 32')).toBeInTheDocument()
+      expect(add).toBeDisabled()
+      expect(nodeField(1, 'IP 32')).toBeInTheDocument()
     }, 30_000)
 
     it('keeps the pairs of a node with it when nodes are moved and removed', async () => {
@@ -1040,22 +1079,22 @@ describe('the new instance page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       await fillNode(1, 'dc-1', 'one.example.test', '1')
       await fillNode(2, 'dc-2', 'two.example.test', '2')
-      fireEvent.click(screen.getByRole('button', { name: 'Add address to node 1' }))
-      fill('Node 1 IP 2', 'one-b.example.test')
+      fireEvent.click(card(1).getByRole('button', { name: 'Add IP' }))
+      choose(nodeField(1, 'IP 2'), 'one-b.example.test')
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 1 down' }))
 
-      expect(screen.getByLabelText('Node 1 IP')).toHaveValue('two.example.test')
-      expect(screen.queryByLabelText('Node 1 IP 2')).not.toBeInTheDocument()
-      expect(screen.getByLabelText('Node 2 IP')).toHaveValue('one.example.test')
-      expect(screen.getByLabelText('Node 2 IP 2')).toHaveValue('one-b.example.test')
+      expect(nodeField(1, 'IP')).toHaveValue('two.example.test')
+      expect(card(1).queryByLabelText('IP 2')).not.toBeInTheDocument()
+      expect(nodeField(2, 'IP')).toHaveValue('one.example.test')
+      expect(nodeField(2, 'IP 2')).toHaveValue('one-b.example.test')
 
       fireEvent.click(screen.getByRole('button', { name: 'Remove node 1' }))
 
-      expect(screen.getByLabelText('Node 1 IP')).toHaveValue('one.example.test')
-      expect(screen.getByLabelText('Node 1 IP 2')).toHaveValue('one-b.example.test')
+      expect(nodeField(1, 'IP')).toHaveValue('one.example.test')
+      expect(nodeField(1, 'IP 2')).toHaveValue('one-b.example.test')
       await waitFor(() => {
-        expect(screen.getByLabelText('Node 1 host')).toHaveValue('srv-1')
+        expect(nodeField(1, 'Host')).toHaveValue('srv-1')
       })
     })
   })
@@ -1193,7 +1232,7 @@ describe('the new instance page', () => {
       fill('SRV host', ' Cluster0.Example.test ')
       fill('Notes', ' a note ')
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toContain('Data node')
+        expect(optionsOf(nodeField(1, 'Role'))).toContain('Data node')
       })
       await fillNode(1, 'dc-1', ' DB1.Example.test ', ' 27017 ', 'data')
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
@@ -1368,13 +1407,13 @@ describe('the edit instance page', () => {
     })
     const { stub, router } = await openEdit({ DbInstance: instanceDetail(1, { nodes: [bare] }), UpdateDbInstance: updated })
     await waitFor(() => {
-      expect(screen.getByLabelText('Node 1 host')).toHaveAccessibleDescription(sentence)
+      expect(nodeField(1, 'Host')).toHaveAccessibleDescription(sentence)
     })
 
     press('Save instance')
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Node 1 IP')).toHaveAccessibleDescription(sentence)
+      expect(nodeField(1, 'IP')).toHaveAccessibleDescription(sentence)
     })
     expect(stub.calls.map((call) => call.operationName)).not.toContain('UpdateDbInstance')
     expect(router.state.location.pathname).toBe('/instances/ins-1/edit')
@@ -1428,11 +1467,11 @@ describe('the edit instance page', () => {
     expect(screen.getByLabelText('Uses TLS')).toBeChecked()
     expect(screen.getByLabelText('SRV host')).toHaveValue('cluster0.example.test')
     expect(screen.getByLabelText('Notes')).toHaveValue('A note')
-    expect(screen.getByLabelText('Node 1 datacenter')).toHaveValue('dc-1')
-    expect(screen.getByLabelText('Node 1 IP')).toHaveValue('db1.example.test')
-    expect(screen.getByLabelText('Node 1 port')).toHaveValue('27017')
-    expect(screen.getByLabelText('Node 1 role')).toHaveValue('primary')
-    expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
+    expect(nodeField(1, 'Datacenter')).toHaveValue('dc-1')
+    expect(nodeField(1, 'IP')).toHaveValue('db1.example.test')
+    expect(nodeField(1, 'Port')).toHaveValue('27017')
+    expect(nodeField(1, 'Role')).toHaveValue('primary')
+    expect(nodeField(2, 'Role')).toHaveValue('')
     expect(screen.getByLabelText('Parameter 1 key')).toHaveValue('retryWrites')
     expect(screen.getByLabelText('Parameter 1 type')).toHaveValue('boolean')
     expect(screen.getByLabelText('Parameter 1 value')).toHaveValue('true')
@@ -1480,9 +1519,9 @@ describe('the edit instance page', () => {
     await openEdit({ DbInstance: saved({ nodes: [node(7, { idDatacenter: 'dc-1' })] }) })
 
     await waitFor(() => {
-      expect(optionsOf('Node 1 host')).toEqual(['Choose a server', 'server-7', 'web-1', 'web-2'])
+      expect(optionsOf(nodeField(1, 'Host'))).toEqual(['Choose a server', 'server-7', 'web-1', 'web-2'])
     })
-    expect(screen.getByLabelText('Node 1 host')).toHaveValue('srv-7')
+    expect(nodeField(1, 'Host')).toHaveValue('srv-7')
   })
 
   it.each([
@@ -1491,15 +1530,15 @@ describe('the edit instance page', () => {
   ])('shows the saved server of a node while the list of servers is %s', async (_state, NodeServers) => {
     await openEdit({ NodeServers })
 
-    expect(optionsOf('Node 1 host')).toEqual(['Choose a server', 'server-1'])
-    expect(screen.getByLabelText('Node 1 host')).toHaveValue('srv-1')
+    expect(optionsOf(nodeField(1, 'Host'))).toEqual(['Choose a server', 'server-1'])
+    expect(nodeField(1, 'Host')).toHaveValue('srv-1')
   })
 
   it('asks for the servers of a datacenter again each time the page is opened, so that a new server is offered', async () => {
     const { stub, router } = await openEdit()
     const asked = () => stub.calls.filter((call) => call.operationName === 'NodeServers')
     await waitFor(() => {
-      expect(optionsOf('Node 1 host')).toContain('web-2')
+      expect(optionsOf(nodeField(1, 'Host'))).toContain('web-2')
     })
     const before = asked().length
 
@@ -1525,11 +1564,11 @@ describe('the edit instance page', () => {
     })
 
     await waitFor(() => {
-      expect(optionsOf('Node 1 host')).toEqual(['Choose a server', 'web-1', 'web-2'])
+      expect(optionsOf(nodeField(1, 'Host'))).toEqual(['Choose a server', 'web-1', 'web-2'])
     })
-    expect(screen.getByLabelText('Node 1 host')).toHaveValue('')
-    expect(screen.getByLabelText('Node 1 IP')).toHaveValue('old.example.test')
-    expect(screen.getByLabelText('Node 1 port')).toHaveValue('5')
+    expect(nodeField(1, 'Host')).toHaveValue('')
+    expect(nodeField(1, 'IP')).toHaveValue('old.example.test')
+    expect(nodeField(1, 'Port')).toHaveValue('5')
   })
 
   it('leaves blank the IP and the port that were not written for a node', async () => {
@@ -1539,8 +1578,8 @@ describe('the edit instance page', () => {
       })
     })
 
-    expect(screen.getByLabelText('Node 1 IP')).toHaveValue('')
-    expect(screen.getByLabelText('Node 1 port')).toHaveValue('')
+    expect(nodeField(1, 'IP')).toHaveValue('')
+    expect(nodeField(1, 'Port')).toHaveValue('')
   })
 
   it('shows the master name of a Redis Sentinel and no SRV host, and sends the name and none for the host', async () => {
@@ -1558,7 +1597,7 @@ describe('the edit instance page', () => {
     expect(screen.getByLabelText('Master name')).toHaveValue('main')
     expect(screen.queryByLabelText('Replica set name')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('SRV host')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Node 1 role')).toHaveValue('sentinel')
+    expect(nodeField(1, 'Role')).toHaveValue('sentinel')
     press('Save instance')
 
     await screen.findByRole('heading', { level: 1, name: 'Instance 1' })
@@ -1576,8 +1615,8 @@ describe('the edit instance page', () => {
       DatacenterOptions: datacenterOptionsPage([{ id: 'dc-1', name: 'Hetzner FSN1' }], 150)
     })
 
-    expect(optionsOf('Node 1 datacenter')).toEqual(['Choose a datacenter', 'Far away', 'Hetzner FSN1'])
-    expect(screen.getByLabelText('Node 1 datacenter')).toHaveValue('dc-7')
+    expect(optionsOf(nodeField(1, 'Datacenter'))).toEqual(['Choose a datacenter', 'Far away', 'Hetzner FSN1'])
+    expect(nodeField(1, 'Datacenter')).toHaveValue('dc-7')
   })
 
   it('asks the service again each time it is opened, so that the form never starts from a copy', async () => {
@@ -1635,12 +1674,12 @@ describe('the edit instance page', () => {
     it('is chosen as saved, and a saved role the layout lacks is offered as itself, on that node only', async () => {
       await openEdit({ DbInstance: withRoles('primary', 'arbiter', null) })
 
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('primary')
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('arbiter')
-      expect(screen.getByLabelText('Node 3 role')).toHaveValue('')
-      expect(optionsOf('Node 1 role')).toEqual([...REPLICA_SET_ROLES, 'primary'])
-      expect(optionsOf('Node 2 role')).toEqual(REPLICA_SET_ROLES)
-      expect(optionsOf('Node 3 role')).toEqual(REPLICA_SET_ROLES)
+      expect(nodeField(1, 'Role')).toHaveValue('primary')
+      expect(nodeField(2, 'Role')).toHaveValue('arbiter')
+      expect(nodeField(3, 'Role')).toHaveValue('')
+      expect(optionsOf(nodeField(1, 'Role'))).toEqual([...REPLICA_SET_ROLES, 'primary'])
+      expect(optionsOf(nodeField(2, 'Role'))).toEqual(REPLICA_SET_ROLES)
+      expect(optionsOf(nodeField(3, 'Role'))).toEqual(REPLICA_SET_ROLES)
     })
 
     it('is saved as it was when nothing is changed, a role the layout lacks included', async () => {
@@ -1653,15 +1692,15 @@ describe('the edit instance page', () => {
 
     it('can be changed away from the saved role the layout lacks, and back to it, wherever the node is moved', async () => {
       const { stub } = await openEdit({ DbInstance: withRoles('secondary', 'arbiter'), UpdateDbInstance: updated })
-      choose('Node 1 role', 'data')
+      choose(nodeField(1, 'Role'), 'data')
 
       fireEvent.click(screen.getByRole('button', { name: 'Move node 1 down' }))
 
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('data')
-      expect(optionsOf('Node 2 role')).toEqual([...REPLICA_SET_ROLES, 'secondary'])
-      expect(optionsOf('Node 1 role')).toEqual(REPLICA_SET_ROLES)
+      expect(nodeField(2, 'Role')).toHaveValue('data')
+      expect(optionsOf(nodeField(2, 'Role'))).toEqual([...REPLICA_SET_ROLES, 'secondary'])
+      expect(optionsOf(nodeField(1, 'Role'))).toEqual(REPLICA_SET_ROLES)
 
-      choose('Node 2 role', 'secondary')
+      choose(nodeField(2, 'Role'), 'secondary')
       await save()
 
       expect(rolesSent(stub)).toEqual(['arbiter', 'secondary'])
@@ -1673,19 +1712,19 @@ describe('the edit instance page', () => {
       choose('Topology', 'SHARDED')
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toContain('mongos router')
+        expect(optionsOf(nodeField(1, 'Role'))).toContain('mongos router')
       })
-      expect(optionsOf('Node 1 role')).not.toContain('primary')
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('arbiter')
-      expect(screen.getByLabelText('Node 3 role')).toHaveValue('')
+      expect(optionsOf(nodeField(1, 'Role'))).not.toContain('primary')
+      expect(nodeField(1, 'Role')).toHaveValue('')
+      expect(nodeField(2, 'Role')).toHaveValue('arbiter')
+      expect(nodeField(3, 'Role')).toHaveValue('')
 
       choose('Topology', 'REPLICA_SET')
 
       await waitFor(() => {
-        expect(optionsOf('Node 1 role')).toEqual([...REPLICA_SET_ROLES, 'primary'])
+        expect(optionsOf(nodeField(1, 'Role'))).toEqual([...REPLICA_SET_ROLES, 'primary'])
       })
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('')
+      expect(nodeField(1, 'Role')).toHaveValue('')
       await save()
       expect(rolesSent(stub)).toEqual([null, 'arbiter', null])
     })
@@ -1716,8 +1755,8 @@ describe('the edit instance page', () => {
         UpdateDbInstance: updated
       })
 
-      expect(optionsOf('Node 1 role')).toEqual(['No role', 'Master'])
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('master')
+      expect(optionsOf(nodeField(1, 'Role'))).toEqual(['No role', 'Master'])
+      expect(nodeField(1, 'Role')).toHaveValue('master')
       noRoleChoice(2)
       await save()
       expect(rolesSent(stub)).toEqual(['master', null])
@@ -1728,8 +1767,8 @@ describe('the edit instance page', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Remove node 1' }))
 
-      expect(screen.getByLabelText('Node 1 role')).toHaveValue('primary')
-      expect(optionsOf('Node 1 role')).toEqual([...REPLICA_SET_ROLES, 'primary'])
+      expect(nodeField(1, 'Role')).toHaveValue('primary')
+      expect(optionsOf(nodeField(1, 'Role'))).toEqual([...REPLICA_SET_ROLES, 'primary'])
     })
 
     it('offers nothing extra on a node that is added', async () => {
@@ -1737,8 +1776,8 @@ describe('the edit instance page', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
 
-      expect(optionsOf('Node 2 role')).toEqual(REPLICA_SET_ROLES)
-      expect(screen.getByLabelText('Node 2 role')).toHaveValue('')
+      expect(optionsOf(nodeField(2, 'Role'))).toEqual(REPLICA_SET_ROLES)
+      expect(nodeField(2, 'Role')).toHaveValue('')
     })
 
     it('says beside the choice that a saved role is too long', async () => {
@@ -1747,8 +1786,8 @@ describe('the edit instance page', () => {
       press('Save instance')
 
       expect(await screen.findByText('Use at most 100 characters.')).toBeInTheDocument()
-      expect(screen.getByLabelText('Node 2 role')).toBeInvalid()
-      expect(screen.getByLabelText('Node 1 role')).toBeValid()
+      expect(nodeField(2, 'Role')).toBeInvalid()
+      expect(nodeField(1, 'Role')).toBeValid()
       expect(stub.calls.map((call) => call.operationName)).not.toContain('UpdateDbInstance')
     })
   })
@@ -1779,7 +1818,7 @@ describe('the edit instance page', () => {
     fill('Name', '  Renamed  ')
     tick('Development')
     tick('Staging')
-    fill('Node 2 IP', 'db9.example.test')
+    choose(nodeField(2, 'IP'), 'db9.example.test')
     fireEvent.click(screen.getByRole('button', { name: 'Remove parameter 3' }))
     press('Save instance')
 
