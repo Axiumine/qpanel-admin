@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { callsOf, waitForCalls } from '../helpers/calls'
+import { cellsOf } from '../helpers/credentials'
 import { fill, press } from '../helpers/forms'
 import { stubGraphQL } from '../helpers/graphql'
 import { renderRoute } from '../helpers/render'
@@ -48,14 +49,15 @@ describe('the reverse DNS of a server', () => {
   it('is written after each public address that has one, on the server page', async () => {
     await open()
 
-    const values = within(screen.getByRole('region', { name: 'Public IPs' }))
-      .getAllByRole('definition')
-      .map((value) => value.textContent)
+    const table = within(screen.getByRole('table', { name: 'IP addresses' }))
+    const lines = table.getAllByRole('rowheader').map((header) => cellsOf(header.closest('tr') as HTMLElement))
 
-    expect(values).toEqual(['203.0.113.5 (web1.example.com)\n203.0.113.6', '2001:db8::/64 (six.example.com)'])
-    expect(within(screen.getByRole('region', { name: 'Private IPs' })).getAllByRole('definition')[0]).toHaveTextContent(
-      /^10\.0\.0\.5$/u
-    )
+    expect(lines).toEqual([
+      ['10.0.0.5', 'IPv4', 'Private', '—'],
+      ['203.0.113.5', 'IPv4', 'Public', 'web1.example.com'],
+      ['203.0.113.6', 'IPv4', 'Public', '—'],
+      ['2001:db8::/64', 'IPv6', 'Public', 'six.example.com']
+    ])
   })
 
   it('has a field for each public address, with the saved name, and follows what is typed in the lists', async () => {
