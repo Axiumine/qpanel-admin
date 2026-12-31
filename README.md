@@ -410,8 +410,9 @@ search, sort or filter starts again from the first page.
   work in place and are each followed by a new read of the domain. One form is open at a time: opening another drops the first (and what was typed
   in it). A domain with none says "No subdomains yet.", but not under the form of a new one. A delete asks first (a subdomain's confirm says its services go with it) and a refusal is said in a toast.
 - **A label** is typed as the service takes it (`staging`, `api.staging`, an IDN label too) and sent as its A-label; the FQDN it makes with the domain is
-  checked at 253 characters (`subdomainSchema(domain.name)`). **`@` is the domain itself**: its name is the domain's, and the tree marks it
-  "@ (the domain itself)". An empty environment is sent as `null`.
+  checked at 253 characters (`subdomainSchema(domain.name)`). **`@` is the domain itself**: its name is the domain's, and the tree shows it
+  with no mark of its own. An empty environment is sent as `null`. In the tree a subdomain's name is a link to `https://<fqdn>`, in a new
+  tab.
 - **A new subdomain** (`SubdomainCreateForm`) is filled in whole and saved once (`createSubdomain`, all or nothing): label, environment, notes,
   services, existing database users to link and new ones (on a database of an instance, or on a new one named there). Each service and user is
   filled in a form of its own (the same fields and rules as elsewhere) and listed (`ServiceSummary` for a service: name, server, `host:port` from
